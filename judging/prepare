@@ -44,7 +44,7 @@ def main() -> int:
         have = flow.kct_version()
         if have != want:
             sys.exit(f"judges need kicad-tools {want} on PATH (found {have or 'none'}): "
-                     f"`uv tool install --force kicad-tools=={want}`")
+                     f"activate the judge's virtual environment and run `uv pip install 'kicad-tools[mcp]=={want}'`")
     sub = flow.submission_dir(args.run_id)
     if (sub / "judgements" / args.judge).is_dir():
         sys.exit(f"{args.judge} has already judged {args.run_id}")

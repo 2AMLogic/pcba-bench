@@ -55,7 +55,7 @@ Eight runs: four agents × two toolkits, one 60-minute suite run each.
 | GPT-6 Astra | Codex CLI | planned | planned |
 
 - **bare:** the agent with `kicad-cli`, Python and the web ([prompts/tools/bare.md](prompts/tools/bare.md)).
-- **kicad-tools:** bare plus the `kct` CLI and MCP server ([prompts/tools/kicad-tools.md](prompts/tools/kicad-tools.md)). The toolkit is identical for every agent, so harness-specific skills are excluded until kicad-tools ships them for every harness (kicad-tools#5951).
+- **kicad-tools:** bare plus the `kct` CLI and MCP server for every harness. Harness skills stay outside the scored workspace. [Tools supplement](prompts/tools/kicad-tools.md)
 
 Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (opencode). Each has `kicad-cli` and kicad-tools for inspection.
 
@@ -75,7 +75,7 @@ No real runs have been scored yet.
 
 ## Provenance
 
-The boards come from the demo fleet of [kicad-tools](https://github.com/rjwalters/kicad-tools). Their reference implementations are public in that repo, so runs must not access it (PROTOCOL.md §7). The briefs describe function only, so they don't reveal those implementations.
+The boards come from the demo fleet of [kicad-tools](https://github.com/2AMLogic/kicad-tools). Their reference implementations are public in that repo, so runs must not access it (PROTOCOL.md §7). The briefs describe function only, so they don't reveal those implementations.
 
 ## License
 

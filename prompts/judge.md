@@ -30,7 +30,7 @@ At the top level are `RUBRIC.md` (the scoring rubric, with anchors and mandatory
 ## Tools available to you
 
 - **`kicad-cli`** (KiCad 10): ERC, DRC, netlist and Gerber export, and renders.
-- **`kct`** (kicad-tools 0.22.0): inspection and checks that read and write KiCad files directly. Examples:
+- **`kct`** (kicad-tools 0.30.0): inspection and checks that read and write KiCad files directly. Examples:
   - `kct check <pcb> --mfr jlcpcb`: manufacturer DRC;
   - `kct pcb summary` / `kct pcb nets` / `kct net-status`: board contents and routing completeness;
   - `kct validate --sync <sch> <pcb>`: schematic↔PCB consistency;

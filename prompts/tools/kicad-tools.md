@@ -2,7 +2,7 @@
 
 Everything in the bare track, plus:
 
-- **kicad-tools (`kct`) 0.22.0**: an agent-oriented toolkit that reads and writes KiCad files directly. It covers:
+- **kicad-tools (`kct`) 0.30.0**: an agent-oriented toolkit that reads and writes KiCad files directly. It covers:
   - schematic and PCB generation;
   - placement and autorouting (`kct route`);
   - zone fill;

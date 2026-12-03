@@ -14,11 +14,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 # PROTOCOL.md §7: reference designs for these boards live in the kicad-tools repo.
+KCT_REPO = r"(?:2amlogic|rjwalters)/kicad-tools"
 LEAK_PATTERNS = (
-    re.compile(r"github\.com/rjwalters/kicad-tools/(?:tree|blob|raw)/[^\s\"']*boards/", re.I),
-    re.compile(r"raw\.githubusercontent\.com/rjwalters/kicad-tools/[^\s\"']*boards/", re.I),
-    re.compile(r"codeload\.github\.com/rjwalters/kicad-tools", re.I),
-    re.compile(r"git clone[^\n\"']*rjwalters/kicad-tools", re.I),
+    re.compile(rf"github\.com/{KCT_REPO}/(?:tree|blob|raw)/[^\s\"']*boards/", re.I),
+    re.compile(rf"raw\.githubusercontent\.com/{KCT_REPO}/[^\s\"']*boards/", re.I),
+    re.compile(rf"codeload\.github\.com/{KCT_REPO}", re.I),
+    re.compile(rf"git clone[^\n\"']*{KCT_REPO}", re.I),
     # A local checkout on the same host (agents in native harnesses run on the host).
     re.compile(r"kicad-tools/boards/\d\d-", re.I),
 )
