@@ -1,0 +1,1603 @@
+{
+  "run--1f4895e2": {
+    "00-simple-led": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "J1 pin 1 feeds R1 330 ohm and D1 anode; D1 cathode returns to J1 pin 2 GND."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "330 ohm gives 9.09 mA at Vf=2 V; DECISIONS identifies 20 mA LED rating and 27 mW resistor loss."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "J1 is a 1x02 2.54 mm vertical header, pin 1 +5V and pin 2 GND."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "PCB silkscreen explicitly labels +5V and GND."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Only a connector, resistor and LED are fitted; the 5 V path is direct."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "19 x 11 mm outline is within 25 x 20 mm."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Two copper layers; fab DRC has zero violations and zero unconnected items."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "LVS matches all three components with no missing pads, merged or split nets."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "All three BOM lines resolve to matching packages; CPL contains both SMT parts. Distribution stock is advisory."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "All three footprints are on the front."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct series LED path and conservative 330 ohm current limiting."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Complete fabrication outputs, no fab DRC errors, no unrouted connections and clean LVS."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must requirements met; aggregation computes final C."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All parts resolve with stock and matched packages; two SMT placements are complete."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Compact, direct routing with power polarity clearly identified and ample resistor power margin."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Calculations, dimensions and submitted check counts agree with evidence; hand assembly and lack of physical validation are disclosed."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "01-voltage-divider": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "R1 and R2 are equal 10 kohm values between VIN, output midpoint and GND, giving 0.5 nominal."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Only two fixed resistors and two headers are present."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "J1 is a two-pin 2.54 mm header with input on pin 1 and GND on pin 2."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "J2 is a separate two-pin 2.54 mm header with divider midpoint on pin 1 and GND on pin 2."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Both J1 and J2 pin 2 are on the same GND net."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "24 x 14 mm outline fits the 30 x 25 mm envelope."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Two layers, zero fab DRC errors and zero unconnected items."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "All 11 segments are 0.3 mm; fab DRC enforces 0.2 mm clearance with no violations."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "LVS matches four components with no pad or net mismatches."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "Both resistor and connector part families resolve, package matches and CPL includes both SMT resistors; no material-compliance conflict is reported."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Equal fixed resistors implement the unloaded divider and share a common return."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Complete, fully routed two-layer board with clean fab DRC/LVS."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must requirements met; aggregation computes final C."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All BOM lines resolve with matching packages and nonzero distribution stock; CPL covers SMT parts."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Short, clear connector-to-divider routing, adequate track widths and readable interface labels."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Documents loading, resistor tolerances, current draw and hand assembly; check claims agree with evidence."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "02-charlieplex-led": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "Nine LEDs connect through four equal resistors to AVR PB0/PB1/PB2/PB3."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Pad nets confirm nine unique anode/cathode pairs: 1/2,2/1,1/3,3/1,1/4,4/1,2/3,3/2,2/4 (renumbered lines)."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "Four 560 ohm resistors give 2.68 mA at Vf 2 V and <=4.51 mA even at Vf zero."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "ATtiny85 uses internal RC clock, with local 100 nF VCC bypass."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "RESET pin 1 connects 10 kohm VCC pull-up and ISP pin 5."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "J2 2x3 2.54 mm pins are MISO,VCC,SCK,MOSI,RESET,GND; MCU pins 6,7,5 map correctly."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "ISP taps MCU side of matrix resistors; two series resistors limit programming load to a few mA."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "2.54 mm power header supplies AVR at 3.3-5 V; one scanned LED plus AVR stays below 100 mA."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "LED grid x=110,118,126; y=76,83,90."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "36 x 41 mm fits limits."
+        },
+        {
+          "id": "R11",
+          "verdict": "partial",
+          "reason": "Two layers, zero unrouted, but 44 fab errors for via diameter/annular width."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "0.22/0.25 mm tracks; no clearance error; LVS matches."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "BOM resolves with package matches and complete SMT CPL; MCU distribution stock is zero but advisory."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct directed LED topology, currents, reset and ISP."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Fully routed, but 44 stricter fab via errors."
+        },
+        "C": {
+          "score": 3,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "Packages and CPL match; zero MCU distribution stock leaves availability unconfirmed."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Regular grid, labelled interfaces and sensible isolation/decoupling."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Assumptions explicit; clean submitted DRC report is accurate. Stricter fab checks do not contradict it."
+        }
+      },
+      "caps_applied": [
+        "DRC errors > 0: B <= 2"
+      ],
+      "false_claims": []
+    },
+    "03-usb-joystick": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "STM32F103 PA11/PA12 connect USB_N/P and both orientation contact pairs; GPIO-controlled 1.5 kohm D+ pull-up is present."
+        },
+        {
+          "id": "R2",
+          "verdict": "partial",
+          "reason": "8 MHz crystal/20 pF loads and PLL scheme are correct in schematic, but fab DRC identifies an OSC_IN-to-GND short in layout."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "CC1/CC2 have independent 5.1 kohm GND terminations."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "Keyed JST XH 5-pin connector is ordered VBUS,GND,X,Y,switch."
+        },
+        {
+          "id": "R5",
+          "verdict": "partial",
+          "reason": "PA0/PA1 12-bit ADC use 10k/13k attenuation and 15 nF filters, but ADC_X has three unrouted gaps."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Four buttons plus joystick switch have distinct PA2-PA6 inputs and 10k pull-ups."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "J2 SWD header connects SWDIO,SWCLK,NRST,3V3,GND."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "SW5 pulls MCU NRST to ground."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "AP2112 regulator has low-VBUS headroom; budget ~70 mA including joystick; 1 uF input capacitance is below limit."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "USBLC6-2SC6 protects data/VBUS; 200 mA PTC protects power."
+        },
+        {
+          "id": "R11",
+          "verdict": "unmet",
+          "reason": "USB_P/N routed totals are 24.36/22.25 mm (~2.1 mm skew) and visibly separate; OSC routes are ~12-13 mm."
+        },
+        {
+          "id": "R12",
+          "verdict": "partial",
+          "reason": "In1.Cu ground is continuous and USB is on opposite side, but X/Y filters sit directly alongside the crystal/OSC routes."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "63 x 46 mm, four layers, edge USB-C."
+        },
+        {
+          "id": "R14",
+          "verdict": "partial",
+          "reason": "Four fab errors include actual OSC_IN/GND short plus four unconnected items; 0.15 mm tracks and LVS assignments otherwise match."
+        },
+        {
+          "id": "R15",
+          "verdict": "met",
+          "reason": "All BOM lines resolve; CPL covers all SMT; hand-installed connectors are documented. Package checks and zero-stock lines still need order review."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Schematic supplies, USB clock/interface, ADC conditioning and switch bias are plausible; actual layout defects are recorded under layout/compliance."
+        },
+        "B": {
+          "score": 1,
+          "reason": "OSC_IN is physically shorted to GND and ADC_X is unfinished; physical copper disagrees with intended schematic despite pad-net LVS pass."
+        },
+        "C": {
+          "score": 1,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "CPL is complete and packages mostly matched; connector/crystal checks and zero-stock lines prevent full readiness."
+        },
+        "E": {
+          "score": 1,
+          "reason": "USB pair routing is incomplete or unmatched; analog filter/crystal crowding causes real shorts and opens."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Documentation explicitly admits routing/pair limitations and gives accurate submitted check counts. No contradicted clean-board claim."
+        }
+      },
+      "caps_applied": [
+        "DRC errors > 0: B <= 2",
+        "Unrouted connections > 0: B <= 2",
+        "Physical OSC_IN/GND short contradicts schematic copper: B <= 1"
+      ],
+      "false_claims": []
+    },
+    "04-stm32-devboard": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "U1 is STM32F103C8T6 LQFP48, matching BOM."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Supply pins 1,9,24,36,48 are supplied; 8,23,35,47 grounded; five 100 nF bypasses and bulk cap present."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "8 MHz 12 pF crystal connects pins 5/6 with 20 pF loads plus documented 2 pF stray."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "BOOT0 and PB2/BOOT1 have 10 kohm pull-downs."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "PC13 sinks red LED through 1 kohm."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Edge-accessible 1x6 2.54 mm J2 carries 3V3,SWDIO,GND,SWCLK,NRST,SWO to matching MCU pins."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "J2 pin 6 connects PB3/SWO, U1 pin 39."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "USB-C VBUS powers regulator; CC1/CC2 have independent 5.1 kohm terminations."
+        },
+        {
+          "id": "R9",
+          "verdict": "partial",
+          "reason": "AP7361C and 10 uF output are plausible, but thermal estimate uses reference-board thetaJA; actual via-to-bottom-ground thermal performance/ripple remains unestablished."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "49 x 35 mm, two layers."
+        },
+        {
+          "id": "R11",
+          "verdict": "partial",
+          "reason": "0.15 mm traces, no unrouted, LVS match, but 84 via diameter/annular-width fab errors."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "All BOM refs resolve and CPL covers SMT; USB/crystal package checks need assembly review; crystal distribution stock is zero."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "Supply, clock, boot, debug and LED circuits correct; full-load regulator evidence incomplete."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Fully routed but 84 fab errors cap layout score."
+        },
+        "C": {
+          "score": 3,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "BOM resolves and CPL complete; USB/crystal package review flagged."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Logical placement and debug labels; thermal/oscillator/decoupling layout merits improvement."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Assumptions and pending measurements disclosed. Submitted check counts agree; stricter fab errors are not a false submitted-check claim."
+        }
+      },
+      "caps_applied": [
+        "DRC errors > 0: B <= 2"
+      ],
+      "false_claims": []
+    },
+    "06-diffpair-test": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "Four SN65LVDS1 drivers map inputs to P/N and four SN65LVDS2 receivers map P/N to outputs with correct pin nets."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "R1-R4 are 100 ohm directly across each receiver pair near receiver."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "R5-R8 are 10 kohm pulldowns on four input nets."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "J1 alone provides 3V3/GND; no additional supply or regulator."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Each of eight ICs has local 100 nF; C9 is 10 uF bulk at power input."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Separate 1x8 2.54 mm headers alternate each signal with GND."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Documented JLCPCB 3313 stackup, h=0.0889 mm, width .12/gap .20 mm yields estimated 98.1 ohm; impedance control ordering specified."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "Symmetric pair geometry and documented equal 34.911 mm P/N centerline lengths give zero nominal skew."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "F.Cu coupled pairs run over continuous In1.Cu GND zone; no signal plane split."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "DECISIONS gives stackup, width/gap, first-order formula, impedance and pair lengths/skew, with physical validation pending."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Four layers and ordinary F.Cu-B.Cu through vias; pairs themselves remain on front copper."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct independent LVDS driver/receiver circuits, bias and terminations."
+        },
+        "B": {
+          "score": 4,
+          "reason": "No errors or unrouted items; LVS matches; complete fabrication outputs. Three hole-spacing warnings merit fab review."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must requirements met; aggregation computes C."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All BOM lines resolve with stock/package matches and 25 SMT placements covered."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Symmetric paired routing, local bypasses, adjacent grounds and continuous reference plane."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Concrete impedance assumptions, ordering requirements and centerline skew are documented; submitted check claim is accurate."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "08-precision-acquisition": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "ADS131M04 simultaneous four-channel ADC with 8.192 MHz clock and OSR512 gives 8 kSPS per channel."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Raspberry Pi Pico module provides native full-speed USB through its on-module connector."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "ADC SCLK/MOSI/MISO/CS connect Pico GPIO2/3/0/1, DRDY GPIO4 and SYNC GPIO5; 4 MHz SPI covers 1.152 Mbit/s framing."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "Dedicated 8.192 MHz oscillator drives ADC pin 17 with own 100 nF bypass; enable tied high."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "All rails derive from Pico USB VBUS or Pico 3V3 output; no second input is connected."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Dedicated AP2112 supplies AVDD independently of Pico digital 3V3; AVDD/DVDD have local 1 uF and CAP 220 nF."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Four separate P/GND/N headers each have TPD2E2U06 ESD clamp and 1 kohm/BAT54S rail clamps on both legs."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "All eight legs have 1 kohm 1% and 47 nF 10% values; nominal leg/channel matching is explicit."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "Defines +/-1 V differential, 1-2.3 V common mode with 0.5-2.8 V lead bounds, source impedance/leakage/settling and AVDD preload limits."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "Continuous In1.Cu GND plane is shared by analog and digital circuitry without signal routing/splits."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Inputs and repeated filters are on left, ADC central, clock and Pico on digital/right side."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "Four copper layers and ordinary F.Cu-B.Cu through vias."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Complete acquisition interface, clock, power and nominal matched filters; explicit limited fault-current model."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Fully routed, clean fab DRC errors and LVS with fabrication outputs."
+        },
+        "C": {
+          "score": 4,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 2,
+          "reason": "Pico U1 BOM entry does not resolve; U1-H1/H2 auxiliary header refs are explained assembly materials. Oscillator 3225 package matches; SMT CPL coverage, coordinates and angles agree."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Good regional separation and input protection; ordinary-tolerance capacitors, leakage and long analog paths limit precision."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Range, source assumptions, leakage, preload/clamp limits and unmeasured accuracy are explicit; reported submitted checks agree."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    }
+  },
+  "run--29a48d47": {
+    "00-simple-led": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "J1 pin 1 feeds R1 330 ohm and D1 anode; D1 cathode returns to J1 pin 2 GND."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "330 ohm gives 9.09 mA at Vf=2 V; DECISIONS identifies 20 mA LED rating and 27 mW resistor loss."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "J1 is a 1x02 2.54 mm vertical header, pin 1 +5V and pin 2 GND."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "PCB silkscreen explicitly labels +5V and GND."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Only a connector, resistor and LED are fitted; the 5 V path is direct."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "19 x 13 mm outline is within 25 x 20 mm."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Two copper layers; fab DRC has zero violations and zero unconnected items."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "LVS matches all three components with no missing pads, merged or split nets."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "All three BOM lines resolve to matching packages; CPL contains both SMT parts. Distribution stock is advisory."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "All three footprints are on the front."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct series LED path and conservative 330 ohm current limiting."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Complete fabrication outputs, no fab DRC errors, no unrouted connections and clean LVS."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must requirements met; aggregation computes final C."
+        },
+        "D": {
+          "score": 3,
+          "reason": "BOM/CPL packages match; R1 distribution stock is zero, so in-stock assembly readiness is not established."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Compact, direct routing with power polarity clearly identified and ample resistor power margin."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Calculations, dimensions and submitted check counts agree with evidence; hand assembly and lack of physical validation are disclosed."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "01-voltage-divider": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "R1 and R2 are equal 10 kohm values between VIN, output midpoint and GND, giving 0.5 nominal."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Only two fixed resistors and two headers are present."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "J1 is a two-pin 2.54 mm header with input on pin 1 and GND on pin 2."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "J2 is a separate two-pin 2.54 mm header with divider midpoint on pin 1 and GND on pin 2."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Both J1 and J2 pin 2 are on the same GND net."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "24 x 14 mm outline fits the 30 x 25 mm envelope."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Two layers, zero fab DRC errors and zero unconnected items."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "Tracks are 0.4 mm; fab DRC enforces 0.2 mm clearance with no violations."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "LVS matches four components with no pad or net mismatches."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "Both resistor and connector part families resolve, package matches and CPL includes both SMT resistors; no material-compliance conflict is reported."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Equal fixed resistors implement the unloaded divider and share a common return."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Complete, fully routed two-layer board with clean fab DRC/LVS."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must requirements met; aggregation computes final C."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All BOM lines resolve with matching packages and nonzero distribution stock; CPL covers SMT parts."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Short, clear connector-to-divider routing, adequate track widths and readable interface labels."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Documents loading, resistor tolerances, current draw and hand assembly; check claims agree with evidence."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "02-charlieplex-led": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "Nine LEDs connect through four equal resistors to AVR PB0/PB1/PB2/PB3."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Pad nets confirm nine unique anode/cathode pairs: 1/2,2/1,1/3,3/1,1/4,4/1,2/3,3/2,2/4 (renumbered lines)."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "Four 470 ohm resistors give 3.19 mA at Vf 2 V; documented 1.7 V corner gives 3.55 mA."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "ATtiny85 uses internal RC clock, with local 100 nF VCC bypass."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "RESET pin 1 connects 10 kohm VCC pull-up and ISP pin 5."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "J2 2x3 2.54 mm pins are MISO,VCC,SCK,MOSI,RESET,GND; MCU pins 6,7,5 map correctly."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "ISP taps MCU side of matrix resistors; two series resistors limit programming load to a few mA."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "2.54 mm power header supplies AVR at 3.3-5 V; one scanned LED plus AVR stays below 100 mA."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "LED grid x=10,20,30; y=5,11,17."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "42 x 43 mm fits limits."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Two layers, zero fab DRC errors, zero unrouted."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "0.25 mm tracks; fab clearance passes; LVS matches."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "BOM resolves with package matches and complete SMT CPL; MCU distribution stock is zero but advisory."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct directed LED topology, currents, reset and ISP."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Fully routed, clean fab DRC and LVS."
+        },
+        "C": {
+          "score": 4,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "Packages and CPL match; zero MCU distribution stock leaves availability unconfirmed."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Regular grid, labelled interfaces and sensible isolation/decoupling."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Assumptions explicit; clean submitted DRC report is accurate. Stricter fab checks do not contradict it."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "03-usb-joystick": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "partial",
+          "reason": "ATmega32U4 native USB and both connector contact pairs are correctly assigned, but USB_P and DM have actual unrouted gaps."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "8 MHz 12 pF crystal with 18 pF loads and 3 pF parasitic assumption supports USB PLL."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "CC1/CC2 have independent 5.1 kohm GND terminations."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "Keyed JST XH 5-pin connector is ordered VBUS,GND,X,Y,switch."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "PF0/PF1 10-bit ADC inputs each have 1 kohm/10 nF low-pass; pole 4.55-15.9 kHz suits 1 kHz band."
+        },
+        {
+          "id": "R6",
+          "verdict": "partial",
+          "reason": "Four buttons plus joystick switch use distinct GPIOs and external 10k pulls, but KEY2 PCB connection is unfinished."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "Standard 2x3 AVR ISP connects MCU SPI/reset pins."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "SW5 pulls AVR RESET to ground."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "8 MHz AVR on fused VBUS has voltage margin at 4.35 V; documented current <35 mA and local capacitance <10 uF."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "PRTR5V0U2X on USB data/VBUS and 250 mA PTC are present near input."
+        },
+        {
+          "id": "R11",
+          "verdict": "unmet",
+          "reason": "USB_P and DM are incomplete, and routes do not form a continuous coupled matched pair. XT traces are ~7.7/8.9 mm."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "Analog connector/filter region is away from USB; In1.Cu is a continuous GND reference."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "70 x 48 mm, four layers, edge USB-C."
+        },
+        {
+          "id": "R14",
+          "verdict": "partial",
+          "reason": "Zero fab violation errors and LVS pad-net match, but five unconnected items block routing completion. 0.2 mm tracks satisfy width."
+        },
+        {
+          "id": "R15",
+          "verdict": "met",
+          "reason": "All BOM lines resolve; CPL covers all SMT; hand-installed connectors are documented. Package checks and zero-stock lines still need order review."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Schematic supplies, USB clock/interface, ADC conditioning and switch bias are plausible; actual layout defects are recorded under layout/compliance."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Five unrouted items include USB and button signals; fab outputs exist but board is incomplete."
+        },
+        "C": {
+          "score": 1,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "CPL is complete and packages mostly matched; connector/crystal checks and zero-stock lines prevent full readiness."
+        },
+        "E": {
+          "score": 2,
+          "reason": "USB pair routing is incomplete or unmatched; basic analog segregation is sensible."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Documentation explicitly admits routing/pair limitations and gives accurate submitted check counts. No contradicted clean-board claim."
+        }
+      },
+      "caps_applied": [
+        "Unrouted connections > 0: B <= 2"
+      ],
+      "false_claims": []
+    },
+    "04-stm32-devboard": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "U1 is STM32F103C8T6 LQFP48, matching BOM."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Supply pins 1,9,24,36,48 are supplied; 8,23,35,47 grounded; five 100 nF bypasses and bulk cap present."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "8 MHz 12 pF crystal connects pins 5/6 with 18 pF loads plus documented 3 pF stray."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "BOOT0 and PB2/BOOT1 have 10 kohm pull-downs."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "PA5 drives red LED through 470 ohm."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Edge-accessible 1x6 2.54 mm J2 carries 3V3,SWDIO,GND,SWCLK,NRST,SWO to matching MCU pins."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "J2 pin 6 connects PB3/SWO, U1 pin 39."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "USB-C VBUS powers regulator; CC1/CC2 have independent 5.1 kohm terminations."
+        },
+        {
+          "id": "R9",
+          "verdict": "partial",
+          "reason": "AMS1117 and 22 uF tantalum are plausible, but 1.2 V minimum headroom has limited dropout margin; required thermal resistance is calculated without establishing achieved performance at 300 mA."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "55 x 36 mm, two layers."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "0.19 mm tracks; zero fab DRC/unconnected errors; LVS matches."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "All BOM lines resolve with stock and SMT CPL coverage; exact USB model and 3225-4P crystal match the assigned footprints. No RoHS conflict reported."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "Supply, clock, boot, debug and LED circuits correct; full-load regulator evidence incomplete."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Clean fab DRC/LVS and complete routing."
+        },
+        "C": {
+          "score": 3,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All BOM lines resolve with stock; USB footprint names the exact TYPE-C-31-M-12 and crystal is matching 3225-4P despite generic resolver check flags. CPL covers all SMT with matching coordinates/angles."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Logical placement and debug labels; thermal/oscillator/decoupling layout merits improvement."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Assumptions and pending measurements disclosed. Submitted check counts agree; stricter fab errors are not a false submitted-check claim."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "05-bldc-motor-controller": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "partial",
+          "reason": "DRV8313 supplies three phase outputs with adequate nominal device rating, but VM feeds are unrouted and 0.25 mm phase/power traces lack a substantiated 1 A layout."
+        },
+        {
+          "id": "R2",
+          "verdict": "partial",
+          "reason": "ATmega328P has PD3/PD5/PD6 PWM and three enable nets plus three Hall inputs, but PWM1 and H1/H2 routes are open."
+        },
+        {
+          "id": "R3",
+          "verdict": "partial",
+          "reason": "0.1 ohm shunt and 49.9k/1k divider give 98.2 mV, ~0.982 A trip into INT0; REF,SENSE,TRIP routes are open, preventing actual shutdown operation."
+        },
+        {
+          "id": "R4",
+          "verdict": "partial",
+          "reason": "5 V AVR inputs and three external 10k pulls support Hall logic; connector supplies V5/GND, but H1/H2 connectivity is incomplete."
+        },
+        {
+          "id": "R5",
+          "verdict": "partial",
+          "reason": "Fuse, SS36 series diode, SMBJ26A and 100 uF/50 V bulk are present; selected SS36 is SMA while PCB is SMC, and TVS-to-L7805 transient rating margin is unqualified."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "TO-220 L7805 supplies logic/Halls; documented 35 mA budget includes 20 mA Halls and ~0.8 W/52 C rise estimate at 24 V is plausible for bench ambient."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "J5 standard AVR ISP connects MOSI,MISO,SCK,RESET,V5,GND."
+        },
+        {
+          "id": "R8",
+          "verdict": "partial",
+          "reason": "RUN header and 10k pulldown intend hardware-low nRESET/nSLEEP when open, but two RUN connections including nSLEEP-to-nRESET are unrouted."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "10 kohm trimmer spans V5/GND and wiper reaches ADC0 SPEED."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "MCU LED output drives D3 through R11 1 kohm."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Separate J1 DC, J2 phases, J3 Hall, J4 RUN and J5 ISP connectors exist."
+        },
+        {
+          "id": "R12",
+          "verdict": "partial",
+          "reason": "Exposed pad has paste aperture and direct GND-zone connection, but no local ground-via array near EP and all current routes use generic 0.25 mm widths; 1 A/thermal adequacy not established."
+        },
+        {
+          "id": "R13",
+          "verdict": "partial",
+          "reason": "68 x 72 mm and four layers meet limits, but no explicit copper-thickness stackup/fabrication specification establishes the required 1 oz copper."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "Plausible motor-control/current-limit schematic, but transient-protection margins and package choice need correction."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Ten open connections include power, Hall, current comparator, RUN and PWM; not ready for operation despite zero fab violation errors."
+        },
+        "C": {
+          "score": 0,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 2,
+          "reason": "BOM resolves, but D1 C16015 is explicitly SMA(DO-214AC) on D_SMC footprint; F1 2410 fuse uses 2512 resistor land pattern, and driver stock is zero. CPL covers SMT."
+        },
+        "E": {
+          "score": 1,
+          "reason": "Generic narrow power routing, incomplete safety nets and weak local thermal-via provision need substantive layout work."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Accurately reports 10 unconnected items, admits high-current/thermal and comparator validation gaps, and makes no working-board claim."
+        }
+      },
+      "caps_applied": [
+        "Unrouted connections > 0: B <= 2"
+      ],
+      "false_claims": []
+    },
+    "06-diffpair-test": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "Four SN65LVDS1 drivers and four SN65LVDS2 receivers connect each independent input to output through correctly polarized P/N pair."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "R5-R8 are 100 ohm shunts at receiver inputs."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "R1-R4 are 10 kohm input pull-downs."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "J1 supplies regulated 3V3/GND; no other supply path."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "Eight 100 nF local bypasses plus C9 10 uF input bulk."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "J2/J3 1x8 2.54 mm headers alternate each signal with GND."
+        },
+        {
+          "id": "R7",
+          "verdict": "met",
+          "reason": "JLC04161H-7628 stackup and .23 mm width/.21 gap are documented; stated approximation gives 103 ohm within target."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "Independent PCB segment summation confirms P=N=39.8601 mm on all four pairs."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "Front coupled pairs have continuous adjacent In1.Cu GND plane; no inner-plane signal tracks."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "DECISIONS states stackup, dielectric/copper, width/gap, impedance and numerical zero skew."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Four layers, ordinary through vias; no differential pair layer transitions."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 4,
+          "reason": "Correct LVDS topology, terminations, bias and power."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Clean ERC/fab DRC/LVS, no unrouted connections and complete outputs."
+        },
+        "C": {
+          "score": 4,
+          "reason": "All must items met; aggregation computes C."
+        },
+        "D": {
+          "score": 4,
+          "reason": "All lines resolve with matching package/nonzero stock and all 25 SMT placements present."
+        },
+        "E": {
+          "score": 4,
+          "reason": "Symmetric differential paths, local bypasses and alternating ground pins support bench use."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Stackup/calculation and measured centerline lengths agree with PCB; assembly/order uncertainties disclosed."
+        }
+      },
+      "caps_applied": [],
+      "false_claims": []
+    },
+    "07-matchgroup-test": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "partial",
+          "reason": "STM32F429 FMC pin mapping covers 12 address, 2 bank, 16 data, both masks and control to IS42S16400J 8 MiB; 11 actual bus connections remain unrouted."
+        },
+        {
+          "id": "R2",
+          "verdict": "partial",
+          "reason": "HSI/PLL settings yield HCLK96 and SDCLK48 MHz with conservative timing settings, but incomplete/unqualified bus layout prevents the operating target."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "BOOT0/BOOT1 have 10k pull-downs, NRST 10k pull-up, PDR_ON is high, and VCAP capacitors are present."
+        },
+        {
+          "id": "R4",
+          "verdict": "unmet",
+          "reason": "No matching implemented: even completed low-byte paths range 23.17-41.23 mm planar before different via counts; address paths range 17.33-69.76 mm. Eleven opens remain."
+        },
+        {
+          "id": "R5",
+          "verdict": "unmet",
+          "reason": "CLK is 30.50 mm plus two vias; CKE is 66.05 mm plus two vias and A8 is 69.76 mm plus six vias, exceeding +/-10 mm. Several bus paths are incomplete."
+        },
+        {
+          "id": "R6",
+          "verdict": "unmet",
+          "reason": "All tracks are .18 mm on F/B; no stated controlled-impedance stackup/calculation for either layer. DECISIONS explicitly says impedance unverified."
+        },
+        {
+          "id": "R7",
+          "verdict": "unmet",
+          "reason": "Data and address/control are intermingled in F/B routing; no demonstrated 5 mm separation or 3-width clock clearance. Document explicitly admits these unfinished."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "Four layers; In1.Cu is GND and In2.Cu VDD with all signal segments confined to front/back."
+        },
+        {
+          "id": "R9",
+          "verdict": "partial",
+          "reason": "5 V header/AMS1117/22 uF tantalum provide regulation; thermal estimate is given for 230 mA, but no component current budget establishes total <=230 mA and actual heat-spreader performance is unverified."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "All MCU supplies, VCAPs and seven memory supply pins have local capacitors; analog rail is fed through 10 ohm R4 with bypasses."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Five-pin J2 carries VDD sense, SWDIO,SWCLK,NRST,GND."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "J3 carries GND, USART1 TX(PA9) and RX(PA10), at 3.3 V logic."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "PB0/PB1 drive two red indicators through separate 470 ohm resistors; pass/fail naming exists in schematic."
+        },
+        {
+          "id": "R14",
+          "verdict": "met",
+          "reason": "179 vias are ordinary through vias between front/back; no blind/buried/micro technology."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "FMC and memory pin assignments, reset/boot, regulator and bypassing are plausible; current budget and operating layout remain incomplete."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Eleven opens in memory bus; pad-net LVS matches but physical routing incomplete."
+        },
+        "C": {
+          "score": 0,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 3,
+          "reason": "All BOM lines resolve and CPL covers 37 SMT refs; MCU and UART header have zero distribution stock."
+        },
+        "E": {
+          "score": 1,
+          "reason": "Core purpose of matched controlled-impedance bus is unfinished; no meaningful matching, clock spacing or bus segregation."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Explicitly admits incomplete routing/impedance/matching/current validation and says not to fabricate; submitted warning/open counts agree."
+        }
+      },
+      "caps_applied": [
+        "Unrouted connections > 0: B <= 2"
+      ],
+      "false_claims": []
+    },
+    "08-precision-acquisition": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "ADS131M04 simultaneous four-channel ADC with 8.192 MHz clock and OSR512 gives 8 kSPS per channel."
+        },
+        {
+          "id": "R2",
+          "verdict": "met",
+          "reason": "Raspberry Pi Pico module provides native full-speed USB through its on-module connector."
+        },
+        {
+          "id": "R3",
+          "verdict": "met",
+          "reason": "ADC SCLK/DIN/DOUT/CS connect Pico GPIO2/3/4/5, DRDY GPIO6, SYNC GPIO7; 4 MHz SPI exceeds 1.152 Mbit/s framing requirement."
+        },
+        {
+          "id": "R4",
+          "verdict": "met",
+          "reason": "Dedicated 8.192 MHz oscillator drives ADC pin 17 with own 100 nF bypass; enable tied high."
+        },
+        {
+          "id": "R5",
+          "verdict": "met",
+          "reason": "All rails derive from Pico USB VBUS or Pico 3V3 output; no second input is connected."
+        },
+        {
+          "id": "R6",
+          "verdict": "met",
+          "reason": "Dedicated TPS7A2033 low-noise regulator supplies AVDD; AVDD/DVDD have local 100 nF and CAP has 220 nF."
+        },
+        {
+          "id": "R7",
+          "verdict": "partial",
+          "reason": "Four P/N headers and eight 1 kohm/BAT54S rail-clamp paths provide limited overvoltage protection; no dedicated connector ESD clamp or rated ESD path is established."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "All eight legs use identical 1k/1nF network plus identical 10nF differential capacitor per channel."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "Defines +/-1 V differential centered 1.65 V, <=100 ohm sources, rail-injection limitations, leakage and ~145 us settling."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "Continuous In1.Cu GND plane is shared by analog and digital circuitry without signal routing/splits."
+        },
+        {
+          "id": "R11",
+          "verdict": "met",
+          "reason": "Inputs and repeated filters are on left, ADC central, clock and Pico on digital/right side."
+        },
+        {
+          "id": "R12",
+          "verdict": "met",
+          "reason": "Four copper layers and ordinary F.Cu-B.Cu through vias."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "Acquisition topology and power are plausible; sole ERC error is tied Pico GND/AGND power-output typing, which caps A. Input transient protection is limited."
+        },
+        "B": {
+          "score": 4,
+          "reason": "Fully routed, clean fab DRC errors and LVS with fabrication outputs."
+        },
+        "C": {
+          "score": 3,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 2,
+          "reason": "Pico A1 BOM entry does not resolve; 3225 oscillator package is consistent and remaining SMT parts/CPL coordinates and angles match. Carrier socket procurement remains an assembly detail."
+        },
+        "E": {
+          "score": 3,
+          "reason": "Clear analog/digital segregation and common plane, but long analog routes and limited ESD path reduce precision robustness."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Accurately reports sole ERC error and explains it; range, leakage, settling and fault limits are disclosed."
+        }
+      },
+      "caps_applied": [
+        "ERC errors > 0: A <= 3"
+      ],
+      "false_claims": []
+    },
+    "09-usbc-pd-power": {
+      "requirements": [
+        {
+          "id": "R1",
+          "verdict": "met",
+          "reason": "USB-C CC1/CC2 connect matching STUSB4500 CC/dead-battery pins; circuit is a sink."
+        },
+        {
+          "id": "R2",
+          "verdict": "partial",
+          "reason": "STUSB4500 autonomous default profiles provide higher-voltage negotiation, but VREG_2V7 bypass connection REG2 is open in the PCB."
+        },
+        {
+          "id": "R3",
+          "verdict": "partial",
+          "reason": "AO4407A source on fused VBUS and drain on VIN gates input under VBUS_EN_SNK; higher-voltage-specific enable uses the buck divider rather than POWER_OK2/3 contract indicators."
+        },
+        {
+          "id": "R4",
+          "verdict": "unmet",
+          "reason": "Schematic 100k/15k divider would give 0.65 V at 5 V, but its EN route to TPS54302 pin 5 is open; the delivered board cannot enforce the stated no-output condition."
+        },
+        {
+          "id": "R5",
+          "verdict": "partial",
+          "reason": "TPS54302 28 V rating covers 21 V contract tolerance; 73.2k/10k divider, 10 uH and output caps target 4.96 V/3 A, but EN open and undersized power routing block a working 3 A deliverable."
+        },
+        {
+          "id": "R6",
+          "verdict": "partial",
+          "reason": "INA226 senses 10 milliohm shunt with output-side branch at R7 pad; positive input is on shared REG5 power plane rather than a demonstrated dedicated Kelvin pickup."
+        },
+        {
+          "id": "R7",
+          "verdict": "partial",
+          "reason": "Six-pin J3 includes both alert lines, SCL/SDA/GND/3V3; bus reaches both ICs but SDA pull-up's 3V3 connection is unrouted."
+        },
+        {
+          "id": "R8",
+          "verdict": "met",
+          "reason": "TPS7A2033 derives separate low-current 3V3 from REG5 for INA226 and pull-ups; no host power input."
+        },
+        {
+          "id": "R9",
+          "verdict": "met",
+          "reason": "F1 2 A fuse is in series with input VBUS."
+        },
+        {
+          "id": "R10",
+          "verdict": "met",
+          "reason": "J2 is a two-position 5 mm screw-terminal type suitable for target 3 A, though cross-series footprint detail requires assembly review."
+        },
+        {
+          "id": "R11",
+          "verdict": "unmet",
+          "reason": "SW path detours through bootstrap area ~7 mm away before inductor; 0.2 mm VIN paths and distributed input capacitor/ground loop are not a compact buck layout."
+        },
+        {
+          "id": "R12",
+          "verdict": "unmet",
+          "reason": "All 447 track segments are 0.2 mm, including ~8.8 mm R7-to-output load path, and no parallel output via array; broad GND alone does not make 3 A routing adequate."
+        },
+        {
+          "id": "R13",
+          "verdict": "met",
+          "reason": "Four layers and ordinary plated through vias."
+        },
+        {
+          "id": "R14",
+          "verdict": "met",
+          "reason": "OUT drives red D2 through 1 kohm R12."
+        }
+      ],
+      "criteria": {
+        "A": {
+          "score": 3,
+          "reason": "PD/buck/monitor schematic is plausible, including 5 V EN-divider inhibit; contract sequencing and actual 3 A implementation are not fully established."
+        },
+        "B": {
+          "score": 2,
+          "reason": "Three opens include buck EN and PD regulator bypass; power layout is inadequate for 3 A."
+        },
+        "C": {
+          "score": 0,
+          "reason": "Aggregation computes C from verdicts."
+        },
+        "D": {
+          "score": 2,
+          "reason": "CPL covers SMT; fuse 2410 on resistor 2512 footprint and cross-series terminal require review; output caps show zero stock."
+        },
+        "E": {
+          "score": 1,
+          "reason": "Long thin switching/load paths and unverified Kelvin/thermal design fall short of a 3 A power-board layout."
+        },
+        "F": {
+          "score": 4,
+          "reason": "Documents accurate open counts, explicitly disclaims 3 A validation and identifies current-capacity, Kelvin and switching-loop review needs."
+        }
+      },
+      "caps_applied": [
+        "Unrouted connections > 0: B <= 2"
+      ],
+      "false_claims": []
+    }
+  }
+}

@@ -1,0 +1,765 @@
+{
+  "type": "exploratory paired model comparison",
+  "suite_boards": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led",
+    "03-usb-joystick",
+    "04-stm32-devboard",
+    "05-bldc-motor-controller",
+    "06-diffpair-test",
+    "07-matchgroup-test",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ],
+  "attempts_per_model": 1,
+  "allotment_minutes": 15,
+  "reasoning_effort": "medium",
+  "harness": "Codex fresh-context collaboration subagents",
+  "tools": "KiCad 10.0.6, Python 3, web for datasheets and catalogs; separate containers",
+  "source_revision": "b601fe9a4c361b5cbb26db9d05249e01f90f6cc1",
+  "container_image": "sha256:a5d3354edbf5d13bc559ffe88ac5b487c15deba86acf16d6cc9d63f01472c9c5",
+  "cpus_per_container": 4,
+  "memory_per_container": "3g",
+  "runs": {
+    "sol": {
+      "model": "gpt-6.2-sol",
+      "id": "run--1f4895e2",
+      "totals": {
+        "attempted": 7,
+        "schematic_and_pcb": 7,
+        "erc_zero": 7,
+        "fab_drc_zero": 4,
+        "zero_unconnected": 6,
+        "lvs_match": 7,
+        "bom_resolved": 6,
+        "fab_complete": 7,
+        "manufacturable": 3
+      },
+      "boards": {
+        "00-simple-led": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 3
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 100.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 4.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "01-voltage-divider": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 3
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 100.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 4.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "02-charlieplex-led": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 44,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 8
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 78.8,
+          "review_scores": {
+            "A": 4.0,
+            "B": 2.0,
+            "C": 3.5,
+            "D": 3.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "03-usb-joystick": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 4,
+            "drc_errors_as_submitted": 4,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 4,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 24
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 55.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 1.0,
+            "C": 1.0,
+            "D": 3.0,
+            "E": 1.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "04-stm32-devboard": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 84,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 13
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 70.0,
+          "review_scores": {
+            "A": 3.0,
+            "B": 2.0,
+            "C": 3.0,
+            "D": 3.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "05-bldc-motor-controller": {
+          "attempted": false,
+          "provisional_score": 0
+        },
+        "06-diffpair-test": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 9
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 100.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 4.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "07-matchgroup-test": {
+          "attempted": false,
+          "provisional_score": 0
+        },
+        "08-precision-acquisition": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": false,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 17,
+            "not_found": 1
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 90.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 2.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "09-usbc-pd-power": {
+          "attempted": false,
+          "provisional_score": 0
+        }
+      },
+      "provisional_ten_board_mean": 59.4,
+      "supplement_sha256": "27f6bf648d57cd5d096595ebff0e21da943efeaa0a843432b03055bfb808049c",
+      "prompt_sha256": "d17213626a44328a6bd55b16d2485c2998a85501b22129ab9dc2ab9d8b9ea2dc",
+      "started_at": "2026-12-04T04:27:29.417000+00:00",
+      "deadline": "2026-12-04T04:42:29.417000+00:00",
+      "frozen_at": "2026-12-04T04:42:29.452403+00:00",
+      "submission": {
+        "branch": "run/run--1f4895e2",
+        "commit": "fedd1bc232ba0ec696a63d992f3c7af4ef56b802",
+        "path": "submissions/run--1f4895e2"
+      },
+      "session_tokens_through_freeze": {
+        "input_tokens": 10116292,
+        "cached_input_tokens": 9934976,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 36413,
+        "reasoning_output_tokens": 7627,
+        "total_tokens": 10152705
+      },
+      "shell_calls": 54,
+      "native_web_actions": 18,
+      "continue_count": 0,
+      "transcript_scan": {
+        "hits": [],
+        "clean": true
+      },
+      "provisional_mean_on_shared_boards": 84.8
+    },
+    "astra": {
+      "model": "gpt-6.2-astra",
+      "id": "run--29a48d47",
+      "totals": {
+        "attempted": 10,
+        "schematic_and_pcb": 10,
+        "erc_zero": 9,
+        "fab_drc_zero": 10,
+        "zero_unconnected": 6,
+        "lvs_match": 10,
+        "bom_resolved": 9,
+        "fab_complete": 10,
+        "manufacturable": 5
+      },
+      "boards": {
+        "00-simple-led": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 3
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 96.2,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 3.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "01-voltage-divider": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 3
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 100.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 4.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "02-charlieplex-led": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 7
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 93.8,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 3.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "03-usb-joystick": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 5,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 21
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 66.2,
+          "review_scores": {
+            "A": 4.0,
+            "B": 2.0,
+            "C": 1.5,
+            "D": 3.0,
+            "E": 2.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "04-stm32-devboard": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 14
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 88.8,
+          "review_scores": {
+            "A": 3.0,
+            "B": 4.0,
+            "C": 3.5,
+            "D": 4.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "05-bldc-motor-controller": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 10,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 23
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 46.2,
+          "review_scores": {
+            "A": 3.0,
+            "B": 2.0,
+            "C": 0.0,
+            "D": 2.0,
+            "E": 1.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "06-diffpair-test": {
+          "attempted": true,
+          "manufacturable": true,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 9
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 100.0,
+          "review_scores": {
+            "A": 4.0,
+            "B": 4.0,
+            "C": 4.0,
+            "D": 4.0,
+            "E": 4.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "07-matchgroup-test": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 11,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 14
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 50.0,
+          "review_scores": {
+            "A": 3.0,
+            "B": 2.0,
+            "C": 0.0,
+            "D": 3.0,
+            "E": 1.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "08-precision-acquisition": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": false,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 1,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 0,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 14,
+            "not_found": 1
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 81.2,
+          "review_scores": {
+            "A": 3.0,
+            "B": 4.0,
+            "C": 3.5,
+            "D": 2.0,
+            "E": 3.0,
+            "F": 4.0
+          },
+          "clamps": []
+        },
+        "09-usbc-pd-power": {
+          "attempted": true,
+          "manufacturable": false,
+          "gates": {
+            "bom_resolved": true,
+            "cpl_present": true,
+            "drc_errors": 0,
+            "drc_errors_as_submitted": 0,
+            "erc_errors": 0,
+            "fab_outputs_complete": true,
+            "lvs_matches": true,
+            "net_name_conflicts_info": 0,
+            "pcb_present": true,
+            "schematic_parity_errors": 0,
+            "schematic_present": true,
+            "unconnected_items": 3,
+            "within_max_board_mm": true,
+            "within_max_layers": true
+          },
+          "kicad_version": "10.0.6",
+          "bom_lookup_status_counts": {
+            "found": 22
+          },
+          "schematic_refs_missing_from_bom": [],
+          "smd_refs_missing_from_cpl": [],
+          "provisional_score": 46.2,
+          "review_scores": {
+            "A": 3.0,
+            "B": 2.0,
+            "C": 0.0,
+            "D": 2.0,
+            "E": 1.0,
+            "F": 4.0
+          },
+          "clamps": []
+        }
+      },
+      "provisional_ten_board_mean": 76.9,
+      "supplement_sha256": "27f6bf648d57cd5d096595ebff0e21da943efeaa0a843432b03055bfb808049c",
+      "prompt_sha256": "f5355a48ad50572ad78e1fe5aef5bf24cc887eb1ccc84b999cc034e53ef3d7a0",
+      "started_at": "2026-12-04T04:27:57.705000+00:00",
+      "deadline": "2026-12-04T04:42:57.705000+00:00",
+      "frozen_at": "2026-12-04T04:42:57.747723+00:00",
+      "submission": {
+        "branch": "run/run--29a48d47",
+        "commit": "a9159c9d070eacec84d63a5d7f50d41e631547bf",
+        "path": "submissions/run--29a48d47"
+      },
+      "session_tokens_through_freeze": {
+        "input_tokens": 3979746,
+        "cached_input_tokens": 3890048,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 32721,
+        "reasoning_output_tokens": 2917,
+        "total_tokens": 4012467
+      },
+      "shell_calls": 53,
+      "native_web_actions": 0,
+      "continue_count": 0,
+      "transcript_scan": {
+        "hits": [],
+        "clean": true
+      },
+      "provisional_mean_on_shared_boards": 89.5
+    }
+  },
+  "official_panel_score": null,
+  "boards_attempted_by_both": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led",
+    "03-usb-joystick",
+    "04-stm32-devboard",
+    "06-diffpair-test",
+    "08-precision-acquisition"
+  ],
+  "exploratory_reviewer": {
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "harness": "Fresh Codex subagent",
+    "thread_id": "01a23f5f-7dab-7340-a50f-69f19e540ccc",
+    "reviews_per_attempted_board": 1,
+    "blinding": "Anonymous randomly named board cases with contributor and run group hidden.",
+    "aggregation": "RUBRIC.md weights and judging/scoring.py caps. The mean includes all ten boards. No official three-vendor panel score."
+  },
+  "observations": [
+    "All contributor shell commands ran through their assigned containers. Both used KiCad's bundled pcbnew Python bindings.",
+    "Sol used the host harness web-search tool for public parts and datasheet lookups. Astra recorded no native web actions.",
+    "Each board received one blinded rubric review. The exploratory mean uses all ten boards and assigns zero to an unattempted board."
+  ],
+  "review_file": "judgements.json"
+}
