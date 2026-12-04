@@ -41,7 +41,8 @@ class FrozenCatalog(unittest.TestCase):
         fake.write_text("#!/bin/sh\nprintf '10.0.6\\n'\n")
         fake.chmod(0o755)
         kct = self.root / "kct"
-        kct.write_text("#!/bin/sh\nprintf 'kicad-tools 0.22.0\\n'\n")
+        kct_version = flow.panel()["kicad_tools_version"]
+        kct.write_text(f"#!/bin/sh\nprintf 'kicad-tools {kct_version}\\n'\n")
         kct.chmod(0o755)
         env = patch.dict(
             os.environ,
