@@ -1,0 +1,50 @@
+** Drc report for board.kicad_pcb **
+** Created on 2026-12-04T04:42:13 **
+** Report includes: Errors, Warnings **
+
+** Found 4 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(15.7500 mm, 39.9550 mm): Track [/USB_P] on F.Cu, length 1.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(14.7500 mm, 39.9550 mm): Track [/USB_P] on F.Cu, length 1.5500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.3375 mm, 23.6000 mm): Track [/DM] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(21.3375 mm, 27.6000 mm): Track [/KEY2] on F.Cu, length 1.4500 mm
+
+** Found 5 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.3375 mm, 23.6000 mm): Track [/DM] on F.Cu, length 1.4500 mm
+    @(18.8250 mm, 25.0000 mm): Pad 2 [/DM] of R3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(59.0000 mm, 23.2500 mm): Track [/KEY2] on F.Cu, length 0.0707 mm
+    @(21.3375 mm, 27.6000 mm): Track [/KEY2] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.7500 mm, 39.9550 mm): Track [/USB_P] on F.Cu, length 1.5500 mm
+    @(15.7500 mm, 39.9550 mm): Track [/USB_P] on F.Cu, length 1.5500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(15.7500 mm, 39.9550 mm): Track [/USB_P] on F.Cu, length 1.5500 mm
+    @(16.0000 mm, 36.9500 mm): Pad 3 [/USB_P] of D1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.0000 mm, 36.9500 mm): Pad 3 [/USB_P] of D1 on F.Cu
+    @(17.1750 mm, 27.5000 mm): Pad 1 [/USB_P] of R4 on F.Cu
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

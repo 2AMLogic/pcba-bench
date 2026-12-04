@@ -1,0 +1,128 @@
+** Drc report for board.kicad_pcb **
+** Created on 2026-12-04T04:42:19 **
+** Report includes: Errors, Warnings **
+
+** Found 22 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(20.3375 mm, 32.2500 mm): Track [/A5] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 42.8000 mm): Track [/A5] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(28.2500 mm, 44.6625 mm): Track [/RAS] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(56.2500 mm, 37.2000 mm): Track [/RAS] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(31.2500 mm, 44.6625 mm): Track [/A9] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 39.6000 mm): Track [/A9] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(56.2500 mm, 30.8000 mm): Track [/DQ5] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(33.2500 mm, 44.6625 mm): Track [/DQ5] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 33.2000 mm): Track [/DQ8] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(35.7500 mm, 44.6625 mm): Track [/DQ8] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 31.6000 mm): Track [/DQ9] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(36.2500 mm, 44.6625 mm): Track [/DQ9] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(41.6625 mm, 40.7500 mm): Track [/DQ13] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 26.8000 mm): Track [/DQ13] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(41.6625 mm, 40.2500 mm): Track [/DQ14] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 26.0000 mm): Track [/DQ14] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(41.6625 mm, 39.7500 mm): Track [/DQ15] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(67.7500 mm, 24.4000 mm): Track [/DQ15] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(41.6625 mm, 36.2500 mm): Track [/DQ1] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(56.2500 mm, 26.0000 mm): Track [/DQ1] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(28.2500 mm, 23.3375 mm): Track [/CAS] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(56.2500 mm, 36.4000 mm): Track [/CAS] on F.Cu, length 1.4500 mm
+
+** Found 11 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.6625 mm, 36.2500 mm): Track [/DQ1] on F.Cu, length 1.4500 mm
+    @(56.2500 mm, 26.0000 mm): Track [/DQ1] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(56.2500 mm, 30.8000 mm): Track [/DQ5] on F.Cu, length 1.4500 mm
+    @(33.2500 mm, 44.6625 mm): Pad 59 [/DQ5] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(28.2500 mm, 23.3375 mm): Pad 132 [/CAS] of U1 on F.Cu
+    @(56.2500 mm, 36.4000 mm): Track [/CAS] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(56.2500 mm, 37.2000 mm): Track [/RAS] on F.Cu, length 1.4500 mm
+    @(28.2500 mm, 44.6625 mm): Pad 49 [/RAS] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.7500 mm, 42.8000 mm): Track [/A5] on F.Cu, length 1.4500 mm
+    @(20.3375 mm, 32.2500 mm): Pad 15 [/A5] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.7500 mm, 39.6000 mm): Pad 34 [/A9] of U2 on F.Cu
+    @(31.2500 mm, 44.6625 mm): Pad 55 [/A9] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.7500 mm, 33.2000 mm): Pad 42 [/DQ8] of U2 on F.Cu
+    @(35.7500 mm, 44.6625 mm): Pad 64 [/DQ8] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(67.7500 mm, 31.6000 mm): Pad 44 [/DQ9] of U2 on F.Cu
+    @(36.2500 mm, 44.6625 mm): Pad 65 [/DQ9] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.6625 mm, 40.7500 mm): Track [/DQ13] on F.Cu, length 1.4500 mm
+    @(67.7500 mm, 26.8000 mm): Pad 50 [/DQ13] of U2 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.6625 mm, 40.2500 mm): Track [/DQ14] on F.Cu, length 1.4500 mm
+    @(67.7500 mm, 26.0000 mm): Pad 51 [/DQ14] of U2 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.6625 mm, 39.7500 mm): Track [/DQ15] on F.Cu, length 1.4500 mm
+    @(67.7500 mm, 24.4000 mm): Pad 53 [/DQ15] of U2 on F.Cu
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

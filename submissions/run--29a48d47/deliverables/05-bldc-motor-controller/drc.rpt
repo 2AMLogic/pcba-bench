@@ -1,0 +1,91 @@
+** Drc report for board.kicad_pcb **
+** Created on 2026-12-04T04:42:38 **
+** Report includes: Errors, Warnings **
+
+** Found 11 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(43.1250 mm, 27.7250 mm): Track [/VM] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(43.1250 mm, 32.2750 mm): Track [/VM] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(17.8375 mm, 40.2000 mm): Track [/PWM1] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(48.8750 mm, 26.4250 mm): Track [/PWM1] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(48.8750 mm, 32.9250 mm): Track [/RUN] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(48.8750 mm, 33.5750 mm): Track [/RUN] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(26.1625 mm, 40.2000 mm): Track [/H1] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(24.8000 mm, 38.8375 mm): Track [/H2] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(48.8750 mm, 31.6250 mm): Track [/TRIP] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(43.1250 mm, 31.6250 mm): Track [/SENSE] on F.Cu, length 1.4500 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(43.1250 mm, 32.9250 mm): Track [/REF] on F.Cu, length 1.4500 mm
+
+** Found 10 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(38.8700 mm, 32.7600 mm): Track [/VM] on F.Cu, length 2.2100 mm
+    @(43.1250 mm, 32.2750 mm): Track [/VM] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(43.1250 mm, 27.7250 mm): Track [/VM] on F.Cu, length 1.4500 mm
+    @(40.5600 mm, 25.2200 mm): Track [/VM] on F.Cu, length 1.5600 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.1400 mm, 40.0400 mm): Track [/H1] on F.Cu, length 0.0532 mm
+    @(26.1625 mm, 40.2000 mm): Track [/H1] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.1400 mm, 43.9400 mm): Track [/H2] on F.Cu, length 0.0695 mm
+    @(24.8000 mm, 38.8375 mm): Track [/H2] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.8750 mm, 32.9250 mm): Track [/RUN] on F.Cu, length 1.4500 mm
+    @(48.8750 mm, 33.5750 mm): Track [/RUN] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(37.5700 mm, 49.0100 mm): Track [/RUN] on B.Cu, length 14.6900 mm
+    @(48.8750 mm, 33.5750 mm): Track [/RUN] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.8250 mm, 40.0000 mm): Track [/REF] on F.Cu, length 0.0680 mm
+    @(43.1250 mm, 32.9250 mm): Track [/REF] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(41.7300 mm, 29.6400 mm): Track [/SENSE] on B.Cu, length 3.3800 mm
+    @(43.1250 mm, 31.6250 mm): Track [/SENSE] on F.Cu, length 1.4500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.8750 mm, 31.6250 mm): Track [/TRIP] on F.Cu, length 1.4500 mm
+    @(26.9100 mm, 37.1800 mm): Track [/TRIP] on F.Cu, length 6.0670 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.8375 mm, 40.2000 mm): Track [/PWM1] on F.Cu, length 1.4500 mm
+    @(48.8750 mm, 26.4250 mm): Track [/PWM1] on F.Cu, length 1.4500 mm
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

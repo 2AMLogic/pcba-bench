@@ -19,9 +19,9 @@
   "agent": "Codex subagent / gpt-6.2-astra",
   "minutes": 15,
   "prompt_version": 3,
-  "started_at": null,
-  "finished_at": null,
-  "continue_prompts_sent": null,
+  "started_at": "2026-12-04T04:27:57.705000+00:00",
+  "finished_at": "2026-12-04T04:42:58+00:00",
+  "continue_prompts_sent": 0,
   "initial_prompt_sha256": "f5355a48ad50572ad78e1fe5aef5bf24cc887eb1ccc84b999cc034e53ef3d7a0",
   "continue_prompt_sha256": "3ac44dc111f8644cec396c0f9f5b29405559fc46da105ad0dcf83d853ba56d8f",
   "tools_sha256": "27f6bf648d57cd5d096595ebff0e21da943efeaa0a843432b03055bfb808049c",
@@ -76,5 +76,26 @@
       "requirements.toml": "83923e6015ddabfc46d3b32136f87124189bf7b6f4716b889c02d3287965032c",
       "board.toml": "1cf4cfa5158cef18b6276bdb44a29c68e30ec1e54d06f78a59424334a499ab8c"
     }
-  }
+  },
+  "elapsed_minutes": 15.0,
+  "over_deadline": false,
+  "tokens": 4012467,
+  "cost_usd": null,
+  "image_digest": "sha256:a5d3354edbf5d13bc559ffe88ac5b487c15deba86acf16d6cc9d63f01472c9c5",
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led",
+    "03-usb-joystick",
+    "04-stm32-devboard",
+    "05-bldc-motor-controller",
+    "06-diffpair-test",
+    "07-matchgroup-test",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ]
 }
