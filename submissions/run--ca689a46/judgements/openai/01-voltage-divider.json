@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png: R1=R2=10k, connected +5V to VOUT to GND; unloaded ratio=10k/20k=0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic and evidence/bom_resolution.json contain only two fixed resistors and two headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 connects +5V/GND; evidence/bom_resolution.json identifies matching 2.54mm two-position header C124375."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 connects VOUT/GND, separately from J1; same P2.54mm header footprint in BOM resolution."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png gives both connector pin 2 labels GND; evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[30,25]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: 0 DRC errors, 0 unconnected items, within_max_layers=true; stats lists two copper layers."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/fab_rules_applied.json sets min_track_width=0.3 and min_clearance=0.2; summary reports zero fab DRC errors. PCB segments are 0.3 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true; summary reports no schematic parity errors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all four lines with matching packages and positive distribution stock; DECISIONS.md identifies RoHS catalog parts, CPL covers both resistors. No independent RoHS certificate is included."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct fixed equal-resistor divider and common ground; 250 uA input draw and negligible resistor dissipation, ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json passes every gate including specified width/clearance rules, routing, LVS and complete fabrication outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All four BOM lines resolve, positive stock and matching packages; CPL covers both SMD resistors and documentation correctly excludes hand-soldered headers."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear input/output/ground legends, simple direct routing and easily accessible connectors; renders/pcb-3d-top.png is appropriate for the passive low-frequency function."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md correctly explains loading, tolerances, pinout, manufacturing and unmeasured status; no evidence contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

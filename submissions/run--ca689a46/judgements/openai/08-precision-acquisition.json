@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04IPWR has four simultaneous differential channels. DECISIONS.md specifies HR, gain1, OSR512 with 8.192MHz clock for 8kSPS. TI datasheet confirms converter capability: https://www.ti.com/lit/ds/symlink/ads131m04.pdf"
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is socketed Raspberry Pi Pico 2 with onboard native USB connector; BOM resolves module C41407547 and documents stacking hardware. Firmware streaming is enabled, not supplied, as permitted."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist connects SPI0 GPIO16/17/18/19 to DOUT/CS/SCLK/DIN and GPIO20/21 to DRDY/SYNC-RESET. Six 24-bit words at 8MHz take18us vs125us sample interval; 96kB/s payload is feasible over native USB."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 8.192MHz CMOS oscillator has C6=100nF bypass and 33ohm R1 to ADC CLKIN17; netlist enable tied DVDD."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "All rails trace to Pico USB VBUS40 or its 3V3 output36. Carrier VSYS39 is unconnected, with no second power connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LP5907 provides separate low-noise AVDD; Pico3V3 supplies DVDD. C3/C4=1uF on ADC AVDD/DVDD and C5=220nF on CAP, with local placement visible at U2."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four separate J1-J4 headers each have two 1k series legs and USBLC6 rail/GND protection. AVDD bleed R6=220ohm provides clamp-current absorption; sustained fault/ESD qualification remains unmeasured and limited to stated modest faults."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs have identical 1k1% series resistors and 10nF10% capacitors in netlist/BOM. Nominal15.9kHz corner and same values across P/N/channels meet matching intent; tolerance is explicitly disclosed rather than precision matching claimed."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies +/-1V differential, CM1.65+/-0.1V, source<=100ohm, input leg1.05-2.25V, 1Mohm bias, clamp bleed, leakage/loading and settling. Values agree with netlist; gain1 range checked against TI datasheet."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous ground under analog and digital regions; no intentional splits, and internal layers carry no signal routes."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png places connectors/filters left, converter center, oscillator on digital side and Pico/USB far right. Clock routing remains on digital side of converter."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json lists four copper layers and 68 vias; board uses ordinary F.Cu-B.Cu through vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Coherent ADC, dedicated clock, complete SPI/control interface, native USB module and separate analog supply. Range and transfer budget are plausible; ERC clean. No uncalibrated precision claim assumed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All pinned evidence gates pass: no fab DRC, routing or LVS defects, complete manufacturing files."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All twelve mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All53 BOM lines resolve, including documented stacked sockets/headers, and CPL covers44 SMT placements. Oscillator stock=0 and package_vs_footprint=check; module/stacking hardware marked unknown package match. Full in-stock readiness not established."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good analog/digital separation and unsplit returns, clear channel polarity/range markings. Analog routes and protection-return distribution are long; 10% shunt capacitors and generic clamps limit precision robustness despite disclosed calibration assumptions."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains range, RC tolerance, loading, clamp-current budget, module assembly and firmware duties, with explicit unmeasured and accuracy limits. No contradictory evidence found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

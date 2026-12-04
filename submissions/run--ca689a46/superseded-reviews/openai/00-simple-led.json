@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png and board.kicad_sch connect J1.1 through R1 to D1 anode, D1 cathode to J1.2; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm; (5-2)/330=9.09 mA, 31 mW worst case at stated Vf=1.8 V; DECISIONS.md identifies red KT-0603R and 20 mA continuous rating."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 2.54 mm header; evidence/bom_resolution.json resolves C124375 to matching through-hole package."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly marks +5V and GND at J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic contains only J1, R1 and D1; direct 5 V operation with no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has F.Cu/B.Cu only; summary.json has drc_errors=0 and unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers_required_smd=true. R1 distribution stock is zero, an advisory sourcing limitation rather than unresolved identity."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; top render confirms all three components on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple series LED circuit; 330 ohm gives approximately 9 mA with adequate resistor power margin; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json confirms zero fab DRC errors, zero unconnected items and matching LVS; complete fab outputs and valid dimensions."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory requirements and both preferences are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with package matches and SMT CPL coverage. evidence/bom_resolution.json reports zero distribution stock for R1, so the fully in-stock anchor is not demonstrated; stock is advisory. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Simple, logical series placement, generous clearance, readable power and cathode markings, and readily accessible connector/pads; appropriate to this minimal circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives correct current and power calculations, assembly polarity/origin, manual header assembly and explicit stock/unbuilt caveats; no contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic USB_P/USB_N joins J1 A6/B6 and A7/B7 via R3/R4 to STM32F103 PA12/PA11; native FS peripheral with 1.5k D+ pull-up."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1=8MHz CTS ATS08ASM-1E CL20pF, C8/C9=33pF; DECISIONS.md load estimate 33/2+3.5=20pF and 72MHz/1.5 USB clock are consistent."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1/R2 independently connect CC1 and CC2 to GND through 5.1k in schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH keyed B5B-XH-A has nets 1 VBUS, 2 GND, 3 JOY_X, 4 JOY_Y, 5 JOY_SW; render labels pin order."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each axis has 10k series, 15k shunt and 10nF to ground into PA4/PA5 12-bit ADC; ideal-source fc=2.65kHz suits 1kHz. Pot loading and longer acquisition are disclosed in DECISIONS.md."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 use separate GPIOs and R13-R16 10k pull-ups; JOY_SW has R17 and its own PA6 input."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 supplies 3V3 sense, SWDIO, GND, SWCLK, NRST and SWO. Core SWD pins remain available even though the BOM header has only five positions (D criterion)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 grounds NRST; R6 pull-up and C10 bypass provided."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets 75mA including >=10k joystick pots, 4.35V minus 53mV PTC leaves ample LDO headroom; schematic has 4.7uF directly on protected VBUS, output bulk behind regulator."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "F1 is resettable 1206L050YR PTC; USBLC6-2SC6 connects both data nets and raw VBUS, next to J1 in PCB render."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "USB routes are under 50mm, but pcb-F_Cu.png shows 0.2mm traces spreading to 3.5mm center spacing at R3/R4 rather than a coupled pair. inspect_pcb.py finds OSC_IN/OUT copper sums 20.947/16.919mm on three layers; crystal routing is not short/local."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "pcb-In1_Cu.png confirms continuous reference plane and analog connector is away from USB, but AXIS_X/Y traverse F.Cu, In2.Cu and B.Cu for 36.4/45.564mm near the multilayer oscillator routing; analog/crystal separation is incomplete."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json reports 80x60mm and four layers; pcb-3d-top.png shows USB-C at top board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json has zero fab DRC errors/unconnected items and matching LVS. PCB inspected widths >=0.15mm, via diameters >=0.5mm; project clearance 0.15mm."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "All lines resolve and SMT coverage is complete, with manual J2/J3 assembly documented. However bom_resolution.json identifies C124379 as five-position B-2100S05P-A110 while J3 footprint and BOM manufacturer text specify six-position B-2100S06P-A110; supplied ordering ID does not match J3."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements USB, clock, boot/reset, power protection and ADC scaling plausibly; ERC clean. No blocking schematic defect identified; physical USB/oscillator quality is scored under layout requirements and E."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Ground-truth summary.json: fully routed, zero fab DRC errors, copper matches schematic, valid size/layers, complete fabrication exports."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Three mandatory requirements partial (R11,R12,R15), none unmet: raw mandatory score 2.5; optional manual reset met breaks the integer tie upward."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM present and resolved, but J3 LCSC C124379 is five positions for a six-position footprint despite coarse package_vs_footprint=match. C1 distribution stock is zero; CPL covers all SMT parts. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Continuous ground plane, accessible connectors and button labels are useful. Widely separated USB routes, long multilayer crystal/analog paths and limited component reference silk prevent a production-quality layout."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md calls the USB main routes paired; actual F.Cu geometry is widely separated through the ESD/resistor region. Mandatory contradiction cap applied."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by PCB/render evidence: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"USB main routes are short and paired with symmetric series-resistor fanouts\". pcb-F_Cu.png and board.kicad_pcb show the data traces diverging to R3 at x=37.5 and R4 at x=41mm, 3.5mm center spacing for 0.2mm copper; this is not a coupled differential pair as claimed."
+  ]
+}

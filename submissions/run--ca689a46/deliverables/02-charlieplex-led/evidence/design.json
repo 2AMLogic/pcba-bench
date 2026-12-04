@@ -1,0 +1,353 @@
+[
+  {
+    "ref": "J1",
+    "value": "Power",
+    "lib": "Connector_Generic:Conn_01x02",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "nets": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "x": 5,
+    "y": 43,
+    "rot": 0,
+    "lcsc": "C124375",
+    "mpn": "B-2100S02P-A110",
+    "uuid": "7a110633-66c9-4f9b-8dd0-296650fe6a62",
+    "sch": null,
+    "smt": false
+  },
+  {
+    "ref": "J2",
+    "value": "AVR ISP",
+    "lib": "Connector_Generic:Conn_02x03_Odd_Even",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
+    "nets": {
+      "1": "PB1_MISO",
+      "2": "VCC",
+      "3": "PB2_SCK",
+      "4": "PB0_MOSI",
+      "5": "RESET",
+      "6": "GND"
+    },
+    "x": 40,
+    "y": 43,
+    "rot": 0,
+    "lcsc": "C124384",
+    "mpn": "B-2100S06P-B110",
+    "uuid": "c3951b84-638f-4de7-bfb5-b88994c177a9",
+    "sch": null,
+    "smt": false
+  },
+  {
+    "ref": "U1",
+    "value": "ATtiny85-20SU",
+    "lib": "MCU_Microchip_ATtiny:ATtiny85-20S",
+    "fp": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
+    "nets": {
+      "1": "RESET",
+      "2": "PB3",
+      "4": "GND",
+      "5": "PB0_MOSI",
+      "6": "PB1_MISO",
+      "7": "PB2_SCK",
+      "8": "VCC"
+    },
+    "x": 24,
+    "y": 43,
+    "rot": 0,
+    "lcsc": "C89852",
+    "mpn": "ATTINY85-20SU",
+    "uuid": "1f0289ed-627f-48ca-a054-6c7f194ad344",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R1",
+    "value": "390 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "PB0_MOSI",
+      "2": "A"
+    },
+    "x": 14,
+    "y": 34,
+    "rot": 90,
+    "lcsc": "C23151",
+    "mpn": "",
+    "uuid": "e58c1151-3388-4272-890b-c733d5c60046",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R2",
+    "value": "390 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "PB1_MISO",
+      "2": "B"
+    },
+    "x": 21,
+    "y": 34,
+    "rot": 90,
+    "lcsc": "C23151",
+    "mpn": "",
+    "uuid": "a6a4989c-877a-4a02-84e6-8df9effe6b31",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R3",
+    "value": "390 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "PB2_SCK",
+      "2": "C"
+    },
+    "x": 28,
+    "y": 34,
+    "rot": 90,
+    "lcsc": "C23151",
+    "mpn": "",
+    "uuid": "70bceb06-0524-430d-8347-fc4c0275bcb1",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R4",
+    "value": "390 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "PB3",
+      "2": "D"
+    },
+    "x": 35,
+    "y": 34,
+    "rot": 90,
+    "lcsc": "C23151",
+    "mpn": "",
+    "uuid": "16154040-e633-43d8-b99c-4f75fa7cb04c",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R5",
+    "value": "10k 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "VCC",
+      "2": "RESET"
+    },
+    "x": 15,
+    "y": 43,
+    "rot": 90,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "601bb681-e458-4fc5-ba9d-76c8c4893dff",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C1",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "x": 28,
+    "y": 38,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "1f088119-ce2f-4c12-9437-b8406db06941",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C2",
+    "value": "1u 25V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "x": 9,
+    "y": 43,
+    "rot": 90,
+    "lcsc": "C15849",
+    "mpn": "",
+    "uuid": "c68498fb-0feb-4309-90b5-15198b3f64d5",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D1",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "B",
+      "2": "A"
+    },
+    "x": 12,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "ab52bbe1-a9e6-417a-9e39-cda6233684ee",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D2",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "A",
+      "2": "B"
+    },
+    "x": 25,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "f2b02ccb-4d3f-4e7e-a8fd-2fdcb060e51f",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D3",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "C",
+      "2": "A"
+    },
+    "x": 38,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "39eaab20-1aa3-46ca-85b6-4034af265b74",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D4",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "A",
+      "2": "C"
+    },
+    "x": 12,
+    "y": 19,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "24b55db7-3277-43c5-89cd-0043d14e1d59",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D5",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "D",
+      "2": "A"
+    },
+    "x": 25,
+    "y": 19,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "fb904d41-e52b-4329-baac-ffaf749bf868",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D6",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "A",
+      "2": "D"
+    },
+    "x": 38,
+    "y": 19,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "68122d44-51b8-411f-bd18-2eeb8a7c3802",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D7",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "C",
+      "2": "B"
+    },
+    "x": 12,
+    "y": 29,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "886e2b1a-ce92-45f9-b6a9-d08c78ff880f",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D8",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "B",
+      "2": "C"
+    },
+    "x": 25,
+    "y": 29,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "bc6ee21b-356a-4360-abe8-edb8d3fbf650",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "D9",
+    "value": "KT-0603R",
+    "lib": "Device:LED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "nets": {
+      "1": "D",
+      "2": "B"
+    },
+    "x": 38,
+    "y": 29,
+    "rot": 0,
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "uuid": "1e2441f8-2588-4d83-be60-6075e04cf49f",
+    "sch": null,
+    "smt": true
+  }
+]

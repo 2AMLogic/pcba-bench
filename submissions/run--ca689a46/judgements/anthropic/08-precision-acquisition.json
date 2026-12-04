@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 simultaneous-sampling 4-channel ADC; 8.192 MHz / (2*512) = 8 kSPS per channel per DECISIONS; AIN0-3 P/N wired to CH1-4 (netlist; pinout matches TSSOP-20)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Raspberry Pi Pico 2 (RP2350, native USB) in sockets as U1."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "SPI MISO/MOSI/SCK/CS to GPIO16-19, DRDY to GPIO20, SYNC/RESET to GPIO21 (netlist); 8 MHz SPI frame 18 us vs 125 us period."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 SiT8208 8.192 MHz oscillator to CLKIN through R1 33R."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only power source is Pico VBUS pin 40 (VBUS net: C1, U1.40, U3 IN/EN); J1-J4 are inputs only; VSYS unconnected."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD from dedicated LP5907 low-noise LDO off VBUS; DVDD from Pico 3V3. C2/C3 on AVDD, C4/C6 on DVDD, C5 220 nF on CAP."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 one 2-pin header per channel; USBLC6-2SC6 clamps on both legs after 1k series resistors (overvoltage current limit + ESD)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Each leg: 1k 1% series + 10 nF to GND, identical across all 8 legs (BOM/netlist). No differential cap, but common-mode RC is matched."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states +/-1.0 V differential, 1.65 V CM, source <= 100R, and justifies the 1k/10nF fc, settling, clamp currents, bias 1M loading and leakage errors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu and In2.Cu are both full GND zones with no track segments (board file segment layers F.Cu/B.Cu only)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs/filters/clamps on the left, ADC centre, oscillator and Pico on the right."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers, through vias only (stats.json)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct ADC pinout and support (CAP, separate AVDD/DVDD, clock, SYNC/RESET pull-up), sensible protection and bias scheme, input range checked against the ADC. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and CPL is complete. The oscillator Y1 (C1213931) shows 0 stock with package 'check', and the Pico/socket lines have 'unknown' package matching. The BOM comments label input connectors J1-J4 as 'Power'/'Output', which is misleading for assembly."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good region partitioning, two solid ground planes, clear silkscreen with the input range. Input connectors carry no ground/shield pin, and the clock trace runs a moderate distance; overall a solid layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough, quantitative, honest about limitations (not 24-bit accuracy, calibration needed); claims check out against netlist and board file."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

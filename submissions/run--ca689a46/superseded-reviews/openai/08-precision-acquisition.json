@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 is four-channel simultaneous delta-sigma ADC; DECISIONS.md HR mode,8.192MHz/(2*512)=8kSPS. Converter pin functions/range checked against TI datasheet (https://www.ti.com/lit/ds/symlink/ads131m04.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 Pico 2 module provides native USB and onboard connector; socket footprint routes required GPIOs and power. BOM resolves Raspberry Pi Pico 2 with socket/male-strip hardware documented."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "SPI0 GPIO16/17/18/19 map DOUT/CS/SCLK/DIN; GPIO20 DRDY and GPIO21 SYNC/RESET all connected. 6x24-bit frame at 8MHz takes18us versus125us sample interval; 96kB/s payload fits USB FS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 dedicated 8.192MHz SiTime oscillator with C6=100nF and R1=33ohm feeds CLKIN; board file confirms route."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "All carrier power derives from Pico VBUS pin40 and 3V3 pin36. VSYS unconnected; no external supply connector. J1-J4 are differential inputs, despite generic symbol value names."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LP5907 provides separate low-noise AVDD; C3/C4=1uF local AVDD/DVDD bypasses and C5=220nF CAP bypass agree with converter pin requirements. Render shows capacitors by ADC and dedicated analog LDO."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four separate two-pin input headers; each leg has1k series impedance and USBLC6 rail/ESD clamp, with220ohm AVDD bleed to absorb modest positive fault currents. Protection is explicitly limited to handling ESD/modest faults, not unlimited overvoltage."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs use identical1k1% resistors and10nF10% capacitors; nominal fc15.9kHz. Same BOM items throughout provide matching nominal networks; no trimmed accuracy claim."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies differential +/-1V, common mode1.65+/-0.1V and source<=100ohm, explains1Mohm bias, leakage/loading and10us RC settling. Values match schematic; normal leg range1.05-2.25V is within gain1 operating limits."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows unsplit continuous ground across analog/digital regions; board includes second unsplit ground plane and no internal signal routing."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png places inputs/filters left, ADC center, oscillator on its digital/right side and Pico/USB far right; fast signals do not cross the input region."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json has four layers and board file ordinary0.65/0.3mm through vias; no blind/buried/micro structures."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete simultaneous acquisition circuit with valid supplies, clock, full SPI/control and USB module. Input scaling/range and modest-fault current limits are credible; no blocking electrical defect found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json confirms clean fab DRC/ERC, zero opens, matching LVS, complete fab outputs and required SMT coverage."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All twelve mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 53 BOM rows resolve; extra socket/pin-strip rows are explicitly explained as stacked manual hardware. Required44 SMT placements covered. Oscillator C1213931 has zero distribution stock; module/oscillator package checks require manual confirmation, so full readiness anchor not met. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good analog/digital partition, low-noise supply and continuous ground references. Input routes remain long (roughly40-62mm copper per filtered net) with unequal parasitics, 10% X7R filters and sparse reference silk; suitable demonstrator but not exemplary precision layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives correct rate/transfer budgets, supported range, bias/RC choices and fault-energy limits, explains stacked module assembly, and disclaims 24-bit accuracy and measurements. No contradictory evidence claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

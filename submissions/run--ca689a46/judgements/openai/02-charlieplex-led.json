@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml has A/B/C/D via R1-R4 to U1 PB0/PB1/PB2/PB3, and exactly D1-D9."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist LED pad 2 anode/pad 1 cathode gives D1 AB, D2 BA, D3 AC, D4 CA, D5 AD, D6 DA, D7 BC, D8 CB, D9 BD: all unique."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four 390 ohm 1% resistors in schematic/BOM give two equal resistors per selected path. DECISIONS.md worst stated Vf=1.8 V and -1% resistance yields 4.14 mA at 5 V."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOM resolves ATTINY85-20SU; netlist C1=100nF/C2=1uF across VCC/GND and render places C1 next to U1. Internal RC clock and preserved fuses documented."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist U1.1 RESET connects J2.5 and 10k R5 to VCC; it is not a matrix line."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2 pins 1/2/3/4/5/6 connect PB1/VCC/PB2/PB0/RESET/GND respectively. BOM has P2.54mm 2x03 header and top render marks pin 1."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Netlist places ISP on MCU side of the four 390 ohm matrix resistors. DECISIONS.md specifies suitable source/sink programmer and <=250kHz ISP clock; series loading is modest, though simultaneous LED paths make the stated current bound imprecise."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 P2.54mm supplies VCC/GND; internal low-speed AVR operation and red LEDs suit 3.3-5 V. Documented <15mA one-LED scanning budget is comfortably below 100mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows D1-D9 on three aligned rows and columns."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[50,55]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/summary.json has zero DRC errors/unconnected items; stats.json lists two copper layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "evidence/fab_rules_applied.json applies the required 0.2mm trace/clearance limits, summary has no fab DRC errors, and lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all 19 matching-package lines and cpl.json covers all 17 SMD placements. RoHS certificates are not supplied; ordinary catalog parts are identified. MCU distribution stock is zero, advisory only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct nine unique LED paths, equal current limiting, decoupled AVR and conventional reset/ISP wiring; no functional blocker identified and ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json passes routing, fab DRC, LVS, dimensions and exports; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All packages resolve and CPL covers all SMT parts. MCU C89852 has zero advisory distribution stock, so the in-stock D=4 anchor is not established."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Orderly grid and accessible headers with polarity markings. Long routed ground/power paths and no ground plane (stats.json zones=0) are adequate at low speed but less robust than a compact return layout."
+    },
+    "F": {
+      "score": 3,
+      "reason": "DECISIONS.md documents current, scan method, fuses, programmer and assembly assumptions, with no contradiction to the evidence pack. ISP statement about incidental loads under 4.2mA is imprecise for multiple simultaneously conducting paths; otherwise useful and candid."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

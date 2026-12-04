@@ -1,0 +1,38 @@
+sch erc -o /work/deliverables/05-bldc-motor-controller/evidence/erc.rpt /work/deliverables/05-bldc-motor-controller/board.kicad_sch
+Found 0 violations
+Saved ERC Report to /work/deliverables/05-bldc-motor-controller/evidence/erc.rpt
+
+sch export netlist --format kicadxml -o /work/deliverables/05-bldc-motor-controller/evidence/netlist.xml /work/deliverables/05-bldc-motor-controller/board.kicad_sch
+
+pcb drc --schematic-parity --refill-zones --save-board -o /work/deliverables/05-bldc-motor-controller/evidence/drc.rpt /work/deliverables/05-bldc-motor-controller/board.kicad_pcb
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to /work/deliverables/05-bldc-motor-controller/evidence/drc.rpt
+Saved board
+
+pcb export gerbers -o /work/deliverables/05-bldc-motor-controller/fab/ --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --use-drill-file-origin /work/deliverables/05-bldc-motor-controller/board.kicad_pcb
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-F_Cu.gtl'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-In1_Cu.g1'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-In2_Cu.g2'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-B_Cu.gbl'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-F_Paste.gtp'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-B_Paste.gbp'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-F_Silkscreen.gto'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-B_Silkscreen.gbo'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-F_Mask.gts'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-B_Mask.gbs'.
+Plotted to '/work/deliverables/05-bldc-motor-controller/fab/board-Edge_Cuts.gm1'.
+
+pcb export drill -o /work/deliverables/05-bldc-motor-controller/fab/ --drill-origin plot --excellon-separate-th --generate-map /work/deliverables/05-bldc-motor-controller/board.kicad_pcb
+Created file '/work/deliverables/05-bldc-motor-controller/fab/board-PTH.drl'
+Created file '/work/deliverables/05-bldc-motor-controller/fab/board-NPTH.drl'
+Created file '/work/deliverables/05-bldc-motor-controller/fab/board-PTH-drl_map.pdf'.
+Created file '/work/deliverables/05-bldc-motor-controller/fab/board-NPTH-drl_map.pdf'.
+Done.
+
+pcb export svg -o /work/deliverables/05-bldc-motor-controller/evidence/ --layers F.Cu,F.SilkS,Edge.Cuts /work/deliverables/05-bldc-motor-controller/board.kicad_pcb
+[33;1mThis command has deprecated behavior as of KiCad 9.0, the default behavior of this command will change in a future release.[0m
+[33;1mThe new behavior will match --mode-multi[0m
+Done.
+Failed to create file '/work/deliverables/05-bldc-motor-controller/evidence/'.

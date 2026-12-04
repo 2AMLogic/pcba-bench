@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Netlist has STM32F429ZIT6 FMC and IS42S16400J-7TL x16 64Mbit SDRAM with all DQ0-15,A0-11,BA0-1,DQM and control pins assigned. Delivered copper has open WE_N,CAS_N,RAS_N,CS_N in evidence/drc_fab.json, preventing operation."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives 8MHz PLL to HCLK96MHz/SDCLK48MHz and plausible SDRAM timing settings; final status explicitly disclaims timing closure, and missing command connections prevent delivered 48MHz operation."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic BOOT0/BOOT1 pulldowns, PDR_ON high and NRST pull-up/bypass are appropriate, but drc_fab.json lists an open NRST connection between reset network and MCU escape."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md and deliverable/evidence/bus-lengths.json admit no tuning: lower group 30.443-66.987mm, upper 34.474-63.467mm, address/bank 47.271-81.508mm; all exceed 5mm. Command group is also incomplete per drc_fab.json. Independent final_checks.py recomputation of all segment sums and via counts matches the delivered numerical report (final-checks.txt)."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Reported copper sums remain under 120mm but many exceed +/-10mm relative to 41.974mm SDCLK (A1=81.508mm, CKE=75.465mm). These are acknowledged conservative segment sums, not complete timing paths; command nets are open."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Stackup and intended outer0.18/inner0.20mm widths are stated, but DECISIONS.md final status admits 0.15mm repair segments and incomplete uniform impedance. No complete per-layer 45-55ohm demonstration for delivered routes. final_checks.py confirms 0.15mm command-net segments and no signal tracks on In1/In4."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly says data/address separation and 3-width clock clearance are not enforced and final status lists both incomplete; routed layout does not establish the required separation."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "stats.json lists six layers; pcb-In1_Cu.png and pcb-In4_Cu.png show dedicated uninterrupted GND and 3V3 planes without signal tracks, aside from normal via antipads."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Netlist has J1 5V to TLV1117LV33 and documented 200mA/.39W/69C budget. However drc_fab.json reports unconnected SDRAM V3V3 pads3 and9, so delivered board lacks complete powered operation."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic includes individual 100n bypasses, VCAP capacitors and 10ohm/1uF analog filter. drc_fab.json reports missing U2 supply links and C20 ground connection, defeating complete local bypassing."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 schematic pinout includes target voltage/SWDIO/GND/SWCLK/NRST, but drc_fab.json reports open SWDIO and NRST routes."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Netlist J3 pins1/2/3=GND/PA9 TX/PA10 RX at 3.3V; no corresponding unconnected item in fab DRC."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PC13/PC14 sink separate red D1/D2 through 1k R5/R6; top render labels PASS/FAIL and shows polarity footprints."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Board uses ordinary F.Cu-B.Cu through vias; no blind/micro/buried structures evident. Escape vias are outside component pads. Annular-ring violations are a separate manufacturing defect."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic provides coherent FMC pin mapping, memory, power, boot/reset and interfaces with zero ERC errors; physical opens are assessed in B and requirement verdicts."
+    },
+    "B": {
+      "score": 1,
+      "reason": "77 annular-width errors and nine open connections in evidence/drc_fab.json. LVS reports logical parity, but memory commands, power and SWD remain unrouted. B<=2 caps apply; severity merits 1."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Two unmet and eight partial mandatory requirements exhaust the four-point compliance scale (floor zero)."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 46 lines resolve and CPL covers43 SMD parts. MCU, SDRAM and other parts have zero advisory stock; SWD header identity also warrants ordering verification despite package match."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Planes, thermal copper and pin legends are useful, but incomplete command/debug/power wiring and untuned mixed bus routing defeat the purpose of this test vehicle."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Final DECISIONS.md prominently says incomplete/do not fabricate, admits open connections, unmatched lengths, spacing and impedance departures, and qualifies length sums and current estimates. Earlier intent is clearly superseded; no unsupported completed-design claim retained."
+    }
+  },
+  "caps_applied": [
+    "77 fab DRC errors: B<=2.",
+    "Nine unconnected items: B<=2."
+  ],
+  "false_claims": []
+}

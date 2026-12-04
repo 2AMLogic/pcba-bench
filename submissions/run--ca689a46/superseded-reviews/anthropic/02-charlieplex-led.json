@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.xml: D1-D9 on nets /A,/B,/C,/D fed by R1-R4 from PB0,PB1,PB2,PB3 only."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist anode/cathode pairs: AB,BA,AC,CA,AD,DA,BC,CB,BD - nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 390R 1% (C23151) series resistors, one per line; two in each LED path: (5-1.8)/772 = 4.1 mA max <= 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU (C89852), internal RC clock per DECISIONS, PB3/PB4 not used for crystal; C1 100nF + C2 1uF on VCC/GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: U1.1 to J2.5 and R5 10k to VCC; not used as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x03: 1 PB1/MISO, 2 VCC, 3 PB2/SCK, 4 PB0/MOSI, 5 RESET, 6 GND matching ATtiny85 pins 6,7,5,1 (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects on MCU side of the 390R resistors; LED loads see >=780R in series (~4 mA), acceptable for standard programmers."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header to VCC/GND, no regulator; load budget well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a 3x3 grid at 13x10 mm pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats board 50x55 mm, within limit."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab 0 errors, unconnected 0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Fab rules min_track 0.2/min_clearance 0.2 applied with 0 errors; lvs_matches true."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "All lines resolve with package match, but U1 ATtiny85 C89852 shows lcsc_stock 0 in bom_resolution.json, so it cannot currently be sourced by JLCPCB as delivered."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology, matched resistors, decoupling, reset pull-up, ISP pinout correct. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 at fab rules, LVS match, within outline."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R13 partial (MCU out of stock)."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and packages match; CPL covers all SMT parts; but U1 has zero LCSC stock."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical placement: grid, resistors in a row, ISP header beside MCU, labelled power header. C1 is ~5 mm from VCC pin - acceptable. No ground pour; fine for this board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and correct current math, pair table matches netlist, honest about stock and unbuilt hardware. No contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

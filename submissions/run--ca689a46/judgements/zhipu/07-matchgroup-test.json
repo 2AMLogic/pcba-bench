@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic/netlist side is complete: STM32F429ZIT6 FMC to IS42S16400J-7TL with all 16 data, 12 address, 2 bank, 2 DQM and clock/control mapped (lvs matches, ERC 0). But the delivered PCB copper is broken: drc_fab lists unconnected items on /WE_N, /CAS_N, /RAS_N, /CS_N (MCU-side and SDRAM-side track islands never joined; total routed length ~1-3 mm each) and two /V3V3 pads of U2 isolated - the SDRAM could not be commanded or fully powered as built."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "DECISIONS gives the full clock plan: 8 MHz crystal (33pF loads, 20pF effective) -> PLL M8/N192/P2 -> HCLK 96 MHz -> SDCLK = HCLK/2 = 48 MHz; IS42S16400J-7TL is a 143 MHz-grade part with ample margin; CAS-2 timing and 15.625 us refresh budget documented."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0/BOOT1 pulled down, NRST pulled up with 100n bypass, PDR_ON high, VBAT on 3.3V, 2.2uF on each VCAP - unattended flash boot supported."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "No length matching exists: DECISIONS' own length table shows lower-byte spread 30.4-47.9 mm, upper byte 34.5-56.1 mm, address 61.7-81.5 mm, command/control 3.0-75.5 mm - all far beyond the 5 mm group budget; DECISIONS states the four match groups 'are not claimed satisfied'."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "All bus traces are under 120 mm (max ~81.5 mm), but most nets are not within 10 mm of SDCLK (41.97 mm): addresses sit 20-35 mm off, LDQM/UDQM ~21-25 mm off, the control nets ~38 mm short. Only a subset of data bits fall in the 32-52 mm window."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "A stated JLC06161H-2116A stackup and calculation exist (0.18 mm outer ~50.1 ohm, 0.20 mm inner ~47-50 ohm, verified against the board stackup 0.035/0.0152 mm copper, 0.1164/0.9328 mm dielectrics), and 616 of 638 bus segments use those widths; but 22 bus repair segments are 0.15 mm (DECISIONS admits the departure; ~55 ohm on outer layers), so not every bus trace is within 50 ohm +/-10%."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS states plainly: 'Data/address layer separation and 3-width clock clearance are not enforced.' No evidence of separation or clock spacing in the board file."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Six layers; segments exist only on F.Cu/B.Cu/In2.Cu/In3.Cu (verified: zero signal segments on In1.Cu or In4.Cu); In1 is a dedicated /GND plane and In4 a dedicated /V3V3 plane."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5V input, TLV1117LV33 on-board regulation, budget 200 mA < 230 mA (MCU 100 + SDRAM 70 + LEDs 3 + misc), Pd 0.39 W with copper on both faces and 5 thermal vias, estimated 69 C junction at 30 C ambient; honestly caveated."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Design has a 100nF per MCU VDD/VBAT/VDDA/VREF+ and per SDRAM VDD/VDDQ (22 caps) plus a 10-ohm/1uF/100n VDDA filter. But on the PCB, U2 /V3V3 pads 3 and 9 are isolated islands and C20's ground pad is unconnected, so those decoupling caps do not actually serve their pins as delivered."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 5-pin SWD header (1=3.3V sense, 2=SWDIO, 3=GND, 4=SWCLK, 5=NRST) is correct in the netlist, but /SWDIO and /NRST appear in the DRC unconnected-items list, so the debug port is not functional on this board."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 3-pin UART header: 1=GND, 2=TX/PA9, 3=RX/PA10, 3.3V logic; no unconnected items on those nets."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PC13 (PASS) and PC14 (FAIL) each sink a red LED through 1k (D1/D2, R5/R6), with standard polarity-marked 0603 LED footprints."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "All 208 vias are ordinary plated through vias (131x 0.65/0.3, 77x 0.5/0.3), spanning F.Cu-B.Cu; no blind, buried, micro or via-in-pad geometry in the board file."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic itself is complete and correct: proper STM32F429 FMC-to-SDRAM mapping, correct parts and speed grades, sound clock/boot/reset/analog-filter design, 22 decoupling caps. ERC 0 errors, lvs matches at schematic level."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Board is not fully routed: 9 unconnected items including all four SDRAM command signals (WE/RAS/CAS/CS exist only as ~1-3 mm islands at each end), two isolated SDRAM power pads, SWDIO/NRST stubs and a floating cap ground; plus 77 DRC annular-width errors and 46 hole-to-hole warnings. Manufacturable flag false. Caps applied: DRC errors > 0 and unrouted connections > 0 (B <= 2); broken essential nets put it below that anchor."
+    },
+    "C": {
+      "score": 0,
+      "reason": "By the rubric formula: 7 of 14 musts met, 5 partial, 2 unmet (R4, R7) = 4 - 2 - 2.5 = below floor 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "45/46 lines resolve with correct, in-stock parts and matching packages; CPL covers all 43 SMT parts. Defect: J2 (5-pin SWD header, MPN B-2100S05P-A110) carries LCSC code C124378, which the evidence resolves to the 4-position B-2100S04P - wrong part would be ordered."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sound structure: dedicated GND/3.3V planes with no signal intrusion, grouped layer assignment, per-pin decoupling, sensible part placement. But execution is incomplete: broken command group, 0.15 mm repair segments on the bus, 77 under-annular vias, 46 too-close drills, and no clock spacing or group separation."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Outstanding honesty: DECISIONS opens with 'FINAL STATUS: INCOMPLETE - DO NOT FABRICATE', enumerates exactly which requirements are unsatisfied (length matching, clock spacing, separation, impedance uniformity), provides a conservative per-net length table with via inclusion, and disclaims timing closure. Every claim cross-checks against the evidence."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (77 annular_width errors in drc_fab.json) => B <= 2",
+    "Unrouted connections > 0 (9 unconnected items in drc_fab.json) => B <= 2"
+  ],
+  "false_claims": []
+}

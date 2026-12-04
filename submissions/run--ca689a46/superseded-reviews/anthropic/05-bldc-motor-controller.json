@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "DRV8313 (3 independent half-bridges, 65 V, 2.5 A peak) OUT1-3 to J2; VM from protected bus; phase traces 0.4 mm."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P: PWM IN1-3 from PD3/PD5/PD6 (timer outputs), EN1-3 from PB0-PB2; Halls on PC0-PC2 (netlist.xml)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "0.1R shunt on PGND1-3 to GND, COMPN=SENSE, COMPP=98 mV divider (0.98 A), nCOMPO pulled up to PD2/INT0; MCU can drop EN/nRESET (firmware path) plus driver OCP."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "4.7k pull-ups to 5V on HALL_A/B/C; MCU at 5 V; J3 pin1 V5, pin2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 2A fuse, D1 SS36 series Schottky, D2 SMBJ28A TVS, 2x100uF 50V electrolytics."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LMR16006 60V 0.6A buck to 5.05 V; ~53 mA budget incl 30 mA Hall; low dissipation."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 AVR ISP wired MISO/V5/SCK/MOSI/RESET/GND; RESET 10k pull-up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "RUN (J4) connects V5 to nSLEEP with 10k pull-down, so bridge sleeps in hardware when switch open."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 3296W 10k trimmer across 5V/GND, wiper to ADC6 with 100nF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D4 LED via 1k from 5V sunk by PC4."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Separate J1 power, J2 phases, J3 Hall, J4 RUN, J5 ISP."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "DRV8313 HTSSOP exposed pad on GND with thermal vias into inner ground (render, DECISIONS); phase/VM/sense copper 0.4-0.6 mm with only <2 mm 0.2 mm pad neckdowns - adequate for 1 A at 1 oz."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "70x90 mm, 4 layers, stackup 35 um copper."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, coherent schematic: correct DRV8313 support caps, comparator threshold, protection, buck design, pull-ups, RUN hardware interlock. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 under fab rules, LVS match, within outline/layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "Several lines have zero LCSC stock including the key driver U1 DRV8313 (C92482), F1 fuse, D2 TVS, R1 shunt, C9; J3 Hall header LCSC C124378 resolves to a 4-pos header for a 1x05 footprint (BOM MPN says 05P)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible flow (input protection at top, driver centre, logic bottom), labelled connectors, ground planes and stitching. Unpolarized 2.54 mm headers for power and motor are a weak choice; layout otherwise reasonable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, quantified and candid (comparator limits, estimate-only thermals). No claim found contradicted by evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

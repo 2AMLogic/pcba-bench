@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic nets /A,/B,/C,/D connect nine LEDs through R1-R4 to U1 PB0-PB3, exactly four GPIOs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic/netlist gives D1 AB, D2 BA, D3 AC, D4 CA, D5 AD, D6 DA, D7 BC, D8 CB, D9 BD as (anode,cathode); all unique."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four 390 ohm 1% resistors; each selected path has two. DECISIONS.md calculation 3.2/(780*0.99)=4.14 mA at Vf=1.8 V is below 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATTINY85-20SU, internal clock specified in DECISIONS.md; C1=100nF at supply with C2=1uF bulk. pcb-3d-top.png shows C1 adjacent to U1 supply side."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET connects to J2.5 and R5 10k pull-up to VCC; matrix does not use reset."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 nets are 1 PB1/MISO, 2 VCC, 3 PB2/SCK, 4 PB0/MOSI, 5 RESET, 6 GND; 2x03 2.54 mm footprint with pin-1 mark."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP branches before the four 390 ohm LED resistors. DECISIONS.md requires suitable drive and <=250kHz at factory clock; LED loads are resistor-limited and no hard clamp is across a shared signal."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm power header supplies AVR and matrix directly; DECISIONS.md specifies factory 1MHz clock and <15mA one-LED budget over 3.3-5V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png and CPL coordinates show three columns x=12,25,38 and three rows y=46,36,26 mm."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[50,55]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json: two-layer limit met, zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB segment widths all 0.2 mm; project min_clearance=0.2; clean submitted DRC and evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All 19 BOM entries resolve with package matches and required SMT CPL coverage in evidence; MCU distribution stock is zero, so sourcing remains an order-time caveat. No evidence of non-RoHS parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct AVR reset, ISP, decoupling and unique LED pairs; matched current limiting with margin. No blocking electrical error identified."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed and fab DRC clean with matching copper, valid outline/layers and complete exports according to evidence/summary.json."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM identities/packages resolve and 17 required SMT placements are covered. U1 reports zero distribution stock in bom_resolution.json, preventing the fully in-stock anchor. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Readable 3x3 grid and accessible power/ISP. C1 is local, but discrete ground routing without a plane and fairly long winding signal routes are less refined than a strong production layout (stats.json zones=0, 13 vias)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records pin map, LED pairs, current math, fuse/firmware/ISP assumptions and manual assembly. Evidence supports routing and dimensions; stock and unbuilt status are disclosed."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

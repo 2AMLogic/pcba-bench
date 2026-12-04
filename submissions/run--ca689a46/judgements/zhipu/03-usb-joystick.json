@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "STM32F103C8T6 (U1) has native USB FS; netlist: J1.A6+B6 (D+ both orientations) -> /USB_P -> R3 22R -> PA12, J1.A7+B7 -> /USB_N -> R4 22R -> PA11, with R5 1.5k pull-up on MCU-side D+ to 3V3."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL20pF crystal on OSC_IN/OSC_OUT (U1 PD0/PD1) with C8/C9 33pF C0G loads; DECISIONS.md: 33pF + 3.5pF stray gives 20pF effective load; PLL 72 MHz /1.5 = 48 MHz USB clock; crystal accuracy suits USB FS."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 -> R1 5.1k -> GND and CC2 -> R2 5.1k -> GND, independent pull-downs on separate nets (netlist /CC1, /CC2) - correct USB-C sink, works in either orientation."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A keyed 5-pin: pin1=/VBUS (post-PTC 5V), pin2=GND, pin3=JOY_X, pin4=JOY_Y, pin5=JOY_SW per netlist; JST XH is polarized."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X: J2.3 -> R9 10k series -> /AXIS_X (R10 15k to GND, C11 10nF to GND) -> U1.14 PA4 (ADC12_IN4); Y likewise via R11/R12/C12 -> PA5. STM32F103 ADC is 12-bit; fc = 1/(2pi*6k*10nF) = 2.65 kHz, -0.58 dB at 1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on PA7/PB0/PB1/PB10 and joystick switch J2.5 on PA6, each with an independent 10k pull-up (R13-R17 to 3V3) and switches to GND - none floats, all distinct GPIOs."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 6-pin SWD header: 1=3V3, 2=SWDIO(PA13), 3=GND, 4=SWCLK(PA14), 5=NRST, 6=SWO(PB3) per netlist - allows in-circuit firmware load/reload."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 'RESET' tactile button on /NRST with R6 10k pull-up and C10 100nF (non-must; provided at top-right, 66,16)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "USB bus powered via F1 PTC and U2 TLV1117LV33; budget 75 mA (MCU 60 + pots 1.1 + pulls 3 + overhead) < 100 mA; at 4.35 V minus 53 mV PTC drop, 4.297 V remains, above 3.3 V + dropout at 75 mA; only C1 4.7uF sits on VBUS (C2 10uF is on 3V3) - below 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U3 USBLC6-2SC6 ESD on both data lines and VBUS (U3.5 on /VBUS_RAW, placed at (39.2,11) near J1 at (39,2.8)); F1 1206L050YR resettable PTC on VBUS input."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "/USB_P and /USB_N each 9 segments on F.Cu, 13.92 mm vs 13.76 mm (0.16 mm skew, coupled run between J1, U3 and R3/R4), far below 50 mm; crystal sits 12 mm from U1 with load caps adjacent."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "In1.Cu carries the single filled /GND zone (continuous reference plane); joystick analog parts are grouped on the left (J2 x=6, R9-R12 x~20-21) away from USB at top-center and the MCU; F.Cu/In2 analog routes reference In1. Minor caveat: AXIS_Y has 33 mm on B.Cu, two layers from the plane."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 80.0 x 60.0 mm, 4 copper layers (F/In1/In2/B), J1 USB-C at (39,2.8) at the top board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (one warning: local footprint library 'Local' not in grader config - cosmetic), 0 unconnected, 0 parity; lvs matches; all tracks 0.15/0.2 mm and vias 0.65/0.3 mm meet the 0.15/0.15/0.3 limits."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution 42/42 'found' with LCSC numbers (J1 TYPE-C-31-M-12 C165948 in stock); RoHS parts; J2 and J3 hand-solder TH parts identified in DECISIONS.md and excluded from CPL."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, correct USB HID hardware: CC terminations, both-orientation D+/D-, series resistors + D+ pull-up, USB-qualified crystal with correct load caps, RC-filtered 12-bit axes, five pulled-up switch inputs, SWD, NRST/BOOT0 handling, PTC + USBLC6, LDO with 4.7uF-only VBUS bulk. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "663 segments / 1105 mm routed, 0 unconnected, 0 DRC errors (errors gate = 0; one library warning only), copper matches schematic, 4 layers with In1 GND plane, 80x60 mm, complete fab outputs, USB pair matched to 0.16 mm."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 15 requirements met, including the non-must reset button, each verified against netlist, coordinates or evidence fields."
+    },
+    "D": {
+      "score": 4,
+      "reason": "42/42 BOM lines resolved with LCSC numbers and in-stock parts; all standard parts 'match'; J1 marked 'check' only because its footprint is a local library copy of the same HRO connector (pads unchanged per DECISIONS). CPL covers all 40 SMT parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Very good placement logic (USB top, ESD/PTC by connector, analog left, buttons bottom, SWD at edge, 5x100n decoupling, In1 plane). Deductions: crystal nets total ~21 mm over 3 layers with vias (load caps up to 7 mm from Y1) and AXIS_Y routed 33 mm on B.Cu with no adjacent reference plane."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents stackup, placement plan, USB/CC wiring, crystal loading math, budgets (75 mA, 4.35 V worst case, 4.7 uF VBUS), LDO/PTC/ESD choices, ADC gain/anti-alias analysis, SWD pinout, hand-solder parts, CPL convention, and the local-footprint edit; every checked claim agrees with the netlist, coordinates and evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

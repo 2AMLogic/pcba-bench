@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist (kicad-cli export of copy): D1-D9 connect only to nets A/B/C/D, driven from PB0-PB3 via R1-R4."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Exported netlist shows pairs (A,K): D1 A-B, D2 B-A, D3 A-C, D4 C-A, D5 A-D, D6 D-A, D7 B-C, D8 C-B, D9 B-D: nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 390R 1% series resistors, one per line; two in every LED path: (5-2)/780=3.85 mA, worst case ~4.1 mA < 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU, PB3/PB4 used as GPIO/NC (no crystal), internal RC; C1 100 nF + C2 1 uF on VCC/GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET on /RESET net with R5 10k to VCC and to ISP pin 5; not used for matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3: 1=PB1_MISO, 2=VCC, 3=PB2_SCK, 4=PB0_MOSI, 5=RESET, 6=GND (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP signals connect at MCU side of 390R resistors; the LED loads seen by programmer are through >=780R, limiting load to ~4 mA, which ISP programmers drive fine."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header VCC/GND, silk '3V3-5V 1:+ 2:GND'; consumption well below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Board 50 x 55 mm, within_max_board_mm true."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_errors 0, unconnected 0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All tracks 0.2 mm (board file); DRC clean; lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All lines resolve (bom_resolution.json); note U1 C89852 shows lcsc_stock 0 in snapshot, which is an order-time risk DECISIONS acknowledges."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology, matched resistors, reset pulled up and kept, ISP pinout correct, decoupling present. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, within limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL complete, but the MCU (C89852) reports 0 stock in the resolution snapshot."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean grid placement and good labelling (power pin silk, ISP label, pin-1 marker). C1 is ~3 mm from U1 VCC pin rather than adjacent, and no ground pour; acceptable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and accurate: LED pair table, current calc, ISP loading caveats, fuse notes; agrees with netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

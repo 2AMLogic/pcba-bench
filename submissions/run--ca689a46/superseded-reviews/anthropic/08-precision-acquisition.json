@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 4-ch simultaneous delta-sigma; 8.192 MHz / (2*512) = 8 kSPS per channel."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Raspberry Pi Pico 2 (RP2350, native USB) module in sockets (U1, BOM C41407547 + sockets)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "SPI0 GPIO16-19 for DOUT/CS/SCLK/DIN, GPIO20 DRDY, GPIO21 SYNC/RESET; 8 MHz SPI gives 18 us frame per 125 us period; USB FS ample."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 SiT8208 8.192 MHz oscillator to CLKIN via 33R."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Powered only from Pico VBUS (pin 40); no other supply connector (J1-J4 are inputs)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LP5907 3.3 V LDO for AVDD separate from Pico 3V3 (DVDD); 1uF on AVDD and DVDD, 220nF on CAP."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four 2-pin headers J1-J4, each with 1k series and USBLC6-2SC6 clamps per channel."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Each leg 1k 1% + 10nF to ground, identical across P/N and channels (BOM)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states +/-1.0 V diff, 1.65 V CM, source <=100R, justifies 1k/10nF (15.9 kHz, settling), 1M bias, clamp leakage, ADC 330k input impedance and fault currents."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1/In2 GND zones (stats zones=2), no split analog ground; DRC/LVS clean."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs/filters left, ADC centre, oscillator right of ADC, Pico/USB far right."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 layers, through vias only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Coherent design: correct ADC clocking/OSR, separate analog LDO, bias network, protection with bleed for clamp current, SPI/DRDY/SYNC wiring. ERC 0. Only common-mode (no differential) filter caps, acceptable."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 under fab rules, LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Resolved, but Y1 SiT8208 oscillator (C1213931) has 0 stock; Pico 2 module and sockets have 'unknown' package match (reasonable for a module). CPL consistent."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear analog/digital zoning, labelled channels and input range on silk, mounting holes, solid planes. Long ADC-input traces from filters across the board are a minor concern."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough, quantified and candid about accuracy limits, unmeasured performance and stacked assembly. No contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

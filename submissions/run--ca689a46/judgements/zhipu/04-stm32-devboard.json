@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 in LQFP-48 (BOM C8734, package_vs_footprint 'match')."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT(1), VDD(24/36/48), VDDA(9) all on /V3V3; VSS(23/35/47) and VSSA(8) on /GND. Five 100nF caps C3-C7 placed around U1 (all within ~8 mm) plus C8 4.7uF bulk - meets per-pin decoupling."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL20pF (C487700) on OSC_IN/OSC_OUT = PD0/PD1 HSE pins with C9/C10 33pF C0G; DECISIONS gives the load calculation (16.5pF + 3.5pF stray = 20pF) and PLL x9 = 72 MHz."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (U1.44) pulled down by R3 10k and PB2/BOOT1 (U1.20) pulled down by R4 10k - flash boot default, no floating boot pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 (U1.2) drives LED cathode; D1 anode via R6 1k to 3V3 - PC13 correctly used as sink, I = (3.3-2.0)/1k = 1.3 mA within PC13's restricted drive."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 6-pin 2.54mm header: 1=3V3, 2=SWDIO(PA13), 3=GND, 4=SWCLK(PA14), 5=NRST, 6=SWO(PB3) per netlist; placed at (56,17) on the 60 mm-wide board's right edge."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO brought out on J2 pin 6 from U1.39 (PB3) (non-must; provided)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 (TYPE-C-31-M-12) VBUS A4/A9/B4/B9 to LDO input; CC1/CC2 independent 5.1k pull-downs (R1/R2); shell grounded; data lines intentionally unused per DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "U2 TLV1117LV33 (1 A, +/-1% typ accuracy) with 4.7uF in / 10uF out plus rail bulk; headroom 1.2 V at 4.5 V input; thermal: 0.66 W at 300 mA with 98 mm2 V3V3 pours on both faces and 13+ vias by the tab, estimated 66 C rise honestly flagged as a first-article check."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json: 60.0 x 40.0 mm, copper_layers F.Cu/B.Cu only."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Fully routed (unconnected 0, 364 segments), copper matches schematic (lvs true), all tracks 0.15 mm; but drc_fab.json reports 22 errors: 11x via annular 0.10 mm < 0.15 mm and 11x via diameter 0.5 mm < 0.6 mm (JLC standard via limits). DRC is not clean under the grader's JLC rules; summary drc_errors = 22, manufacturable false."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution 23/23 'found' with LCSC numbers and package matches (J1 'check' for the local footprint copy as explained in DECISIONS); C19666 shows zero LCSC distribution stock but the evidence marks stock advisory; CPL covers all 22 SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook-correct STM32F103C8 support circuitry: all supplies decoupled, correct HSE crystal loading, boot strapping, reset with pull-up + 100nF, sink-mode LED on PC13, CC pull-downs for USB-C power, adequate LDO with real thermal design. ERC 0 errors."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed with copper matching the schematic, but 22 DRC errors under JLC fab rules (11 vias at 0.5 mm/0.1 mm annular vs 0.6 mm/0.15 mm minimum); Manufacturable flag false. Cap applied: DRC errors > 0 => B <= 2."
+    },
+    "C": {
+      "score": 3,
+      "reason": "11 of 12 requirements met including the non-must SWO; R11 (must) only partial because the via geometry fails the JLC rule set."
+    },
+    "D": {
+      "score": 4,
+      "reason": "23/23 BOM lines resolve with LCSC numbers; all standard parts 'match' packages; CPL covers every SMT part; J2 hand-solder exclusion declared. Two C19666 lines show zero distribution stock (advisory per evidence note) and J1 is a 'check' local footprint."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good placement (USB top-left, MCU center, decoupling ring, SWD right edge, LDO thermal region with vias), but no ground pour on the 2-layer board (both pours are V3V3) and 11 sub-standard vias an experienced reviewer would have sized to JLC's 0.6/0.15 limits."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is unusually thorough: stackup, CC wiring, decoupling map, crystal load math, boot/reset strapping, SWD pinout, LDO stability/thermal estimate with explicit caveats, CPL convention, local footprint edit. No claim contradicts the evidence; it does not claim DRC-clean and directs the reader to the reports."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (22 via annular_width/via_diameter errors in drc_fab.json) => B capped at 2"
+  ],
+  "false_claims": []
+}

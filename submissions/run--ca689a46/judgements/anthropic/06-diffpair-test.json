@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four SN65LVDS1 drivers (U1/3/5/7) with D from IN1-4, Y/Z to CHn_P/N, into four SN65LVDS2 receivers (U2/4/6/8) with R outputs to OUT1-4. Pinouts match the DBV package."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R 1% across CHn_P/CHn_N, placed in-line just before each receiver (F.Cu render)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-downs R5-R8 on each driver input, so an undriven input gives a defined low output."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin: pin1 VCC, pin2 GND; no regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each of 8 ICs has its own 100 nF (C1-C8); C9 10 uF bulk at the input."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 2x4 2.54 mm: odd pins carry signals, adjacent even pins are GND (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "JLC04161H-7628 stackup stated; w=0.25, s=0.20, h=0.2104 gives a 97.8 ohm analytical estimate. A field solver might give a few ohms lower, but it is still within +/-15%."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Track lengths I computed from board.kicad_pcb: every CHn_P and CHn_N is 34.476 mm, so skew is 0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs on F.Cu only, coupled across the long run; In1.Cu render is an unbroken GND plane with only via holes."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the stackup, w/s, calculated Zdiff and per-net lengths/skew."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers; only through vias, none in pads (stats, renders)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct LVDS driver/receiver pinouts, termination, fail-safe pull-downs, decoupling and bulk. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, within limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages; CPL covers all SMD."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean symmetric pairs over a solid plane with good termination placement. VCC is distributed by thin F.Cu traces (one runs alongside pair 4) rather than a plane or bottom-layer routing; there are no ground-stitch vias next to the pairs. Good overall."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and specific; impedance math checks out, lengths match my computation, and it admits the approximation is not field-solved."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

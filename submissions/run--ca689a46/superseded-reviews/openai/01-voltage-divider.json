@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board.kicad_sch and renders/schematic-1.png show two 10k fixed resistors from +5V through VOUT to GND, giving 10k/(10k+10k)=0.5 unloaded."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic and BOM contain only R1/R2 fixed 10k resistors and J1/J2 headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1.1=+5V, J1.2=GND; matching 2.54 mm header C124375 in evidence/bom_resolution.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2.1=VOUT at R1/R2 junction and J2.2=GND; separate 2.54 mm header in schematic and PCB."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic GND joins J1.2, J2.2 and R2.2; evidence/lvs.json confirms copper matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[30,25]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json shows zero DRC errors/unconnected items and stats.json lists only F.Cu/B.Cu."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "board.kicad_pcb segment widths are all 0.3 mm; board.kicad_pro min_clearance=0.2 and min_track_width=0.3; both submitted and fab DRC report zero errors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true with no mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "BOM resolves all four refs to matching catalog packages with stock; DECISIONS.md identifies RoHS catalog parts and sourcing caveats; cpl.json covers both SMT resistors."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct equal-resistor passive divider with shared ground; 250 uA load and 0.625 mW per resistor. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed two-layer board with clean fab DRC, matching LVS and complete fabrication exports per summary.json."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines found, matching footprints, positive stock in bom_resolution.json; CPL covers both SMT parts at their PCB coordinates and headers are explicitly manual assembly. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear input/output/ground labels, straightforward accessible placement and routing with sensible width/clearance; appropriate for a passive low-current board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md correctly states nominal ratio, tolerance extrema, dissipation, output impedance and meter loading; acknowledges unloaded operation and unbuilt hardware. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

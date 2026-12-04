@@ -1,0 +1,807 @@
+[
+  {
+    "ref": "J1",
+    "value": "USB-C DEVICE",
+    "lib": "Connector:USB_C_Receptacle_USB2.0_16P",
+    "fp": "Local:USB_C_HRO_Edge",
+    "nets": {
+      "A4": "VBUS_RAW",
+      "A9": "VBUS_RAW",
+      "B4": "VBUS_RAW",
+      "B9": "VBUS_RAW",
+      "A1": "GND",
+      "A12": "GND",
+      "B1": "GND",
+      "B12": "GND",
+      "SH": "GND",
+      "A5": "CC1",
+      "B5": "CC2",
+      "A6": "USB_P",
+      "B6": "USB_P",
+      "A7": "USB_N",
+      "B7": "USB_N"
+    },
+    "x": 39,
+    "y": 2.8,
+    "rot": 180,
+    "lcsc": "C165948",
+    "mpn": "TYPE-C-31-M-12",
+    "uuid": "15567588-7e55-4906-bade-7639818432e2",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R1",
+    "value": "5.1k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "CC1",
+      "2": "GND"
+    },
+    "x": 31,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C23186",
+    "mpn": "",
+    "uuid": "f0049b19-af56-407d-9b05-375f663c5f89",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R2",
+    "value": "5.1k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "CC2",
+      "2": "GND"
+    },
+    "x": 46,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C23186",
+    "mpn": "",
+    "uuid": "bdc12ffc-a176-40ed-aad8-75bf3bdd82cd",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "F1",
+    "value": "PTC 500mA",
+    "lib": "Device:Polyfuse",
+    "fp": "Fuse:Fuse_1206_3216Metric",
+    "nets": {
+      "1": "VBUS_RAW",
+      "2": "VBUS"
+    },
+    "x": 28,
+    "y": 14,
+    "rot": 0,
+    "lcsc": "C163512",
+    "mpn": "1206L050YR",
+    "uuid": "18e17211-8cc9-46e9-86c4-9f1f6921e794",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "U2",
+    "value": "TLV1117LV33DCYR",
+    "lib": "Regulator_Linear:AMS1117-3.3",
+    "fp": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+    "nets": {
+      "1": "GND",
+      "2": "V3V3",
+      "3": "VBUS"
+    },
+    "x": 20,
+    "y": 18,
+    "rot": 90,
+    "lcsc": "C15578",
+    "mpn": "TLV1117LV33DCYR",
+    "uuid": "6120b977-d133-4e5b-a224-f107a8cdfad9",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C1",
+    "value": "4.7u 16V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "VBUS",
+      "2": "GND"
+    },
+    "x": 26,
+    "y": 20,
+    "rot": 90,
+    "lcsc": "C19666",
+    "mpn": "",
+    "uuid": "150d7503-541e-46ea-af7c-1452c38de396",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C2",
+    "value": "10u 10V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 15,
+    "y": 23,
+    "rot": 90,
+    "lcsc": "C19702",
+    "mpn": "",
+    "uuid": "05873484-f365-4d89-829d-4a4cb243e6f9",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "U3",
+    "value": "USBLC6-2SC6",
+    "lib": "Power_Protection:USBLC6-2SC6",
+    "fp": "Package_TO_SOT_SMD:SOT-23-6",
+    "nets": {
+      "1": "USB_N",
+      "2": "GND",
+      "3": "USB_P",
+      "4": "USB_P",
+      "5": "VBUS_RAW",
+      "6": "USB_N"
+    },
+    "x": 39.25,
+    "y": 11,
+    "rot": 270,
+    "lcsc": "C7519",
+    "mpn": "USBLC6-2SC6",
+    "uuid": "6e469394-81a2-454c-bfba-1c9bb1e4e55c",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R3",
+    "value": "22",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "MCU_P",
+      "2": "USB_P"
+    },
+    "x": 37.5,
+    "y": 18,
+    "rot": 90,
+    "lcsc": "C23345",
+    "mpn": "",
+    "uuid": "331b1f11-66f1-4748-9ad2-7c9e802e47cf",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R4",
+    "value": "22",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "MCU_N",
+      "2": "USB_N"
+    },
+    "x": 41,
+    "y": 18,
+    "rot": 90,
+    "lcsc": "C23345",
+    "mpn": "",
+    "uuid": "2c9e4f67-e0a4-40d0-9bde-ca7ff262567f",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R5",
+    "value": "1.5k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "MCU_P"
+    },
+    "x": 34,
+    "y": 17,
+    "rot": 0,
+    "lcsc": "C22843",
+    "mpn": "",
+    "uuid": "fca4d160-45b9-44f0-86cf-39522508d4ee",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "U1",
+    "value": "STM32F103C8T6",
+    "lib": "MCU_ST_STM32F1:STM32F103C8Tx",
+    "fp": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+    "nets": {
+      "1": "V3V3",
+      "5": "OSC_IN",
+      "6": "OSC_OUT",
+      "7": "NRST",
+      "8": "GND",
+      "9": "V3V3",
+      "14": "AXIS_X",
+      "15": "AXIS_Y",
+      "16": "JOY_SW",
+      "17": "BTN1",
+      "18": "BTN2",
+      "19": "BTN3",
+      "21": "BTN4",
+      "20": "BOOT1",
+      "23": "GND",
+      "24": "V3V3",
+      "32": "MCU_N",
+      "33": "MCU_P",
+      "34": "SWDIO",
+      "35": "GND",
+      "36": "V3V3",
+      "37": "SWCLK",
+      "39": "SWO",
+      "44": "BOOT0",
+      "47": "GND",
+      "48": "V3V3"
+    },
+    "x": 40.25,
+    "y": 26,
+    "rot": 90,
+    "lcsc": "C8734",
+    "mpn": "STM32F103C8T6",
+    "uuid": "ffd6220a-6695-4ee3-b2ff-0a992e2453b6",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C3",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 34,
+    "y": 31,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "e2a5a9af-b9bf-49f8-b55f-81382b76c1c1",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C4",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 40,
+    "y": 33,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "c51621d9-b652-4d19-9140-487acc808c7e",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C5",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 47,
+    "y": 28,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "29cc2a40-3916-4058-b8ef-8ac07dabad64",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C6",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 47,
+    "y": 23,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "2223b895-67fe-498d-8c24-9065b3e1dcf8",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C7",
+    "value": "100n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "GND"
+    },
+    "x": 32,
+    "y": 23,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "b036c271-e712-4ccb-b806-93716588b09b",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "Y1",
+    "value": "8MHz CL20pF",
+    "lib": "Device:Crystal",
+    "fp": "Crystal:Crystal_SMD_HC49-SD",
+    "nets": {
+      "1": "OSC_IN",
+      "2": "OSC_OUT"
+    },
+    "x": 34,
+    "y": 38,
+    "rot": 0,
+    "lcsc": "C487700",
+    "mpn": "ATS08ASM-1E",
+    "uuid": "b6dbee01-27f8-47a1-9794-a480f64c62b3",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C8",
+    "value": "33p C0G",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "OSC_IN",
+      "2": "GND"
+    },
+    "x": 27,
+    "y": 33,
+    "rot": 90,
+    "lcsc": "C1663",
+    "mpn": "",
+    "uuid": "6351b0fd-9f9c-44fd-96e1-9d427a4e913d",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C9",
+    "value": "33p C0G",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "OSC_OUT",
+      "2": "GND"
+    },
+    "x": 43,
+    "y": 38,
+    "rot": 90,
+    "lcsc": "C1663",
+    "mpn": "",
+    "uuid": "fe01db16-871d-4b04-9964-b091a7242095",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R6",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "NRST"
+    },
+    "x": 45,
+    "y": 35,
+    "rot": 90,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "c96c2f27-dee1-41ee-ad95-632687fe2bb0",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C10",
+    "value": "100n",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "NRST",
+      "2": "GND"
+    },
+    "x": 49,
+    "y": 35,
+    "rot": 0,
+    "lcsc": "C14663",
+    "mpn": "",
+    "uuid": "10293afa-0564-4a10-8a5e-814c615dc910",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R7",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "BOOT0",
+      "2": "GND"
+    },
+    "x": 46,
+    "y": 17,
+    "rot": 90,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "c6c2ce22-6503-47f0-b1d3-e137c6007601",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R8",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "BOOT1",
+      "2": "GND"
+    },
+    "x": 50,
+    "y": 29,
+    "rot": 90,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "7aa28974-b3f2-4d4b-aa4d-75ccb9789c95",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "J2",
+    "value": "JOYSTICK",
+    "lib": "Connector_Generic:Conn_01x05",
+    "fp": "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical",
+    "nets": {
+      "1": "VBUS",
+      "2": "GND",
+      "3": "JOY_X",
+      "4": "JOY_Y",
+      "5": "JOY_SW"
+    },
+    "x": 6,
+    "y": 30,
+    "rot": 0,
+    "lcsc": "C157991",
+    "mpn": "B5B-XH-A(LF)(SN)",
+    "uuid": "d53c1d3f-e72c-4441-8269-5357d131eadf",
+    "sch": null,
+    "smt": false
+  },
+  {
+    "ref": "R9",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "JOY_X",
+      "2": "AXIS_X"
+    },
+    "x": 21,
+    "y": 30,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "5805e01e-9caa-4cab-9780-23db211552b8",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R10",
+    "value": "15k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "AXIS_X",
+      "2": "GND"
+    },
+    "x": 24,
+    "y": 32,
+    "rot": 90,
+    "lcsc": "C22809",
+    "mpn": "",
+    "uuid": "99e60ef8-a8f5-4c50-9b80-fce9446838ca",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C11",
+    "value": "10n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "AXIS_X",
+      "2": "GND"
+    },
+    "x": 20,
+    "y": 40,
+    "rot": 90,
+    "lcsc": "C57112",
+    "mpn": "",
+    "uuid": "28f21d60-0b0d-484e-8702-a930694fb357",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R11",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "JOY_Y",
+      "2": "AXIS_Y"
+    },
+    "x": 21,
+    "y": 36,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "c41b22b5-2f56-4878-ac91-d7d94405289a",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R12",
+    "value": "15k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "AXIS_Y",
+      "2": "GND"
+    },
+    "x": 24,
+    "y": 38,
+    "rot": 90,
+    "lcsc": "C22809",
+    "mpn": "",
+    "uuid": "6df3e59d-412d-441d-a6f5-b86ed73e0391",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "C12",
+    "value": "10n 50V",
+    "lib": "Device:C",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "nets": {
+      "1": "AXIS_Y",
+      "2": "GND"
+    },
+    "x": 20,
+    "y": 46,
+    "rot": 90,
+    "lcsc": "C57112",
+    "mpn": "",
+    "uuid": "6ee78ed6-4059-4fc0-8950-0bc935257a77",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "SW1",
+    "value": "BUTTON 1",
+    "lib": "Switch:SW_Push",
+    "fp": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+    "nets": {
+      "1": "BTN1",
+      "2": "GND"
+    },
+    "x": 12,
+    "y": 48,
+    "rot": 0,
+    "lcsc": "C318884",
+    "mpn": "TS-1187A-B-A-B",
+    "uuid": "322bbe15-7f3d-4588-960c-eec04b497f3a",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R13",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "BTN1"
+    },
+    "x": 12,
+    "y": 42,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "9aadbe3d-30c7-42c5-9c05-d02687a58c44",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "SW2",
+    "value": "BUTTON 2",
+    "lib": "Switch:SW_Push",
+    "fp": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+    "nets": {
+      "1": "BTN2",
+      "2": "GND"
+    },
+    "x": 27,
+    "y": 48,
+    "rot": 0,
+    "lcsc": "C318884",
+    "mpn": "TS-1187A-B-A-B",
+    "uuid": "3d6d0a7b-693a-4070-88c0-e6e873fb6f46",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R14",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "BTN2"
+    },
+    "x": 27,
+    "y": 42,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "93961206-a4b6-4ba9-a65c-eadbf7c7f8e7",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "SW3",
+    "value": "BUTTON 3",
+    "lib": "Switch:SW_Push",
+    "fp": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+    "nets": {
+      "1": "BTN3",
+      "2": "GND"
+    },
+    "x": 42,
+    "y": 48,
+    "rot": 0,
+    "lcsc": "C318884",
+    "mpn": "TS-1187A-B-A-B",
+    "uuid": "0b6412cf-307e-4807-9057-57db85090ee4",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R15",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "BTN3"
+    },
+    "x": 42,
+    "y": 42,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "4cdb38ac-fea4-4b2a-ace7-81e59f54d000",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "SW4",
+    "value": "BUTTON 4",
+    "lib": "Switch:SW_Push",
+    "fp": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+    "nets": {
+      "1": "BTN4",
+      "2": "GND"
+    },
+    "x": 57,
+    "y": 48,
+    "rot": 0,
+    "lcsc": "C318884",
+    "mpn": "TS-1187A-B-A-B",
+    "uuid": "ac3bb384-2e37-4b5d-b727-9be35e13bdbd",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R16",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "BTN4"
+    },
+    "x": 57,
+    "y": 42,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "779fb175-e53c-4665-8c3c-0c13786ed1ff",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R17",
+    "value": "10k",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "V3V3",
+      "2": "JOY_SW"
+    },
+    "x": 16,
+    "y": 37,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "3855975f-6b4f-4d84-a3f5-87d20849497a",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "SW5",
+    "value": "RESET",
+    "lib": "Switch:SW_Push",
+    "fp": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
+    "nets": {
+      "1": "NRST",
+      "2": "GND"
+    },
+    "x": 66,
+    "y": 16,
+    "rot": 0,
+    "lcsc": "C318884",
+    "mpn": "TS-1187A-B-A-B",
+    "uuid": "7ddddf59-5929-4928-97a1-657052babf1f",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "J3",
+    "value": "SWD",
+    "lib": "Connector_Generic:Conn_01x06",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "nets": {
+      "1": "V3V3",
+      "2": "SWDIO",
+      "3": "GND",
+      "4": "SWCLK",
+      "5": "NRST",
+      "6": "SWO"
+    },
+    "x": 74,
+    "y": 28,
+    "rot": 0,
+    "lcsc": "C124379",
+    "mpn": "B-2100S06P-A110",
+    "uuid": "24dbc916-11b6-4e20-92cc-d1ac8b025319",
+    "sch": null,
+    "smt": false
+  }
+]

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist U1 DRV8313 outputs 5/8/9 feed J2 phases from protected VM. TI DRV8313 datasheet supports 8-60V and 2.5A peak; 0.5A continuous/1A peak plausible with thermal pad. https://www.ti.com/lit/ds/symlink/drv8313.pdf"
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist U3 ATmega328P Hall PC0/1/2 inputs and six separate PWM_A/B/C and EN_A/B/C outputs connect U1 independent channels."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist shunt R1=0.1ohm beneath all PGNDs; COMPN senses it, COMPP gets 100k over 2x1k divider (~99mV at 5.049V, ~0.99A). nCOMPO to PD2/INT0; PD7 controls nRESET and MCU controls ENs. Firmware latency and recirculation limitations are disclosed."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 has V5/GND/HALL_A/B/C; R15-R17 are 4.7k pull-ups to 5V. ATmega operates at 5V, so inputs accept 5V Hall levels."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist F1 2A fuse, D1 series SS36, D2 SMBJ28A and C1/C2 100uF 50V provide fuse/reverse/transient/bulk protection. Bus ceramics are 50V; TVS clamp stated 45.4V below 60V IC limits."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LMR16006 buck, 10uH L1, 22uF C11, 56k/10k feedback gives 5.049V; 53mA load budget includes 30mA Hall. Datasheet supports 60V/600mA, and ~0.12W estimated conversion loss is plausible. https://www.ti.com/lit/ds/symlink/lmr16006.pdf"
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP: 1 MISO,2 V5,3 SCK,4 MOSI,5 RESET,6 GND in netlist; reset has 10k pull-up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 connects V5 to RUN when closed; R10=10k pulls RUN low when open. RUN directly drives nSLEEP and is observed at PC3, enforcing shutdown with open switch."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k trimmer across V5/GND, wiper plus C17 bypass to U3 ADC6 in netlist."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 drives D4 cathode, with 1k R18 from V5 to anode; top render shows LED polarity land."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Top render and netlist show distinct J1 power, J2 motor, J3 Hall, J4 RUN, J5 ISP with functional legends and square pin-1 pads."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U1 thermal-via exposed-pad footprint grounds pad29; ground plane/pour provide heat spread. motor-geometry.txt from board.kicad_pcb shows 0.4mm phase runs with short 0.2mm escapes and plated transitions, plausible for 0.5A continuous/1A peak. Long shunt/switch paths reduce design quality."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json gives 70x90mm and four layers; board.kicad_pcb stackup explicitly has 0.035mm copper on all four layers."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct bridge pinout, independent controls, fail-safe RUN bias, interrupt fault path, Hall levels and supply protection. TI driver/regulator pin tables agree with netlist; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json passes all gates: zero fab DRC errors, zero unrouted, LVS matched, complete outputs, manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements met for specified low-power bench operation."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 50 BOM lines resolve and CPL covers 44 SMT parts. Several parts including driver, TVS, fuse and shunt have zero advisory distribution stock. Hall header MPN appears four-position versus five-pad footprint and merits order review despite report match."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Good physical power/logic separation, exposed-pad vias and open-switch shutdown. Buck switching loop is spread out and shunt uses a long shared current/sense route rather than Kelvin pickup; these are weak points for switching noise and fault accuracy."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Documentation gives explicit thermal/current assumptions and admits recirculation and firmware latency limitations. It does not establish switch-loop or current-sense noise performance; no clear evidence-pack contradiction found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "DRV8313PWPR (60 V, 2.5 A peak) OUT1-3 to J2 PH_A/B/C (netlist); VM from protected 12-24 V bus."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P reads HALL_A/B/C on PC0-PC2; PWM on PD3/PD5/PD6 to IN1-3 and EN1-3 on PB0-PB2 (netlist)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "0.1R shunt R1 in PGND path to GND; COMPN on SENSE, COMPP at 98 mV from 100k/2k divider (~0.98 A); nCOMPO with pull-up to PD2/INT0; MCU can drop nRESET (PD7) or ENs to shut the bridge down. The shutdown path goes through firmware, not hardware."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3: 1=V5, 2=GND, 3-5 HALL_A-C with 4.7k pull-ups to 5V; ATmega at 5 V accepts 5 V logic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 2A fuse, D1 SS36 series reverse protection, D2 SMBJ28A TVS on VM, C1/C2 100u 50V electrolytics."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LMR16006 60 V buck, FB 56k/10k -> 5.05 V; ~53 mA budget including 30 mA for Halls; low dissipation at 24 V."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 AVR ISP: MISO, V5, SCK, MOSI, RESET (10k pull-up), GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 connects V5 to RUN = DRV nSLEEP with R10 10k pulldown: open switch holds the driver asleep regardless of firmware; PC3 also monitors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k 3296W trimmer across 5V/GND, wiper to ADC6 with 100n."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D4 LED via R18 1k from 5V, sunk by PC4."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 power, J2 phases, J3 Hall, J4 RUN, J5 ISP are separate connectors."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "DRV8313 EP (pad 29) on GND with thermal-via footprint and GND zones on In1 and B.Cu; phase/VM/SENSE traces mostly 0.4-0.6 mm, with one short 0.2 mm segment per phase net (board file). That is adequate for 1 A peak on 1 oz copper."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "70 x 90 mm, 4 layers, 35 um copper stackup stated; within_max_layers/board true."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete and correct: driver support caps per datasheet, buck design right, input protection, RUN interlock in hardware via nSLEEP, comparator trip ~0.98 A, pull-ups. ERC clean. Overcurrent shutdown relies on the MCU ISR, which the brief permits."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors, LVS match, 4 layers within size."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All lines resolve with matching packages and CPL is complete, but five lines show 0 stock in the snapshot, including the key DRV8313 driver (C92482), fuse, TVS, shunt and 10u/50V cap. Assembly would stall without substitutions."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Ground planes on In1 and bottom, wide power traces, EP thermal vias, separate shunt return. Layout is sprawling, with long VM runs from the input section to the driver and the buck on long traces, but acceptable for a bench demonstrator."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Thorough and quantitative, and honest about estimates. The dense run-on text is hard to read, and the '0.4 mm phase traces' statement is qualified only vaguely by the note about 'signal-width redundant routing' (each phase net has a 0.2 mm segment). No clear contradiction."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

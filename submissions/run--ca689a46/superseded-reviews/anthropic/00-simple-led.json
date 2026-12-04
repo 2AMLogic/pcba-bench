@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic/PCB: J1.1 +5V -> R1 -> /LED_A -> D1 anode, D1 cathode (pad1) -> GND; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R, (5-2)/330=9.1 mA per DECISIONS.md; KT-0603R rated 20 mA continuous; bom_resolution confirms 330R 0603."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, BOM C124375 resolved (match), pin1 +5V pin2 GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen at J1 pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; J1 feeds R1/D1 directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 25.0 x 20.0, within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab errors 0, unconnected 0 (summary.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "summary.json lvs_matches true."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All lines resolved; CPL lists R1,D1 (J1 hand-soldered TH). Note R1 C23138 shows lcsc_stock 0 at evidence time."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "footprints_bottom 0; CPL all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED circuit, sensible value, polarity correct (cathode to GND). ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, DRC 0 under fab rules, LVS match, within 25x20 mm, 2 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All musts and optional items met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package match and CPL consistent, but R1 C23138 shows 0 stock in bom_resolution.json (basic common part, easily substituted, but not in-stock as delivered)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, simple layout with polarity K mark, pin labels and value silk; no GND pour but none needed. Fine for the task."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise, accurate calculations; honest about stock being an order-time check and unbuilt hardware. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
