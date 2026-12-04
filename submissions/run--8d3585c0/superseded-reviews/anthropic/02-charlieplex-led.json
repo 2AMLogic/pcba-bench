@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Nine LEDs D1-D9 on nets L1-L4, each line via R1-R4 to PB1/PB2/PB3/PB4 (U1 pins 6,7,2,3) per board.kicad_pcb pad nets; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "From pad nets (pad2=anode, pad1=cathode): D1 L1>L2, D2 L2>L1, D3 L1>L3, D4 L3>L1, D5 L1>L4, D6 L4>L1, D7 L2>L3, D8 L3>L2, D9 L2>L4 - all nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 all 470 ohm (one per line, matched); path is 2x470 + LED: (5-1.8)/940 = 3.4 mA <= 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU (C89852), no crystal (internal RC); C1 100nF ~3.5 mm from VCC pin 8 plus C2 4.7uF; GND pin 4."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pin1 /RESET with R5 10k to VCC and to J2 pin 5; not used by matrix; DECISIONS notes RSTDISBL must not be set."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x03 2.54 mm: 1=MISO(PB1 pin6), 2=VCC, 3=SCK(PB2 pin7), 4=MOSI(PB0 pin5), 5=RESET, 6=GND - matches ATtiny85 serial programming pins; square pin-1 pad, 'ISP' silk."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "MISO and SCK shared with L1/L2 but isolated by 470 ohm series resistors; worst load ~3.4 mA via 940 ohm; MOSI unshared; reasoning in DECISIONS.md is sound."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x02 2.54 mm VCC/GND; ATtiny85-20 2.7-5.5 V; budget <10 mA in DECISIONS.md."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LEDs at x=140.5/148.5/156.5, y=91/97/103 (8x6 mm pitch) - 3x3 grid; visible in pcb-3d-top.png."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 40x40 mm within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 183 segments 0.2 mm; fab DRC clean (0.2 mm clearance); lvs matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 8 lines found, packages match; CPL covers all SMD. ATtiny85 C89852 shows 0 LCSC distribution stock (advisory)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Charlieplex wiring, pin mapping, ISP pinout, reset pull-up, decoupling and current calculation all verified correct; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, 40x40 mm 2-layer. Only LCSC-field parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL is complete, but the MCU (C89852) shows 0 LCSC stock, a sourcing risk for assembly."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Clear grid placement, labelled power and ISP headers, decoupling near the MCU; but routing is autorouter-style with 44 vias on a 12-net board, no ground pour, and GND/VCC on thin 0.2 mm tracks. Acceptable, not polished."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and accurate: LED pair table, current maths and ISP-sharing analysis all match the copper; gaps (no pour, no holes) admitted."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

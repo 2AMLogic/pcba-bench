@@ -1,0 +1,112 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist connects ATmega32U4 USB pins 3/4 through 22 ohm R4/R3 to J1 A7/B7 and A6/B6; both data orientations are present."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 is an 8 MHz C720915 crystal with two 33 pF C0G capacitors; BOM confirms 20 pF load. DECISIONS.md gives a plausible 16.5 pF plus stray load and 8 MHz PLL configuration."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic has independent 5.1k CC pull-downs, but drc_fab.json reports the J1.A5-to-R1 CC1 connection missing; only one orientation has a complete sink termination."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is keyed JST XH B5B-XH-A, resolved as C157991; netlist pins 1-5 are +5V,GND,JX,JY,JSW."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8=1k and C10/C11=47nF filter into PF0/ADC0 and PF1/ADC1 of the 10-bit ADC. Nominal RC corner is 3.39 kHz; joystick source resistance further lowers it but DC-to-1kHz acquisition remains feasible."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Five separate inputs and external 10k pull-ups exist in the schematic, but drc_fab.json shows BTN1 missing between U1.25 and its switch/pull-up network."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "The ISP header exists, but drc_fab.json shows both MOSI and SCK open to the MCU. A USB bootloader does not satisfy the required working programming header."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 shorts RESET to ground; R5 pulls up and RESET reaches U1.13 in the netlist."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "The 8 MHz MCU, PTC, approximately 5.1uF bus capacitance and <25mA stated budget are plausible at 4.35V with assumed 10k joystick pots. However the VBUS contact group is partly unrouted and CC1 is missing, so delivered bus power is incomplete (drc_fab.json)."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "F1 is a resolved 500mA resettable PTC and U2 is USBLC6-2SC6 near J1, but U2.5 VBUS is unconnected in drc_fab.json, defeating the intended complete VBUS-referenced protection."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "PCB F.Cu render shows uncoupled sections and a long ESD branch; there is no demonstrated length match. lengths.py measures USB_DP/USB_DN aggregate copper 32.381/25.495 mm plus MCU sections 7.340/6.761 mm (branched totals, not end-to-end skew). XTAL nets total about 16 mm each, with Y1 about 14 mm from MCU center. Short-run intent exists but pair/clock routing is not adequate."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows a continuous ground plane; analog connector/filters are on the right, separated from top USB and left crystal routes in pcb-F_Cu.png."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json gives 78 x 56 mm and four copper layers; top render places USB-C at the top edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "summary.json reports zero fab DRC errors and lvs_matches=true, but six unconnected items. Tracks are >=0.15mm; a copied design checked with 0.15mm rules and zone refill has only two dangling-track warnings plus the six opens (check-joystick/review-drc.json)."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "All 17 BOM lines resolve and CPL covers required SMT (bom_resolution.json/cpl.json). Named crystal and USB footprints correspond to the specified parts, though automated package checks request review. DECISIONS.md identifies J2/J3 for hand soldering; no contrary RoHS evidence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic includes the essential USB, power, clock, filtering and switch circuits and ERC is clean. The HWB pull-down requires a deliberate fuse/bootloader strategy; the claimed default application behavior is wrong. Delivered connectivity defects are scored under layout/compliance."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Six opens prevent completion, including power/CC/ISP/button connections. Apply B<=2 for unconnected items; evidence LVS matches and fab DRC errors=0, so no stronger mechanical cap."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Mandatory unmet R7 plus partial R3,R6,R9,R10,R11,R14: 4-1-6*0.5=0. Optional reset is present."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves with positive stock and CPL coverage; USB footprint has a library mismatch warning and automated package checks remain for J1/Y1, so not fully verified assembly readiness."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional placement and a solid reference plane are useful, but excessive vias, long crystal routing, uncoupled USB portions and unfinished connections require rework."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The routing failures and unverified pair properties are candidly disclosed. Nevertheless the claim that pulling HWB low makes the MCU boot the application is incorrect, requiring F=0."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=6: B <= 2.",
+    "Contradicted DECISIONS.md claim: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says HWB pulled low with R6 means the board boots the application. The netlist confirms U1.33 is pulled low, but the ATmega16U4/32U4 datasheet section 10.3.4 says low HWB during external reset selects the bootloader when HWBE is enabled; an appropriate fuse or bootloader policy is needed. Source: https://www.microchip.com/content/dam/mchp/documents/OTH/ProductDocuments/DataSheets/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf page 81."
+  ]
+}

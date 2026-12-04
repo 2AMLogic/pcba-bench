@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: ADS131M04 (U5) with four differential input pairs F0P/N..F3P/N on AIN0-3 (pins 3-10), a simultaneous-sampling 4-channel delta-sigma ADC; DECISIONS.md configures the 8.192 MHz clock for 8 kSPS-class rates (up to 32 kSPS)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega32U4 (native USB FS) with D+/D- via 22R to the USB-C receptacle through USBLC6-2SC6 (netlist /USB_DP, /USB_DN on J1 A6/B6, A7/B7)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Full SPI wired: SCLK (U5.14) -> PB1, DIN (U5.16) -> PB2 MOSI, DOUT (U5.15) -> PB3 MISO, CS (U5.12) -> PB0, DRDY (U5.13) -> PD0/INT0, SYNC/RESET (U5.11) -> PD1 (netlist); DECISIONS.md gives the bandwidth budget (768 kbit/s payload vs USB FS and 4 MHz SPI)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "X1 dedicated 8.192 MHz CMOS oscillator into CLKIN (U5.17), power pins 1/4 on +3V3D, pin 2 GND (netlist); rail decoupling present (C13/C15)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Single power source: VBUS -> PTC F1 -> +5V -> AMS1117-3.3 (+3V3D) and LP5907 (+3V3A); no other supply input in the netlist."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LP5907MFX-3.3 (U4, low-noise) generates +3V3A feeding only the ADC AVDD (U5.1) with C10/C11/C12 local caps, separate from +3V3D; DVDD (U5.20) has C13/C15 100nF and CAP pin C14 220nF (netlist). Schematic-level met; PCB bypass placement is not a deliberate floorplan."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3-J6, one 2-pin header per differential channel, each leg protected by a PESD5V0S2BT dual TVS (D1-D4) plus 1k series resistors (netlist). BOM gap noted under D."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Identical RC on all eight legs: 1k 0.1% series, 1nF to GND per leg, 10nF across each pair; same values and same part numbers (C1588 x8, C57112 x4) across channels (netlist + bom_resolution.json). Note: the ordered capacitors are X7R, not the C0G the schematic values claim (admitted in DECISIONS.md), which weakens matching in practice."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states the differential full-scale (+/-1.2 V at gain 1) and sizes the TVS clamp current through the 1k series resistors, but it gives no common-mode input range and no leakage/source-impedance/settling justification, admitting the input range 'was not checked against expected signal sources'."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu is a single filled GND zone spanning the whole board outline (103.5-193.5 x 70-140) with no tracks and no other nets on that layer (board file); AGND and DGND are one net, as the brief requires."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "There is real left/right separation in the placement (inputs J3-J6 and the ADC/oscillator/LP5907 on the left, x ~104-135; USB-C, ESD array, AMS1117 and MCU on the right, x ~164-193), but DECISIONS.md admits the placement was auto-grid, not a deliberate analog/digital floorplan, and the interconnecting digital nets are unrouted."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json) and ordinary plated through vias only (0.6/0.3, F.Cu-B.Cu), no blind/buried/micro vias in the board file."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "The schematic is complete and correctly wired pin-for-pin (ADS131M04 pinout verified, LP5907/AMS1117 hookups correct, ATmega32U4 at 3.3 V/8 MHz with proper UCAP/UVCC, CC terminations, ESD/PTC, matched RC legs), with ERC 0 errors. Docked one point: the analog front end has no input common-mode bias path (the filter capacitors block DC, so undriven inputs float to leakage-defined potentials) and the input range was admittedly never checked - a real analog defect for a precision board, though honestly flagged."
+    },
+    "B": {
+      "score": 1,
+      "reason": "CAP: 37 unconnected items -> B <= 2. The board is far from routable as delivered: 16 incomplete nets including every power rail (+3V3A, +3V3D, +5V, VBUS), the whole ADC SPI/control bus, CC1/CC2 and reset; CC1/CC2 have zero routed segments. DRC-clean (0 errors, 6 dangling warnings) and LVS-matching, but the copper does not implement the design yet."
+    },
+    "C": {
+      "score": 3,
+      "reason": "10 of 12 requirements met at the schematic/netlist level the requirements point to; R9 (input-range documentation) and R11 (placement region) only partial. Formula: 4 - 2x0.5 = 3. The unrouted PCB is captured under B, and the BOM gaps under D, rather than double-counted here."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM present but not assembly-ready: bom_resolution.json 'resolved: false' - U5 (ADS131M04), X1 (oscillator), D1-D4 (TVS) and R7-R14 (1k 0.1%) have no LCSC numbers (4 'missing' lines), and the filter capacitors ordered are X7R instead of the C0G the design calls for (admitted in DECISIONS.md). CPL itself covers the required SMD placements."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Placement is an admitted auto-grid (some luck in the left/right split), the power architecture is unrouted, and no return-path or bypass-placement thought was possible; DECISIONS.md itself says the layout would need to be redone. Only the continuous In1 ground plane and 0.15/0.2 mm minimum widths are sound."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Radically honest: the STATUS section opens with 'PARTIAL attempt, NOT manufacturable', lists the missing LCSC lines, the 16 incomplete nets and the unrouted count (37, matching drc.json exactly), instructs not to order the fab outputs, and closes with a self-correction that the filter caps are X7R not C0G. Every claim agrees with the evidence."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2 (drc.json: 37 unconnected items)"
+  ],
+  "false_claims": []
+}

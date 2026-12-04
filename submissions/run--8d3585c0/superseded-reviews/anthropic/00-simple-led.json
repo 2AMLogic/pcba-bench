@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic/PCB: J1 pin1 +5V -> R1 -> LED_A -> D1 pad2 (anode), D1 pad1 (cathode) -> GND; lvs.json matches=true; ERC 0 errors."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm 0603 (C23138); (5-2.0)/330 = 9.1 mA, slightly below 10 mA, within KT-0603R 20 mA continuous rating per DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, C492401 PZ254V-11-02P resolved in bom_resolution.json; pins +5V/GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen beside the pins plus square pin-1 pad."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; input wired directly to R1-D1 path (schematic-1.png, PCB nets)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 22x16, within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json 2 copper layers; drc_fab.json 0 violations, 0 unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches 0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all 3 lines found; cpl.json covers_required_smd true. Note C23138 shows LCSC distribution stock 0 (advisory; it is a common JLC basic resistor)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; all parts top side in render."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series R-LED from 5 V, 9.1 mA, polarity correct (cathode pad1 to GND), ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, drc_fab 0 violations / 0 unconnected, LVS match, 22x16 mm, 2 layers. Only schematic-parity warnings for missing LCSC field on footprints (not errors)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; both optional ones met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve with package matching footprint; CPL covers all SMD parts. R1 LCSC distribution stock shows 0 (advisory only); minor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, compact placement with labelled connector and LED polarity silk bracket; no ground pour, tracks fine for 10 mA. Acceptable-to-good for a trivial board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is concise, gives the calculation, records gaps (Vf spread, CPL rotation check); claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

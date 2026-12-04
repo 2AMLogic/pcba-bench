@@ -1,0 +1,98 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "U5 ADS131M04 is a suitable four-channel simultaneous ADC; 8.192MHz CLKIN with OSR512 supports 8kSPS (TI datasheet table 7-1). However U5 has no resolved BOM part number and its analog/digital power paths are open in drc_fab.json, so the delivered board cannot sample."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "ATmega32U4 has native USB and schematic D+/D- connections, but drc_fab.json reports DM_MCU open and both CC1/CC2 open, along with MCU power opens. Host streaming is not operable."
+    },
+    {
+      "id": "R3",
+      "verdict": "unmet",
+      "reason": "The intended netlist maps SCK/MOSI/MISO/CS/DRDY/SYNC to U1 and U5, but all six signals have missing connections in drc_fab.json. A 4MHz SPI could carry six 24-bit words at 8kSPS (1.152Mbit/s), but this delivered link is disconnected."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "X1 is a dedicated 8.192MHz oscillator wired to U5.17 with nominal C15 bypass. BOM X1 is unresolved; its supply distribution is incomplete, and C15 is at y=80 while X1 is y=108, so bypass is not local."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic rails all originate from USB and no second supply is specified. However drc_fab.json shows VBUS, +5V, +3V3A and +3V3D incomplete, so the assembled board is not actually powered throughout."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Separate LP5907 +3V3A and AMS1117 +3V3D regulators and ADC bypass capacitors exist in the netlist. AVDD/DVDD routing is incomplete; C11/C12/C13 are tens of millimetres from U5 in pcb-3d-top.png, not local bypassing."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3-J6 provide separate two-pin input connectors and each leg has a TVS path plus 1k series resistance. D1-D4 are unresolved BOM groups and no clamping/injection-current or leakage analysis establishes overvoltage protection for the permitted ADC input range."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Schematic uses identical 1k/1nF/10nF networks on all channels. BOM has missing 0.1% resistor sourcing and X7R capacitors despite C0G symbol values; stable matching for the precision input network is not established. DECISIONS.md correctly discloses the capacitor mismatch."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md states only +/-1.2V differential at gain1 and explicitly says the absolute/common-mode input range was not checked. Bias, source impedance, leakage and settling are not justified against a supported common-mode range."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows one continuous ground plane across the board, with no ground split under digital returns; AGND and DGND share GND in the netlist."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "pcb-3d-top.png shows reference-number grid placement: filter capacitors spread across the top, protection in a middle row, U5 lower-left and both clocks nearby. The input/filter/ADC components do not form a coherent separated region; DECISIONS.md admits this."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json lists four copper layers. inspect_vias.py finds every via spans F.Cu/B.Cu with no blind/micro-via declarations."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "A plausible converter/MCU architecture is present with correct major pin assignments and zero ERC errors, but the analog operating/protection envelope and supply implementation are insufficient for a working precision acquisition design."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Substantial copper exists but 37 opens include every essential ADC interface signal and several supply networks. Not fabrication ready. Apply B<=2 for unconnected items; matching evidence LVS means no copper-mismatch cap is asserted."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three mandatory requirements unmet (R3,R9,R11) and seven partial (R1,R2,R4,R5,R6,R7,R8), so 4-3-3.5 floors to zero."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM and CPL exist, but bom_resolution.json reports missing groups for U5, X1, D1-D4 and R7-R14. Filter dielectric differs from schematic values; this is not assembly-ready."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Continuous ground plane is useful, but grid placement, very remote bypasses/filters, 209 vias and missing critical connections make the layout unsuitable for this analog task."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The incomplete routing, BOM omissions, unsuitable floorplan and X7R correction are candidly documented. The explicit modulator-clock claim is nevertheless false and the local-bypass description does not match placement."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=37: B <= 2.",
+    "Contradicted DECISIONS.md claim: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says an 8.192MHz oscillator gives an 8.192MHz modulator clock. U5 is ADS131M04 and X1 is 8.192MHz in the delivered netlist; TI datasheet section 8.3.5 specifies fMOD=fCLKIN/2, hence 4.096MHz, not 8.192MHz. Source: https://www.ti.com/lit/ds/symlink/ads131m04.pdf page 20.",
+    "The architecture section describes ADC supply bypasses as local. PCB positions put U5 at (113.5,108), C11 at (176.5,73), C12 at (106.5,80) and C13 at (113.5,80); these capacitors are not local to the supply pins. The general grid-placement disclaimer acknowledges the poor layout but does not make the local-bypass description accurate."
+  ]
+}

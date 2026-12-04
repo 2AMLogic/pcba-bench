@@ -1,0 +1,103 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/board-netlist.kicad_net connects four matrix lines through R1-R4 to U1 pins 6,7,2,3 (PB1-PB4), with nine LEDs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist LED anode/cathode pairs D1-D9 are L1/L2, L2/L1, L1/L3, L3/L1, L1/L4, L4/L1, L2/L3, L3/L2, L2/L4: nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four equal 470 ohm resistors give two resistors per selected LED: (5-1.8)/940=3.40 mA, below 4.6 mA. bom_resolution.json confirms 470 ohm parts."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is ATtiny85-20SU with no external oscillator; C1=100nF and C2=4.7uF across VCC/GND. Top render places C1 beside the supply side of U1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist RESET joins U1.1, J2.5 and R5.2; R5=10k goes to VCC. Reset is not used for the matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist maps J2 pins 1/2/3/4/5/6 to U1.6/VCC/U1.7/U1.5/U1.1/GND; standard 2x03 2.54 mm footprint and square pin-1 marking."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "R1 and R2 isolate matrix loading from MISO and SCK; MOSI is dedicated. The approximately 3.4 mA direct LED load is reasonable for standard ISP drivers; reset remains available."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is the 2.54 mm VCC/GND header. ATtiny85 and red LEDs support the stated rail range; one LED at <=3.4 mA plus MCU current leaves substantial margin below 100 mA (DECISIONS.md budget)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB positions and pcb-3d-top.png show a regular 3x3 grid, columns 140.5/148.5/156.5 mm and rows 91/97/103 mm."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json reports 40 x 40 mm."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json has two layers; summary.json has zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All segments are 0.2 mm; copied design passes stricter 0.2 mm clearance/width DRC (check-charlie/review-drc.json). evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all eight BOM lines with matching packages; cpl.json covers required SMT. No contrary RoHS evidence; MCU distribution stock=0 is advisory, not proof of unavailable JLCPCB assembly stock."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct distinct charlieplex pairs, matched current limiting, retained reset and standard ISP. Decoupling and operating-current budget are appropriate; ERC errors=0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors and matching copper; independent requested-width/clearance check passes. Evidence separately reports 19 footprint metadata parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every BOM line resolves with matching package and CPL coverage, but MCU has zero reported distribution stock, preventing the fully in-stock anchor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Readable 3x3 display and clear power/ISP markings with local bypassing. Forty-four vias and track-only ground are excessive for this small low-speed design, though not blocking."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Clear choices and limitations, but clearance-rule, grid-pitch and arithmetic claims are incorrect."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says clearance rule >=0.2 mm; evidence/fab_rules_applied.json specifies min_clearance=0.127 mm (actual geometry passes a separate 0.2 mm check).",
+    "DECISIONS.md describes the grid as 8 mm pitch; PCB coordinates give 8 mm horizontal and 6 mm vertical pitch.",
+    "DECISIONS.md gives 2.9 mA at typical Vf=2.0 V; the documented and BOM-confirmed two 470 ohm resistors give (5-2)/940=3.19 mA."
+  ]
+}

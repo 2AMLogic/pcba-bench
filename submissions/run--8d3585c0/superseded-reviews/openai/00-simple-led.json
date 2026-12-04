@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png and deliverable/board-netlist.kicad_net show +5V through R1 to D1 anode, cathode to GND; evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm, D1=C2286 red LED in schematic/BOM; (5-2)/330=9.1 mA and 27 mW resistor dissipation. DECISIONS.md specifies 20 mA LED rating; no conflicting evidence."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is PinHeader_1x02_P2.54mm_Vertical, C492401; evidence/bom_resolution.json confirms matching 2.54 mm two-position part; schematic assigns +5V/GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly shows +5V and GND adjacent to respective J1 pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png has only connector, resistor and LED; directly powered from 5 V without regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[22,16], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json lists F.Cu/B.Cu; summary.json drc_errors=0 and unconnected_items=0. drc_fab.json has only LCSC metadata parity warnings, no physical violations."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no merged/split nets or missing pads."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolved=true with all three packages matching; cpl.json covers_required_smd=true. R1 distribution stock is zero, advisory and not evidence of unavailable JLC assembly stock."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0 and renders/pcb-3d-top.png show all three parts on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple series LED circuit, plausible current and dissipation, no ERC violations (evidence/erc.json)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors, connectivity matches and dimensions/layers comply (summary.json, lvs.json, stats.json). Manufacturable=false reflects metadata parity warnings and is not a specified B cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory requirements and both preferences met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with matching packages and CPL coverage is complete; R1 has lcsc_stock=0, so the rubric's every-part-in-stock anchor is not demonstrated. Stock is advisory, not a sourcing failure."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear power labels and LED cathode mark, short direct routing, spacious accessible placement and no vias suit this low-current circuit (pcb-3d-top.png, stats.json)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records current calculation, component choices, dimensions and assembly caveats. Zero electrical/physical violations and clean connectivity are supported. Metadata parity warnings do not contradict the stated zero violations or LVS result."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

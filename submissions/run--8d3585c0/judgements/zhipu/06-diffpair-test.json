@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four identical chains INn (J1 odd pins) -> U1-U4 SN65LVDS1 driver pin 5 -> pair Y/Z -> U5-U8 SN65LVDS2 receiver pins 3/4 -> OUTn (J2 odd pins); 4 independent channels."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 = 100R 1% across each pair, and the receivers' A/B inputs are on the same nets; on the PCB the terminations sit at x 159.5 immediately before the receivers at x 163.5 (receiver end)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 10k pull-downs on every driver input (netlist), giving a defined logic 0 for an open input; DECISIONS.md additionally cites the SN65LVDS2 open-input fail-safe."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 2-pin 2.54 mm header, pin 1 +3V3 / pin 2 GND, feeding the only supply rail (netlist); no other power input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C2-C9 100nF, one per IC (8 ICs, 8 caps, all on +3V3 at each VCC pin per netlist and placement), plus C1 10uF bulk at the J3 input."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 = 1x08 2.54 mm headers with pinout 1 SIG1, 2 GND, 3 SIG2, 4 GND, 5 SIG3, 6 GND, 7 SIG4, 8 GND (netlist: odd pins signals, even pins GND) - every signal pin has an adjacent ground pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md states the JLC04161H-7628 4-layer stackup and 0.25 mm width / 0.20 mm gap; the board file matches (all pair segments exactly 0.25 mm wide, measured centre-to-centre P-N distance 0.45 mm => 0.20 mm edge gap); calculated Zdiff 100.9R within 100R +/-15%."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Measured from board.kicad_pcb: every P and N of all four pairs is exactly 28.856 mm long -> intra-pair skew 0.000 mm on all pairs (<= 0.1 mm); matches the DECISIONS.md length report."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All pair segments are on F.Cu only (no vias on pair nets, no layer changes); In1.Cu carries zero track segments and is the solid GND plane; no via pad lies under pair copper (nearest via is 0.608 mm away from the pair centreline, clear of the 0.45 mm pair envelope)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, width/gap, calculated impedance (100.9R) and per-pair skew (0.000 mm); every number cross-checks against the board file (widths, gaps, lengths, In1 plane)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); all 92 vias are ordinary plated through vias, 0.6 mm pad / 0.3 mm drill, F.Cu-B.Cu spanning (board file via list); no blind, buried, micro or via-in-pad vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Exactly the brief's circuit: four identical LVTTL->LVDS->LVTTL channels with correct TI DBV pinouts (verified against the netlist), 100R differential terminations at the receiver, input pull-downs plus cited receiver fail-safe, per-IC bypass and bulk capacitance. erc.json 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items 0), 0 DRC errors under the fab rules, LVS match, 4 layers, pair geometry exactly as documented (0.25/0.20 mm, 28.856 mm matched, no vias), 92 ordinary through vias."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 requirements (all must) met, each verified against the board file or evidence pack."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 8 BOM lines found with matching packages (SN65LVDS1/2, 100R/10k, 100nF/10uF, headers); CPL covers required SMD; headers flagged for hand soldering."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Model test-coupon layout: four clean rows (drivers x 133.5 -> terminations x 159.5 -> receivers x 163.5), pairs fully coupled for their whole length with no vias and no plane voids beneath, headers at the edges, bulk cap at the power entry. The remaining kct mask/copper heuristic complaints are same-net cosmetics."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents stackup, geometry, impedance method, lengths and honest caveats (impedance not cross-checked against JLCPCB's calculator, kct check failures unresolved, supply range taken from LCSC listings). Every quantitative claim I checked (widths, gaps, lengths, skew, via types, DRC/ERC/LVS) is true."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

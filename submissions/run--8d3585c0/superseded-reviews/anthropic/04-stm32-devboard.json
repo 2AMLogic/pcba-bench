@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48, LCSC C8734 found in bom_resolution.json."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Pad nets: VBAT(1), VDDA(9), VDD(24,36,48) on +3V3; VSSA(8), VSS(23,35,47) on GND. 100nF C3-C6 and C7+1uF C8 (VDDA) placed within a few mm of U1; bulk C9 4.7uF and C2 22uF."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 3225, CL 20 pF on pins 5/6 (OSC_IN/OSC_OUT), C10/C11 33 pF; (33/2)+~4 pF stray ~ 20 pF in DECISIONS.md."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) via R3 10k to GND, BOOT1/PB2 (pin 20) via R4 10k to GND: boots from flash, no floating."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "D1 anode via R5 1k to +3V3, cathode on PC13 (pin 2), ~1.3 mA sink."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 +3V3, 2 SWCLK (PA14 pin 37), 3 GND, 4 SWDIO (PA13 pin 34), 5 NRST (pin 7); at x=172.5, 4 mm from the right edge (176.5)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 to PB3/SWO (pin 39)."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Electrically, USB-C VBUS (A4/A9/B4/B9) -> AMS1117 VIN with 5.1k CC pull-downs is correct. But J1 (rot 0, y=91.6) puts its rear SMT pad row (y=87.55) at the top edge (y=86); in this library footprint the receptacle mouth is at +y (body to +3.65 mm), so the opening faces into the board about 9 mm from the edge, toward R2/C2, and a plug cannot be inserted. The 3D render has no connector model to show this; I inferred it from the footprint geometry."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AMS1117-3.3 (C6186) +/-1.5-2%, 1 A, 10uF in / 22uF out; dissipation 0.66 W worst case estimated in DECISIONS.md. Caveat: the AMS1117 datasheet specifies 22uF tantalum (ESR) for stability, while the design uses an MLCC (common in practice); dropout is marginal at 4.5 V in."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 56x38 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (3 warnings: 2 track_dangling, 1 lib_footprint_mismatch), 0 unconnected; lvs.json matches."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json 15/15 found, all stocked, packages match; CPL covers SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic correct against the F103C8 pinout: all supplies and grounds, decoupling, HSE with loads, BOOT straps, NRST cap, LED, SWD+SWO, CC pull-downs, LDO. ERC 0. Minor: MLCC on the AMS1117 output and no VDDA ferrite."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, within size and layers. Docked one point for the placement defect: the USB-C receptacle is reversed relative to the board edge (mouth facing inward). Also 2 dangling track stubs."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R8 partial (connector orientation): 4 - 0.5 = 3.5, scored 3; optional R7 met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 15 lines resolve to stocked parts with matching packages; CPL covers all SMD; THT J2 identified."
+    },
+    "E": {
+      "score": 1,
+      "reason": "USB-C receptacle mouth faces into the board, so it cannot receive a plug. Autorouter-style routing with 89 vias, a 0.25 mm VBUS track, and leftover dangling stubs. Decoupling and crystal placement near U1 are reasonable, and the SWD header is at the edge."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed and candid (dangling stubs, narrow VBUS, kct check failures admitted); DRC/LVS/ERC claims agree with the evidence. The claim that the USB-C courtyard sits at the top edge 'so the plug can reach it' looks wrong from the footprint geometry (mouth faces inward), but the evidence pack does not show this directly, so I did not list it as a contradicted claim."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

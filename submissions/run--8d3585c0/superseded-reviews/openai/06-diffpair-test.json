@@ -1,0 +1,91 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four independent J1->SN65LVDS1->SN65LVDS2->J2 channels. Driver Y pin4 goes to receiver A pin3, Z pin3 to B pin4. TI DBV pinouts and 3.3V suitability confirmed in https://www.ti.com/lit/ds/symlink/sn65lvds2.pdf ."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist/BOM R5-R8 are 100 ohm 1% across each P/N pair; PCB places each at x159.5 near receiver x163.5, visible in pcb-F_Cu.png."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist R1-R4 provide 10k pulldowns on each driver D input; undriven input therefore defines low transmitted/output state."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3.1=+3V3 and .2=GND feed all eight ICs; no regulator or other supply in netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C2-C9=100nF across respective IC rails, placed near VCC ends of U1-U8; C1=10uF near J3 supply input (netlist and PCB placement)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 are separate 1x8 2.54mm headers, odd pins signals and even pins GND, confirmed by netlist and matching C492407 BOM footprints."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "DECISIONS states JLC04161H-7628, w=0.25mm, gap=0.20mm, calculated 100.9ohm. PCB main runs match geometry, but embedded stackup is 0.200mm prepreg/Er4.5/1.000mm core rather than documented 0.210mm/Er4.4/1.065mm. Difference is modest and likely remains within tolerance, but calculation and delivered stackup are not reconciled."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent Euclidean sum of PCB segment lengths gives 28.8559397513mm for every LVDS1-4 P and N trace. No pair vias/layer changes; intra-pair skew is zero, within 0.1mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows four coupled straight pairs; pcb-In1_Cu.png and zone definitions show continuous adjacent GND plane. Geometric check found no non-GND via antipad overlapping pair copper; no tracks on In1."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS records all requested values and measured 0.000mm skew is confirmed, but the dielectric thickness/Er/core stackup conflicts with board.kicad_pcb setup.stackup."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists four copper layers; all 92 vias in PCB are ordinary F.Cu-to-B.Cu through vias. Geometric inspection found no via centers within SMD pad rectangles; pairs use no vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct four-channel LVTTL/LVDS conversion with receiver terminations, input bias, compatible 3.3V devices and local bypass/bulk. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Evidence summary gives zero DRC errors and unconnected items, LVS matches; complete fabrication package. Board has no layer-count violation."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Two mandatory partials R7/R10 due to stackup inconsistency: 4-2*0.5=3; all others met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All eight BOM lines resolve to positive-stock matching packages and CPL covers all required SMT (bom_resolution.json, cpl.json)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Symmetric via-free pairs with adjacent reference plane and receiver terminations are strong. Excessive low-speed routing/via count (92 vias, 1.77m total copper) and stackup inconsistency prevent top quality."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation correctly states skew and acknowledges calculator/tool limitations, but presents a stackup that does not match the delivered board."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md stackup claim: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md identifies the board stackup as 0.210mm prepregs, Er4.4 and 1.065mm core. deliverable/board.kicad_pcb setup.stackup instead contains 0.200mm prepregs, Er4.5 and 1.000mm core. The 100.9ohm result is for the documented profile, not the exact embedded stackup; actual pair width and skew do agree."
+  ]
+}

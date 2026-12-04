@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board-netlist.kicad_net: /+5V (J1.1->R1.1), /LED_A (R1.2->D1.2 anode), /GND (D1.1 cathode->J1.2): a complete LED path across the 5 V input. drc.json unconnected_items = 0, lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 0603 (C23138, bom_resolution.json 'found', package match) in series with red 0603 LED C2286 (Vf ~2 V): I = (5-2)/330 = 9.1 mA, slightly below the 10 mA target and well inside the 20 mA rating; calculation shown in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (C492401), 2-pin 2.54 mm, pins +5V/GND (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "board.kicad_pcb gr_text '+5V' and 'GND' on F.SilkS next to the header plus the footprint's square pin-1 pad (must=false, satisfied anyway)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in the BOM; the +5V input net drives the R1-D1 path directly (netlist, 3 nets only)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = 22.0 x 16.0, within 25 x 20; Edge.Cuts rectangle verified in board.kicad_pcb."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json copper_layers = [F.Cu, B.Cu] (2 layers); drc_fab.json: 0 violations, unconnected_items = 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json: matches = true, net_mismatches = 0; summary gate lvs_matches true."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines 'found' with package_vs_footprint 'match' (C23138, C492401, C2286); cpl.csv lists all SMD parts (D1, R1); cpl gate cpl_covers_required_smd true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom = 0; cpl.csv Layer column 'Top' for all three placements."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is exactly the brief: 5 V input, 330R into a red LED (9.1 mA, within rating), correct pinning and netlist (netlist file verified); erc.json 0 errors. Nothing missing for this circuit."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (drc.json unconnected_items = 0), 0 DRC errors under the grader's fab rules (drc_fab.json), copper matches schematic (lvs.json matches), 2 layers, 22x16 mm, 0.2 mm tracks within fab limits. Only cosmetic schematic-parity warnings (LCSC field not synced into footprints), no copper impact."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 requirements met, including the two must=false items (R4, R10); evidence verified per requirement above."
+    },
+    "D": {
+      "score": 4,
+      "reason": "bom_resolution.json: every line resolves to an in-stock LCSC part whose package matches its footprint; CPL covers all SMD placements and is consistent with the PCB (cpl gate true)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Simple, correct board: linear J1 -> R1 -> D1 placement with no vias, 0.2 mm tracks adequate for 9 mA, silkscreen '+5V'/'GND' plus 'LED 5V' title, pin-1 square pad. Nothing a reviewer would change for this circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records values, current calculation, connector/polarity choices and honest gaps (no fiducials, Vf spread, CPL offset caveat). Every verification claim (ERC 0/0, DRC 0/0, LVS clean, fab outputs regenerated) matches the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

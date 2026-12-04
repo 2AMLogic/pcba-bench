@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four matrix lines L1-L4 driven from PB1/PB2/PB3/PB4 (U1 pins 6/7/2/3) each through its own 470R (R1-R4), with nine LEDs D1-D9 connected between line pairs; J1 supplies VCC/GND."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Mapping anode/cathode from the netlist (LED pin 2 = A, pin 1 = K) gives nine distinct ordered pairs: (L1,L2),(L2,L1),(L1,L3),(L3,L1),(L1,L4),(L4,L1),(L2,L3),(L3,L2),(L2,L4) - all different, matching DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Identical 470R series resistors on all four lines (netlist R1-R4, BOM C23179), so limiting is matched; worst-case peak current (5 V, Vf 1.8 V) = (5-1.8)/940 = 3.4 mA <= 4.6 mA, below the 20 mA LED rating."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 = ATtiny85-20SU (C89852, SOIC-8) with no crystal (internal RC per DECISIONS); C1 100nF at VCC pin 8 plus C2 4.7uF bulk (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "/RESET net: U1 pin 1, R5 10k to VCC, ISP J2 pin 5 - reset stays functional and pulled to its inactive level, not repurposed (netlist)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 = PinHeader_2x03_P2.54mm_Vertical wired 1 MISO(U1.6/PB1), 2 VCC, 3 SCK(U1.7/PB2), 4 MOSI(U1.5/PB0), 5 RESET, 6 GND - the standard AVR ISP pinout; pin-1 square pad and 'ISP' silkscreen."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "MISO and SCK are shared with L1/L2 only through 470R each; during programming RESET is low so PB3/PB4 are high-Z, the residual load (antiparallel D1/D2 via 940R) is ~3.4 mA, and MOSI is unshared. Sound isolation reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header VCC/GND; ATtiny85-20 supply range 2.7-5.5 V covers 3.3-5.0 V; DECISIONS budget (<10 mA) is far below the 100 mA limit."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LED footprint positions extracted from board.kicad_pcb: x = 140.5/148.5/156.5, y = 91/97/103 - an exact 3x3 grid with 8 mm pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = 40 x 40 within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers (stats copper_layers F.Cu/B.Cu); drc_fab.json 0 violations, unconnected_items = 0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 183 track segments are 0.2 mm (board.kicad_pcb width histogram); minimum measured copper clearance between different nets (tracks and vias) is 0.201 mm >= 0.2 mm; lvs.json matches with 0 mismatches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json 8/8 lines found with package match (ATtiny85, LEDs, R/C, headers); cpl.csv covers all SMD parts; gate cpl_covers_required_smd true."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology (nine distinct ordered pairs on four GPIO lines, verified from the netlist), matched 470R limiting with a correct worst-case current calculation, ISP pinout matches the ATtiny85 pin map, reset pull-up, 100nF+4.7uF decoupling. erc.json 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items 0, 44 vias, 441 mm of track), 0 DRC errors under fab rules, copper matches the schematic (lvs.json), 2 layers, 0.2 mm tracks with >= 0.201 mm clearance, 40x40 mm. Only cosmetic schematic-parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 requirements (all must) met with specific evidence for each."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 8 BOM lines resolve to in-stock parts with matching packages; CPL covers the SMD placements; through-hole headers flagged for hand soldering in DECISIONS.md."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Disciplined layout: exact 3x3 LED grid at 8 mm pitch, MCU centred below the grid, decoupling close to the VCC pin, ISP and power headers at the board edge with silkscreen labels and pin-1 marks. Routed (non-poured) ground is acceptable at these currents and is honestly noted."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents the pin map, pair list, current calculations, ISP-sharing analysis and honest gaps (no GND pour, hand-soldered headers, Vf spread). All claims (DRC 0/0, ERC 0, LVS clean, 12 nets complete, 0.2 mm tracks) verified true against the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

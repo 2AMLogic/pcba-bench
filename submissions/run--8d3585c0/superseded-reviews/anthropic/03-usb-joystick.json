@@ -1,0 +1,109 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ATmega32U4 (native USB FS); J1 A6/B6 -> USB_DP and A7/B7 -> USB_DN, then 22 ohm R3/R4 to U1 pins 4/3 (board.kicad_pcb pads); these nets are not among the drc_fab unconnected items."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 3225 crystal, CL 20 pF, C1/C2 33 pF C0G to XTAL1/XTAL2 (U1 pins 17/16); 8 MHz is supported by the 32U4 USB PLL."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic has separate 5.1k pull-downs R1 (CC1) and R2 (CC2), but drc_fab.json lists 'Pad 1 [/CC1] of R1 - Pad A5 [/CC1] of J1' unconnected, so CC1 is open on the copper and one plug orientation fails on C-to-C."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed): pad1 +5V, 2 GND, 3 JX, 4 JY, 5 JSW."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JX->R7 1k->ADC_X (C10 47nF) -> U1 pin 41 PF0/ADC0; JY->R8/C11 -> pin 40 PF1/ADC1; fc ~3.4 kHz; 10-bit ADC."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic: SW1-4 on PD4/PD6/PD7/PB4 and JSW on PB5, each with 10k pull-up. But drc_fab.json shows /BTN1 track not connected to U1 pad 25, so BTN1 does not reach the MCU on the copper."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3 2x3 ISP is wired correctly in the schematic, but drc_fab.json shows /SCK and /MOSI unconnected to J3 pads 3/4, so the ISP header does not work as built; only the factory DFU bootloader over USB remains (admitted in DECISIONS.md)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 to RESET with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Budget (<25 mA), PTC drop and VBUS capacitance (4.7uF+4x100nF = 5.1uF) are fine. But the J1 A9/B4 VBUS pad pair is unconnected per drc_fab.json, so power in one plug orientation depends on internal connector bridging (unverified)."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "USBLC6-2SC6 on D+/D- and PTC F1 (VBUS->+5V) present, but U2 pin 5 (VBUS) is unconnected in drc_fab.json, so the ESD array's VBUS rail clamp is floating."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Pair routed by a diff-pair router and under 50 mm, but USB_DP copper ~32.4 mm vs USB_DN ~25.5 mm (sum of segments) with layer changes; matching and coupling not verified (admitted). XTAL1/XTAL2 traces ~16 mm each, not short."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "In1.Cu solid GND zone (4-layer stackup per stats.json); joystick connector and RC filters on the right edge, away from USB (top centre) and crystal (left of MCU), visible in pcb-F_Cu.png."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json 78x56 mm, 4 copper layers (OK). But J1 (HRO TYPE-C-31-M-12, rot 0 at y=82.6) has its SMT pad row (y=78.55) at the top edge (y=77); in this library footprint the receptacle mouth is at +y (body -3.65..+3.65, rear pins at -4.045), so the mouth faces inward ~9 mm from the edge and a plug cannot mate. The receptacle's back, not its opening, is at the edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "unmet",
+      "reason": "drc_fab.json unconnected_items = 6 (VBUS x2, SCK, MOSI, CC1, BTN1); board not fully routed. 0 error-level violations; LVS matches."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 17/17 lines found; CPL covers required SMD; THT J2/J3 identified as hand-solder in DECISIONS.md."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is sound: 32U4 with 8 MHz crystal, 22 ohm USB series resistors, separate CC pull-downs, USBLC6, PTC, UCAP, HWB pull-down, pull-ups on all switches, RC filters, ERC 0. Built-copper failures are covered under B/C."
+    },
+    "B": {
+      "score": 1,
+      "reason": "6 unconnected items including VBUS/ESD, CC1, ISP MOSI/SCK and a button input, so the board cannot work as built. Cap B<=2 applies; below the 'fully routed' anchor, so 1."
+    },
+    "C": {
+      "score": 0,
+      "reason": "1 unmet must (R14) and 7 partial musts (R3,R6,R7,R9,R10,R11,R13): 4 - 1 - 3.5 -> 0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 17 BOM lines resolve to stocked parts with matching packages (J1/Y1 'check' but correct footprints); CPL covers all SMD; THT parts identified."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Sensible functional zoning, but autorouter-style routing with 158 vias, long crystal traces, an unverified USB pair, and unrouted critical nets. Not shippable. USB-C receptacle is placed with its mouth facing into the board (pads at the edge), so the plug cannot be inserted."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md states up front that the board is not manufacturable and lists each unconnected net matching drc_fab.json; it admits unverified diff-pair impedance and skew. No contradicted claims found."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

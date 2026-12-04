@@ -1,0 +1,49 @@
+** Drc report for board.kicad_pcb **
+** Created on 2026-12-04T00:55:19 **
+** Report includes: Errors, Warnings **
+
+** Found 2 DRC violations **
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(142.8375 mm, 104.0000 mm): Track [unconnected-(U1-PB7-Pad12)] on F.Cu, length 0.7000 mm
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(142.8375 mm, 112.0000 mm): Track [unconnected-(U1-PD5-Pad22)] on F.Cu, length 0.7000 mm
+
+** Found 6 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(146.0500 mm, 79.1000 mm): Track [/VBUS] on F.Cu, length 0.5657 mm
+    @(150.9500 mm, 78.5550 mm): Track [/VBUS] on F.Cu, length 0.0000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(149.6375 mm, 89.5000 mm): Pad 5 [/VBUS] of U2 on F.Cu
+    @(146.4500 mm, 81.2000 mm): Track [/VBUS] on F.Cu, length 0.9192 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(146.1000 mm, 102.3375 mm): Track [/SCK] on F.Cu, length 0.7000 mm
+    @(123.5000 mm, 92.5400 mm): PTH pad 3 [/SCK] of J3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(145.3000 mm, 102.3375 mm): Track [/MOSI] on F.Cu, length 0.7000 mm
+    @(126.0400 mm, 92.5400 mm): PTH pad 4 [/MOSI] of J3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(141.0000 mm, 88.8250 mm): Pad 1 [/CC1] of R1 on F.Cu
+    @(147.2500 mm, 78.5550 mm): Pad A5 [/CC1] of J1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(126.5000 mm, 125.1250 mm): Pad 1 [/BTN1] of SW1 on F.Cu
+    @(146.1000 mm, 113.6625 mm): Pad 25 [/BTN1] of U1 on F.Cu
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+    - Footprint doesn't match copy in library
+
+** End of Report **

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic (renders/schematic-1.png): J1 pin1 +5V -> R1 -> LED_A -> D1 anode, D1 cathode -> GND. lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330 ohm 0603 (bom.csv); (5-2.0)/330 = 9.1 mA, slightly below 10 mA, within the 20 mA rating of KT-0603R (C2286). Calculation in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, C492401 PZ254V-11-02P resolved in bom_resolution.json; pins +5V/GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen next to J1 pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; +5V net feeds R1 directly (schematic, BOM has only 3 parts)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = 22.0 x 16.0, within 25x20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (stats.json); drc_fab.json 0 violations, 0 unconnected_items; summary drc_errors=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, no missing/extra/split/merged nets. Only schematic_parity warnings are missing 'LCSC' field in footprints, not connectivity."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All 3 BOM lines resolve (bom_resolution.json resolved=true); cpl.json covers_required_smd=true. Note R1 C23138 reported lcsc_stock=0 at check time (a common basic part, likely transient)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; cpl.csv all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series R-LED from 5V with 9.1 mA; ERC clean; polarity correct (cathode to GND). Schematic is drawn with net labels only and no wires, which is poor readability but electrically correct."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS match, 22x16 mm 2-layer. Schematic parity warnings are only missing LCSC fields on footprints (non-connectivity)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; both optional items met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves and package matches footprint; CPL covers all SMD. R1 C23138 showed lcsc_stock=0 in the evidence, so not every line is confirmed in stock. CPL uses page-origin coordinates with negated Y (acknowledged), needs JLC preview check."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, logical placement, clear +5V/GND silkscreen, single-side. Minor: no LED polarity text beyond footprint silk, schematic is unwired label soup; LCSC fields not synced to PCB."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is concise, has calculation, and admits gaps (Vf tolerance, CPL origin). Claims (ERC 0, DRC 0, LVS clean, 22x16, top-side only) agree with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

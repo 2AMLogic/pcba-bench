@@ -1,0 +1,109 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ATmega32U4-AU (native USB FS) with D+ on U1 pin 4 and D- on pin 3 via 22R (R3/R4) to /USB_DP (J1 A6+B6) and /USB_DN (A7+B7): both contact pairs tied (netlist). DP/DN are routed (not among the 6 unconnected items)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz crystal Y1 on XTAL1/2 (U1 pins 17/16) with 2x33 pF C0G (C1/C2), CL calculation in DECISIONS.md (16.5 + stray ~ 20 pF); 8 MHz keeps the MCU inside its voltage/speed envelope and the USB PLL accepts it."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic has independent 5.1k pull-downs on CC1 (J1 A5, R1) and CC2 (B5, R2), but drc.json shows the J1 A5 -> R1 CC1 connection is UNROUTED, so a C-to-C host may only see the sink in one plug orientation (and the A9/B4 VBUS pair is also unrouted)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 = keyed JST XH B5B-XH-A 5-pin; netlist pin order 1 +5V, 2 GND, 3 JX (X wiper), 4 JY (Y wiper), 5 JSW (switch to GND), matching the brief; pin-1 marking on the footprint."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X: J2.3 -> R7 1k + C10 47nF -> U1 pin 41 (PF0/ADC0); Y: R8/C11 -> pin 40 (PF1/ADC1); fc ~ 3.4 kHz covers DC-1 kHz; 32U4 ADC is 10-bit; AREF has 100nF (C9). Both nets routed."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Five inputs on distinct GPIOs (PD4/PD6/PD7/PB4, joystick switch on PB5) each with an external 10k pull-up, so nothing floats; but the BTN1 pad-to-U1-pin-25 connection is unrouted (drc.json), leaving SW1 electrically dead."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "ISP header J3 is present with the standard pinout, but the U1 <-> J3 MOSI and SCK connections are unrouted (drc.json unconnected_items), so the header cannot program the MCU; only the factory USB DFU bootloader remains as a loading path (noted in DECISIONS.md)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 + R5 10k pull-up on /RESET, wired to U1 pin 13 and routed (must=false, satisfied anyway)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "USB bus powered through PTC F1 (0.5 A hold, ~0.15R); VBUS rail capacitance 4.7uF + 4x100nF = 5.1 uF < 10 uF; 8 MHz operation is valid down to 2.7 V, well below the 4.35 V floor after protection drops; DECISIONS budget < 25 mA < 100 mA."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "USBLC6-2SC6 on D+/D- is routed and the resettable PTC is in the VBUS path, but U2 pin 5 (the ESD array's VBUS reference) is unrouted (drc.json), so the VBUS side of the ESD protection is not connected."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "The pair is routed and short (25.5/32.4 mm total per net, < 50 mm), but measured from board.kicad_pcb the P and N lengths differ by ~6.9 mm and parts of the runs are on different layers (DP detours on B.Cu), so it is not a coupled, length-matched pair. DECISIONS.md admits impedance/coupling/skew were not verified."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4-layer stackup with solid In1.Cu GND plane (no tracks on In1); ADC_X/ADC_Y and JX/JY routing stays in the x 150.7-179.5, y 93.8-121 region on the right edge, away from the USB pair (x 147-150.6, y 77-95) and the crystal (x 131-142)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "Edge.Cuts rectangle 109.5-187.5 x 77-133 = 78 x 56 mm within 80 x 60; 4 layers (stats); USB-C receptacle J1 at y 82.6 sits at the top board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "DRC-clean under the fab rules (0 errors, only warnings) with 0.2/0.15 mm traces and 0.6/0.3 mm vias and LVS match, but NOT fully routed: 6 unconnected items (drc.json) including VBUS/CC1/MOSI/SCK/BTN1."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json 17/17 lines found (two 'check' package verdicts are the exact physical parts: Y1 C720915 3225 4-pad, J1 C165948 TYPE-C-31-M-12); hand-soldered THT parts (J2, J3) identified in DECISIONS.md; CPL covers required SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements the brief correctly pin-for-pin: all ATmega32U4 supplies and UCAP, 22R USB series resistors, both CC pull-downs, USBLC6 + PTC, RC-filtered 10-bit ADC inputs, five pulled-up switch inputs, HWB strap, 8 MHz crystal with correct load caps, standard ISP. erc.json 0 errors."
+    },
+    "B": {
+      "score": 2,
+      "reason": "CAP: 6 unconnected items -> B <= 2. 78x56 mm 4-layer board with solid In1 GND plane, 0 DRC errors and LVS match, but six unrouted connections (VBUS A9/B4, ESD VBUS pin, CC1, MOSI, SCK, BTN1) leave power orientation-dependent and the ISP header dead; USB pair also not length-matched."
+    },
+    "C": {
+      "score": 1,
+      "reason": "8 must requirements fully met (R1, R2, R4, R5, R9, R12, R13, R15) plus non-must R8 met, but 6 must requirements only partial (R3, R6, R7, R10, R11, R14) due to the unrouted items; per the rubric formula 4 - 6x0.5 = 1."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 17 BOM lines resolve to in-stock LCSC parts with matching or verifiable packages (the two 'check' lines are the exact named parts); CPL covers all required SMD placements; THT parts flagged."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Placement intent is sound (USB-C at the edge, ESD array directly behind it, series resistors then MCU, analog filters and joystick connector on the far right, crystal left of the MCU), with a continuous In1 ground plane. But the VBUS feed is a single 0.25 mm track, the USB pair is not matched, two dangling router stubs remain, and the unrouted nets sit exactly where routing was abandoned."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Exemplary honesty: STATUS section up front declares the board NOT manufacturable, lists the six unrouted items (which match drc.json exactly), admits the USB pair impedance/skew were never verified, notes the deleted redundant GND track and the DRC-override export. Every checkable claim agrees with the evidence."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2 (drc.json: 6 unconnected items)"
+  ],
+  "false_claims": []
+}

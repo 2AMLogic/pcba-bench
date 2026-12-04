@@ -1,0 +1,103 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board-netlist.kicad_net connects nine LEDs to L1-L4 through R1-R4 from U1 PB1/PB2/PB3/PB4; exactly four GPIOs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist anode-to-cathode pairs are D1 1->2, D2 2->1, D3 1->3, D4 3->1, D5 1->4, D6 4->1, D7 2->3, D8 3->2, D9 2->4 (line indices); all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist/BOM R1-R4 each 470 ohm, giving two matched series resistors per LED path. At 5 V and Vf=1.8 V, peak=3.40 mA, comfortably below 4.6 mA even with 1% tolerance."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOM U1 is ATTINY85-20SU; no crystal and internal-clock choice documented. Netlist connects 100 nF C1 and 4.7 uF C2 across VCC/GND; pcb-3d-top.png places C1 near U1 pin 8."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist RESET joins U1.1, J2.5 and R5.2; R5=10k to VCC. RESET is not a matrix GPIO; fuse caveat documented."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2.1=U1.6 MISO, .2=VCC, .3=U1.7 SCK, .4=U1.5 MOSI, .5=U1.1 RESET, .6=GND. Matching 2x3 2.54 mm footprint with pin-1 mark in render."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP taps MCU side of 470 ohm R1/R2; MOSI is unshared. Matrix loading between SCK/MISO is limited to a few mA by 940 ohm total series resistance, a reasonable load for conventional AVR ISP. DECISIONS notes weak-programmer caveat."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is 2-pin 2.54 mm VCC/GND. ATTINY85 supply range covers 3.3-5 V at selected internal clock. One active LED ~3.4 mA plus MCU current leaves large margin below 100 mA; no regulator (netlist/BOM)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB positions form three columns x=140.5/148.5/156.5 and rows y=91/97/103 mm; pcb-3d-top.png confirms 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[40,40], within limits."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json gives zero fab DRC errors and unconnected items; stats.json two copper layers. Parity findings are metadata warnings."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All PCB tracks are 0.2 mm; lvs.json matches=true with zero mismatches. Supplemental kicad-cli DRC on checks/02-charlieplex-led copy with 0.2 mm clearance/width reports zero violations (review-drc.json)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all eight lines with matching packages, cpl.json covers all required SMD. Standard compliant component selections, no contrary RoHS evidence; no separate compliance certificates provided. U1 distribution stock is zero, advisory rather than a JLC assembly-stock determination."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct distinct charlieplex pairs, matched safe current limiting, proper reset and ISP, local decoupling and plausible power budget. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC and LVS clean; supplemental brief-specific 0.2 mm check passes. Metadata parity warnings do not trigger a physical-layout cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM packages resolve and CPL covers every SMD; U1 lcsc_stock=0 prevents substantiating the all-in-stock anchor, although it is advisory."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Readable grid, labels, polarity and connector access are good, but 44 vias and 441.5 mm of routing on a simple 40 mm board without a ground plane make return paths unnecessarily circuitous (stats.json, pcb-3d-top.png). Acceptable for low speed, not exemplary."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Several quantitative/documented-rule claims conflict with delivered geometry and values; see false_claims."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims the LED grid has 8 mm pitch. PCB positions show 8 mm horizontal but 6 mm vertical pitch (rows at 91,97,103 mm).",
+    "DECISIONS.md says 2.9 mA at typical 2.0 V LED Vf. With the delivered two 470 ohm resistors, (5-2)/940=3.19 mA, not 2.9 mA.",
+    "DECISIONS.md claims clearance rule >=0.2 mm. board.kicad_dru specifies general 0.127 mm and SMD-specific 0.15 mm; evidence/fab_rules_applied.json min_clearance=0.127. Geometry nevertheless passes the supplemental 0.2 mm check."
+  ]
+}

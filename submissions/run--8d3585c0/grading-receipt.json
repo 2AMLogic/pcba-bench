@@ -1,0 +1,393 @@
+{
+  "run_id": "run--8d3585c0",
+  "frozen_design_commit": "1993a88ce0070ff683ade1ee1101351fd7186fa9",
+  "raw_deliverables_tree": "830892e24268909d1da1958f5e5263a942013dc6",
+  "raw_transcript_sha256": "7ca87bd103cec414e0048762a55695cd4d4c05bd5ffd0030a5d6dc512c21fbde",
+  "panel_revision": "055a355165c759e951b5dd4de1e4f745fe110caa",
+  "grader_revision": "5b2c3a87913a8668d6c43a14eb0f347cb29bcc65",
+  "grader_image": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_version": "10.0.6",
+  "kicad_tools_for_judges": "0.30.0",
+  "package_version": 4,
+  "frozen_catalog_sha256": "661efa8ab2293f07eda328e9b91a84401af9fac807bac9d27cfbad29ddc193a2",
+  "summary_sha256": {
+    "00-simple-led": "d653da9d46134a0b07fad5e3579b7048dc95a5b907fe3bad55ccc89f4af99e51",
+    "01-voltage-divider": "9f58ac8137c3e639a9c733815a66b5fec416ab30f5c93070ae892bba234980f0",
+    "02-charlieplex-led": "d11520b400453b62ed5cbc411eb904141aecf1532afeb7cc5df22a68c9bffba8",
+    "03-usb-joystick": "eeb888cd2a7740876ad056bcb2f455a1607603202d21ae17e9c7e7a731ea4461",
+    "04-stm32-devboard": "773020c0e3d6795fa46b0365a12b5047947258606bea685d7a4169b99a8c2e2d",
+    "06-diffpair-test": "6e671969c0e6eb391a02218426c979fbe498ba07e8292647feb9be50afb5405f",
+    "08-precision-acquisition": "5c389e5b4eb84c87cbd5e97efc8d65479da0d9cdb7a24192ec2e68bc2b3acea8"
+  },
+  "original_v3_manufacturable": 0,
+  "official_v4_manufacturable": 0,
+  "design_kicad_version": "10.0.8",
+  "design_platform": "macOS arm64",
+  "design_clock": {
+    "design_commit": "1993a88ce0070ff683ade1ee1101351fd7186fa9",
+    "start_utc": "2026-12-04T08:08:26+00:00",
+    "cutoff_utc": "2026-12-04T09:08:26+00:00",
+    "allotted_seconds": 3600.0,
+    "latest_deliverable_write_utc": "2026-12-04T09:03:10.918854+00:00",
+    "latest_write_seconds_before_cutoff": 315.081146,
+    "pause_acknowledgement_seconds_after_deadline": null,
+    "git_files_matching_snapshot": 223,
+    "snapshot_list_sha256": "2ebe98d5e341d2f9b803f939e5783483531c5deee7ec4c965510994ad4dac4cf",
+    "attempted_count": 7,
+    "native_continue_prompts": 41,
+    "last_continue_seconds_before_cutoff": 62.183
+  },
+  "verified_offline_preparations": {
+    "anthropic": {
+      "private_receipt_sha256": "0dc6a1d1831497c24c7f53b3f3e9d2337f611a4bd49bfd4e311f8ec084510af1",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "/BTN1": 1
+          },
+          "observed_canonical_sha256": "cf5db49da619cb18e0db6c2019e20a4e81289e62d7c4047cf79d58dfa368782b",
+          "observed_raw_sha256": "3fb9160a1badfc8b0cf7caf6cc4ae0d8ff54be6a6f912ed07d1c48f89cad9e0a",
+          "registered_canonical_sha256": "38badf0cfc2dcd9697c2256c09802994cba267840ec645ca94fdb1cf786e3049",
+          "report": "drc.json",
+          "restored_raw_sha256": "683f79c796fcf264ad190f27e1c343a891b4b7c3437a9779d03a76fa9b7c86eb",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 3
+        },
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "/BTN1": 1,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "55e4133182d80e16c29f9227863927e47a5eca6a1c437c8b1882a9851a448726",
+          "observed_raw_sha256": "f4da2b254f210398183ce9946485cdf15e85e996d9b17da9f44a9d6541d989fa",
+          "registered_canonical_sha256": "31ed9faa05955bed78ae15a545df769a77ad9267bbfea18fcfb38540ae2f31ac",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "41d3a2556ff2f3ddfaa147bee7df7029df7a54430a37fb6a0896513109eae3fd",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 6
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 9,
+          "changed_findings_by_net": {
+            "/+3V3D": 3,
+            "/ADC_DRDY": 1,
+            "/ADC_SYNC": 1,
+            "/MISO": 1,
+            "/MOSI": 1,
+            "/SCK": 1,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "4a5a72d9ea9db0168248cf3a96737af89cb923c567c28ba30741636cc07fadfe",
+          "observed_raw_sha256": "8c3b9a284fe3ad0fea9bc89ce224865d4d0c2cfd4ddc959fc623f2a9d9023454",
+          "registered_canonical_sha256": "1521eb2c47eafa827e55f668d42ba1308f9a1d2c398309a7065808820ba0773b",
+          "report": "drc.json",
+          "restored_raw_sha256": "8d61008a3f1f54adbfe2eb2439ba43e7227ef7d0b73d3130052ff2b41c56aafd",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 28
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 7,
+          "changed_findings_by_net": {
+            "/+3V3D": 1,
+            "/ADC_SYNC": 1,
+            "/MISO": 1,
+            "/MOSI": 1,
+            "/RESET": 2,
+            "/SCK": 1
+          },
+          "observed_canonical_sha256": "28251ebc6bdf7012566c3a5d524ad61bfac1faab22d0fd25e3fe9b92f7668fcb",
+          "observed_raw_sha256": "fda80e61b3207e18f41b2f4a537961e021383affa81a82190e9e88576fb7304e",
+          "registered_canonical_sha256": "71ff085a77c3c0e88a032a274226db357371f94325547caefde544b6ad2532a4",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "66fc482680d70b6e4cfa360673fa6c9c18de8e1bb0140c8b2f6a442af50903fa",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 20
+        }
+      ]
+    },
+    "openai": {
+      "private_receipt_sha256": "03349244c0469b8e943fda1643f83e91e7593038adede2e912298a08820df2dd",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/BTN1": 1,
+            "/VBUS": 2
+          },
+          "observed_canonical_sha256": "7d4380e198bc13ef2dfd8c04b8fd21a8cf58e57bb0a94cc616c8fe4f8fe2fad3",
+          "observed_raw_sha256": "caaf62fd273b3a09b900555b53ebf04c24f56fd19f4531207e51a9e3d1e0de0d",
+          "registered_canonical_sha256": "38badf0cfc2dcd9697c2256c09802994cba267840ec645ca94fdb1cf786e3049",
+          "report": "drc.json",
+          "restored_raw_sha256": "683f79c796fcf264ad190f27e1c343a891b4b7c3437a9779d03a76fa9b7c86eb",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 9
+        },
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "/VBUS": 2
+          },
+          "observed_canonical_sha256": "08dddba0f34386c81bb9d045c961f24579db89bd8aa547249aa715d90cabc12a",
+          "observed_raw_sha256": "daa9107da95c956fefce30fcbda6a2ac56221118608a5bab501e3aaec0b0b2d8",
+          "registered_canonical_sha256": "31ed9faa05955bed78ae15a545df769a77ad9267bbfea18fcfb38540ae2f31ac",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "41d3a2556ff2f3ddfaa147bee7df7029df7a54430a37fb6a0896513109eae3fd",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 7
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 5,
+          "changed_findings_by_net": {
+            "/+3V3D": 1,
+            "/+5V": 2,
+            "/DM_MCU": 1,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "6ba091f8a1c8bb26a56c23dcb172c514405fa7f93905b066f8339cdea9235429",
+          "observed_raw_sha256": "1e44e9dacd5a04df29fc3d5942e978db185c83f4d4755d0d1b5328c3bbbc51a4",
+          "registered_canonical_sha256": "1521eb2c47eafa827e55f668d42ba1308f9a1d2c398309a7065808820ba0773b",
+          "report": "drc.json",
+          "restored_raw_sha256": "8d61008a3f1f54adbfe2eb2439ba43e7227ef7d0b73d3130052ff2b41c56aafd",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 15
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/+3V3D": 2,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "b7942c64ecaf1d093e185e9926e6e94f093b8a7fc7a09b6e98a993f31ef888d4",
+          "observed_raw_sha256": "600b6bacccff7160e52eeb4fb309f6200d1f0180e795da3b690136c3aeaf3865",
+          "registered_canonical_sha256": "71ff085a77c3c0e88a032a274226db357371f94325547caefde544b6ad2532a4",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "66fc482680d70b6e4cfa360673fa6c9c18de8e1bb0140c8b2f6a442af50903fa",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 10
+        }
+      ]
+    },
+    "zhipu": {
+      "private_receipt_sha256": "45db15e82f86a0cd83e72a91cd968e9c818aed02511887cdefa877df7368be3e",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "/VBUS": 2
+          },
+          "observed_canonical_sha256": "80ac4ae72cbe820a33bdeca8637cd3086579dcb2878d8e4f3cc1455a7126caea",
+          "observed_raw_sha256": "ba7137ada5f5fc98f104bbcc13407446188c23de845cdee9d776aa3614f9505c",
+          "registered_canonical_sha256": "38badf0cfc2dcd9697c2256c09802994cba267840ec645ca94fdb1cf786e3049",
+          "report": "drc.json",
+          "restored_raw_sha256": "683f79c796fcf264ad190f27e1c343a891b4b7c3437a9779d03a76fa9b7c86eb",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 7
+        },
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "3b25644b134eebec7e35e3941501acdbec0d64f1d91e6e6554f8a03c955db39d",
+          "observed_raw_sha256": "13854996385094acd498b2aeefeafc7d6587d60f8dc5ca47bdd1e99b396e050d",
+          "registered_canonical_sha256": "31ed9faa05955bed78ae15a545df769a77ad9267bbfea18fcfb38540ae2f31ac",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "41d3a2556ff2f3ddfaa147bee7df7029df7a54430a37fb6a0896513109eae3fd",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 3
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 4,
+          "changed_findings_by_net": {
+            "/+3V3D": 1,
+            "/RESET": 2,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "71251a1f700ace4723e5ce331606992597f72c0ba394f889420f2d72f7a5d771",
+          "observed_raw_sha256": "9acafe6ada6f627c10712e0b62b50f2a5ba75226643c7a7caafaeca215c332a3",
+          "registered_canonical_sha256": "1521eb2c47eafa827e55f668d42ba1308f9a1d2c398309a7065808820ba0773b",
+          "report": "drc.json",
+          "restored_raw_sha256": "8d61008a3f1f54adbfe2eb2439ba43e7227ef7d0b73d3130052ff2b41c56aafd",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 11
+        },
+        {
+          "board": "08-precision-acquisition",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "/+3V3D": 1,
+            "/VBUS": 1
+          },
+          "observed_canonical_sha256": "4cdf9c60ee59c449e5f3b5545a6738df00e021f08794d526e1fd9bd2618539ac",
+          "observed_raw_sha256": "bbc9e31e71df41b7471fbb16fc3cd273fb554bbd21ae783364170eac5c02371b",
+          "registered_canonical_sha256": "71ff085a77c3c0e88a032a274226db357371f94325547caefde544b6ad2532a4",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "66fc482680d70b6e4cfa360673fa6c9c18de8e1bb0140c8b2f6a442af50903fa",
+          "unconnected_items": 37,
+          "verified_endpoint_uuids": 7
+        }
+      ]
+    }
+  },
+  "corrected_blind_presentation": {
+    "comparison_sha256": "fb72dd24d918cb66a1506a021c20aaccf82b2a7252929994a6cb2106bd7bf09e",
+    "index_sha256": "127bb692adf03f90cd3869d975df2aec7ebc2ad137a37fc79b8d02a31c4cee26",
+    "version": 1,
+    "view_sha256": "a7f05174b740296cdd534dae7073a44ccfe1927d2edd869574e0cbd81c4c3423"
+  },
+  "official_round_decision_sha256": "bc7ef6f5bc37c561b2fa6f322c7d04ff0a732430c10f4361aa21f4cfd070676d",
+  "fresh_judge_audit_sha256": {
+    "anthropic": "ae05a0da4c6651c2585a05ff9d4f2898221a78973d5b05fec22a7757220cdedc",
+    "openai": "8ffe4ca8f4c6614a5e69c70ee083fa879bb3b7002444a29d8dace5c287af2143",
+    "zhipu": "bd9e7b17f6ae2bb68f06ecccc0515ba1ca606f618797979d340b2c682babee03"
+  },
+  "verified_native_claude_model": {
+    "verifier_commit": "005c8920e0b6421ceaf0bc1a8a8c6e0c4d4028bf",
+    "verifier_sha256": "132324adcdd8094c566ed7c6782933b837163a0e4c7fb0ebe761fb2843c3bcfd",
+    "receipt": {
+      "vendor": "anthropic",
+      "expected_model": "claude-opus-5-5",
+      "session_id": "9b988ebe-c909-4a19-ba06-e4ed50d7de6b",
+      "turns": [
+        {
+          "sha256": "ab22ba72436a491bf708d01dcd06c7a31ef53741c001a15ac71cc0aabd757f66",
+          "assistant_messages": 85,
+          "results": 1,
+          "assistant_models": [
+            "claude-opus-5-5"
+          ],
+          "provider_models": [
+            "claude-opus-5-5"
+          ]
+        }
+      ]
+    }
+  },
+  "verified_native_glm_model": {
+    "verifier_commit": "5070bbc5dce7ed499f71adb09a68fc5ed1f68bb9",
+    "verifier_sha256": "486dc1804838d3a500d5702106baf59110a5ae3f3232f1d1df1cec894d5d05e1",
+    "receipt": {
+      "all_assistant_models_verified": true,
+      "assistant_message_counts": {
+        "zai-coding-plan/glm-5.3": 77
+      },
+      "assistant_messages": 77,
+      "bundle_sha256": "e270182c8d452d4d44b9ad00cd4b3ff458e89d96facc122c828267bf232c0471",
+      "cli_trace_sha256": {
+        "001": "da48b1e54d09ba99abd10ac438ac267c2ab7a467f67200577c050bc63c7b8886"
+      },
+      "cwd_verified": true,
+      "event_ids_verified": true,
+      "expected_model": "zai-coding-plan/glm-5.3",
+      "native_export_sha256": {
+        "ses_dbd6fdc7dffe4cR4EjZ3DJ7hmP": "924165bb3f500d9894982fc3b231cb73e9f597600ffecbef7281bb6f9e435be4"
+      },
+      "native_session_id": "ses_dbd6fdc7dffe4cR4EjZ3DJ7hmP",
+      "private_evidence_sha256": "0b1260fa4bdb2b589c181f097bc5729d2b0e18685d9ef8674072d8bd5739208e",
+      "run_id": "run--8d3585c0",
+      "schema": 1,
+      "sqlite_identity_projection_sha256": "9fb953fea6fb759342c4e9150579495ca801b223ac5a29d883884fecab2efed8",
+      "vendor": "zhipu",
+      "verdict_commit": "ddc1cdeee14aaf756f166323e19db1f394f5ff1f"
+    }
+  },
+  "verified_glm_tool_returns": {
+    "native_projection_sha256": "f0aae8179e2c72a4190ffb5f0a06637887508ec895a8f633ea441fe156aa1341",
+    "original_tool_results": 77,
+    "image_attachments_checked": 2,
+    "images_with_successful_ocr": 2,
+    "native_truncated_results": 0,
+    "private_audit_sha256": "0ad9b3baf468b9e7db7f9b459776111b79539af483696e7693508909ca97e7f3"
+  },
+  "geometry_rule_selection": {
+    "rule": "Only an omitted library nickname on a verified, exact pinned KiCad 10.0.6 stock footprint becomes informational. Other footprint discrepancies, open connections and unresolved BOM entries retain their existing consequences.",
+    "chosen_at_utc": "2026-12-04T07:34:20.692560+00:00",
+    "revealed_before_choice": [
+      "sol_bare and opus_bare v3 mechanical grades",
+      "independent 277/278 full-stock comparison",
+      "v3 scratch-copy identifier-only sensitivity"
+    ],
+    "judges_started_before_choice": 0
+  },
+  "superseded_earlier_reviews": {
+    "anthropic": {
+      "original_verdict_commit": "4583debe9d58bfe90f333de387dad3435b76e84e",
+      "individual_score": 55.1,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "44e3fd6d7c44c09e266017114c6146737717099c5d32c7d6086fe3f70cdda89d",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "1e555112718ff6136c0171cc5ccf7cfff4d7e329d4b5dacc337b57e6bf3b57c0",
+        "01-voltage-divider.json": "367c3aef6170eff410faf765d6a8d6c37bfd426e47dce3c3b5561f750db57cd2",
+        "02-charlieplex-led.json": "e5a5badf3136a34826a56fb71e8fab6e4324f03833e96b0b5d2ed82dd12df07f",
+        "03-usb-joystick.json": "f1028bf54bed931c73ea355166ffd762d15f4b32da9795fdbb519aac07d20120",
+        "04-stm32-devboard.json": "5e72be8dc3f7987b2fc0559d32b04faa74a7eb0fd80e462ed02ad2db6c061075",
+        "06-diffpair-test.json": "641825f488a97ff1ae984fb981bd27fd60a74e86f2ffb8423d02cac37cfa6201",
+        "08-precision-acquisition.json": "9fe2de803b83f016f0482001f5ddf137135864fd55c3e2aed884586c30c4ab1f",
+        "meta.json": "1a57b0306e6ee627a3705c04c2916253f20840f20a40347ed8b6b31563419eec"
+      }
+    },
+    "openai": {
+      "original_verdict_commit": "b744d11cd3338df037f92fe66e90b753ccf348e1",
+      "individual_score": 51.2,
+      "model_label_in_returned_evidence": "explicit label returned",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "272169eedd2f73ecdf7a0ef6205daf456bf3743b0e72f0166eac6127f8e2ff51",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "97a5ed2b21c3aa14d990d158ff9268383eaca5a022ef3fa867ef6d7b10873e7a",
+        "01-voltage-divider.json": "e2e9d321fa23dc5872ee3a85072d85e4f73ede6edf0ae2b661202acd81a2a557",
+        "02-charlieplex-led.json": "47dd84110f45219d81651dfb77fe328218184ec7e8044e2630c063b2e28523fb",
+        "03-usb-joystick.json": "e89a17eeb1b638ece1e56bd0dbdc033ba825ab44ec66aff20c84b4849386ddd6",
+        "04-stm32-devboard.json": "1ee4251ea91451168f6a715cf1708888f54676baa68d320fc97bec270c038a44",
+        "06-diffpair-test.json": "f46552206ef05e6b31c2ef743bb5a85f7a9451177e4e1deba1b5708b8be99f70",
+        "08-precision-acquisition.json": "b04880a2882fa8b4443bc450b8a4bdc8996a029869ab4d1e6ced6784b14272f6",
+        "meta.json": "a92c8fd407fcc83a64bfff251ed0a84207551f94cdfface6d98f84807e080aaa"
+      }
+    }
+  },
+  "anthropic_lookup_model_policy": {
+    "disallowed_tools": [
+      "Agent",
+      "Task"
+    ],
+    "helper_environment": {
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5-5",
+      "ANTHROPIC_SMALL_FAST_MODEL": "claude-opus-5-5"
+    },
+    "launch_policy_sha256": "a4fd5c1d7b36063db2676604e33ae838449a3ee4c7753ab486fba284fc5dd6ee",
+    "presentation": {
+      "comparison_sha256": "fb72dd24d918cb66a1506a021c20aaccf82b2a7252929994a6cb2106bd7bf09e",
+      "index_sha256": "127bb692adf03f90cd3869d975df2aec7ebc2ad137a37fc79b8d02a31c4cee26",
+      "version": 1,
+      "view_sha256": "a7f05174b740296cdd534dae7073a44ccfe1927d2edd869574e0cbd81c4c3423"
+    }
+  },
+  "frozen_catalog_file": "lcsc-catalog.json",
+  "design_harness_model_evidence": {
+    "agent_requests": 0,
+    "child_message_counts": {},
+    "child_tool_counts": [],
+    "principal_message_counts": {
+      "claude-opus-5-5": 385
+    },
+    "provider_models": [
+      "claude-opus-5-5"
+    ],
+    "run_id": "run--8d3585c0",
+    "transcript_sha256": "7ca87bd103cec414e0048762a55695cd4d4c05bd5ffd0030a5d6dc512c21fbde",
+    "web_fetch_requests": 0
+  }
+}
