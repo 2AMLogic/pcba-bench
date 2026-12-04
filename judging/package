@@ -32,15 +32,17 @@ import tempfile
 import tomllib
 import urllib.request
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 3
+PACKAGE_VERSION = 4
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
+STOCK_FOOTPRINT_VERSION = "10.0.6"  # The stock footprint library in the pinned Linux image.
+STOCK_FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 CLI_TIMEOUT = 600
 KICAD_CLI_CANDIDATES = (
     "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
@@ -538,6 +540,70 @@ def count_violations(report: dict | None, key: str, severity: str = "error") -> 
     return sum(1 for v in report.get(key, []) if v.get("severity") == severity)
 
 
+def verified_footprint_nicknames(report: dict | None, board_path: Path, net: dict | None,
+                                 version: str, notes: list[str]) -> list[dict]:
+    """Identify only nickname omissions confirmed by the pinned stock library and KiCad."""
+    warnings = [v for v in (report or {}).get("schematic_parity", [])
+                if v.get("type") == "footprint_symbol_mismatch" and v.get("severity") == "warning"]
+    if not warnings or not net:
+        return []
+    if version != STOCK_FOOTPRINT_VERSION or not STOCK_FOOTPRINT_DIR.is_dir():
+        notes.append("Footprint nickname comparison requires the pinned KiCad stock library.")
+        return []
+    try:
+        import pcbnew
+        if pcbnew.Version() != STOCK_FOOTPRINT_VERSION:
+            notes.append("Footprint nickname comparison requires matching pinned pcbnew bindings.")
+            return []
+        board = pcbnew.LoadBoard(str(board_path))
+    except (ImportError, OSError, RuntimeError) as exc:
+        notes.append(f"Footprint nickname comparison unavailable: {exc}")
+        return []
+
+    footprints = defaultdict(list)
+    ref_counts = Counter()
+    for fp in board.GetFootprints():
+        footprints[fp.m_Uuid.AsString()].append(fp)
+        ref_counts[fp.GetReference()] += 1
+    stock, verified = {}, []
+    for warning in warnings:
+        items = warning.get("items", [])
+        if len(items) != 1:
+            continue
+        uuid = items[0].get("uuid")
+        candidates = footprints.get(uuid, [])
+        if len(candidates) != 1:
+            continue
+        fp = candidates[0]
+        ref, fpid = fp.GetReference(), fp.GetFPID()
+        item = str(fpid.GetLibItemName())
+        expected = net["components"].get(ref, "")
+        nickname, _, sch_item = expected.partition(":")
+        if ref_counts[ref] != 1 or str(fpid.GetLibNickname()) or not nickname or item != sch_item:
+            continue
+        if any(part in ("", ".", "..") or re.search(r"[/\\:\x00]", part) for part in (nickname, item)):
+            continue
+        # KiCad uses this same violation type and footprint UUID for value/DNP/BOM differences.
+        if warning.get("description") != f"{item} doesn't match footprint given by symbol ({expected})":
+            continue
+        try:
+            if expected not in stock:
+                lib_dir = STOCK_FOOTPRINT_DIR / f"{nickname}.pretty"
+                stock[expected] = (pcbnew.FootprintLoad(str(lib_dir), item)
+                                   if (lib_dir / f"{item}.kicad_mod").is_file() else None)
+            library_fp = stock[expected]
+            if library_fp is None:
+                notes.append(f"Stock footprint {expected} is unavailable for {ref}.")
+            elif fp.FootprintNeedsUpdate(library_fp):
+                notes.append(f"KiCad found differences between {ref} and stock footprint {expected}.")
+            else:
+                verified.append({"uuid": uuid, "reference": ref, "pcb_footprint": item,
+                                 "schematic_footprint": expected})
+        except (OSError, RuntimeError, ValueError) as exc:
+            notes.append(f"Could not compare footprint {ref} to {expected}: {exc}")
+    return verified
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("deliverable", type=Path, help="one board's deliverable directory")
@@ -584,6 +650,7 @@ def main() -> int:
         w_pcb = work / pcb_file.relative_to(deliv) if pcb_file else None
 
         erc = drc = drc_fab = net = pcb = None
+        nickname_matches = []
         if w_sch:
             commands.append(run([cli, "sch", "erc", "--format", "json", "--severity-all",
                                  "-o", str(ev / "erc.json"), str(w_sch)]))
@@ -619,6 +686,8 @@ def main() -> int:
                                  "--refill-zones", "--schematic-parity", "--units", "mm",
                                  "-o", str(ev / "drc_fab.json"), str(fab_dir / "board.kicad_pcb")]))
             drc_fab = load_json(ev / "drc_fab.json")
+            nickname_matches = verified_footprint_nicknames(drc_fab, fab_dir / "board.kicad_pcb", net,
+                                                           version, notes)
 
         lvs_report = lvs(net, pcb) if net and pcb else {"matches": False, "error": "schematic or PCB missing/unparseable"}
         write_json(ev / "lvs.json", lvs_report)
@@ -679,14 +748,11 @@ def main() -> int:
     drc_errors_as_submitted = count_violations(drc, "violations")
     drc_errors = count_violations(drc_fab, "violations")
     unconnected = len(drc_fab.get("unconnected_items", [])) if drc_fab else None
-    # Parity findings default to warning severity in KiCad, but any of them means
-    # the board disagrees with the schematic, so all severities count.
-    # `net_conflict` is excluded here: it also fires on name-only differences
-    # (`LED_ANODE` vs `/LED_ANODE`), and wrong-net pads are caught by lvs.json,
-    # which compares connectivity by partition, not by name.
+    # LVS compares net partitions independently of net names. Verified stock
+    # footprint nickname omissions remain visible alongside the raw parity report.
     parity_items = drc_fab.get("schematic_parity", []) if drc_fab else None
-    parity = sum(1 for v in parity_items if v.get("type") != "net_conflict") if drc_fab else None
     net_name_conflicts = sum(1 for v in parity_items if v.get("type") == "net_conflict") if drc_fab else None
+    parity = len(parity_items) - net_name_conflicts - len(nickname_matches) if drc_fab else None
     gates = {
         "schematic_present": sch is not None,
         "pcb_present": pcb_file is not None,
@@ -696,6 +762,7 @@ def main() -> int:
         "unconnected_items": unconnected,
         "schematic_parity_errors": parity,
         "net_name_conflicts_info": net_name_conflicts,
+        "footprint_nickname_matches_info": len(nickname_matches) if drc_fab else None,
         "lvs_matches": lvs_report.get("matches", False),
         "bom_resolved": bom_report.get("resolved", False),
         "fab_outputs_complete": fab["complete"],
@@ -716,6 +783,7 @@ def main() -> int:
         "kicad_cli_version": version,
         "board": board_id,
         "gates": gates,
+        "verified_footprint_nicknames": nickname_matches,
         "manufacturable": manufacturable,
         "notes": notes,
     })
