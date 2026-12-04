@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board.kicad_pcb pad nets and passing lvs.json: J1 A6/B6\u2192USB_DP\u219222 ohms\u2192U1 pin4; A7/B7\u2192USB_DM\u219222 ohms\u2192U1 pin3. ATmega32U4 has native FS USB."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Y1=8MHz and C8/C9=22pF on U1 XTAL pins (board.kicad_pcb); DECISIONS.md selects appropriate 8MHz PLL configuration but gives no verified crystal load-capacitance specification/calculation."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 CC1/CC2 separately connect through R3/R4=5.1k to GND (board.kicad_pcb; lvs.json matches)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 resolves to keyed JST B5B-XH-A; pad nets are +5V,GND,JOY_X,JOY_Y,JOY_SW (bom_resolution.json and board.kicad_pcb)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8=1k and C10/C11=100nF form 1.59kHz filters into PF0/PF1 ADC pins 41/40 of the 10-bit AVR (PCB pads and DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 use BTN1-4 on distinct MCU pins 25-28; JOY_SW pin29, each with 10k pull-up R9-R13 (board.kicad_pcb)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 standard AVR ISP connects MISO/MOSI/SCK to U1 pins 11/10/9 plus RESET, +5V and GND (board.kicad_pcb)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 connects RESET to GND, with R5 pull-up (board.kicad_pcb)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets about 20mA including two 10k pots, selects 8MHz for low-voltage operation and totals 5.1uF on +5V. PCB supply capacitors and F1 path agree; ample 100mA margin."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 protects DP/DM with VBUS clamp and GND; F1 mSMD020 PTC is in series with VBUS near J1 (PCB and bom_resolution.json)."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "DECISIONS.md explicitly admits uncoupled USB routing and about 6mm mismatch; pcb-F_Cu.png confirms separate routes. Total lengths ~15.6/21.4mm meet 50mm limit; crystal paths 6.8/8.5mm include vias."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png places analog filters/routes right of MCU, USB at left; board.kicad_pcb has a dedicated In1.Cu GND zone without signal routing on that layer."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 66x44mm and four layers. J1 at left edge as visible in pcb-F_Cu.png."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json: zero fab DRC errors/unconnected items and matching LVS. PCB tracks 0.2mm, vias 0.6/0.3mm; all dimensional gates pass."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution.json resolves all lines and cpl.json covers SMT; DECISIONS.md identifies J2/J3 THT assembly. Explicit RoHS evidence is absent."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Functional AVR USB, ADC, reset, ISP and protection circuits are credible and ERC passes. Crystal loading is not substantiated and input filtering has limited bandwidth margin with pot source resistance."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Ground-truth manufacturing and LVS gates all pass with complete fab exports; USB pairing deficiency is assessed in compliance/design quality."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R2, R11 and R15 are partial; all other mandatory requirements met. Raw 2.5 is conservatively scored 2."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves and all required SMD placements exist, but several packages remain check status, C1 stock=0 (advisory) and rotations are unverified."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Analog/digital separation and dedicated ground plane are good; uncoupled USB pair, crystal vias, duplicate ground vias and clipped silkscreen need cleanup (drc_fab.json, pcb-F_Cu.png)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains choices, assumptions and limitations. The evidence pack normalizes footprint-nickname and net-name warnings as informational, with schematic_parity_errors=0 and matching LVS; these are not treated as contradicted design claims. Historical stock claims are not disproved by a later stock snapshot."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

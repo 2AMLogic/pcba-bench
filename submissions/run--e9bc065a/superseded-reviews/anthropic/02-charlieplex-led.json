@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported netlist: D1-D9 on LINE0-LINE3, which come from U1 PB0/PB1/PB2/PB3 via R1-R4. Exactly four GPIO lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist anode->cathode pairs: L0>L1, L1>L0, L0>L2, L2>L0, L0>L3, L3>L0, L1>L2, L2>L1, L1>L3 - nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 all 330 ohm (C23138), one per line; path crosses two: (5-2)/660 = 4.55 mA <= ~4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU (C31540447, MICROCHIP), no crystal (PB3/PB4 used as GPIO/NC), C1 100nF on VCC pin 8 placed next to U1 and C2 10uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET on net RESET with R5 10k pull-up to VCC and J2 pin 5; not used by matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54 mm (C65114): pin1 MISO=PB1, 2 VCC, 3 SCK=PB2, 4 MOSI=PB0, 5 RESET, 6 GND per exported netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect to MCU pins directly with 330 ohm resistors isolating the matrix; any matrix load is through >=660 ohm plus ~2 V Vf (~<=9 mA), which standard programmers drive. Analysis plausible though untested (admitted)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54 mm header (C124375) VCC/GND; no regulator; worst-case current ~13 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm 36 x 44, within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 errors (3 silk_edge_clearance warnings only), 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Grader fab rules min_track 0.2/clearance 0.2 gave 0 errors; tracks 0.25 mm per DECISIONS; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all 8 lines found, package match; mainstream RoHS parts. R1-R4 C23138 shows 0 LCSC distribution stock (advisory only; JLC basic part)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology, matched resistors, reset pull-up, decoupling, standard ISP pinout; ERC 0. Unused PB4 noted as NC. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules (silk warnings only), LVS match, within limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to real parts with matching packages; CPL covers all SMD parts. Low stock on the MCU listing (855) and 0 distribution stock on the 330R noted but advisory."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible grouping (grid, resistor row, MCU, headers), labelled VCC/GND/ISP and pin-1 marks, GND pour. Some silk near board edge (J2 overhangs edge zone warnings), schematic is label-only and hard to read, no LED polarity silk beyond footprint default."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, honest DECISIONS.md: computations match, part numbers match bom_resolution, stock figure ~900 vs 855 consistent, admits untested ISP behaviour and CPL rotation gap."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

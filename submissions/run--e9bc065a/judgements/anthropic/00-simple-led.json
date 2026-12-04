@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist (kicad-cli export): J1.1 +5V -> R1 -> LED_A -> D1.A, D1.K -> GND = J1.2. LED lights whenever powered; LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330 ohm: (5-2)/330 = 9.1 mA, slightly below 10 mA as allowed; KT-0603R (C2286) red 0603 rated 20 mA continuous."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C124375 (2.54 mm 2-pin header, package match in bom_resolution.json); pin1 +5V, pin2 GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen labels next to J1 pins, plus square pin-1 pad."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; J1 feeds R1/D1 directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 22 x 17 mm, within 25 x 20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab errors 0, unconnected_items 0 (summary.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All 3 lines resolve (bom_resolution resolved=true, package match); CPL covers D1, R1, J1. C23138 shows lcsc_stock 0 in snapshot (advisory LCSC distribution stock; it is a JLC basic part)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom = 0; CPL all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct, minimal circuit: 330 ohm gives 9.1 mA into a 20 mA rated red LED; LED polarity correct (K to GND). ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, LVS match, 22x17 mm 2-layer, all gates pass; Manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must and should requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL covers all parts, but R1 C23138 shows 0 LCSC stock in the evidence snapshot (advisory) and CPL rotations are uncorrected for JLC offsets (acknowledged)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Tidy placement, clear +5V/GND/PWR silkscreen, GND pour on back, LED polarity mark visible. Simple and clean; small things like CPL Y-up coordinates left to the user."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Clear and mostly accurate with honest caveats (CPL rotation, Y sign). Minor inaccuracies: script path given as scripts/b00.py but delivered in gen/; LED maker named 'Hongmei' while LCSC lists Hubei KENTO; 'all in stock' while evidence shows C23138 at 0 LCSC stock (stock is advisory and date-dependent, so not treated as a hard contradiction)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

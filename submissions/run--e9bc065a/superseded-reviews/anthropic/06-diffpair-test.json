@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: INn -> SN65LVDS1 Un.D, Y/Z -> CHn_P/N -> SN65LVDS2 A/B, R -> OUTn, four identical independent channels."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1/R3/R5/R7 100 ohm 1% across CHn_P/CHn_N, placed directly at the receivers (pcb-3d-top.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-downs R2/4/6/8 on each IN net hold driver input low; receiver fail-safe also present."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1x2 2.54 mm header +3V3/GND, the only supply; no regulator in BOM."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 100 nF, one per IC, adjacent to each IC; C9 22 uF at power input (netlist and render)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1 and J2 2x4 2.54 mm headers: signals on pins 1/3/5/7, GND on adjacent pins 2/4/6/8 (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "JLC04161H-7628 stated; W=0.2 S=0.2 mm over 0.2104 mm prepreg; IPC-2141A gives ~108.7 ohm (I recomputed it), inside 85-115 ohm. Closed-form only (admitted)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "My measurement of board.kicad_pcb: each CHn_P and CHn_N total 40.242 mm, skew 0.000 mm; no vias on pairs."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs on F.Cu as coupled traces; renders/pcb-In1_Cu.png shows solid GND plane with no voids under the pair corridors (only vias in fan-out areas)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, W/S, calculated Zdiff and skew (with pair_lengths.txt)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json), only 0.6/0.3 through vias; no via-in-pad seen."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct LVDS driver/receiver topology using KiCad library pinouts, termination, pull-downs, bypass and bulk; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors (silk warnings only), LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve with package match and stock; CPL covers SMD."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, symmetric layout, short direct pairs over solid plane, terminations at receiver, labelled headers and power. Silk overlap of reference designators on ICs/terminators (warnings), label-only schematic, no diff-pair net class rules."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear, gives stackup/impedance math that I reproduced, admits closed-form-only estimate, unverified pinout and missing net classes. Reported 20.877 mm per-pair length differs from my 40.24 mm total-net figure (likely the coupled section only), but the skew claim of 0 holds and the evidence pack does not contradict it."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

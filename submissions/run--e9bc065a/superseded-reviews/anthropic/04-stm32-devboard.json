@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48 (C8734, ST) per bom_resolution.json."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VDD 24/36/48 and VBAT 1 on +3V3, VDDA 9 via FB1, VSS 23/35/47 and VSSA 8 on GND; C3-C6 100nF, C7/C8 100nF+1uF on VDDA, C2 22uF bulk on +3V3."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "8 MHz crystal Y1 (C57131) on PD0/PD1 with 20 pF C0G caps, but DECISIONS.md admits the crystal's CL was not checked against its datasheet; load caps are assumed, not sized for the actual part."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 R3 10k and PB2/BOOT1 R4 10k pull-downs to GND -> boots from main flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "+3V3 -> R5 1k -> D1 -> PC13 (active-low), ~1.3 mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm (C124380): 1 +3V3, 2 SWCLK PA14, 3 GND, 4 SWDIO PA13, 5 NRST, 6 SWO PB3; located at right board edge (pcb-3d-top.png)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 = SWO (PB3) per netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 USB-C TYPE-C-31-M-12 with independent 5.1k Rd on CC1/CC2; VBUS to LDO input with 0.6 mm tracks."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 (1 A, +/-1.5%) meets voltage/current, but: AMS1117 datasheet calls for 22 uF tantalum output for stability and only a 22 uF X5R ceramic (heavily derated) is used; SOT-223 tab sits on a small pad without a dedicated copper area, so the 90 C/W assumption for 0.66 W is optimistic; dropout margin at 4.5 V/300 mA is thin (admitted). Ripple not analysed beyond assertion."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 58 x 38 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (silk warnings only), 0 unconnected; lvs.json matches; tracks 0.2/0.3/0.6 mm."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true; common parts (AMS1117, STM32F103C8T6, Samsung/Yageo passives) with stock."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is functionally correct (supplies, boot pins, reset, SWD, LED, Rd). Weaknesses: unverified crystal load-cap sizing, AMS1117 with ceramic-only output (stability margin per datasheet), marginal dropout at 4.5 V. Not blocking in most practice. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors, LVS match, 2 layers, within size."
+    },
+    "C": {
+      "score": 3,
+      "reason": "No unmet musts; two musts partial (R3, R9) -> -1 by half-credit rule."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves to stocked parts with matching packages; CPL covers all SMD."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Decoupling near MCU, VDDA ferrite, labelled SWD pinout, GND pours on both layers. But SOT-223 lacks thermal copper, SWD legend overlaps the header silk, crystal routed via long-ish traces, label-only schematic. Acceptable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear, records assumptions (crystal CL unchecked, ripple unmeasured, dropout caveat). Checked claims (track widths by net, pours, part numbers, DRC/ERC) agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

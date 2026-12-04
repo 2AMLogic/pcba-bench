@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Four identical channels: J1 INn -> 10k pull-down -> SN65LVDS1 driver (U1/3/5/7) -> LVDSn_P/N pair -> SN65LVDS2 receiver (U2/4/6/8) -> J2 OUTn. Pad-net census confirms every connection; I checked both SOT-23-5 pinouts against the TI datasheet (SLLS373M: LVDS1 1 VCC, 2 GND, 3 Z, 4 Y, 5 D; LVDS2 1 VCC, 2 GND, 3 A, 4 B, 5 R) \u2014 they are correct, including Y->A (P) and Z->B (N) polarity."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5/R6/R7/R8 are 100R 1% 0805 directly across the receiver input nets LVDSn_P/N (verified pad nets)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Each input has a 10k pull-down to GND (R1-R4 in the design) holding D low, and the SN65LVDS2 has open-input failsafe."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 is a dedicated 1x2 2.54 mm header (pin 1 +3V3, pin 2 GND); no regulator anywhere in the design."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Eight 100nF caps (C2-C9 in the design), one per IC, plus C1 10uF bulk at the power input \u2014 all on +3V3/GND."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 are 2x4 2.54 mm headers with signals on odd pins (1,3,5,7 = CH1-4) and GND on every adjacent even pin (verified pad nets)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Pairs are edge-coupled microstrip on F.Cu over the In1 GND plane on the stated JLC04161H-7628 stackup. Actual geometry is W=0.25 mm, S=0.20 mm (measured from the copper); recomputing the submitted IPC-2141A formula with the actual width gives ~97.5 ohm, inside 100 ohm +/-15%. Note the DECISIONS.md numbers were computed for W=0.20 mm (see false_claims)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Measured copper lengths from board.kicad_pcb: P = N = 28.856 mm on all four channels, intra-pair skew 0.000 mm (mirror-symmetric routing, no vias on pairs)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All pair segments are on F.Cu (layer census); In1.Cu is a solid GND zone under them (zone net /GND), In2.Cu is +3V3; vias exist only on power and IN/OUT nets, none on the pairs, so no voids from pair-net antipads beyond normal clearance."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md records the stackup, gap, impedance formula and skew, but two recorded numbers disagree with the delivered copper: pair width is 0.25 mm not 0.20 mm (so the 108.7 ohm figure corresponds to a different geometry), and pair length is 28.856 mm not 20.877 mm. The skew claim (0.000 mm) is correct."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers; all vias are ordinary plated through vias 0.6/0.3 mm (via census shows no other types)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 4-channel LVTTL/LVDS pipeline with verified pinouts, receiver-side 100R terminations, input pull-downs plus receiver failsafe, per-IC bypassing and bulk. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors, LVS matches, 4-layer board with solid In1 GND / In2 3V3 planes, pairs entirely on F.Cu with zero vias and zero skew. Fab outputs complete."
+    },
+    "C": {
+      "score": 3,
+      "reason": "10 of 11 must requirements met; R10 is partial because the recorded pair width and length in DECISIONS.md do not match the delivered copper (the physical design still meets the impedance and skew requirements)."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All BOM lines resolve with matching packages and LCSC numbers, but the BOM's reference-to-value assignments contradict the design: it orders 100R for R1/R3 (which are 10k input pull-downs in the design) and 10k for R6/R8 (which are the CH2/CH4 100R terminations), and 100nF for C1 / 22uF for C9 (design: C1 is the 10uF bulk, C9 a 100nF bypass). As ordered, two of the four channels would have no effective termination and two inputs would be loaded with 100 ohm."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook pair routing: mirror-symmetric, 0.000 mm skew, no vias on pairs, solid reference plane, bypass caps at each SOT-23-5, alternating GND pins on the headers. What a careful engineer would ship (assembly data aside)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Cap applied: several specific DECISIONS.md claims contradict the delivered design (termination/pull-down reference assignment, bulk capacitor value/reference, pair width, pair length) \u2014 see false_claims."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claims contradicted by the deliverable -> F = 0"
+  ],
+  "false_claims": [
+    "'100 ohm 1% 0805 termination (R1/3/5/7)' and '10 kohm pull-down (R2/4/6/8)' \u2014 in the design the terminations are R5-R8 and the pull-downs are R1-R4; the BOM repeats the swap, so the ordered parts would land on the wrong references.",
+    "'Bulk is a 22 uF 1206 (C9)' \u2014 in the design C9 is a 100nF bypass and the bulk is C1, 10 uF.",
+    "'W = 0.20 mm' for the pairs \u2014 the routed pair tracks are 0.25 mm wide (all LVDS segments measured 0.25 mm).",
+    "'The computed lengths are P = N = 20.877 mm' \u2014 the actual pair lengths are 28.856 mm each (skew is indeed 0.000 mm)."
+  ]
+}

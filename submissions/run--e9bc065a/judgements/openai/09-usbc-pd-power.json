@@ -1,0 +1,110 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C CC1/CC2 connect to U1 STUSB4500 with dead-battery pins joined; no source circuitry (board.kicad_pcb)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 auto-run controller with factory 5/15/20V sink profiles is used without MCU. DECISIONS.md relies on factory NVM; ST datasheet startup configuration supports autonomous negotiation (https://www.st.com/resource/en/datasheet/stusb4500.pdf)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Q1 switches VBUS_F to VIN_SW under VBUS_EN_SNK, but factory-default VBUS_EN_SNK asserts on attach, before an explicit high-voltage PD contract (ST datasheet tables 4/6). EN UVLO protects output but does not keep converter input disconnected until negotiation."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3/R4=100k/12k makes EN about 0.536V at 5V and 1.53V at 14.25V, disabling the buck on ordinary 5V input (PCB and DECISIONS.md)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 is 28V/3A synchronous buck; 22k/3k FB gives 4.97V, 10uH yields about 0.95App at 21V. Bourns SRP7028A-100M datasheet gives 3.5Arms/6A saturation, above ~3.48A peak; capacitors rated 25V (bom_resolution.json; https://www.bourns.com/docs/product-datasheets/srp7028a.pdf)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "INA226 senses 10mOhm R7 through R8/R9, but R9 VOUT feed runs back from J2 output routing rather than a separate takeoff at R7. PCB power and sense branches share current-carrying copper, so Kelvin requirement is not met (pcb-F_Cu.png and PCB segment coordinates)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 GND/SCL/SDA/+3V3/PD_ALERT/MON_ALERT; both ICs share I2C with R11/R12 4.7k to +3V3 and separate alert pull-ups (board.kicad_pcb)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 L78L33 derives separate +3V3 telemetry/pull-up supply from VBUS_F; no host-derived power (board.kicad_pcb). Documented 5V-input dropout caveat remains."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "F1 is in series with VBUS, but evidence/bom_resolution.json rates C702823 SMD1812P150TF at only 8V, unsuitable for the 15/20V power path."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 5.08mm KF128 terminal block resolves in BOM; documented rating >=8A exceeds 3A target."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Cin/U3/L1 are nearby and feedback resistors away from inductor, but switch routing detours around U3 and input loop is not compactly optimized (pcb-F_Cu.png; DECISIONS.md admits this)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Main output tracks are 1.5mm with broad ground pours, but V5_BUCK/VOUT each change layers through individual vias and SW includes narrow 0.3mm paths; no via arrays for 3A (PCB, DECISIONS.md)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json four copper layers; ordinary F.Cu-B.Cu through vias in board.kicad_pcb."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "VOUT-R10=1k-D1-GND indicator path exists (board.kicad_pcb)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Buck and monitor topology are plausible, but the 8V fuse is unsuitable for negotiated voltage and switch timing does not enforce contract-only connection. Kelvin sensing and power routing need rework."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed with zero fab DRC errors and matching LVS. Score reduced for U1 stock-footprint discrepancy (summary.json schematic_parity_errors=1, manufacturable=false) and hole-spacing warnings. This is not a copper mismatch cap."
+    },
+    "C": {
+      "score": 1,
+      "reason": "R3,R6,R9,R11,R12 partial; other mandatory requirements met. Raw 1.5, conservative integer band 1; optional LED met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and SMD coverage passes, but R8/R9 stock=0 (advisory), USB package check and U1 footprint discrepancy remain; fuse rating differs from claimed specification."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Single-via 3A transfers, detoured switching copper, non-Kelvin sense takeoffs and tight drilled-hole spacing need substantial layout work (PCB, drc_fab.json)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Discloses many weaknesses but fuse rating, shunt rating, parity and narrow-track-length claims conflict with delivered evidence."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls F1 C702823 a 33V PTC; bom_resolution.json identifies SMD1812P150TF as 8V.",
+    "DECISIONS.md claims \"0 parity issues\"; summary.json has schematic_parity_errors=1 for U1 differing from stock QFN footprint, in addition to informational naming warnings.",
+    "DECISIONS.md says 0.25\u20130.3mm necks are <=1\u20132mm; SW contains a 0.3mm-wide segment from (131.3,110.4) to (127.9,110.4), length 3.4mm (board.kicad_pcb).",
+    "DECISIONS.md says Kelvin sense resistors are taken from shunt pads; R9 VOUT route joins the output-connector path rather than a dedicated shunt-pad takeoff (board.kicad_pcb, pcb-F_Cu.png).",
+    "DECISIONS.md describes C105366 as a 1W shunt; evidence/bom_resolution.json resolves it to a 2W FMF25FPJR010-LH. This is a conservative rating discrepancy, not a power-handling deficit."
+  ]
+}

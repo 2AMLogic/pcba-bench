@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6, BOM C8734 LQFP-48, 48k in stock."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VDD 24/36/48 and VBAT pin 1 on +3V3, VDDA pin 9 via FB1, VSS 23/35/47 and VSSA 8 on GND. 100 nF C3-C6 near VDD pins, C7 100nF + C8 1uF on VDDA, C2 22uF bulk on +3V3 (render shows caps adjacent to U1)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Y1 8 MHz (C57131) on PD0/PD1 with C9/C10 20 pF C0G. DECISIONS.md admits the crystal CL was assumed (12-13 pF) and not checked against the datasheet, so the load-cap sizing is unverified; it will oscillate, but frequency accuracy depends on the actual CL."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 R3 10k to GND, BOOT1/PB2 R4 10k to GND -> boots from main flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "+3V3 -> R5 1k -> D1 -> PC13 (active low), ~1.3 mA within PC13 3 mA sink."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 +3V3, 2 SWCLK PA14, 3 GND, 4 SWDIO PA13, 5 NRST, 6 SWO PB3; placed along the right board edge with pinout silkscreen."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 -> PB3 (SWO)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS -> U2 VI, CC1/CC2 independent 5.1k Rd so C-to-C hosts supply 5 V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AMS1117-3.3 (1 A, +/-1.5%), 22 uF output (meets 22 uF min), 10 uF input; 0.66 W worst case estimated in DECISIONS.md. At 4.5 V / 300 mA headroom is ~1.2 V, marginal vs ~1.1 V dropout but within spec; tab copper is small."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "58 x 38 mm, 2 copper layers (stats.json)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab 0 errors, 0 unconnected, LVS match; 0.2 mm tracks/0.15 clearance."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 16 lines resolve with stock; package matches (J1, Y1, SW1 'check'); CPL covers SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, correct Blue-Pill style schematic: all power pins, decoupling, ferrite to VDDA, boot straps, NRST cap, SWD+SWO, CC Rd. Only soft points are unverified crystal CL and AMS1117 dropout margin; neither blocks operation. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, 2-layer 58x38; Manufacturable=true."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R3 partial (crystal CL unverified)."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages; CPL complete (rotations uncorrected but acknowledged)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible flow (USB -> LDO -> MCU -> SWD at edge), decoupling close, ground pours both sides, pinout silkscreen. Minor: SWD legend text partly overlaps J2 outline, small LDO thermal copper, crystal not tightly placed."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and honest: flags unverified crystal CL, LDO dropout caveat, unmeasured ripple, CPL rotation. Claims match evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

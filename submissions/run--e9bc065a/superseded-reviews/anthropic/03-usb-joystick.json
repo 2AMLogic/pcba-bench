@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ATmega32U4-AU (C44854) native USB FS; netlist USB_DP = J1.A6+B6, USB_DM = J1.A7+B7, via 22R R1/R2 to U1 D+/D-."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz crystal (C57131) on XTAL1/XTAL2 with 22 pF C8/C9 to GND; 8 MHz is a supported PLL input for the 32U4 USB clock."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 -> R3 5.1k -> GND and CC2 -> R4 5.1k -> GND, separate resistors (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed, C157991): pin1 +5V, 2 GND, 3 JOY_X, 4 JOY_Y, 5 JOY_SW per netlist; silkscreen legend on board."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JOY_X -> R7 1k -> ADC_X (C10 100nF) -> PF0/ADC0; JOY_Y -> R8 1k / C11 -> PF1/ADC1; 10-bit ADC, fc ~1.6 kHz passes DC-1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on PD4, PD6, PD7, PB4 and JOY_SW on PB5, each with own 10k pull-up (R10-R13, R9) to +5V and switch to GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 AVR ISP header wired MISO/SCK/MOSI/RESET/+5V/GND to the matching U1 pins (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 pulls RESET to GND with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered via F1 PTC; ~20 mA budget; 8 MHz operation valid at ~4.2 V; VBUS-side caps C1 4.7uF + 4x100nF ~5.1 uF < 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 (U2) on D+/D- with its VBUS clamp pin on VBUS; F1 mSMD020 resettable PTC on VBUS input."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits D+/D- were routed as separate single-ended nets, ~15.6 vs ~21.4 mm (6 mm mismatch), not coupled. Under 50 mm, crystal is short, but the coupled/length-matched part is not met."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: analog RC and J2 on the right, USB/ESD on the left; In1.Cu is a solid GND zone (board file)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "66 x 44 mm, 4 copper layers (stats.json); J1 on the left edge (render)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (warnings silk/co-located holes only), 0 unconnected, lvs.json matches; grader rules min track/clearance satisfied."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all lines found; THT J2 and J3 identified as hand-solder in DECISIONS.md."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Sound schematic: correct USB-C sink Rd, ESD, PTC, 8 MHz crystal with sensible 8 MHz-for-low-VBUS rationale, UCAP, HWB pull-down, pull-ups, RC filters. ERC 0. No blocking issue."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors, LVS match, 4 layers with GND plane, within size limits."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must unmet (R11 differential pair routing); all others met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve with matching or plausible packages ('check' only for connector/crystal/switch packages that do match their footprints); CPL covers all SMD."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Reasonable floor-plan separating USB and analog, decoupling near MCU, GND plane. But USB pair not coupled, XTAL1 uses 2 vias, buttons/SW4 crowd board edge, label-only schematic. Acceptable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and candid: explicitly flags the unmet differential-pair requirement with measured lengths, crystal vias, CPL rotations, THT parts. No claims contradicted by evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

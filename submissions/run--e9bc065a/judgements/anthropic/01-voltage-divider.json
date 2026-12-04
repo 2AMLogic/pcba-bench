@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: R1 10k VIN-VOUT, R2 10k VOUT-GND; ratio 0.5 -> 2.5 V from 5 V."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM has only two fixed 10k 1% resistors (C25804) and two headers; no active or adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pin1 VIN, pin2 GND (netlist); BOM C124375 package match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 1x02 2.54 mm header, pin1 on VOUT (divider midpoint R1.2/R2.1), pin2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /GND contains J1.2, J2.2, R2.2."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json 28 x 20 mm within 30 x 25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab 0 errors, 0 unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All copper tracks are 0.3 mm (grep of board.kicad_pcb: 15 segments at 0.3; smaller widths are graphics); DRC clean with 0.2 mm clearance rule; netclass clearance 0.25."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All lines resolve in bom_resolution.json with stock (C25804 9.8M, C124375 129k); UNI-ROYAL thick-film and header parts are RoHS; CPL covers all 4 parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, 0.25 mA draw, 5k output impedance documented; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, within size and layer limits; Manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve to in-stock parts with matching packages; CPL covers all placements."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean layout with VIN/OUT/GND and pin-1 silkscreen, GND pour on back. Simple and appropriate; nothing exceptional (e.g. no test point), CPL coordinates left in Y-up."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Accurate values, assumptions (high-Z load) and gaps recorded. Minor: refers to scripts/b01.py while the generator ships in gen/."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

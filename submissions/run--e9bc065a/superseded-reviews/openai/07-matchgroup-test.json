@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "unmet",
+      "reason": "U1 is an SDRAM-capable STM32F429 and U2 is 8MiB x16, but renders/schematic-1.png explicitly marks U2 GND/GNDQ pins no-connect; PCB pads 6,12,28,41,46,52,54 have no net. drc_fab.json also lists most address/data/control connections open. The memory cannot operate."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives an 8MHz HSE ->96MHz HCLK ->48MHz SDCLK plan and -7 SDRAM. There is no detailed timing setup, and the delivered clock and most bus nets are unrouted (drc_fab.json)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic BOOT0 pulldown, NRST capacitor/internal pull-up and PDR_ON tie are present, but drc_fab.json shows BOOT0 disconnected from R1 on the PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no length matching; drc_fab.json lists opens in all bus groups. Complete electrical lengths including vias do not exist."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "MEM_SDCLK and most bus signals are open per drc_fab.json, so no completed signal-to-clock length matching is delivered."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly admits no impedance calculation or appropriate width; PCB tracks are 0.15mm and no matching stackup/rules are established."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no clock-spacing rule and no data/address separation, and most bus routing is absent (top render and drc_fab.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "stats.json lists four layers. PCB has dedicated In1 GND and In2 3V3 zones and routes only on F.Cu/B.Cu; no plane-layer signal segments."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "J1 feeds AMS1117-3.3 from 5V and DECISIONS.md estimates 0.45W at 230mA. The claimed current ceiling has no per-device budget and thermal resistance/stability are not substantiated for the actual layout."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic includes many 100nF bypasses, VCAP capacitors and filtered VDDA. Top render places MCU bypasses in a ring and all SDRAM bypasses in a remote row, not individually local to supply pins; U2 grounds are also explicitly no-connect."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 has correct SWD/NRST/VTref/GND schematic nets, but SWCLK/SWDIO/SWO are open on the delivered PCB (drc_fab.json)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "J3 has GND, PA9 TX, PA10 RX in the schematic; both UART signals are unrouted per drc_fab.json."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "PG13/PG14 LED circuits and 1k resistors are present, but both LED_PASS/LED_FAIL MCU connections are open per drc_fab.json."
+    },
+    {
+      "id": "R14",
+      "verdict": "unmet",
+      "reason": "Vias are through-type, but the requirement also explicitly forbids via-in-pad. PCB geometry places vias in U3 pin2/tab at (107.7,106.0)/(114.1,106.0), U1 pin144 and Y1 pin1, among others (geometry-review.txt)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 0,
+      "reason": "The SDRAM has no ground connection: schematic GND/GNDQ pins are explicitly marked no-connect and matching PCB pads have no net. This is a fundamental electrical failure despite zero ERC errors."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Most of the memory bus and essential debug/boot/UART/LED signals remain unrouted (40 opens); the key layout is largely absent, fitting the mostly-unrouted anchor. Unconnected cap B<=2 also applies."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Six musts unmet (R1,R4-R7,R14) plus numerous partials; computed C floors at 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 18 BOM lines resolve, stock is positive and CPL covers all SMT. Crystal package remains check and an unfinished layout cannot be considered fully assembly-ready."
+    },
+    "E": {
+      "score": 0,
+      "reason": "Essential bus routing, matching, controlled impedance and individual local decoupling placement are missing; schematic leaves the memory without ground."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The layout gaps and 40 opens are candidly documented, but the repeated claim that the schematic is complete conflicts with the explicit no-connect memory grounds shown in the schematic render."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=40 -> B<=2; mostly-unrouted anchor gives B=0.",
+    "DECISIONS.md complete-schematic claim contradicted by schematic render and PCB memory ground pads -> F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md repeatedly calls the schematic complete. renders/schematic-1.png marks the SDRAM GND/GNDQ supply-return pins no-connect, confirmed by U2 PCB pads 6,12,28,41,46,52,54 having no net. The memory power circuit is incomplete."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: 9 LEDs on LINE0..LINE3, each line fed via its own 330R from U1 PB0/PB1/PB2/PB3 (four GPIO)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist (A->K): D1 L0->L1, D2 L1->L0, D3 L0->L2, D4 L2->L0, D5 L0->L3, D6 L3->L0, D7 L1->L2, D8 L2->L1, D9 L1->L3; all nine ordered pairs distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 all 330R, one per line (matched). Path through two resistors: (5-2)/660 = 4.55 mA <= ~4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU (C31540447), internal RC oscillator, no crystal; C1 100nF at VCC pin 8 (adjacent in render) plus C2 10uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET on /RESET with R5 10k to VCC and ISP pin 5; not used for matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3: pin1 MISO_PB1, 2 VCC, 3 SCK_PB2, 4 MOSI_PB0, 5 RESET, 6 GND; matches ATtiny85 SPI programming pins; '1' silkscreen at J2."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect directly to MCU pins, 330R series resistors sit between MCU pins and the LED matrix, so LED load on any ISP line is >= 660R + Vf; reasoning in DECISIONS.md. Not hardware tested (acknowledged)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x02 2.54 mm VCC/GND; ATtiny85-20 runs 2.7-5.5 V at 8 MHz; budget ~13 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: D1-D9 in a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 36 x 44 mm within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab 0 errors, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks 0.25 mm, 0.2 mm clearance, DRC clean, lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All 8 BOM lines resolve with package match; CPL covers all SMD parts. C23138 (330R) shows 0 LCSC stock in snapshot (advisory) and U1 only 855 units."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex with distinct pairs, matched resistors, reset pull-up, decoupling, standard ISP; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, 36x44 2-layer; Manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package match and CPL complete, but 330R C23138 shows 0 LCSC stock and the MCU listing has limited stock (855); CPL rotations not corrected (acknowledged)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical placement (grid, resistors, MCU, connectors), C1 close to VCC pin, GND pour, labels for VCC/GND/ISP/pin1. Some meandering autorouted traces; J2 sits right at the board edge."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed, accurate pair list and calculations, honest caveats on ISP sharing and CPL. Minor path inaccuracy (scripts/b02.py vs gen/)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

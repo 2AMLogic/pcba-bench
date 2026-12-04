@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic path +5V -> R1 -> D1 -> GND (nets +5V, LED_A, GND in board.kicad_pcb; lvs.json matches=true, 0 mismatches), so the LED lights whenever 5 V is applied."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 0603 (bom.csv/C23138); (5 V - 2 V)/330R = 9.1 mA, a standard value slightly below 10 mA as the brief allows; KT-0603R red LED is rated ~20 mA continuous. Calculation is recorded in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is PinHeader_1x02_P2.54mm_Vertical (verified footprint in summary.json), pins +5V/GND; BOM line C124375 resolves to a 2.54 mm TH header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "board.kicad_pcb contains gr_text \"+5V\" at line 731 and \"GND\" at line 742 on silkscreen next to J1 (I grepped the PCB file; I cannot view the PNG renders in this session)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in the design (3 footprints total: J1, R1, D1); +5V net connects directly to the LED string."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [22.0, 17.0] within 25 x 20; gate within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers, 0 unconnected items, 0 DRC violations under the grader's fab rules (drc_fab.json violations=0, unconnected=0); gate within_max_layers=true."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches=0, no missing/extra pads; 0 schematic parity errors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 3 lines status=found with matching packages; cpl.csv lists D1, R1 (and J1), covering all SMT parts. LCSC stock note is advisory only."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; all cpl.csv rows are layer Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct minimal circuit: +5V -> 330R -> red LED -> GND, 9.1 mA within ratings, no regulator, ERC 0 errors. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (0 unconnected), 0 DRC violations under fab rules, copper matches schematic (lvs true, 0 mismatches), 22x17 mm 2-layer board within fab limits; fab outputs complete."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 8 must requirements met, plus both must=false items (R4, R10) met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves (status found, package_vs_footprint match for all 3), LCSC numbers present; CPL consistent with PCB (all Top, 3 placements, coordinates match footprint positions)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Tidy placement J1->R1->D1 left-to-right, GND pour on B.Cu, +5V/GND/PWR silkscreen labels, refdes on all parts, square pin-1 pad. What a careful engineer would ship for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents values, calculation, part choices, honest caveats (CPL Y-up coords, uncorrected JLC rotation offsets, no mounting holes). Claims agree with evidence: DRC 0 errors/0 unconnected, ERC 0 errors, all BOM resolved."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

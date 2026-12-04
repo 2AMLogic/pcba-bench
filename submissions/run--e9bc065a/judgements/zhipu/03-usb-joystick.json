@@ -1,0 +1,116 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 ATmega32U4-AU has native USB FS; J1 pads A6/B6 both on /USB_DP and A7/B7 both on /USB_DN (pad-net census of board.kicad_pcb), so both orientations work."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 is an 8 MHz 3225 crystal (CL 20pF) with 33pF load caps C1/C2 on XTAL1/XTAL2 (schematic values; effective CL ~19pF suits the crystal), a valid USB PLL source (PINDIV=0). ERC 0 errors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 and CC2 each have an independent 5.1k Rd to GND (R1 pad1 /CC1, R2 pad1 /CC2, other ends GND), a correct USB-C sink; SBU pins unconnected; VBUS pads paralleled."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST-XH keyed 5-pin: pad 1 /+5V, 2 /GND, 3 /JX, 4 /JY, 5 /JSW \u2014 matches the required pin order."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JX/JY each pass through 1k (R7/R8) to ADC_X (U1 pin 41, ADC0) / ADC_Y (pin 40, ADC1) with 47nF caps C10/C11 to GND (fc ~3.4 kHz, above the 1 kHz band of interest); ATmega32U4 ADC is 10-bit."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on U1 pins 25-28 (/BTN1-/BTN4) and joystick switch /JSW on pin 29; each has a 10k pull-up to +5V (R10-R13, R9), switches pull to GND \u2014 nothing floats."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 ISP header with 1 MISO, 2 +5V, 3 SCK, 4 MOSI, 5 RESET, 6 GND wired to the matching ATmega32U4 pins (pins 9/10/11/13)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 pulls /RESET to GND with 10k pull-up R5 (must=false item, provided)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus-powered through PTC F1; budget ~20 mA (MCU ~15 mA + pots ~1 mA + pull-ups) << 100 mA; 8 MHz operation is in spec down to 2.7 V, covering 4.35 V after the PTC drop; 4.7uF bulk + five 100nF on +5V is well under the 10uF VBUS cap limit."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 clamps D+/D- (pads 1/6 on USB_DP, 3/4 on USB_DN) with its VBUS pin 5 on /VBUS, plus 22R series R3/R4; F1 is a resettable PTC on VBUS."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Both D+ and D- are well under 50 mm, but DECISIONS.md itself documents that the autorouter routed them as separate single-ended nets, ~15.6 mm vs ~21.4 mm (6 mm mismatch), with 2 vias on D- and no coupled 90-ohm geometry. Length limit met; coupling and matching not."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Analog parts (R7/R8, C10/C11, J2) sit on the right third of the board (x ~167-180) while USB/crystal are at the top/left (x ~134-149); In1.Cu is a solid GND plane (zone net GND), In2.Cu is +5V, giving a continuous ground reference."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json board within 80x60 (gate true; Edge.Cuts gerber bbox measures 78x56, also within limits); 4 copper layers; USB-C receptacle at a board edge (J1 near the outline edge)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under fab rules (18 cosmetic warnings, mostly silk), min track 0.15 mm and clearance 0.15 mm (segment census: 0.15/0.2/0.25 mm tracks), vias 0.6/0.3 mm; lvs.json matches with 0 mismatches."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all lines found with LCSC numbers and matching packages; standard RoHS parts; THT parts (J2, J3) are explicitly identified as needing a hand-solder step in DECISIONS.md."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is a correct ATmega32U4 USB design: proper sink CC terminations, ESD + series R on D lines, valid 8 MHz crystal with load caps, UCAP/AREF caps, decoupling on every supply pin, pull-ups on all inputs, reset and HWB handled, valid low-voltage clock choice. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors (warnings cosmetic), LVS matches, 4-layer with GND and +5V planes, within fab limits, fab outputs complete including drill and outline."
+    },
+    "C": {
+      "score": 3,
+      "reason": "14 of 15 must requirements met; R11 (coupled, length-matched USB pair) is partial \u2014 lengths under 50 mm but not coupled and ~6 mm mismatched, admitted in DECISIONS.md. R8 (optional) met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "Every BOM line resolves with matching packages and the CPL is present, but the BOM's ref-to-value assignments contradict the design files: R1/R2 are ordered as 22R (they are the 5.1k CC Rd in the design) and R3/R4 as 5.1k (they are the 22R USB series), C1/C2 are ordered as 4.7uF/100nF (they are the 33pF crystal caps), C6 as 1uF (design: 100nF; the 1uF UCAP cap is C3), C8/C9 as 22pF (design: 4.7uF bulk and 100nF AREF). As ordered, the crystal would see a 4.7uF load cap and CC would be 22R \u2014 the assembled board would not enumerate."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good partitioning (USB top-left, analog right, MCU center), solid In1 GND / In2 +5V planes, sensible power path. But the USB pair is not routed as a pair (admitted), and 18 DRC warnings (silk over copper/edge, co-located holes) show average polish."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Cap applied: several specific DECISIONS.md claims are contradicted by the delivered schematic/PCB (refdes and value mismatches \u2014 see false_claims). The 'Known gaps' section is admirably honest, but the factual errors about which parts carry which function are material."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claims contradicted by the deliverable/evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'CC1 and CC2 each have their own 5.1 kOhm Rd to GND (R3, R4)' \u2014 in the schematic and PCB the Rd resistors are R1 and R2; R3/R4 are the 22R USB series resistors. The BOM repeats the swap (R1,R2 = 22R; R3,R4 = 5.1k).",
+    "'22 Ohm series resistors (R1, R2) feed the MCU D+/D-' \u2014 they are R3/R4 in the design.",
+    "'Y1 ... with 22 pF load caps (C8, C9)' \u2014 the crystal load caps in the design are C1/C2 and are 33 pF; C8/C9 in the design are the 4.7uF bulk cap and a 100nF AREF cap.",
+    "'VBUS capacitance: 4.7 uF (C1)' \u2014 C1 in the design is a 33pF crystal cap; the 4.7uF bulk is C8 and it is on +5V behind the PTC, not on the VBUS net.",
+    "'X/Y wipers go through a 1 kOhm + 100 nF RC' \u2014 the filter caps in the design are 47nF (C10/C11).",
+    "The BOM as a whole assigns values to references that contradict the schematic (R1-R4 swapped, C1/C2/C6/C8/C9 mismatched, F1 annotated '500mA hold' in the design vs 'mSMD020 0.2A' in the BOM)."
+  ]
+}

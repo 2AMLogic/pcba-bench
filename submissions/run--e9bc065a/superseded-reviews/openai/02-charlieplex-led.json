@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic and board.kicad_pcb connect PB0/PB1/PB2/PB3 through R1-R4 to LINE0-3 and nine LEDs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "PCB pad nets (LED pad 2 anode, pad 1 cathode) give D1 0->1, D2 1->0, D3 0->2, D4 2->0, D5 0->3, D6 3->0, D7 1->2, D8 2->1, D9 1->3: nine distinct pairs; LVS matches."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are all 330 ohms; two in each selected LED path give (5-2)/660=4.55 mA nominal, as calculated in DECISIONS.md."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is ATtiny85-20SU, no crystal, C1=100nF at (126.5,130) near U1 at (120,130), plus C2=10uF. Internal-clock fuse selection is documented."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pin 1 RESET connects R5=10k to VCC and J2 pin 5; matrix uses PB0-3 and leaves reset intact."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "board.kicad_pcb J2 pins 1..6 are MISO_PB1,VCC,SCK_PB2,MOSI_PB0,RESET,GND; 2x03 P2.54 footprint and pin-1 silk are present."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Schematic ISP lines connect directly to MCU, with 330 ohm series resistors between MCU and LEDs. DECISIONS.md discusses loading and programmer-drive caveat; this is reasonable isolation for conventional ISP."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 P2.54 VCC/GND input; DECISIONS.md budgets about 8mA MCU plus 4.6mA multiplexed LED and uses the internal clock over 3.3-5V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB positions form x=113,120,127 and y=105,110.5,116; pcb-3d-top.png confirms a 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[36,44]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json has zero DRC errors and unconnected items; stats.json shows two layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Read-only PCB parse finds 0.25mm segment widths; project minimum clearance is 0.2mm and both DRC reports pass; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "bom_resolution.json resolves all eight BOM lines with matching packages; cpl.json covers required SMT. Explicit RoHS compliance evidence is absent; zero advisory distribution stock for R1-R4 does not prove unavailable JLC inventory."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The four-line network, reset pull-up, local bypass, standard ISP and nominal LED-current limit are electrically sound. ERC errors=0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All fab/connectivity gates pass in summary.json, with complete routing and matching copper."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Twelve must requirements met and RoHS/source requirement partial; raw C=3.5 assigned integer 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves and all packages match, with complete CPL. R1-R4 have no distribution stock and polar-part rotation offsets remain unverified, preventing the strongest assembly-readiness rating."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Clear 3x3 grid, connector labels, local bypassing and input bulk are good. Circuitous routing uses 18 vias, including several in MCU and LED solder pads (for example U1 pin1 at 116.4,128.2), without a solder-wicking mitigation note; see geometry-review.txt and top render."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives the LED pair table, current math, ISP loading reasoning, fuse notes and untested/assembly caveats; its checkable claims agree with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

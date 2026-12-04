@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 = R2 = 10k 1% 0603 (bom.csv, C25804): VOUT = 5 V x 10k/(10k+10k) = 2.5 V. Passive divider, ratio 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only two fixed resistors and two connectors in the design (stats.json footprints=4; BOM has no active/adjustable parts)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical with VIN/GND nets (summary.json verified footprints; PCB gr_text VIN/GND)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 1x02 2.54 mm header carrying VOUT and GND; netlist VOUT is the divider midpoint (lvs matches, 0 mismatches)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both connectors' ground pins are on the single GND net (net_name_conflicts_info only relates to /-prefix naming; lvs.json matches=true)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [28.0, 20.0] within 30 x 25; within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, 0 unconnected items, 0 DRC violations under fab rules (drc_fab.json) and under the submitter's 0.3/0.2 rules (drc.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 15 copper track segments are 0.3 mm wide (grep of board.kicad_pcb width tokens matches stats.json track_segments=15); net-class clearance 0.25 mm and zone present; submitter-rules DRC reports 0 violations."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches=0, 0 missing/extra pads, schematic parity errors 0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines found, packages match footprints, LCSC numbers present (C124375, C25804). These are standard RoHS-compliant parts (UNI-ROYAL thick film, CKMTW header); nothing indicates non-RoHS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Exactly the requested passive 1:1 divider with equal 10k 1% parts, common ground, no regulator, no active parts; ERC 0 errors; sensible values (0.25 mA draw)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under both fab and submitter rules, LVS matches, 28x20 mm 2-layer board, GND pour on B.Cu, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages and LCSC numbers; CPL lists all parts on Top with coordinates matching the PCB."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean symmetric layout (J1 left, J2 right, divider centered), VIN/OUT/GND and pin-1 silkscreen, 0.3 mm tracks, GND pour. Solid for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents values, tolerance math, load assumption, stock check, and honest CPL caveats; all claims (DRC 0/0, ERC 0, parts found) match the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

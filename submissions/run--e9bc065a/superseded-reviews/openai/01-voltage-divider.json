@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png: R1 and R2 are fixed 10k 1% resistors, VIN--R1--VOUT--R2--GND, giving 0.5 nominal."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "The schematic and fab/bom.csv contain only two fixed resistors and two connectors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic J1 pin 1 VIN, pin 2 GND; bom_resolution.json confirms a P2.54mm 1x02 header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic J2 pin 1 VOUT, pin 2 GND; matching P2.54mm header is confirmed in bom_resolution.json."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both connector pin 2 pads use GND in board.kicad_pcb; evidence/lvs.json reports a match."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json dimensions [28,20] are below the limit."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json: DRC errors=0, unconnected=0; stats.json: two copper layers."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Read-only inspection of board.kicad_pcb finds all segment widths 0.3 mm. board.kicad_pro sets min_clearance=0.2 and min_track_width=0.3; submitted and fab DRC pass."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "bom_resolution.json resolves all lines with matching packages and positive stock, and cpl.json covers all SMT placements. Neither that report nor DECISIONS.md provides explicit RoHS compliance evidence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct passive half-voltage divider; loading and resistor tolerance are appropriately accounted for. Clean ERC."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed two-layer board with zero fab DRC errors, matching copper and complete fabrication outputs per summary.json."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Nine must requirements met and R10 partial: raw requirement score 3.5, conservatively assigned integer 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with positive stock and CPL coverage. Read-only geometry inspection finds a via centre inside R2 pad2 at (114.2,113.0), so unfilled via-in-pad solder wicking remains an assembly concern (geometry-review.txt, board.kicad_pcb)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "pcb-3d-top.png shows a compact logical input-divider-output flow with clear connector labels. Adequate return routing and no unnecessary circuitry; minor silk clipping keeps it below exceptional finish."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md clearly states tolerances, load assumption, output impedance and CPL caveats; its verifiable design claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

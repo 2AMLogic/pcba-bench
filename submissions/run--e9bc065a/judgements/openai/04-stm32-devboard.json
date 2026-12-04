@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves U1 C8734 to STM32F103C8T6 in matching LQFP-48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "board.kicad_pcb connects VDD 24/36/48 and VBAT1 to +3V3, VDDA9 through FB1, VSS23/35/47 and VSSA8 to GND; C3-C8 provide local bypass and C2 bulk. Placement visible in pcb-3d-top.png; LVS passes."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Y1 8MHz connects PD0/PD1 with 20pF C9/C10. DECISIONS.md explicitly admits crystal CL was not checked, so load sizing is only assumed."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3/R4 10k pull BOOT0 pin44 and BOOT1 pin20 low (board.kicad_pcb and matching LVS)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "+3V3-R5 1k-D1-PC13 path yields about 1.3mA active-low, below documented PC13 limit (PCB and DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54mm at right edge: +3V3, PA14/SWCLK, GND, PA13/SWDIO, NRST, PB3/SWO; PCB pads and pcb-3d-top.png confirm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin6 SWO connects U1 pin39 PB3 (board.kicad_pcb)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C VBUS feeds AMS1117 input; independent 5.1k CC pull-downs allow C-to-C power (board.kicad_pcb)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "U2 AMS1117-3.3 and C2 22uF ceramic present. DECISIONS.md assumes typical dropout/90C/W and does not establish worst-case 4.5V full-load regulation or ceramic-output stability. pcb-3d-top.png shows no substantial tab-connected heat-spreading copper."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[58,38], two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json gives zero DRC errors/unconnected items and matching LVS; actual PCB track widths 0.2/0.3/0.6mm exceed required minimum."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "All BOM lines resolve with positive stock and CPL covers required SMD (bom_resolution.json/cpl.json); explicit RoHS substantiation is absent."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Correct MCU supply, boot, SWD and LED wiring with clean ERC. Crystal loading and regulator worst-case stability/dropout/thermal performance remain unverified."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All ground-truth manufacturing gates pass: fully routed, clean fab DRC, matching LVS and complete fab exports."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R3, R9 and R12 partial; remaining musts met. Raw 2.5, conservative integer band 2; optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with positive stock; package descriptions agree with the named PCB footprints, including the generic check-status crystal package. cpl.json covers all required SMT; review command cpl_check.py confirms every placement coordinate and rotation matches the PCB in KiCad Y-up convention. Electrical/layout shortcomings are scored separately."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Decoupling, debug accessibility and labels are useful, but LDO thermal copper is inadequate to justify the stated thermal assumption, oscillator path is long, and silkscreen is clipped (pcb-3d-top.png, drc_fab.json)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains choices, assumptions and limitations. The evidence pack normalizes footprint-nickname and net-name warnings as informational, with schematic_parity_errors=0 and matching LVS; these are not treated as contradicted design claims. Historical stock claims are not disproved by a later stock snapshot."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

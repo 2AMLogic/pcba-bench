@@ -1,0 +1,109 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 is USB-C with CC1/CC2 to STUSB4500 and its dead-battery pins; no source circuitry. PCB/schematic and BOM agree."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 auto-run/default profiles support 15V/20V without host firmware; verified against ST datasheet default configuration table (https://www.st.com/resource/en/datasheet/stusb4500.pdf)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Q1 switches VBUS_F to VIN_SW under VBUS_EN_SNK control, but default VBUS_EN_SNK asserts on source attachment before a higher-voltage PD contract (ST datasheet table 6). Buck UVLO blocks output at 5V, but does not delay application of input voltage to the converter until negotiation."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3=100k/R4=12k give EN about 0.54V at 5V and 1.53V at 14.25V; this disables TPS54302 at ordinary 5V and allows the higher-voltage supply (PCB/DECISIONS.md)."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 is a 28V synchronous 3A buck and 22k/3k feedback sets about 4.97V before shunt drop. Capacitors are 25V and L1 is 10uH. DECISIONS.md leaves saturation current unverified; power-route bottlenecks prevent a substantiated 3A delivered design."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "R7=10mOhm is in the output path and INA226 senses through 10-ohm R8/R9 with differential C10. Separate input nets exist, but dedicated pad-to-monitor Kelvin takeoffs are not established; F_Cu/B_Cu routing shares/distributes the high-current output paths and documentation admits this was not checked."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 carries GND,SCL,SDA,3V3,PD_ALERT,MON_ALERT. SCL/SDA reach both U1 and U2 with 4.7k pull-ups to onboard 3V3; alert pull-ups also present (PCB pad nets)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 L78L33 derives a low-current 3V3 rail from VBUS_F for INA226 and I2C/alert pull-ups. Plain-5V dropout margin is limited but higher-contract operation supplies the required telemetry rail."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "F1 is present but evidence/bom_resolution.json identifies C702823/SMD1812P150TF as an 8V PTC, unsuitable for 15-20V PD input interruption; documentation incorrectly specifies 33V."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 uses a 2-pin 5.08mm KF128 terminal block, resolving C474952, with a documented >=8A rating exceeding the 3A target."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Cin/U3/L1 are clustered, and feedback divider is below the regulator. F_Cu/B_Cu renders show a longer switching path and bottom-layer feedback escape; documentation admits loop was not minimised. Compact low-inductance loop quality is only partial."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no power via arrays; V5_BUCK and VOUT each use single-via transfers. Board inspection finds VOUT routes include 0.2mm sections and B_Cu render shows narrow terminal-path copper despite wider isolated sections. Broad ground pours alone do not establish 3A current capacity."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json reports four layers; PCB uses ordinary through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D1 with R10=1k connects VOUT to ground and indicates output presence; BOM is a red LED although PCB value says Green."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Core PD/buck/telemetry topology is plausible, but the input PTC is rated only 8V, and U1 VBUS_VS_DISCH is directly tied to VBUS_F without the series discharge-current limiter required by ST datasheet section 2.2.12. Electrical revisions are required."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Zero geometric DRC errors, zero opens and matching LVS pass, but summary.json reports one schematic parity error and manufacturable=false; the release package is not fully consistent. No copper-mismatch cap is inferred because lvs.json explicitly matches."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R9/R12 unmet and R3/R5/R6/R11 partial: 4-2-2=0; optional output LED met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with mostly matching packages and CPL coverage. USB footprint is check, sense resistors have advisory zero stock, and LED value/BOM identity differ."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Power routes still have narrow necks and single vias, Kelvin implementation is not clearly established, and switching-loop/feedback placement needs manual work. Broad reference copper and readable telemetry labels are positives."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory F=0: fuse voltage claim contradicts BOM evidence and the zero-parity claim contradicts summary.json. Admitted layout caveats do not cancel these discrepancies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md fuse-rating and zero-parity claims contradicted by evidence -> F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls F1 C702823 a 33V PTC; evidence/bom_resolution.json identifies the part as an 8V 1.5A PTC.",
+    "DECISIONS.md claims zero parity issues, but evidence/summary.json reports schematic_parity_errors=1 and manufacturable=false.",
+    "DECISIONS.md describes the shunt C105366 as 1W; evidence/bom_resolution.json resolves it as a 2W 2512 resistor. This is conservative electrically but a literal rating mismatch.",
+    "DECISIONS.md says VBUS power tracks are 1.0mm; delivered VBUS segment widths are only 0.3,0.35,0.5mm. Its caveat about short narrow necks does not describe the absence of any 1.0mm VBUS segments."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 resolves as C8734, LQFP48, in evidence/bom_resolution.json."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "PCB pad nets connect VDD 24/36/48 and VBAT 1 to 3V3, VDDA 9 via FB1, VSS 23/35/47 and VSSA 8 to GND. C3-C6 are local 100nF, C7/C8 bypass VDDA, and C2 is 22uF bulk; top render confirms nearby placement."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Y1 is 8MHz on OSC_IN/OUT with 20pF C9/C10. DECISIONS.md explicitly says the crystal CL was not checked, so the load-capacitance requirement remains unverified."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3 and R4 are 10k pulldowns on BOOT0 and BOOT1, respectively (PCB pad nets and matching schematic)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "3V3--R5(1k)--D1--PC13 implements an active-low LED at about 1.3mA (PCB and DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is 1x06 P2.54 at right edge; nets are 3V3,SWCLK(PA14),GND,SWDIO(PA13),NRST,SWO. Top render shows accessible header and printed mapping."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 carries SWO from U1 PB3/pin39."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C VBUS supplies U2 input and CC1/CC2 have independent 5.1k sink terminations; connector BOM resolves."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 and 22uF ceramic C2 are present, but DECISIONS.md assumes thermal resistance without copper-area support and acknowledges low-input dropout margin. Top render shows only a small output tab land with thin 3V3 traces, not a heat-spreading pour. Stability with this ceramic/ESR and guaranteed 300mA at 4.5V are not established."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json gives 58x38mm, F.Cu/B.Cu only."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json: zero DRC errors/unconnected items, matching LVS. PCB widths are 0.2/0.3/0.6mm with documented 0.15mm clearance."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "All BOM lines resolve with positive stock and CPL coverage passes. Explicit RoHS evidence is absent and connector/crystal/switch package checks remain advisory."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "MCU power, reset, boot straps, SWD and LED are sensible and ERC-clean. Crystal loading and LDO stability/thermal/full-load margins need substantiation before release."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All connectivity/fabrication gates pass: zero DRC errors, fully routed, matching copper and complete exports (summary.json)."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Three partial must requirements R3/R9/R12, all remaining musts met: raw C=2.5 assigned integer 2; SWO preference met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with positive stock and full CPL coverage. Package checks and acknowledged polar-part rotation verification prevent top assembly-readiness confidence."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Accessible labelled SWD and local bypassing are useful, but long oscillator routing and insufficient demonstrated LDO heat-spreading copper weaken the full-load design (top render)."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Documentation candidly admits unverified crystal loading, dropout and assembly caveats. Thermal resistance and ripple assumptions are too weakly supported for a fully substantiated release, but no evidence-pack contradiction is identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

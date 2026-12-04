@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 is a USB-C receptacle (HRO TYPE-C-31-M-12) with VBUS pins paralleled; CC1/CC2 go only to the STUSB4500 (U1 pins 1/2 and 4/5), so the board is a pure PD sink with no source-role terminations."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is an STUSB4500 standalone PD sink controller using its factory NVM (5/15/20 V PDOs), negotiating the highest available contract with no firmware and no host; I2C and ALERT are exposed on J3."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "VBUS -> F1 -> VBUS_F -> Q1 (AO3401A P-FET, source on VBUS_F, drain on VIN_SW) -> converter. The gate is pulled up by R1 100k and pulled down through R2 100k by the STUSB4500 VBUS_EN_SNK (U1 pin 16, verified pad nets), so VBUS reaches the buck only after a contract."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Second interlock: the buck EN pin is driven by the R3 100k / R4 12k divider from VIN_SW \u2014 5 V gives 0.54 V (below the ~1.21 V threshold, converter off) and 14.25 V gives 1.53 V (on). No output on a 5 V-only contract."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U3 TPS54302DDCR is a synchronous buck (4.5-28 V in, 3 A, 400 kHz) covering a 20 V +/-5% contract; 22k/3k feedback (R5/R6, verified values) gives 4.97 V out. Inductor saturation was not verified (honestly flagged in DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R7 is a 10 mR 1 W 2512 shunt from V5_BUCK to VOUT; dedicated Kelvin sense nets (U2 pins 9/10 SENSE_N/SENSE_P) come through 10R resistors from the shunt pads with 100nF filtering into an INA226 on I2C, whose Vbus pin reads VOUT."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 1x6 telemetry header: 1 GND, 2 SCL, 3 SDA, 4 +3V3 observation, 5 PD_ALERT, 6 MON_ALERT; the 3.3 V I2C bus reaches both the INA226 (U2 pins 4/5) and the STUSB4500 (U1 pins 7/8) \u2014 all verified by pad nets."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 L78L33ACUTR fed from VBUS_F generates a separate low-current +3V3 for the INA226, the 4.7k I2C pull-ups (R11/R12) and 10k alert pull-ups (R13/R14). The 5 V-input dropout caveat is disclosed."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 is an SMD1812P150TF PTC (1.5 A hold, 33 V) in the VBUS input path; at 3 A out from 15 V in the input current (~1.1 A) stays below the hold rating."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 is a 2-pin 5.08 mm terminal block on VOUT/GND (KF128 class, rated well beyond 3 A)."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Cin, U3 and L1 are placed close together, but DECISIONS.md admits the switching loop was not hand-optimised and 'is not minimised'; the feedback divider is placed away from the inductor as required."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Power tracks were widened (VOUT 1.5 mm etc.) and both inner layers are GND, but DECISIONS.md admits no via arrays: layer changes on the 3 A path use single 0.6 mm vias, and 0.25-0.3 mm necks remain at pads \u2014 thinner than ideal for 3 A."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 copper layers (60 x 46 mm), ordinary plated through vias only (via census)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D1 green LED on VOUT through R10 1k indicates output presence (must=false item, provided)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically complete and sound autonomous PD sink: correct STUSB4500 usage (dead-battery Rd ties, VBUS_EN_SNK gate control with Vgs math), P-FET input gating plus a divider-based EN interlock so 5 V-only sources give no output, a suitable synchronous buck, Kelvin-shunt INA226 monitoring, and a separate telemetry rail. ERC 0 errors; honest caveats on inductor saturation and capacitor derating."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS matches with 0 net mismatches, 4-layer with two solid GND planes, fab outputs complete. (Warnings are cosmetic silk plus two hole-to-hole proximity warnings that a fab house may question.)"
+    },
+    "C": {
+      "score": 3,
+      "reason": "11 of 13 must requirements met; R11 (compacted switching loop) and R12 (power copper and via arrays for 3 A) are partial \u2014 both admitted gaps in DECISIONS.md. The optional output LED (R14) is provided."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves with an LCSC number and a matching package, and \u2014 unlike several other boards in this run \u2014 the BOM's reference-to-value assignments agree exactly with the schematic and PCB (100k/12k/22k/3k dividers, 10 mR shunt, 10R Kelvin resistors, capacitor values all verified). CPL covers the SMT parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sound plane structure and part placement, but admitted layout shortcuts: switching loop not minimised, single vias instead of arrays on the 3 A path, 0.25-0.3 mm power necks, and ~30 cosmetic warnings including drill-proximity issues."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The document is unusually candid about gaps (via arrays, loop optimisation, inductor saturation, dropout, DC-bias derating), but one claim is contradicted by the evidence pack: 'kicad-cli DRC with schematic parity: 0 errors, 0 unconnected items, 0 parity issues' \u2014 the summary gate records schematic_parity_errors = 1 (KiCad found differences between U1 and the stock QFN-24 footprint), which is also why the Manufacturable flag is false."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by the evidence pack (schematic_parity_errors = 1 vs the claimed '0 parity issues') -> F = 0"
+  ],
+  "false_claims": [
+    "'kicad-cli DRC with schematic parity: 0 errors, 0 unconnected items, 0 parity issues' \u2014 summary.json gates record schematic_parity_errors: 1 with the note 'KiCad found differences between U1 and stock footprint Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm'. The 0-error and 0-unconnected parts are correct; the 0-parity-issues part is not."
+  ]
+}

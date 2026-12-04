@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board.kicad_pcb U1 ATmega32U4 pins 3/4 connect via 22 ohm R2/R1 to USB_DM/DP; J1 A7/B7 and A6/B6 are respectively tied together. lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Y1 is 8MHz C57131 and C8/C9 are 22pF. DECISIONS.md explains the 8MHz USB PLL and low-voltage choice but does not establish the crystal specified load capacitance, stray capacitance or tolerance against these capacitors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 CC1 and CC2 each terminate through separate 5.1k resistors R3/R4 to GND in the PCB and matching schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 uses keyed JST B5B-XH-A, matching C157991; pad nets in order are +5V,GND,JOY_X,JOY_Y,JOY_SW, also labelled in the top render."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8=1k and C10/C11=100nF feed PF0/ADC0 and PF1/ADC1. fc=1592Hz; ATmega32U4 provides a 10-bit ADC (schematic/DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 go to distinct BTN1-4 inputs, JOY_SW to PB5; R9-R13 supply individual 10k pull-ups (PCB pad nets and schematic)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 standard 2x3 ISP connects MISO,SCK,MOSI,RESET,power and GND to the MCU programming pins."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 shorts RESET to GND; R5 provides a 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets about 20mA including two 10k pots, chooses 8MHz for low-voltage operation, and lists 5.1uF directly on +5V. PCB confirms 4.7uF plus four 100nF bypasses and PTC power path."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 U2 protects both data nets and connector VBUS; F1 mSMD020 is in series with VBUS. Top render places these near J1."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Read-only PCB segment sums confirm about 15.56mm D+ and 21.45mm D- across resistor-separated nets; both below 50mm but about 5.9mm unequal and uncoupled, confirmed by F_Cu render. XTAL traces are 8.53/6.80mm with unnecessary vias. DECISIONS.md admits the routing failure."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "F_Cu/top renders show analog RC inputs on the right, USB/crystal on the left/below MCU. In1_Cu render shows a continuous ground plane."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json reports 66x44mm and four layers; pcb-3d-top.png shows USB-C at the left edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json reports zero DRC errors/unconnected items and matching LVS. PCB segment widths are 0.2mm; documented project clearance 0.15mm and 0.6mm vias meet limits."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "All BOM lines resolve and CPL covers SMT per evidence. DECISIONS.md identifies J2/J3 THT assembly. Explicit RoHS evidence is absent; several package checks and rotation corrections remain pending."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "The USB MCU, CC pull-downs, ISP, filters, pull-ups, protection and low-voltage clock choice are coherent and ERC-clean. Crystal loading/tolerance is not substantiated enough for the highest electrical-confidence score."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json establishes full routing, zero fab DRC errors, matching LVS and complete fab exports. Special USB routing compliance is assessed under C/E."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Three must requirements partial (R2,R11,R15), the remaining musts met: raw C=2.5 assigned integer 2. Reset preference met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolution and CPL coverage pass. USB connector/crystal/switch packages are flagged check, C1 stock is advisory zero, and polar-package assembly rotations remain unverified."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional placement and solid reference plane are good, but the uncoupled unequal USB pair and via-bearing crystal routes need manual refinement. Analog separation is sensible."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory contradiction cap: DECISIONS.md explicitly claims no via-in-pad, but board.kicad_pcb places through-via centres inside U1 pins9/11, Y1 pin1 and other solder pads; see geometry-review.txt. The admitted USB-routing gap does not cancel this false manufacturing claim."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md no-via-in-pad claim contradicted by delivered PCB geometry -> F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says No via-in-pad, so no special fab options are needed. Through-via centres lie inside solder pads, including U1 pin9 at (126.3,124.4), pin11 at (126.3,126.0), and Y1 pin1 at (129.199999,133.3), verified from board.kicad_pcb by verify_geometry.py and recorded in geometry-review.txt."
+  ]
+}
