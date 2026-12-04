@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 = ADS131M04IPWR (C2862562, TSSOP-20): four simultaneous-sampling 24-bit delta-sigma channels. DECISIONS config: high-resolution mode, gain 1, OSR=512 with 8.192 MHz clock gives 8.192M/2/512 = 8 kSPS per channel, matching the ADS131M04 rate equation."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is a Raspberry Pi Pico module (native USB RP2040) in two 1x20 2.54 mm female sockets, explicitly permitted by the requirement ('off-the-shelf module in sockets'); host connection via the module's own USB connector, silk 'USB ON PICO'."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: MISO=U2.15/U1.21(GP16), CS=U2.12/U1.22(GP17, pull-up R21), SCLK=U2.14/U1.24(GP18), MOSI=U2.16/U1.25(GP19), DRDY=U2.13/U1.26(GP20), SYNC_RESET=U2.11/U1.27(GP21, pull-up R22). All command/readout/DRDY/reset-sync signals reach the MCU; 8 kSPS x 6 words x 24 bit = 1.152 Mbit/s vs 4 MHz SPI and 12 Mbit/s USB FS, as DECISIONS budgets."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 = dedicated 8.192 MHz 3.3 V oscillator (C252332) on DVDD with C14 100 nF local decoupling and R20 33R source damping feeding U2.17 (CLKIN); nothing else shares the converter clock."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only USB power: U1.40 (Pico VBUS) feeds U3 LP5907 (IN pin 1 and EN pin 3 both on USB5V), the Pico is powered through its own USB port, and the ADC digital rail comes from U1.36 (Pico 3V3 OUT). No second supply connector exists in the netlist."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 = LP5907-3.3 low-noise LDO making a separate AVDD rail (C9 1 uF in, C10 1 uF out); ADC digital supply is the separate DVDD net from the Pico. Converter pins bypassed locally: AVDD C11 1 uF at U2.1, DVDD C12 1 uF at U2.20, CAP C13 220 nF at U2.18 (per datasheet for DVDD>2.7 V)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 are separate 3-pin connectors (P,N,GND) per channel; every leg has 1 k series resistor (R1-R8) plus a BAT54S rail-steering pair (D1-D8). Wiring verified against the BAT54S symbol: GND at anode pin 1, signal at COM pin 3, AVDD at cathode pin 2 - a correct bidirectional clamp; DECISIONS computes fault injection for a +5 V fault on all eight legs."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs use identical 1 k 1% (C21190) series resistors and 100 nF (C14663) shunt capacitors - same values and LCSC part numbers on every P and N leg of every channel; 1 M bias (C22935) likewise identical. DECISIONS honestly notes components are value-matched, not trimmed."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states the supported range: +/-1.0 V differential, common mode 1.4-1.9 V (legs 0.9-2.4 V, inside the gain-1 range), justifies the 1 k/diode protection current (11.2 mA worst case for +5 V on all legs), the 220R AVDD bleeder so the LDO never sinks fault current, the 100 us RC settling analysis, source-impedance and diode-leakage error caveats, and explicitly disclaims 24-bit accuracy."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu is one continuous unsplit GND zone; no routed segments exist on In1 (all 451 segments are on F.Cu/B.Cu/In2), so analog and digital returns share the same plane with no splits; DECISIONS notes only 'a few digital tracks use In2' (11 segments) alongside the DVDD pour."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Verified positions: J1-J4 and the filter legs (R/D/C at x 19-32) along the left edge, divider/bleeder/LDO in the upper analog region, ADC U2 center-left at (45,37), oscillator Y1 at (55,31) on the ADC's digital side, Pico U1 at (67,10) top-right - input/filter/converter region is physically separate from USB, MCU and oscillator."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers (F/In1/In2/B); 81 vias, all ordinary PTH - no blind/buried/micro via definitions in the board file."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct ADS131M04 TSSOP-20 wiring (pin map verified: AVDD=1, AGND=2, AIN0P/N=3/4 ... 11=SYNC, 12=CS, 13=DRDY, 14=SCLK, 15=DOUT, 16=DIN, 17=CLKIN, 18=CAP, 19=DGND, 20=DVDD), correct Pico SPI pin assignments (GP16-GP21 on pins 21/22/24/25/26/27, VBUS=40, 3V3=36), correct LP5907 and BAT54S use, sound bias/protection scheme, correct 8 kSPS math. ERC errors=0."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed, grader fab DRC 0 errors and 0 unconnected, copper matches schematic (lvs true), 4-layer with clean unsplit In1 ground. Held below 4 for the independent manufacturer check (re-run confirms DECISIONS' 39 errors/241 warnings): 13 same-net physical copper gaps down to 0.05 mm and 26 mask-opening findings - real fab-limit geometry that DECISIONS itself lists as unresolved. No mechanical cap (grader drc_errors=0, unconnected=0, lvs=true)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 12 must requirements met with direct netlist, placement, zone and calculation evidence."
+    },
+    "D": {
+      "score": 3,
+      "reason": "56 of 57 BOM lines resolve with package/footprint matches and CPL covers all 48 SMT parts; the U1 'Raspberry Pi Pico' line (C7203002) fails the grader's resolution (not_found, package '-'), and four socket/header purchasing refs are not in the schematic - both honestly explained in DECISIONS as a hand-assembled module stack, and the submitter's own snapshot shows a live JLC part page, but per the ground-truth pack the central module line does not resolve."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Very good analog practice: shielded 3-pin input connectors down the left edge, matched filter legs progressing left-to-right, separate AVDD/DVDD domains with local bypasses, oscillator on the digital side, continuous In1 ground, silk stating gain/range. Deducted for fab-level geometry (13 same-net gaps to 0.05 mm, 26 mask findings) below what a strong human would ship."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Deeply detailed and honest: full input-range justification, protection/leakage/settling analysis, explicit disclaimers (no 24-bit accuracy, no ESD qualification, no firmware), disclosure of the 39 errors/241 warnings (my re-run reproduces the exact counts and breakdown), explanation of the local Pico symbol edit and socket-stack BOM entries. One soft spot: the Pico's C7203002 does not resolve in the grader's evidence pack (their own snapshot claims a live JLC page), so that single part-identity claim is not confirmed by ground truth."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png connects VIN through R1 to D1 anode and D1 cathode to GND; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 is 330 ohm; DECISIONS.md calculates 9.09 mA at 2 V Vf and 9.80 mA worst case, below the stated 20 mA LED rating; bom_resolution.json identifies C2286 and C23138."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic J1 carries VIN/GND; bom_resolution.json resolves C358684, a 2-position 2.54 mm header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly labels 5V and GND at J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png has a direct resistor/LED circuit without a regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json: board_mm=[25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has two copper layers; summary.json reports zero DRC errors and unconnected items. drc_fab.json has no violations; parity warnings concern fields/names."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json: matches=true, no merged or split nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages and positive stock; cpl.json covers both SMT parts. Assembly-specific stock is not independently guaranteed."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; fab/cpl.csv lists Top placements."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple series LED circuit with appropriate current and resistor dissipation; schematic and resolved parts support operation."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC violations, matching copper and complete fab exports per summary.json. Missing LCSC footprint fields cause the separate parity gate failure but are not a copper defect."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory and both optional requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve in stock with matching packages; CPL positions and rotation agree with top-side footprints, including D1 at 180 degrees."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear polarity and power labels, short explicit traces, generous spacing and accessible hand-solder header; appropriate for this minimal circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents calculations, assembly polarity, origin convention, stock limitations and unperformed bring-up. No contradicted claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

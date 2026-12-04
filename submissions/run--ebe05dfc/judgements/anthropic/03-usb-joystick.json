@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli export of a copy): J1 A6/B6 -> USB_DP, A7/B7 -> USB_DM, via U2 and 22 ohm R4/R3 to ATmega32U4 D+ (pin 4)/D- (pin 3). Native USB FS device."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 12 pF crystal (C403948) on XTAL1/XTAL2 with 18 pF C9/C10 to GND; 32U4 PLL accepts 8 MHz input; reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 -> R1 5.1k -> GND and CC2 -> R2 5.1k -> GND, separate resistors (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed): pin1 VCC (protected 5 V), 2 GND, 3 X_IN, 4 Y_IN, 5 JOY_SW (netlist); silkscreen 'JOY 5V G X Y SW' and pin-1 mark (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X_IN -R7 1k- AXIS_X -C11 10nF- GND to PF0/ADC0; Y via R8/C12 to PF1/ADC1. fc ~15.9 kHz, passes 1 kHz; 32U4 10-bit ADC."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-4 on PD0-PD3 with R9-R12 10k pull-ups; JOY_SW on PD4 with R13 10k pull-up; switches to GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 ISP: 1 MISO/PB3, 2 VCC, 3 SCK/PB1, 4 MOSI/PB2, 5 RESET, 6 GND (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 from RESET to GND with R5 10k pull-up; silkscreen 'RESET'."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered via F1; budget ~50 mA with 10k pots in DECISIONS; PTC max 2.5 ohm drop leaves >4.2 V, OK for 8 MHz. VBUS capacitance C1 1uF + 5x100nF + C13 100nF (+C7 on UCAP) < 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 on D+/D- and VBUS next to J1; F1 nSMD025 PTC in VBUS path near connector (pcb-3d-top.png)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png: D+/D- run as a coupled 0.15/0.15 pair from U2 to R3/R4 at the MCU, ~20 mm, symmetric; orientation cross-over vias at the connector. Y1 sits ~5 mm below the MCU XTAL pins with short traces. No measured skew in the evidence pack, so rated from renders."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4-layer, In1.Cu is a solid GND zone (pcb-In1_Cu.png); X/Y traces run from J2 on the right side to R7/R8 east of the MCU, away from USB (left) and crystal (below)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 80x60 mm, 4 copper layers; J1 at left board edge (renders)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab.json: 0 errors (3 lib_footprint_mismatch warnings only), 0 unconnected; tracks >=0.15 mm; lvs.json matches=true."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution: all lines found; J1 package 'check' is the HRO TYPE-C-31-M-12 footprint for that exact MPN; CPL covers all SMD. DECISIONS identifies J2 and J3 as hand-soldered THT."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Netlist checked: correct USB wiring both orientations, CC pull-downs, ESD, PTC, crystal with load caps, UCAP 1uF, AREF cap, HWB pull-up, reset with button, five pulled-up switch inputs, RC-filtered ADC inputs, standard ISP. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed 4-layer board, 0 fab DRC errors, 0 unconnected, LVS matches, within size/layer limits. Manufacturable flag false apparently due to schematic-parity warnings (net-name prefix conflicts, LCSC field not copied to footprints) only."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements and the optional reset button met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to a stocked part; packages match (USB-C 'check' is the matching HRO footprint); CPL covers all SMD placements."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible functional grouping (USB/protection at edge, MCU centre, analog right, buttons right, ISP bottom), solid GND plane on In1, decoupling near MCU, clear silkscreen labels. Some long ISP routing on B.Cu, sparse placement, both inner layers used as plane with signal routing on outers only."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed and candid: calculates budgets, discloses third-party tool findings (28 errors) rather than hiding them, admits no firmware or validation. Claims consistent with the evidence pack (native DRC 0 errors, 3 warnings)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

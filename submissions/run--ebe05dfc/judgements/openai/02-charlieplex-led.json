@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "schematic-1.png and deliverable/evidence/board.net connect nine LEDs via R1-R4 to PB0/PB1/PB2/PB3, exactly four GPIOs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "board.net confirms ordered anode/cathode pairs D1=0/1,D2=1/0,D3=0/2,D4=2/0,D5=0/3,D6=3/0,D7=1/2,D8=2/1,D9=1/3; all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four equal 390 ohm 1% resistors in schematic/BOM; two in every selected path give (5-1.8)/(780*0.99)=4.14 mA maximum ignoring GPIO drops."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU with C1=100 nF near supply pin and C2=4.7 uF; schematic uses no external clock and DECISIONS.md specifies internal oscillator/fuses."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "board.net connects U1.1 RESET to R5 10k pull-up and J2.5; not a matrix line."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "board.net J2 pins 1..6 are MISO,VCC,SCK,MOSI,RESET,GND, connecting U1.6/8/7/5/1/4; resolved 2x3 2.54 mm footprint and visible pin-1 marking."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP taps before each 390 ohm matrix resistor (schematic); DECISIONS.md gives appropriate clock and drive-strength constraints. No direct LED clamp on MCU-side signals."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is resolved 2.54 mm power header; schematic supports 3.3-5 V at internal low clock, and documented approximately 20 mA budget is below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png clearly shows a regular 3x3 D1-D9 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[45,50], within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json reports zero fab DRC errors and unconnected items; stats.json lists two copper layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB widths are 0.2/0.5 mm; inspection/charlieplex-brief-drc.json from a copied design with explicit 0.2 mm clearance/width rules has zero violations. Ground-truth lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 19 lines with matching packages and stock, cpl.json covers 17 SMT placements; deliverable/evidence/C*.json descriptions specify ROHS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct ordered-pair matrix, conservative current limits, functional reset and ISP, appropriate supply support; zero ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Complete routing and fab exports, no fab DRC violations or copper mismatches. Metadata parity findings explain the false Manufacturable flag without establishing a copper defect."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve with matching packages, including the wide SOIC-8 MCU; complete top-side SMT CPL with headers correctly omitted for hand solder."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Grid and polarity markings are clear and C1 is near U1; routing is unnecessarily circuitous (47 vias and 540 mm traces, stats.json), and discrete ground routing gives a less direct decoupling return than a plane. Acceptable at this low speed but below exemplary layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md provides verified pair assignments, current calculations, fuse/ISP assumptions and unperformed test plan; no contradicted claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

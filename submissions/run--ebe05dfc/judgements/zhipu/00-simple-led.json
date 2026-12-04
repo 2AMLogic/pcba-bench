@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic/PCB netlist: J1 pin1 (VIN) -> R1 -> LED_A -> D1 anode (pin 2), D1 cathode (pin 1) -> GND, J1 pin 2 -> GND. LED lights whenever 5 V applied. lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 1% 0603 (C23138) in series with KT-0603R red LED (C2286, Vf 1.8-2.4 V, 20 mA). (5-2)/330 = 9.09 mA, worst case (5-1.8)/326.7 = 9.8 mA, both below 10 mA and far below the 20 mA rating; DECISIONS.md shows the same calculation."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is Conn_01x02 on PinHeader_1x02_P2.54mm_Vertical (2.54 mm pitch, 2 pins); BOM line C358684 resolves to a 2-pos 2.54 mm TH header, package_vs_footprint=match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "F.SilkS gr_text '5V' next to J1 pin 1 and 'GND' next to pin 2 in board.kicad_pcb; also a 'POWER' title. Pin functions identifiable from the board."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic connects VIN directly to R1/LED string; no regulator present (3 components total: J1, R1, D1)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [25.0, 20.0], within_max_board_mm=true (exactly at the limit, which is inclusive per the gate)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Copper layers F.Cu+B.Cu only (within_max_layers=true); drc_fab.json violations=0, unconnected_items=0; grader DRC gate drc_errors=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json: matches=true, net_mismatches=0, no missing/extra pads; drc_fab parity net-conflict entries are name-path representation warnings (GND vs /GND), not connectivity differences."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines status=found with LCSC numbers (C358684, C23138, C2286), all package_vs_footprint=match; cpl.json covers_required_smd=true with 2 rows (R1, D1) matching the 2 SMD footprints."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; all three parts on F.Cu."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 5 V -> 330R -> LED -> GND indicator; current 9.1 mA nominal, within the LED's 20 mA rating; ERC errors=0; no missing passives for a circuit this simple. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items=0), 0 DRC violations under grader fab rules and under submitter rules, copper matches schematic (lvs matches, 0 mismatches), 25x20 mm 2-layer within fab limits. Note: 3 schematic-parity warnings (missing LCSC symbol field in footprints) and 6 net-name-path info conflicts make the grader's Manufacturable flag false, but they are metadata/name representation issues, not copper or fab-limit errors, and no mechanical cap triggers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must requirement (R1,R2,R3,R5,R6,R7,R8,R9) met; both non-must items (R4,R10) also met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve to orderable in-stock LCSC parts whose packages match their footprints; CPL covers both SMD parts with correct designators; J1 THT excluded from CPL as expected for hand solder."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Linear placement VIN->R->D along the current path, 0.3 mm tracks with 0.2 mm clearance, silkscreen 5V/GND/POWER labels, square pin-1 pad on J1, LED cathode bar called out in DECISIONS, all parts on one side. What a careful engineer would ship for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents values, current math, polarity, CPL axis convention and honest limitations (no prototype, point-in-time stock). Spot-checks all agree with the evidence pack: 25x20 mm, 2 layers, 0 vias, 0 bottom parts, 330R/C23138, KT-0603R/C2286 with Vf 1.8-2.4 V and 20 mA from the catalog snapshot; catalog snapshots C2286/C23138/C358684.json do exist in deliverable/evidence/."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

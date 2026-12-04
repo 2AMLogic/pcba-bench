@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 ADS131M04IPWR provides four simultaneous channels. Dedicated 8.192MHz Y1 and documented high-resolution gain1/OSR512 yield 8kSPS. TI datasheet confirms functionality and configuration (https://www.ti.com/lit/ds/symlink/ads131m04.pdf; review-notes/ads131m04.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is a socketed Raspberry Pi Pico with RP2040 native USB and onboard USB connector, shown in schematic and PCB. Hardware supports streaming; firmware is explicitly out of scope. BOM sourcing remains unresolved, scored under D."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "board.net connects ADC DOUT/DIN/SCLK/CS/DRDY/SYNC_RESET to Pico GP16/19/18/17/20/21. R21/R22 pull CS/reset high. Six 24-bit words at 8kSPS require 1.152Mbit/s, within proposed 4MHz SPI; 96kB/s channel payload fits native full-speed USB."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 3N08192G33YC is a dedicated 8.192MHz oscillator, C14 local bypass, output through R20=33ohm to U2.17 CLKIN (board.net)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "USB5V derives from Pico VBUS pin40; it feeds U3 analog LDO. Pico 3V3 pin36 feeds DVDD and Y1. No second supply connector; VSYS is unconnected (board.net)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 LP5907-3.3 supplies separate AVDD; Pico supplies DVDD. C11 and C12 are local 1uF at U2 AVDD/DVDD, C13=220nF at CAP, matching TI pin requirements (board.net, pcb-3d-top.png)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four separate 3-pin 2.54mm headers J1-J4 provide P/N/GND. Each of eight legs has 1k series resistance and BAT54S steering diodes to GND/AVDD (board.net). Basic current-limited rail protection is provided; no surge qualification is claimed."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs use identical 1k 1% resistors, 100nF 10% capacitors and 1M bias resistors (BOM/netlist). Matching is nominal with common specified tolerances, not selection/trim."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states +/-1V differential and 1.4-1.9V common mode, giving 0.9-2.4V leg range; discusses 1k/100nF filter corner and settling, <100ohm source recommendation, diode leakage, weak 1M bias and AVDD bleeder fault-current budget. These match schematic values and ADC gain1 limits."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows a single connected ground plane under analog and carrier digital routes. There is a local Pico antenna-shaped copper keepout, but carrier SPI/control routes skirt it; no split separates analog/digital returns."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png places J1-J4, protection and filters to left, ADC at x45mm boundary, oscillator on ADC digital side at x55mm, and Pico/USB on right. Analog input routing is segregated from digital links."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "evidence/stats.json lists four copper layers; all 79 native vias span F.Cu/B.Cu and use ordinary through construction."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete ADC supply/clock/reset/data link and plausible simultaneous conversion/USB bandwidth. Matched input filters and current-limited rail protection support the stated range, with leakage and accuracy limitations honestly bounded. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors/unconnected items, matching copper, complete exports (summary.json, lvs.json). Manufacturable=false also reflects BOM failure and parity metadata discrepancies; neither creates a B mechanical cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All twelve mandatory requirements met; unresolved module catalog sourcing is reflected in D rather than changing its implemented circuit capability."
+    },
+    "D": {
+      "score": 2,
+      "reason": "evidence/bom_resolution.json resolved=false: essential Pico U1 C7203002 not_found. Four mechanical socket/header lines resolve but have no standalone PCB footprints, as explicitly explained. CPL covers all 48 required SMT parts. D=2 matches BOM-present/some-unresolvable anchor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good separation of analog and digital regions, local ADC decoupling and ground reference. Long distributed analog paths, loose filter matching and unqualified leakage/protection performance limit precision quality; retained manufacturing findings need cleanup."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md states range, bandwidth, settling, leakage, assembly and unperformed tests, and explicitly admits unresolved toolkit manufacturing findings. Native violations/unconnected reports are clean as stated; no contradicted claim identified. It does not assert every BOM line resolves in regenerated evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

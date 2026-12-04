@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 (C8734, BOM status found, package match). The schematic symbol's pin map (VBAT=1, VSSA/VDDA=8/9, PA13=34, PA14=37, BOOT0=44, PB2=20, PB5=41, OSC_IN/OUT=5/6) matches the ST LQFP-48 pinout for F103C8 (48-pin map verified: PB0-PB2/PB10/PB11 at 18-22, VDD/VSS pairs at 23/24, 35/36, 47/48)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist 3V3: U1.1 (VBAT), 9 (VDDA), 24/36/48 (VDD x3); GND: 8 (VSSA), 23/35/47 (VSS x3). Five 100 nF (C4-C8) placed around the MCU (footprint positions 31,16 / 34,15 / 44,19 / 40,28 / 30.5,25 near U1 at 37,22) plus 2x10 uF 0805 bulk (C2, C3) on 3.3 V and 10 uF input (C1)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz crystal (CL=12 pF) between OSC_IN (U1.5) and OSC_OUT (U1.6) with C10/C11 = 18 pF C0G: CL = 18/2 + 3 pF stray = 12 pF, exactly as DECISIONS.md calculates; crystal at (28,21) with both load caps within 4 mm."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (U1.44) -> R3 10 k to GND, BOOT1/PB2 (U1.20) -> R4 10 k to GND; neither floats, BOOT0=0 boots from internal flash after reset."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB5 (U1.41) -> R6 1 k -> D1 (KT-0603R red) -> GND; (3.3-2)/1k = 1.3 mA, well within the 20 mA LED rating; LED at (49,12) with R6 adjacent."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 = 6-pin 2.54 mm header at (56,10), on the board edge (60x40 board, right side): 1=3V3, 2=SWDIO (U1.34/PA13), 3=GND, 4=SWCLK (U1.37/PA14), 5=NRST, 6=SWO (U1.39/PB3); silk 'SWD' labels it."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 brings out SWO on PB3 (U1.39). (Non-must requirement, satisfied.)"
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 USB-C receptacle (C165948) with VBUS on A4/A9/B4/B9 -> C1 10 uF -> U2 VIN; independent 5.1 k pull-downs R1/R2 on CC1/CC2; shield grounded. 4.5-5.5 V input, up to 500 mA within the AP2114's 1 A rating."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "U2 = AP2114HA-3.3TRG1 (C460314, SOT-223): netlist U2.1=VIN(VBUS), U2.2/tab=GND, U2.3=VOUT(3V3) - the correct H-pinout the DECISIONS explicitly flags. 1 A rating >= 300 mA, +/-1.5% accuracy well inside +/-5%, stable with the 2x10 uF ceramic output caps (datasheet requires >= 4.7 uF). Thermal: 0.66 W at 300 mA / 5.5 V in, ~85 C rise at theta_JA 128 C/W = ~110 C < 150 C limit, honestly caveated for sustained load."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [60.0, 40.0] within 60x40; copper_layers = F.Cu + B.Cu (2)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Grader evidence: drc_fab 0 errors (1 lib-footprint graphic warning on J1), unconnected_items=0, lvs matches=true. All tracks 0.2/0.3 mm (>= 0.15). Caveat: independent JLCPCB check (my re-run matches DECISIONS) reports 2 same-net physical copper gaps of 0.030 mm inside the USB-C footprint area and 12 mask-opening findings, disclosed as unresolved."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 23 refs found, package_vs_footprint=match on every line (incl. J2 C55629813 SH-PZ254V-1x6P with 3700 stock); catalog snapshots for all 14 distinct LCSC parts in deliverable/evidence/ with RoHS; CPL covers all 22 SMT parts; J2 identified as hand-soldered THT."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically correct STM32F103C8 minimum system: all supplies/grounds pinned out with per-pin decoupling and bulk, correct 12 pF crystal load math, BOOT0/BOOT1 strapped low, NRST pull-up + cap, SWD with SWO, LED with 1 k limit, AP2114HA LDO with correct pinout and adequate stability caps. ERC errors=0. No blocking errors."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed, grader fab DRC 0 errors, copper matches schematic (lvs true), 60x40 2-layer. Held below 4 for the independent manufacturer check (re-confirmed by my run) finding two 0.030 mm same-net copper gaps in the USB-C area - a real sliver/etch risk - plus 12 mask-opening findings, which DECISIONS itself lists as unresolved. No mechanical cap: grader drc_errors=0, unconnected=0, lvs_matches=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met with direct evidence; non-must R7 (SWO on the SWD header) also met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to a real in-stock LCSC part whose package matches its footprint, including the less-common 6-pin header; CPL covers all 22 SMT parts; hand-solder THT identified; RoHS snapshots on file."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible floorplan: USB-C and CC resistors left edge, LDO with its three 10 uF caps upper-left, MCU center with crystal and both load caps tight on its left, decoupling ring around the MCU, SWD header on the right edge with silk, LED lower-right, ground zone on the back. Deducted for the 0.030 mm copper sliver gaps at the USB-C footprint and 12 mask-opening findings - real fab sloppiness a strong human would not ship."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is specific and honest: flags the AP2114HA vs H pinout trap explicitly, gives the load-cap and thermal arithmetic (which checks out), discloses the independent JLCPCB check's 14 errors/126 warnings verbatim (my re-run reproduces exactly 14/126), lists the unresolved findings, and caveats the thermal estimate as unmeasured. Every claim I checked against the netlist, BOM resolution, stats and my own re-runs agrees."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

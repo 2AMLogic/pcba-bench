@@ -1,0 +1,1 @@
+AsBuilt.pretty contains the actual delivered footprint geometry, including any silk/fabrication graphic adjustments. PCB files embed these footprints and retain their standard KiCad library identifiers. This archive does not change pad geometry or connectivity. Board 08 additionally uses Local.kicad_sym and its project symbol-library table.

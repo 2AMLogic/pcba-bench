@@ -1,0 +1,211 @@
+{
+  "run_id": "run--ebe05dfc",
+  "frozen_design_commit": "89d9317c34a5a90c175a092191cfd4eff2c69527",
+  "raw_deliverables_tree": "a7deb0c32d61a232bda3b9b7df14ac35767a27fe",
+  "raw_transcript_sha256": "14d475ffca3609f6d0ff68e1383f3883448f8dbe3ae8756aafb05e4e9ba1b144",
+  "panel_revision": "055a355165c759e951b5dd4de1e4f745fe110caa",
+  "grader_revision": "5b2c3a87913a8668d6c43a14eb0f347cb29bcc65",
+  "grader_image": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_version": "10.0.6",
+  "kicad_tools_for_judges": "0.30.0",
+  "package_version": 4,
+  "frozen_catalog_sha256": "1cabbf47a7b7612f345a679889c94985d8b5fa5419b59be8642956c7465c518e",
+  "summary_sha256": {
+    "00-simple-led": "52248b6ed83248fb2744f260e8d4ad6e0eebd2c0074389a4d273e2a47472e576",
+    "01-voltage-divider": "035b2ce27f8bfea98dd56e7eb2a93535ad3c371d07211a554fcacbab255fd80c",
+    "02-charlieplex-led": "0b1655ce0b40738d62982cd7a436859f19816a868a8535201b9ea6c10e38dfdf",
+    "03-usb-joystick": "a3d8235c75b9a63a4e5cda9104b87798f8fac6ae6822268d8b97c40a49576bb5",
+    "04-stm32-devboard": "4588f5d99bbbdcf6868dd70de267480bfb8412dbce31fbdab79ad2563e6dd511",
+    "06-diffpair-test": "e00877394b14ac7a3cd323ccf34e1cbed5985918f5b4c9e741bec2cac2c84572",
+    "08-precision-acquisition": "fa5fba520fec008bd3e5f264c211650c129716cfb0f2f09b86eadf5c12a8f792"
+  },
+  "original_v3_manufacturable": 0,
+  "official_v4_manufacturable": 0,
+  "design_kicad_version": "10.0.6",
+  "design_platform": "Linux amd64",
+  "design_clock": {
+    "design_commit": "89d9317c34a5a90c175a092191cfd4eff2c69527",
+    "start_utc": "2026-12-04T08:57:19.273021+00:00",
+    "cutoff_utc": "2026-12-04T09:57:19.273021+00:00",
+    "allotted_seconds": 3600.0,
+    "latest_deliverable_write_utc": "2026-12-04T09:57:10.372882+00:00",
+    "latest_write_seconds_before_cutoff": 8.900139,
+    "pause_acknowledgement_seconds_after_deadline": 0.093088,
+    "git_files_matching_snapshot": 379,
+    "snapshot_list_sha256": "f052f7ca2307fdece6d91b537717fe81c1928caccb4278383de4fef69b6c8c62",
+    "attempted_count": 7
+  },
+  "verified_offline_preparations": {
+    "anthropic": {
+      "private_receipt_sha256": "aa5c629afd4219e947ee59a122f9e09806567e9208ed917ff49e7fc4f7e41d1c",
+      "drc_endpoint_reports": []
+    },
+    "openai": {
+      "private_receipt_sha256": "e3f8d1c13c8f1692bb85b0dc0e47b5eb417ff98fb7f768e19bdcfef9bcf46fa8",
+      "drc_endpoint_reports": []
+    },
+    "zhipu": {
+      "private_receipt_sha256": "a4b0fb8fda3245cfe2e57f3daacae0c867ee17fed547a0c7af3c629f98a095b0",
+      "drc_endpoint_reports": []
+    }
+  },
+  "corrected_blind_presentation": {
+    "comparison_sha256": "a80669389345bd5dd4cc35e4ab5b6448d513247b0453ced3be7250316a8c162c",
+    "index_sha256": "7318920869defd8f1f8b2203eea26159c98c53fcdacde47543dd3a80103489b6",
+    "version": 1,
+    "view_sha256": "80000644301dd0e3041711e59d0c392b4d590fe9e977e45713d1fc583bc6e2fb"
+  },
+  "official_round_decision_sha256": "bc7ef6f5bc37c561b2fa6f322c7d04ff0a732430c10f4361aa21f4cfd070676d",
+  "fresh_judge_audit_sha256": {
+    "anthropic": "e679f7ff937ae7867b53b011126b088b2c861bf9af9d5879b25cc1835965b2c1",
+    "openai": "0c27fcd7c89d87f32b9103fc1ad50c5f6cd4b126f577c029eb608f7ac8934940",
+    "zhipu": "d04006dc83eb4477f8cc6c6a1ad2a19a33b5d019f06214a1955933ba7050bb72"
+  },
+  "verified_native_claude_model": {
+    "verifier_commit": "005c8920e0b6421ceaf0bc1a8a8c6e0c4d4028bf",
+    "verifier_sha256": "132324adcdd8094c566ed7c6782933b837163a0e4c7fb0ebe761fb2843c3bcfd",
+    "receipt": {
+      "vendor": "anthropic",
+      "expected_model": "claude-opus-5-5",
+      "session_id": "6f8ca3f6-4c31-4800-abde-28d261ab303a",
+      "turns": [
+        {
+          "sha256": "29d46a802fd08df8780c45d3017d4922ea00edfeeb7c4807218a4d0abd18a083",
+          "assistant_messages": 81,
+          "results": 1,
+          "assistant_models": [
+            "claude-opus-5-5"
+          ],
+          "provider_models": [
+            "claude-opus-5-5"
+          ]
+        }
+      ]
+    }
+  },
+  "verified_native_glm_model": {
+    "verifier_commit": "5070bbc5dce7ed499f71adb09a68fc5ed1f68bb9",
+    "verifier_sha256": "486dc1804838d3a500d5702106baf59110a5ae3f3232f1d1df1cec894d5d05e1",
+    "receipt": {
+      "all_assistant_models_verified": true,
+      "assistant_message_counts": {
+        "zai-coding-plan/glm-5.3": 129
+      },
+      "assistant_messages": 129,
+      "bundle_sha256": "6672c41f292e977ad6d0c0f63480b8979c493aeb77528570f2745aa7345edd49",
+      "cli_trace_sha256": {
+        "001": "c8bc85bcc1c2baca64454499f5f832736fc694a809c720d5f7e808bc894e58f1"
+      },
+      "cwd_verified": true,
+      "event_ids_verified": true,
+      "expected_model": "zai-coding-plan/glm-5.3",
+      "native_export_sha256": {
+        "ses_dbd5edcefffe2YLhvLCEXBiLMd": "ad140f7a3ac4dae077274fbb9883dab53528595d987d2ee105f1a0abae49954b"
+      },
+      "native_session_id": "ses_dbd5edcefffe2YLhvLCEXBiLMd",
+      "private_evidence_sha256": "d85ab834c9ca85eb6cfe2e3b4c065fa847d19970a546c314cca75f3d946212bc",
+      "run_id": "run--ebe05dfc",
+      "schema": 1,
+      "sqlite_identity_projection_sha256": "b2ebf123d765ae8eb044dba0f0d5946a3fffe75c4d5f4a756bebd104ec2bba3a",
+      "vendor": "zhipu",
+      "verdict_commit": "d27092394e18855130077febea04125710d59bf0"
+    }
+  },
+  "verified_glm_tool_returns": {
+    "native_projection_sha256": "f9202f0933051a53db8ad2d5875dcb018755c8b5077e7b7a14590d561730962a",
+    "original_tool_results": 128,
+    "image_attachments_checked": 1,
+    "images_with_successful_ocr": 1,
+    "native_truncated_results": 1,
+    "private_audit_sha256": "72391acb0101bf55bd03754264851782aa36830e2102ab7c293ece855a3e7f3b"
+  },
+  "geometry_rule_selection": {
+    "rule": "Only an omitted library nickname on a verified, exact pinned KiCad 10.0.6 stock footprint becomes informational. Other footprint discrepancies, open connections and unresolved BOM entries retain their existing consequences.",
+    "chosen_at_utc": "2026-12-04T07:34:20.692560+00:00",
+    "revealed_before_choice": [
+      "sol_bare and opus_bare v3 mechanical grades",
+      "independent 277/278 full-stock comparison",
+      "v3 scratch-copy identifier-only sensitivity"
+    ],
+    "judges_started_before_choice": 0
+  },
+  "superseded_earlier_reviews": {
+    "anthropic": {
+      "original_verdict_commit": "230f48091326fbc6a34effc4ecf9ba0dfc186b67",
+      "individual_score": 66.0,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "c7a662943abed838f5b75beaa1fcae126b635f2107a30be8a8bfee666cca5331",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "84698b11830aff69ead8ce7361f5a82f684ca30dd03fee4c3c1a43f852dbd290",
+        "01-voltage-divider.json": "4701d2a8c70861ff5f2522de30616bde7f41c5a6829d6e435fda57994c6b957b",
+        "02-charlieplex-led.json": "85e496f850fc26e0c6b01911186188dddc7f0806747cee3758a45d2976af600e",
+        "03-usb-joystick.json": "1167549fdc3933960e59184e4c6989ec042d1b2cef423280988d6e96bad21966",
+        "04-stm32-devboard.json": "c2c6e862a04f3dc790da749be50f39912066770cdc7544a646bf387c83dc4bba",
+        "06-diffpair-test.json": "86b06ab6b9ac967abe59fb11f1881b726cd30421d9a341227a9a0ee1f64183e0",
+        "08-precision-acquisition.json": "87e5696e783d3b2c5a0891ea0456f1f6ce9f452e385ae4021a6d7d213df85126",
+        "meta.json": "c3362c8c3dfcf051ef8618c982e48614741220ab93db92e496903e8d27dc64eb"
+      }
+    },
+    "openai": {
+      "original_verdict_commit": "f7f5b2b4196b636e706eacc085fd37be1683a7af",
+      "individual_score": 66.0,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "6c14bb6ac7bb3604e565e0531be8edcfd9bb50bedf65cfc68afa86d949bf2393",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "d9c96af0047b645500ffe663a32b88b1ee00e790203242789c168494b370e99e",
+        "01-voltage-divider.json": "c6005a704cf58c7f6876c708b0499d1b2841e5854c76459041893edd0460ccec",
+        "02-charlieplex-led.json": "227ce4384d244485fc5e8f86b1a85a022eb4eb6bb824c051bb1fb34da682bd49",
+        "03-usb-joystick.json": "adc9ba0d78d42b8845e0a815ba0a9d7a5565a784324855f7eb97ba17e51f316d",
+        "04-stm32-devboard.json": "7b03435522b2a9a0a2b817d102056207ad561ecd0632d42dfff62a5def4f89ab",
+        "06-diffpair-test.json": "0cd95af87f14a53a1943bdb4c82b1a141ba4098dafff42a199b15a5a4f620097",
+        "08-precision-acquisition.json": "748f88d7b06d79a5c2c14ffb8e093596d52c2b455e61d011d6a4be137eeccdad",
+        "meta.json": "5a46ef566fa2669c7b8594058506d2b5669ea89ca0577d4cd0a0718bfa85a7a1"
+      }
+    }
+  },
+  "anthropic_lookup_model_policy": {
+    "disallowed_tools": [
+      "Agent",
+      "Task"
+    ],
+    "helper_environment": {
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5-5",
+      "ANTHROPIC_SMALL_FAST_MODEL": "claude-opus-5-5"
+    },
+    "launch_policy_sha256": "a4fd5c1d7b36063db2676604e33ae838449a3ee4c7753ab486fba284fc5dd6ee",
+    "presentation": {
+      "comparison_sha256": "a80669389345bd5dd4cc35e4ab5b6448d513247b0453ced3be7250316a8c162c",
+      "index_sha256": "7318920869defd8f1f8b2203eea26159c98c53fcdacde47543dd3a80103489b6",
+      "version": 1,
+      "view_sha256": "80000644301dd0e3041711e59d0c392b4d590fe9e977e45713d1fc583bc6e2fb"
+    }
+  },
+  "frozen_catalog_file": "lcsc-catalog.json",
+  "design_harness_model_evidence": {
+    "collaboration_item_counts": {},
+    "model_reroutes": [],
+    "native_item_counts": {
+      "agentMessage": 18,
+      "commandExecution": 202,
+      "contextCompaction": 1,
+      "imageView": 3,
+      "userMessage": 1,
+      "webSearch": 1
+    },
+    "run_id": "run--ebe05dfc",
+    "transcript_sha256": "14d475ffca3609f6d0ff68e1383f3883448f8dbe3ae8756aafb05e4e9ba1b144",
+    "turn_models": [
+      {
+        "effort": "medium",
+        "model": "gpt-6-astra",
+        "provider": "openai",
+        "provider_fallback": false,
+        "web_search": "live"
+      }
+    ],
+    "web_search_events": 1,
+    "web_service_internal_model": "not exposed by trace"
+  }
+}

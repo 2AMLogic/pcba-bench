@@ -1,0 +1,5 @@
+Run run--ebe05dfc. Open each board.kicad_pro in KiCad 10. Native board/schematic files embed the standard library geometry they use. Gerbers and Excellon drills are in each fab folder; board-Edge_Cuts.gm1 is the fabrication outline. Four-layer designs include both inner copper files.
+
+BOM rows give the exact fitted reference, value, package and LCSC code. Through-hole components are manually assembled after reflow and are intentionally absent from the SMT CPL. CPL Y is Cartesian negative downward from the upper-left board origin. Check rotation, polarity and pin 1 in the assembler preview. Catalog snapshots record the selected parts; inventory and turnkey-service acceptance have not been reserved or guaranteed.
+
+Do not infer a clean manufacturing release from the existence of Gerbers. Read each DECISIONS.md and its native/ERC/toolkit evidence. These are unbuilt designs; no physical qualification, firmware operation, emissions, thermal or production testing was performed. Reports can contain manufacturing findings beyond native KiCad's net-based DRC.

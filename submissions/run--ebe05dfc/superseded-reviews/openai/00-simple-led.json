@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png and deliverable/evidence/board.net connect VIN through R1 to D1 anode, with cathode at GND."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm; (5-2)/330=9.09 mA. deliverable/evidence/C2286.json specifies 1.8-2.4 V and 20 mA; worst-case 1% resistor current is 9.80 mA."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 in schematic and PCB is a 1x02 2.54 mm header, pins 1 VIN and 2 GND; bom_resolution.json resolves C358684."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly labels connector pins 5V and GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png contains only header, 330-ohm resistor and LED; no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[25,20], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has two copper layers; summary.json reports drc_errors=0 and unconnected_items=0 under fab rules."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no missing pads or split/merged nets. Net-name warnings do not change connectivity."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages and positive stock; cpl.json covers both required SMT parts."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; fab/cpl.csv places D1 and R1 on Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED circuit with adequate current and resistor power margin; evidence/erc.json has no errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors and matching copper (summary.json, lvs.json); complete exports. Grader manufacturable=false includes three missing LCSC footprint-field parity discrepancies, which do not trigger a rubric B cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory and both optional requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve in stock with matching packages; CPL coordinates and rotations agree with PCB, SMT coverage complete; header hand assembly documented."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear power and polarity labels, direct short traces with no vias, accessible components and adequate spacing (pcb-3d-top.png). Appropriate simple layout for this circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives current/power calculations, assembly conventions, scope, stock timing and unperformed bring-up; no contradicted claims identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board.kicad_pcb pad nets and lvs.json show both J1 A6/B6 on USB_DP, A7/B7 on USB_DM, through U2 and 22 ohm R3/R4 to ATmega32U4 pins 4/3. Native full-speed interface confirmed by Microchip ATmega16U4/32U4 datasheet pp.1-3 (https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1=8 MHz CL12pF, C9/C10=18pF in PCB/schematic; DECISIONS.md assumes 3pF stray, yielding 12pF effective load, and identifies required PLL configuration."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 CC1/CC2 connect independently via R1/R2=5.1k to GND; PCB pad nets and lvs.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is keyed B5B-XH-A(LF)(SN), resolved in bom_resolution.json; PCB pins 1..5 are VCC,GND,X_IN,Y_IN,JOY_SW and silk identifies the order."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8=1k and C11/C12=10nF filter X/Y into U1.41/.40 (ADC0/ADC1); 15.9kHz unloaded corner preserves 1kHz signals. Datasheet specifies 10-bit ADC; acquisition-time assumption documented."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 feed U1.18-21, joystick switch feeds U1.25; five separate 10k pull-ups R9-R13 prevent floating inputs."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 standard AVR ISP connects PB3 MISO, PB1 SCK, PB2 MOSI, RESET, VCC and GND; PCB pad nets and matching LVS."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 grounds RESET, with R5 10k pull-up; PCB/schematic."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md gives conservative 50mA budget with >=5k joystick pots, 0.125V PTC drop at 50mA and 1.6uF directly connected supply capacitance. 8MHz AVR operation is specified down to 2.7V in Microchip datasheet p.2; substantial margin at 4.35V input."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 connects both USB nets, VBUS and ground beside J1; F1 C70069 resettable PTC is in series with supply. PCB nets, render and resolved BOM."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows a short coupled common run with symmetric ESD/MCU transitions and short crystal connections; DECISIONS.md limits its 0.013mm skew claim to the common path. Total copper sums USB_DP+MCU_DP=25.16mm and USB_DM+MCU_DM=26.58mm, including orientation branches, bound either path below 50mm. Connector fanout is less tightly matched than the common run, but short for full speed."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png places analog X/Y to the right and USB/crystal left/below MCU; pcb-In1_Cu.png shows an uninterrupted ground plane beneath."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 80x60mm, four copper layers; pcb-3d-top.png places USB at left edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Ground-truth summary.json gives zero DRC errors/unconnected items and matching LVS. PCB widths are >=0.15mm, vias 0.6mm; copied-design inspection/joystick-brief-drc.json with explicit 0.15mm clearance has only three library warnings, no clearance errors."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all lines with positive stock; catalog C*.json descriptions declare RoHS. cpl.json covers 36 SMT placements; DECISIONS.md identifies J2/J3 as hand soldered."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct native USB, crystal/PLL hardware, analog filters, switch pulls, ISP and power/protection design; adequate low-VBUS margin and no ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Rubric anchor met: complete routing, zero grader fab DRC errors, matching copper and complete exports. Separate parity field findings prevent Manufacturable; retained auxiliary checker findings should be resolved before release."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All fourteen mandatory requirements and optional reset are met; firmware and physical measurements are explicitly out of scope."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves and CPL covers SMT; generic package-check entries correspond to the named USB connector footprint and 3225 crystal. Retained tht_smd_spacing finding in deliverable/evidence/reviewitem1-check.json leaves an assembly concern, so not fully release-ready."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Useful functional placement and continuous ground reference with appropriate power bypassing. Connector via branches, lengthy reset routing and retained exposed-copper/mask concerns keep this below exemplary production layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately limits skew claims, discloses 28 auxiliary manufacturing findings and absent testing. Its synchronization statement is supported by deliverable/evidence/sync.json; grader parity findings are missing metadata, not a contradiction of that tool result. No false claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

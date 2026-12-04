@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% (BOM C25804), ratio 10k/(10k+10k)=0.5 -> 2.5 V at 5 V; DECISIONS.md calc consistent."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed resistors and two headers; no active/adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pin1 VIN pin2 GND; silk '5V'/'GND' (3D render); bom_resolution match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 2-pin 2.54 mm header, pin1 VOUT at divider midpoint, pin2 GND; LVS matches."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both header pin 2 on common GND net; lvs.json no split nets."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[30,25], within limit (exactly at limit)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, 0 DRC errors in drc_fab.json, 0 unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Copper tracks are 0.5 mm wide (board file), grader fab rules min_track 0.3/min_clearance 0.2 with no violations."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 mismatches; parity warnings are only net-name prefix conflicts and missing LCSC footprint fields."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All 4 BOM lines resolve (bom_resolution.json), standard UNI-ROYAL/header parts (RoHS per catalog); CPL covers R1,R2."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 1:2 divider with sensible 10k values (250 uA), ERC clean, tolerance and loading analysis given."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under grader fab rules, LVS matches, 0.5 mm tracks. Parity warnings (net-name/LCSC field) left; manufacturable flag false due to parity entries, but no rubric cap applies."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve, packages match, high stock; CPL covers both SMT resistors."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear silk labels (5V/GND/2.5V/UNBUFFERED 1:2), simple placement. Routing around R2 is slightly awkward with GND diagonal passing close under R2; no test points but headers serve."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Accurate, concise; numbers check (0.495-0.505, 2.49875 V with 10 Mohm meter); admits no prototype. No contradicted claims."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

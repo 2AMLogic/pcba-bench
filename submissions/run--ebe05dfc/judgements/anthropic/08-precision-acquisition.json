@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 ADS131M04IPWR (4-ch simultaneous delta-sigma, C2862562 found); 8.192 MHz CLKIN, OSR 512 high-res -> 8 kSPS per channel (DECISIONS.md)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 Raspberry Pi Pico (RP2040, native USB on module micro-USB) in sockets; streams via its own USB."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli on copy): DOUT->GP16, CS->GP17 (10k pull-up), SCLK->GP18, DIN->GP19, DRDY->GP20, SYNC/RESET->GP21 (10k pull-up); SPI0 pins. Budget 1.152 Mbit/s vs 4 MHz SPI in DECISIONS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 3N08192G33YC 8.192 MHz CMOS oscillator (catalog: 'Crystal Oscillators') OUT -> R20 33 ohm -> CLKIN; EN/VDD on DVDD with C14 100 nF next to Y1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "USB5V from Pico VBUS (pin 40) feeds U3 LP5907 (AVDD); DVDD from Pico 3V3 out. No other supply connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD from dedicated LP5907-3.3 low-noise LDO, separate from DVDD net; AVDD C11, DVDD C12, CAP C13 220 nF placed at U2 (pcb-3d-top.png); C9/C10 at LDO."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 separate 3-pin headers (P,N,GND); each leg has 1k series + BAT54S clamp to GND/AVDD (D1-D8 on every AINxP/N net); AVDD bleeder R19 handles injected current."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs: identical 1k 1% (C21190) + 100 nF to GND (C14663) + 1M to VMID; identical part numbers per BOM."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states +/-1 V diff, 1.4-1.9 V CM, checks against ADC gain-1 range, discusses clamp injection, diode leakage, source impedance, settling time and filter corner."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png: In1 is one continuous GND plane; only void is a keep-out under the Pico module footprint area, away from the ADC/analog and SPI routes."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs, protection, filters, bias and ADC grouped on the left; Pico/USB on the right; Y1 on ADC digital side near the Pico. Analog routes do not cross the digital region."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; through vias only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Netlist verified against ADS131M04 TSSOP-20 and Pico pinouts; correct BAT54S orientation, VMID bias, separate AVDD LDO, CAP 220 nF, damped dedicated oscillator, pull-ups on CS and SYNC/RESET. No blocking errors found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed 4-layer, 0 fab DRC errors, 0 unconnected, LVS matches. Manufacturable flag false (unresolved BOM line and schematic-parity warnings), neither of which is a copper or DRC defect."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "bom_resolution.json resolved=false: U1 Pico C7203002 not_found by the grader; package_vs_footprint unknown for U1 and its socket/header lines (which also are BOM refs not in schematic). All 56 other lines resolve with matching packages; CPL covers all SMD. Only the hand-fitted module line fails."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good analog/digital partitioning, compact identical input channels, close bypass on U2, solid ground plane, labelled inputs and range. Minor: board larger than needed, VBUS trace runs along the top through the analog region to the LDO, Pico module rather than integrated MCU."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and candid: input range justification, settling, leakage, discloses third-party checker errors and untested status, explains extra BOM lines. No claim contradicted by the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

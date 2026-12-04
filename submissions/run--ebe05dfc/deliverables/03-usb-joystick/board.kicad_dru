@@ -1,0 +1,5 @@
+(version 1)
+(rule "Customer minimum copper clearance" (constraint clearance (min 0.15mm)))
+(rule "Customer minimum track width" (condition "A.Type == 'Track'") (constraint track_width (min 0.15mm)))
+(rule "JLC ordinary vias" (condition "A.Type == 'Via'") (constraint hole_size (min 0.3mm)) (constraint via_diameter (min 0.6mm)))
+(rule "Board edge" (constraint edge_clearance (min 0.3mm)))

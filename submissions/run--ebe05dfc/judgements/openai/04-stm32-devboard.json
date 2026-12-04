@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves U1 C8734 STM32F103C8T6 in LQFP-48; schematic/PCB value matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "PCB supply pads 1,9,24,36,48 connect to 3V3 and grounds 8,23,35,47 to GND; C4-C8 each 100nF surround MCU, C2/C3 are 10uF bulk. Matching LVS and pcb-3d-top.png support connections and placement."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1=8MHz CL12pF on MCU pins 5/6; C10/C11=18pF and documented 3pF stray give 12pF load."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 pad44 via R3 10k and BOOT1 pad20 via R4 10k to ground; PCB pad nets and schematic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB5 pad41 drives R6 1k and red D1 to ground; nominal 1.3mA at 2V forward drop."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 six-pin 2.54mm header at x=56 near right edge; pins carry 3V3,SWDIO pad34,GND,SWCLK pad37,NRST pad7,SWO pad39; PCB and LVS."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 connects SWO to PB3/U1.39."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C VBUS feeds AP2114HA input; independent CC pull-downs support sink power and the input voltage range is within regulator rating."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP2114HA correct VIN/GND/VOUT pinout verified against manufacturer datasheet p.3, with 1A capability, 1.5% accuracy and >=4.7uF ceramic stability; C2/C3 supply 20uF nominal. DECISIONS.md calculates 0.66W and approximately 110C at 25C ambient without heatsinking, adequate for its stated bench use. Ripple is unmeasured but stable LDO/filter design is plausible; see https://datasheet.lcsc.com/datasheet/pdf/11925722caecb155eb3f8664b8021015.pdf."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json reports 60x40mm and F.Cu/B.Cu only."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json has zero fab DRC errors and unconnected items, matching LVS. PCB widths >=0.2mm; inspection/stm32-brief-drc.json on copy with 0.15mm clearance/width constraints has zero violations."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves every line with positive stock; retained C*.json descriptions specify ROHS; cpl.json covers required SMT. Exact USB connector footprint and 3225 crystal dimensions agree with two package entries flagged for manual checking."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct MCU supplies, boot/reset, HSE, SWD and user LED. Correct HA regulator pinout and adequate nominal room-temperature 300mA power design."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Complete copper matching schematic, no grader DRC or routing errors, and complete fabrication outputs. Separate metadata parity failure is retained in Manufacturable status."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory and optional SWO requirements met under documented bench-use assumptions."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve, footprints are consistent with package identities, and CPL covers top-side SMT; hand-soldered debug header documented."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Functional grouping and nearby bypasses are good. LDO ground tab has limited local spreading copper and a narrow via connection, leaving modest thermal margin; crystal routing includes avoidable layer transitions. Retained mask/copper advisories also need production review."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Correctly distinguishes estimated heat/ripple performance from measurement and discloses 14 auxiliary manufacturing findings. Native clean-check statements agree with their retained reports; no contradicted claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
