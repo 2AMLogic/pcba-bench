@@ -97,7 +97,8 @@ def main() -> int:
                               if any((out / "deliverables" / b).glob("*.kicad_sch"))
                               or any((out / "deliverables" / b).glob("*.kicad_pcb")))
     shutil.copy2(ws / ".tools.md", out / "tools.md")
-    shutil.copy2(args.transcript, out / f"transcript{args.transcript.suffix}")
+    transcript = out / f"transcript{args.transcript.suffix}"
+    shutil.copy2(args.transcript, transcript)
     (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
 
     print(f"submission: {out}")
@@ -107,9 +108,16 @@ def main() -> int:
         if branch == "main":
             print("WARNING: on main; not committing. Switch to the run/<run-id> branch and commit there.")
         else:
+            # Include ignored fabrication outputs while keeping operator files outside the archive.
+            record = out.relative_to(REPO)
+            paths = [record / "run.json", record / "tools.md", record / transcript.name]
+            if any(p.is_file() for p in (out / "deliverables").rglob("*")):
+                paths.append(record / "deliverables")  # Git cannot commit an empty directory.
+            git = ["git", "-C", str(REPO), "--literal-pathspecs"]
+            subprocess.run([*git, "add", "--force", "--", *paths], check=True)
             # Neutral message, no trailers: the commit must not identify the agent (blinding).
-            subprocess.run(["git", "-C", str(REPO), "add", "--", str(out.relative_to(REPO))], check=True)
-            subprocess.run(["git", "-C", str(REPO), "commit", "-q", "-m", f"Submission {args.run_id}"], check=True)
+            subprocess.run([*git, "commit", "--only", "-q", "-m", f"Submission {args.run_id}", "--", *paths],
+                           check=True)
             # Judges work on an opaque alias of this commit, so the operator's readable
             # branch name (e.g. test-opus-kct) never reaches them.
             judge_branch = f"judge/{args.run_id}"
