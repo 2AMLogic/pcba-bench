@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 4
+PACKAGE_VERSION = 5
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
 STOCK_FOOTPRINT_VERSION = "10.0.6"  # The stock footprint library in the pinned Linux image.
 STOCK_FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
@@ -243,17 +243,26 @@ def parse_netlist(path: Path) -> dict:
             if ref and len(ref) > 1:
                 comps[ref[1]] = fp[1] if fp and len(fp) > 1 else ""
     nets = {}
+    no_connect_nets = set()
     for net in sexpr.walk(root):
         if sexpr.head(net) != "net" or sexpr.child(net, "node") is None:
             continue
         name = sexpr.child(net, "name")
+        sname = name[1] if name else f"?{len(nets)}"
         nodes = set()
+        all_no_connect = True
         for node in sexpr.children(net, "node"):
             ref, pin = sexpr.child(node, "ref"), sexpr.child(node, "pin")
             if ref and pin:
                 nodes.add((ref[1], pin[1]))
-        nets[name[1] if name else f"?{len(nets)}"] = nodes
-    return {"components": comps, "nets": nets}
+                pintype = sexpr.child(node, "pintype")
+                # KiCad adds +no_connect to every pin in an explicitly marked stack.
+                if not pintype or len(pintype) < 2 or "no_connect" not in pintype[1].split("+"):
+                    all_no_connect = False
+        nets[sname] = nodes
+        if nodes and all_no_connect:
+            no_connect_nets.add(sname)
+    return {"components": comps, "nets": nets, "no_connect_nets": no_connect_nets}
 
 
 def lvs(net: dict, pcb: dict) -> dict:
@@ -262,7 +271,8 @@ def lvs(net: dict, pcb: dict) -> dict:
     pcb_refs = {f["ref"] for f in pcb["footprints"] if f["ref"]}
     pad_to_net = {(ref, pad): n for ref, pads in pcb["pad_nets"].items() for pad, n in pads.items()}
 
-    split, missing_pads, merged = [], [], []
+    split, missing_pads, merged, unassigned = [], [], [], []
+    no_connect_nets = net.get("no_connect_nets", ())
     owner = {}  # pcb net -> schematic net that claimed it
     for sname, nodes in sorted(net["nets"].items()):
         on_board = {nd for nd in nodes if nd[0] in pcb_refs}
@@ -271,14 +281,16 @@ def lvs(net: dict, pcb: dict) -> dict:
         if absent:
             missing_pads.append({"net": sname, "pads": absent})
         real = {n for n in pcb_nets if n}
-        if len(nodes) >= 2 and (len(real) > 1 or (None in pcb_nets and real)):
+        if len(on_board) >= 2 and not real and sname not in no_connect_nets:
+            unassigned.append({"net": sname, "pads": sorted(f"{r}.{p}" for r, p in on_board)})
+        elif len(nodes) >= 2 and (len(real) > 1 or (None in pcb_nets and real)):
             split.append({"net": sname, "pcb_nets": sorted(n or "<no net>" for n in pcb_nets)})
         for n in real:
             if n in owner and owner[n] != sname and len(nodes) >= 1:
                 merged.append({"pcb_net": n, "schematic_nets": sorted({owner[n], sname})})
             owner.setdefault(n, sname)
 
-    mismatches = len(split) + len(merged)
+    mismatches = len(split) + len(merged) + len(unassigned)
     return {
         "schematic_components": len(sch_refs),
         "pcb_footprints": len(pcb_refs),
@@ -286,6 +298,7 @@ def lvs(net: dict, pcb: dict) -> dict:
         "extra_on_pcb": sorted(pcb_refs - sch_refs),
         "split_nets": split,
         "merged_nets": merged,
+        "unassigned_nets": unassigned,
         "pads_missing_on_pcb": missing_pads,
         "net_mismatches": mismatches,
         "matches": mismatches == 0 and not (sch_refs - pcb_refs),

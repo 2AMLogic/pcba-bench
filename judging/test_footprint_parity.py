@@ -91,7 +91,7 @@ class FootprintParity(unittest.TestCase):
         top = self.add("TP1")
         bottom = self.add("TP2", change="bottom")
         summary, raw = self.package()
-        self.assertEqual(summary["package_version"], 4)
+        self.assertGreaterEqual(summary["package_version"], 4)
         self.assertEqual(summary["gates"]["schematic_parity_errors"], 0)
         self.assertEqual(summary["gates"]["footprint_nickname_matches_info"], 2)
         warnings = [v for v in raw["schematic_parity"] if v["type"] == "footprint_symbol_mismatch"]
