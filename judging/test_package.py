@@ -18,7 +18,7 @@ CLI = os.environ.get("KICAD_CLI") or shutil.which("kicad-cli")
 HEADER = "Designator,Mid X,Mid Y,Layer,Rotation\n"
 PCB = """(kicad_pcb (version 20240108) (generator pcbnew)
   (general (thickness 1.6))
-  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (44 "Edge.Cuts" user))
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal) (39 "F.Mask" user) (44 "Edge.Cuts" user))
   (setup (pad_to_mask_clearance 0))
   (gr_rect (start 1 1) (end 20 16) (stroke (width 0.05) (type default)) (fill none)
     (layer "Edge.Cuts") (uuid "dbe77933-ed2f-4be2-8f01-d9ad417f9222"))
@@ -30,6 +30,41 @@ PCB = """(kicad_pcb (version 20240108) (generator pcbnew)
 
 
 class FabEvidence(unittest.TestCase):
+    def test_gerber_file_functions_and_legacy_layer_names(self):
+        cases = [
+            ("001.gbr", b"%TF.FileFunction,Copper,L1,Top*%", "copper"),
+            ("002.gbr", b"G04 #@! TF.FileFunction,Copper,L2,Bot*", "copper"),
+            ("003.gbr", b"%TF.FileFunction,Profile,NP*%", "outline"),
+            ("board-F_Cu.gtl", b"%TF.FileFunction,Soldermask,Top*%", "other"),
+            ("board-Edge_Cuts.gbr", b"", "outline"), ("board.GKO", b"", "outline"),
+            ("F.Cu.gbr", b"", "copper"), ("board-B_Cu.gbr", b"", "copper"),
+            ("board-In2_Cu.gbr", b"", "copper"), ("board-TopLayer.gbr", b"", "copper"),
+            ("board-BottomCopper.pho", b"", "copper"), ("board-MidLayer1.art", b"", "copper"),
+            ("board.GTL", b"", "copper"), ("board.gbl", b"", "copper"), ("board.G1", b"", "copper"),
+            ("board.GP2", b"", "copper"), ("007.gbr", b"", "unclassified"),
+            ("board.gts", b"", "other"),
+        ]
+        for zipped in (False, True):
+            with self.subTest(zipped=zipped), tempfile.TemporaryDirectory() as tmp:
+                fab = Path(tmp) / "fab"
+                fab.mkdir()
+                contents = {name: header + b"\nM02*\n" for name, header, _ in cases}
+                contents["holes.drl"] = b"M48\nMETRIC\n%\nM30\n"
+                if zipped:
+                    with zipfile.ZipFile(fab / "layers.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+                        for name, data in contents.items():
+                            archive.writestr("layers/" + name, data)
+                    prefix = "fab/layers.zip!layers/"
+                else:
+                    for name, data in contents.items():
+                        (fab / name).write_bytes(data)
+                    prefix = "fab/"
+                report = package["fab_evidence"](Path(tmp))
+                for role in ("copper", "outline", "unclassified"):
+                    expected = {prefix + name for name, _, kind in cases if kind == role}
+                    self.assertEqual(set(report[role + "_gerbers"]), expected)
+                self.assertTrue(report["complete"])
+
     def test_empty_files_get_no_credit_loose_or_zipped(self):
         outline = "board-Edge.Cuts.gbr"
         drill = "board-PTH.drl"
@@ -118,7 +153,7 @@ class CplEvidence(unittest.TestCase):
         root = self.pcb_path.parent
         fab = root / "fab"
         fab.mkdir()
-        for args in (["gerbers", "--layers", "F.Cu,Edge.Cuts", "-o", str(fab) + "/"],
+        for args in (["gerbers", "--layers", "F.Cu,F.Mask,Edge.Cuts", "-o", str(fab) + "/"],
                      ["drill", "-o", str(fab) + "/"],
                      ["pos", "--format", "csv", "--smd-only", "-o", str(fab / "cpl.csv")]):
             subprocess.run([CLI, "pcb", "export", *args, str(self.pcb_path)], check=True,
@@ -134,6 +169,17 @@ class CplEvidence(unittest.TestCase):
             clean = gates()
             self.assertTrue(clean["fab_outputs_complete"])
             self.assertTrue(clean["cpl_covers_required_smd"])
+            plots = {path: path.read_bytes() for path in fab.iterdir()}
+            copper = {p: data for p, data in plots.items() if b"%TF.FileFunction,Copper," in data}
+            self.assertTrue(copper)
+            self.assertTrue(any(b"%TF.FileFunction,Soldermask," in data for data in plots.values()))
+            for path in copper:
+                path.unlink()
+            without_copper = gates()
+            self.assertFalse(without_copper["fab_outputs_complete"])
+            self.assertTrue(without_copper["cpl_covers_required_smd"])
+            for path, data in copper.items():
+                path.write_bytes(data)
             placements = (fab / "cpl.csv").read_bytes()
             (fab / "cpl.csv").write_text(HEADER)
             header_only = gates()
