@@ -41,7 +41,8 @@ class FabEvidence(unittest.TestCase):
             ("board-In2_Cu.gbr", b"", "copper"), ("board-TopLayer.gbr", b"", "copper"),
             ("board-BottomCopper.pho", b"", "copper"), ("board-MidLayer1.art", b"", "copper"),
             ("board.GTL", b"", "copper"), ("board.gbl", b"", "copper"), ("board.G1", b"", "copper"),
-            ("board.GP2", b"", "copper"), ("007.gbr", b"", "unclassified"),
+            ("board.GP1", b"", "copper"), ("board.GP2", b"", "copper"),
+            ("board.GG1", b"", "other"), ("board.GG2", b"", "other"), ("007.gbr", b"", "unclassified"),
             ("board.gts", b"", "other"),
         ]
         for zipped in (False, True):
@@ -60,6 +61,7 @@ class FabEvidence(unittest.TestCase):
                         (fab / name).write_bytes(data)
                     prefix = "fab/"
                 report = package["fab_evidence"](Path(tmp))
+                self.assertEqual(set(report["gerbers"]), {prefix + name for name, _, _ in cases})
                 for role in ("copper", "outline", "unclassified"):
                     expected = {prefix + name for name, _, kind in cases if kind == role}
                     self.assertEqual(set(report[role + "_gerbers"]), expected)
