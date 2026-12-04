@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic: R1 = R2 = 10k 1%, midpoint net VHALF; R2/(R1+R2) = 0.5, giving 2.5 V from 5 V. Values confirmed in board.kicad_sch and bom.csv (C25804 x2)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only fixed 10k 1% resistors and two pin headers in schematic/BOM; no active or adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = PinHeader_1x02_P2.54mm_Vertical, pin 1 on +5V, pin 2 on GND (schematic labels); BOM line C124375 P=2.54mm."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 = separate 2-pin 2.54mm header, pin 1 wired to VHALF (divider midpoint) and pin 2 to GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic labels show one GND net shared by J1 pin 2, J2 pin 2 and R2; lvs.json matches with 0 mismatches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [28.0, 18.0] within 30x25 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (stats.json), drc_errors 0 and unconnected_items 0 under grader fab rules (summary.json); all 10 nets' tracks present."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All PCB segments are width 0.3 mm (regex over board.kicad_pcb: only 0.3); fab_rules_applied.json min_track_width 0.3 / min_clearance 0.2 and drc_fab.json reports 0 violations, so no copper clearance is below 0.2 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches 0, 4/4 components."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All 4 BOM lines resolve (C124375, C25804 x2, C124375), status found, package match; catalog entries are RoHS-compliant parts as cited in DECISIONS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 1:1 divider with equal 10k 1% resistors, common ground, midpoint on J2. Tolerance and loading analysis in DECISIONS.md is sound (0.495-0.505, 5k output impedance). ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed on F.Cu with 0 vias, 0 DRC errors under 0.3 mm track / 0.2 mm clearance fab rules, LVS matches, 28x18 mm outline, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 4 BOM lines found with in-stock LCSC parts (C124375, C25804) and package_vs_footprint match; CPL covers both SMD resistors."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Single-side placement, all routing on front, 0.3 mm tracks, pin-1/pin-2 silk identification, compact 28x18 mm outline; simple and clean for the scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents ratio math, tolerance analysis, loading caveat and connector conventions; every checkable claim (0.3 mm min track, 0.2 mm clearance, ERC/DRC 0, 28x18 mm, 0 vias, all-SMT-on-top) matches the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04IPWR provides four simultaneous differential channels; DECISIONS.md selects 8.192MHz/2/512=8kSPS. TI datasheet https://www.ti.com/lit/ds/symlink/ads131m04.pdf supports architecture and clock configuration."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM includes real Raspberry Pi Pico W module with native RP2040 USB, sockets J5/J6 supply/mate it. USB is on the module; firmware is out of scope and streaming is feasible."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist maps SPI0 GP2/3/4/5 to SCLK/DIN/DOUT/CS, GP6 DRDY and GP7 SYNC_RESET. Six 24-bit words at8kSPS=1.152Mbit/s; 8MHz SPI needs18us/frame versus125us period. USB FS supports 768kbit/s raw payload."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 TXC 8.192MHz CMOS oscillator has OE high and C8 bypass; R1=33 ohm connects output to U2 CLKIN17."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist J6.1/Pico40 USB VBUS supplies analog LDO, Pico36 supplies DVDD. VSYS and other alternate power pins unused; no second supply connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LP5907-3.3 separately supplies AVDD, Pico3V3 supplies DVDD. Each ADC supply has1uF+100nF, CAP18 has220nF; PCB places them on respective ADC sides."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four P/N/GND headers J1-J4; each of eight legs has raw PESD5V0S1BA TVS,1k series resistor and BAV199 rail clamps to GND/TL4312.495V sink. Powered +/-5V sustained fault envelope documented."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "R7-R14 all1k1% with C10-C17 all10nF10%, and identical1M bias per leg; same network on both polarities and all channels."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states +/-1V differential at0.75V+/-0.05V common mode, <=100 ohm sources; individual legs0.20-1.30V. It computes filter pole, settling, input loading, bias and leakage effects and powered-fault clamp currents consistently with netlist."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous whole-board GND with only local pad/via clearances; no signal routing on this reference layer."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs/filter rows left, ADC centrally, oscillator on ADC digital side and Pico/USB sockets right. Analog input paths remain in their own region."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "evidence/stats.json four layers/120 vias. All are ordinary through vias; C5 ground-pad via is explicitly disclosed and does not violate this requirement, which does not ban via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Valid simultaneous ADC/clock, complete SPI/control wiring, USB-capable module, separate quiet analog supply and coherent protected input range. No blocking schematic defect identified."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent evidence: zero fab DRC errors, fully routed, matching LVS, complete outputs, manufacturable=true. C5 via-in-pad requires disclosed filled/capped processing for automatic SMT assembly."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All twelve mandatory requirements met; measured precision and firmware are explicitly outside scope."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All68 BOM lines resolve and CPL covers59 SMT placements. Off-board module/header BOM entries are explained by socket assembly. Oscillator C2452221 has zero distribution stock; C5 requires filled/capped via or manual rework, preventing uncomplicated full-readiness score."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good analog/digital placement separation and unsplit ground, symmetric component networks and connector protection. Filters are spread over long routes, bypasses could be closer and C5 via-in-pad adds assembly complexity."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives realistic ranges, loading/leakage/calibration limits, power/socket assembly details and candid C5 exception. It makes no measured accuracy claim and automated counts match evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

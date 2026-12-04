@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 simultaneous 4-ch delta-sigma; 8.192 MHz/2/512 = 8 kSPS per channel."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Raspberry Pi Pico W (RP2040, native USB) socketed in J5/J6; BOM lists module and headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "SCLK/DIN/DOUT/CS/DRDY/SYNC-RESET to GP2-GP7 per DECISIONS; lvs match; 8 MHz SPI = 1.15 Mbit/s needed, 14% duty; USB FS sufficient."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 TXC 8.192 MHz oscillator via 33R to ADC CLKIN."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Power only from Pico VBUS (pin 40) and its 3V3 output; silk 'PICO W - USB ONLY / NO VSYS INPUT'; no other power connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD from dedicated LP5907 low-noise LDO from VBUS, DVDD from Pico 3V3; 1 uF + 100 nF on AVDD and DVDD, 220 nF on CAP (render shows C3-C7 at U2)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 separate 3-pin headers; each leg has PESD5V0S1BA ESD diode at connector, 1k 1206 series resistor and BAV199 clamp to a TL431 2.495 V shunt rail."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Identical 1k 1% / 10 nF to GND on all eight legs (fc 15.9 kHz), placed symmetrically (render)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states \u00b11.0 V differential, 0.75 V \u00b10.05 V CM, source \u2264100 ohm, and justifies bias (1M to 0.767 V), clamp levels vs abs max, leakage, settling and gain error."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu is a single unbroken GND plane (pcb-In1_Cu.png), no signal routing on it."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Inputs/protection/filters on left, ADC centre, Pico/USB on far right (pcb-3d-top.png); Y1 is adjacent to the ADC's digital side as needed to clock it."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "4 layers and only through vias, but DECISIONS admits one bare via in the C5 ground pad (via-in-pad), needing filled/capped vias or a hand-solder step."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Well-engineered analog front end with protection, bias, filtering, separate analog LDO, dedicated oscillator and full ADC control link. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC 0, LVS match, 4 layers. The via in C5's pad is an assembly concern rather than a DRC failure."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R12 partial (via-in-pad at C5)."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 68 lines resolve; however Y1 oscillator (C2452221) shows LCSC stock 0, the module/headers have no footprint for package check (off-board, documented), and the LP5907 has 700 units."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear zoning, symmetric channels, solid GND plane, labelled connectors. Via in C5 pad is a lapse; schematic uses generic pin-block symbols."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough range/protection justification and candid limitations, including the via-in-pad exception; claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: STM32F429ZIT6 FMC pins (PF0-5, PF12-15, PG0-1, PG4/5, PD/PE data, PE0/PE1 DQM, PG8 SDCLK, PC0/PC2/PC3, PF11, PG15) go to IS42S16400J A0-A11, BA0/1, DQ0-15, LDQM/UDQM, CLK, CKE, CS, RAS, CAS and WE. All are connected, and I spot-checked them against the TSOP-54 pinout."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "The DECISIONS clock plan gives 96 MHz HCLK / 2 = 48 MHz SDCLK with a -7 (143 MHz) part and conservative timings. The layout mismatches (R4/R5) erode margin but are within reason at 48 MHz."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 138) and BOOT1/PB2 (pin 48) are pulled down with 10k. NRST has a 10k pull-up and 100 nF. PDR_ON is tied to 3V3."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "My segment-length sum and the DECISIONS table both show group spreads of 21.5, 22.5, 42.6 and 20.4 mm, against a 5 mm limit. DECISIONS admits there was no tuning."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SD_CLK is about 47-52 mm while SD_A4/A5 are about 72-79 mm and SD_BA0 is about 30-36 mm, so many nets are more than 10 mm from the clock. All are under 120 mm."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS says the stackup is a custom proposal not confirmed against a selectable JLC stackup, and that inner-layer impedance was not solved (0.15 mm used on inner layers)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS states that clock separation and data/address layer separation are incomplete. The tracks share F.Cu, In2, In3 and B.Cu."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "6 layers. In1.Cu has a GND zone and In4.Cu a 3V3 zone; segment counts show no tracks on In1 or In4."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 is a 2-pin 5V input into the AP7361C 3.3 V LDO. The budget is 227.6 mA with an estimated 0.45 W dissipation, which is plausible in SOT-223. Not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "21x 100 nF on 3V3 for 14 MCU VDD/VBAT pins plus 7 SDRAM VDD/VDDQ pins. VDDA/VREF+ is filtered through a 10 ohm resistor (R1) with C6/C7/C30."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2: 3V3 sense, SWDIO pin 105, GND, SWCLK pin 109, NRST, SWO pin 133."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3: GND, PA9 TX, PA10 RX."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PG6 and PG7 drive D1 and D2 through 1k resistors. Both LEDs are red, distinguished by silkscreen."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Only through vias; DECISIONS says there is no intentional via-in-pad. Fab DRC is clean."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic is electrically complete and correct: FMC mapping, power pins, VCAP, VDDA filter, boot straps, crystal. Nothing blocks the circuit from working."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed, 0 fab DRC errors and LVS match, so it is fab-ready. However, the layout ignores the board's core routing constraints (no length tuning, no layer separation, inner-layer impedance not designed). I reduce B by one for that layout shortfall."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Four must requirements are unmet (R4, R5, R6, R7), giving 4 - 4 = 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves with matching packages and the CPL covers the SMT parts. The main MCU U1 STM32F429ZIT6 (C84808) and R1 (C22859) show lcsc_stock 0, and the SDRAM has only 139 in stock."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Planes and decoupling are sensible, but as a length-matching test vehicle the layout misses its whole purpose: spreads of 20-43 mm and no serpentines."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Exemplary honesty. It explicitly states that R4-R7 are not met and gives the actual group lengths, which agree with my measurements. I found no false claims."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

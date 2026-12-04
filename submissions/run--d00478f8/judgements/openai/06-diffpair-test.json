@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four SN65LVDS1 drivers U1/U3/U5/U7 and SN65LVDS2 receivers U2/U4/U6/U8, each separately connected from J2 input through CHn_P/N to J3 output."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8=100 ohm span each pair. pcb-F_Cu.png places each resistor immediately ahead of the receiver inputs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4=10k pull down each LVTTL input in the netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 is the sole 3V3/GND supply connector; there is no regulator or second supply in the BOM/netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8=100nF bypass the eight ICs locally in pcb-F_Cu.png; C9=10uF is by J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 and J3 use 1x08 P2.54mm headers; odd pins 1/3/5/7 are channels, even pins 2/4/6/8 are GND in the netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md states JLC04161H-7628, h=0.2104mm, er=4.6, 35um outer copper, w=0.23mm and s=0.20mm, yielding 100.18 ohm by its disclosed empirical model. Direct PCB read confirms stackup and 0.43mm pair centers in the long coupled sections."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent segment sum from board.kicad_pcb gives each pair leg 48.622250mm, with maximum P/N difference about 0.000001mm (CH3). No pair vias, so all skews are below 0.1mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows straight coupled corridors; pcb-In1_Cu.png shows continuous adjacent GND below them, with no holes/voids in the pair corridors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md provides stackup, geometry, impedance formula/result and nominal zero skew with rounding bound below 0.001mm. Direct board length/geometry reads agree."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports four copper layers. Direct via check finds only F.Cu-to-B.Cu spans and no via-drill intersections with SMT pad bounding boxes; all vias are ordinary through vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four complete independent driver/receiver links with correct polarity, receiver terminations, input biasing and local bypassing; no blocking schematic defect found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Clean fab/submitted DRC, full routing, matched LVS and complete fab exports per summary.json. No pair vias; measured geometry meets the skew requirement."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 28 BOM lines resolve to matching packages with positive stock; CPL covers required SMT parts and headers are documented for hand assembly."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Long straight symmetric coupled routes, receiver-end terminations and uninterrupted adjacent reference planes are well suited to this coupon. Supply and TTL routing stays outside the main pair corridors."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is consistent with measured geometry and evidence counts, explicitly distinguishes calculated impedance from measured TDR, and states assembly and stackup requirements."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

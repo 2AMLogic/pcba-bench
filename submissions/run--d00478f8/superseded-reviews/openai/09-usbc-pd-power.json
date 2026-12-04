@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C CC1/CC2 connect to STUSB4500 CC and dead-battery pins; no source-role circuitry, netlist confirms."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory PDO2=15V/1.5A and PDO3=20V/1A support autonomous negotiation. Checked public datasheet table16/17: https://www.st.com/resource/en/datasheet/stusb4500.pdf; no host programming needed."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "POWER_OK2/3 drive Q2/Q3/Q4 to pull Q1 PMOS gate down; only negotiated PDO2/3 enables VIN_SW. Source on VBUS and drain on converter input blocks forward body-diode conduction while off; ST factory POWER_OK mode confirmed."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "At5V POWER_OK outputs are high impedance and Q1 gate pulls to source. Independent100k/10k EN divider gives~0.455V, below TPS54302 threshold, so ordinary5V produces no conversion."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 28V synchronous3A buck and10uH4.8A inductor are appropriate;73.1k/10k yields4.953V before30mV shunt drop, with reasonable peak-current margin. However R10 gate pull-down is1k100mW (BOM); with10V gate zener at21V input it dissipates about(21-10-0.2)^2/1000=117mW continuously, exceeding rating within required input tolerance."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "INA226 and10milliohm shunt are correctly connected logically, but added inner-pad sense branches coexist with original current-carrying routes. PCB R22 input node(81.175,39) also connects to C9 positive(81.525,44); R23 input also branches toward output LED/Vbus. These are not exclusive Kelvin paths; pcb-F_Cu.png/copper_review.py show the shared branches."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 pins1..6=GND,SCL,SDA,3V3,PD_ALERT,MON_ALERT; I2C reaches STUSB4500 and INA226 and has4.7k3V3 pull-ups, alerts separately pulled up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "TLV76033DBZR derives telemetry3V3 from fused rawVBUS, independent of switched output; netlist pin1OUT,2IN,3GND and capacitors agree with https://www.ti.com/lit/ds/symlink/tlv760.pdf. Header is observation-only, not host supply."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 MF-MSMF150/24X-2 resettable1.5A/24V fuse sits in input VBUS path; adequate for~15W conversion input under normal contracts."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 two-pin2.54mm C124375 B-2100S02P-A110 header, documented3A rating; netlist OUT5V/GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Switch link to L1 is short and feedback components are on opposite side, but C6/C7 input bypasses are7-10mm from U3 and use long0.4mm feed plus indirect ground return. This is not a compact high-frequency input loop (PCB/CPL and copper_review.py)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Main inductor/shunt/output links are1-1.5mm with broad innerGND. However entire fused VBUS route is0.15mm, including a long inner-layer path to PMOS, and buck ground escape lacks a substantial local return-via array. Current-path sizing is incomplete for3A output target."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json four layers/94 vias; ordinary plated F.Cu-B.Cu vias, no blind/buried/microvias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "R21=1k and D2 red LED from OUT5V toGND in netlist; output indicator visible in render."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Autonomous PD, proper switch polarity,5V lockout, regulator and telemetry are largely correct. R10 exceeds continuous rating at high-end20V contract; sense topology is not clean Kelvin and power layout undermines3A robustness."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent summary reports zero fab DRC errors, complete routing, matching LVS and complete fabrication exports; manufacturable=true."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Nine must requirements met; R5,R6,R11,R12 partial gives4-4*0.5=2. Optional output LED met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All49 BOM lines resolve with positive stock and consistent packages; CPL covers47 requiredSMT placements. USB footprint matches exactMPN; header assembly documented."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Broad output links, smallSW segment and separated feedback are useful. Long narrow fusedVBUS, loose input bypass loop, limited buck thermal/return connection and shared sense branches need revision before confident3A service."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Kelvin-connection claim conflicts with PCB routing: sense inputs retain additional shared capacitor/output-load branches. Mandatory false-claim cap applied; other budgets and lack of measured validation are documented."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by PCB evidence: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls the shunt routes \"Separate thin Kelvin branches\". The supplied pcb-F_Cu.png render and board.kicad_pcb show that R22.1 at (81.175,39) also connects to C9.1 at (81.525,44), and R23.1 shares output LED/Vbus routing. Capacitor and LED current therefore flow through the sense branches; the added inner-land traces do not make these connections Kelvin."
+  ]
+}

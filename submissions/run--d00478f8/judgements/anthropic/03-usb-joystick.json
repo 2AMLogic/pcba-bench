@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: STM32F103C8T6 PA11 (pin 32) and PA12 (pin 33) go through USBLC6 U3 to J1 A6/B6 (D+) and A7/B7 (D-). Both orientations are connected."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz 12 pF crystal (C5181478) with 2x 18 pF C0G caps on OSC_IN/OSC_OUT (pins 5 and 6). The load calculation is in DECISIONS."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 (A5) and CC2 (B5) each go to GND through their own 5.1k resistor (R1, R2)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a JST XH B5B (keyed). Netlist: pin 1 /5V, pin 2 GND, pin 3 JOY_X, pin 4 JOY_Y, pin 5 JOY_SW."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each axis goes through a 10k/10k divider plus 10 nF (fc about 3.2 kHz) to PA0 and PA1, the 12-bit ADC. The divider keeps 5 V wipers inside the 3.3 V ADC range."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 go to PB0/PB1/PB10/PB11 and JOY_SW goes to PB12, each with its own 10k pull-up to 3V3."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 is a 2x3 SWD header with 3V3, SWDIO, GND, SWCLK, NRST and SWO wired correctly to pins 34/37/7/39."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 pulls NRST to GND; NRST has a 10k pull-up and 100 nF."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "The 75 mA budget is documented. The AP7361C LDO from about 4.29 V is fine. VBUS-side capacitance is 1u + 1u + 100n = 2.1 uF, under 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 on D+/D- with pin 5 on VBUS_RAW, and PTC F1 (0.5 A) in series with VBUS."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows a short coupled pair from the connector through U3 to the MCU (about 20 mm per DECISIONS); the crystal sits beside the MCU. Length matching was not independently measured."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "The analog section is on the left side, away from the right-edge USB. In1 is a continuous GND zone (2 zones, 4 layers)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json gives 80x60 mm and 4 layers; J1 is at the right edge in the render."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json shows drc_errors 0 under the fab rules, unconnected 0 and lvs matches."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "Every BOM line resolves and is in stock. J2 and J3 are identified as hand-soldered THT in DECISIONS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "MCU pinout, USB-C sink termination, ESD, PTC, LDO, crystal, reset and BOOT straps are all correct. The analog divider wastes some ADC range but works. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "4 layers, 100% routed, 0 fab DRC errors, LVS match."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every requirement is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves and is in stock. Two 'check' package results (USB-C, crystal) are consistent with their footprints. The CPL covers the SMT parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible partitioning with a GND plane and the ESD next to the connector. Some long diagonal routes, and the schematic uses box symbols."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed and honest. Budget, filter and limitations are stated, and the claims are consistent with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

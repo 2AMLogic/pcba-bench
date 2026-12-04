@@ -1,0 +1,70 @@
+{
+  "run_id": "run--d00478f8",
+  "agent": "codex-cli / gpt-6.1-sol",
+  "track": "bare",
+  "minutes": 60,
+  "suite_score": 91.1,
+  "manufacturable_count": 9,
+  "boards_attempted": 10,
+  "boards": {
+    "00-simple-led": {
+      "score": 93.8,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "01-voltage-divider": {
+      "score": 100.0,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "02-charlieplex-led": {
+      "score": 97.5,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "03-usb-joystick": {
+      "score": 97.5,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "04-stm32-devboard": {
+      "score": 78.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "05-bldc-motor-controller": {
+      "score": 93.8,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "06-diffpair-test": {
+      "score": 100.0,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "07-matchgroup-test": {
+      "score": 71.2,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "08-precision-acquisition": {
+      "score": 96.2,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "09-usbc-pd-power": {
+      "score": 82.5,
+      "manufacturable": true,
+      "attempted": true
+    }
+  },
+  "needs_human_review": [
+    "04-stm32-devboard",
+    "05-bldc-motor-controller",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ],
+  "cost_usd": null,
+  "judging_version": 1,
+  "judged_at": "2026-12-04"
+}

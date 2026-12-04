@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml: U1 PB0/PB1/PB2/PB3 drive A/B/C/D through R1-R4; nine LEDs only between these four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist D1-D9 anode/cathode pairs are AB, BA, AC, CA, AD, DA, BC, CB, BD: all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are equal 390 ohm 1%; each LED has two in series. At Vf=1.8 V and -1% R, peak=(5-1.8)/772.2=4.14 mA; DECISIONS.md calculation agrees."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOM U1 ATTINY85-20SU; internal 1 MHz default clock documented, no external oscillator. C1 100 nF next to VCC pad and C2 1 uF bulk (PCB/CPL)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist U1.1 PB5/RESET on J2.5 and R5=10k to VCC, no matrix load; reset preserved."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2 pins 1..6 = PB1/MISO,VCC,PB2/SCK,PB0/MOSI,PB5/RESET,GND; standard 2x3 2.54 mm footprint and square pin 1 visible in render."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects on MCU side of 390 ohm resistors; LED paths include two resistors. DECISIONS.md specifies slow SCK <=125 kHz and shared supply precautions; plausible few-mA programming load."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm supply header, MCU default low clock supports 3.3-5 V; single LED <=4.14 mA plus MCU comfortably fits documented 15 mA budget below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB/CPL D1-D9 coordinates form x=10,22,34 and y=7,15,23 mm grid; confirmed pcb-3d-top.png."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[45,49], within 50x55 mm."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/summary.json: two layers, zero fab DRC errors and unconnected items."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB segment widths all 0.2 mm; board.kicad_pro min_clearance=0.2; submitted/fab DRC clean; evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all 19 lines with matching packages and positive stock; CPL covers all 17 SMT placements. Catalog parts selected as RoHS; no contrary evidence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct AVR pin mapping, reset pull-up, internal clock configuration and individually addressable current-limited matrix; clean ERC and sensible ISP isolation."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent summary reports clean fab DRC, all connections routed, LVS matching and complete fabrication outputs; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve in matching packages with positive stock; 17 SMT CPL rows cover required placements, through-hole headers documented."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Readable 3x3 display and accessible programming header, local VCC capacitor. Ground is routed as traces without a plane and 28 vias for this small low-speed circuit add avoidable return-path complexity (layer plots/stats)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately maps LED pairs and ISP pins, calculates current, specifies fuses/clock and single-LED scanning, and explicitly excludes firmware and measured validation; checks match evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

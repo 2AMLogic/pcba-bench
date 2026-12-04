@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four independent J2 -> SN65LVDS1 -> CHn_P/N -> SN65LVDS2 -> J3 chains; correct Y-to-A and Z-to-B polarity."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8=100 ohm across each P/N pair; CPL x=65.1 versus receiver x=68mm, termination directly ahead of receiver inputs (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4=10k pull each LVTTL input to GND in netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1.1 feeds only 3V3 rail, J1.2 GND; no other supply/regulator in netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8=100nF, one near each IC in PCB/CPL; C9=10uF at J1 input."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 each PinHeader_1x08_P2.54mm_Vertical; odd pins carry channels 1-4, following even pins GND, netlist confirms."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies JLC04161H-7628, h=0.2104mm, Er=4.6, t=35um, w=0.23mm and gap=0.20mm, estimates 100.18 ohm. PCB stackup and pair segments match these dimensions; manufacturing compensation requested."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "deliverable/evidence/stats.json pairs ~48.62225mm each, largest P/N difference ~0.000001mm. Direct segment calculation with copper_review.py confirms mirrored 48.622mm CH1 paths; identical geometry on all four channels in PCB."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows long coupled top corridors and short symmetric fanout; pcb-In1_Cu.png continuous GND under all pairs with no crossing voids."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records named stackup, width/gap, impedance formula/result and nominal sub-0.001mm skew, with generated per-net lengths in deliverable/evidence/stats.json; agrees with PCB."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/stats.json four layers/44 vias; PCB uses ordinary F.Cu-B.Cu vias outside SMT lands and no vias in pair corridors (layer plots). Read-only pad_review.py geometric audit found zero via centers inside SMT pad lands."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four correct LVTTL/LVDS chains with receiver terminations, input pulldowns and bypassing, powered from external 3.3V; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent summary: all routed, zero fab DRC errors, matching LVS, complete fab exports and manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 28 BOM lines resolve with positive stock and package matches; CPL covers all 25 SMT placements, headers documented for hand assembly."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Strong pair geometry and uninterrupted adjacent ground planes, receiver-end termination, repeatable channels and bench header grounds. Bypass placement and long narrow supply daisy chains are less tight than ideal for fast LVDS devices."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records the actual geometry/calculation, limits of empirical impedance estimate, fab ordering choice and absence of measured TDR/bandwidth; reported counts and skew match evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

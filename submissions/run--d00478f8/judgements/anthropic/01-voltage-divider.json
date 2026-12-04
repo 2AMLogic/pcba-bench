@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Two equal 10k 1% resistors (C25804) form the divider: ratio 0.5, giving 2.5 V from 5 V."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only fixed resistors and headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm carries input and GND (DECISIONS and BOM)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate 1x02 2.54 mm header carrying output and GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1 pin 2 and J2 pin 2 share the GND net; lvs.json matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json 28x18 mm is within 30x25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_errors 0, unconnected 0 (summary.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "The fab-rule DRC is clean, and DECISIONS states 0.3 mm minimum width and 0.2 mm clearance."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All BOM lines resolved with large stock; parts are RoHS per catalog."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct divider with sensible values (250 uA). The output impedance and loading are documented."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under the fab rules, LVS match."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every requirement is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve, are in stock and match their footprints, and the CPL covers the SMT parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple tidy layout on one side. The schematic uses generic box symbols, which hurts readability."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Gives the tolerance analysis and loading limits, and its claims agree with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 ADS131M04IPWR is a simultaneous-sampling four-channel differential delta-sigma ADC; 8.192 MHz oscillator with OSR=512 gives 8.192M/2/512 = 8 kSPS per channel (DECISIONS.md math)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 Raspberry Pi Pico W (RP2040 with native USB) mounted in two 20-pin sockets J5/J6 (17.78 mm apart); the board is streamed via the module's USB. Module and socket rows are off-board BOM assembly items, clearly explained."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: SCLK/DIN/DOUT/CS/DRDY/SYNC_RESET on U2 pins 14/16/15/12/13/11 (verified against the ADS131M04 TSSOP-20 pinout in KiCad's curated library) wired to Pico GP2-GP7 via J5 pins 4-10, with 10k pull-ups on CS and RESET. 24-bit x 6-word frames at 8 kSPS = 1.152 Mbit/s over an 8 MHz SPI (14.4% duty), well within USB FS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Dedicated Y1 8.192 MHz CMOS oscillator (enable tied high via DVDD pins 1/4, output pin 3) through R1 33 ohm into U2 pin 17 (CLKIN)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "USB5V net comes only from Pico pin 40 (VBUS) via J6 pin 1 and feeds the LP5907; no other supply connector or input exists."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Analog AVDD from a dedicated LP5907 low-noise LDO (USB5V input), separate from the Pico's digital 3V3 which powers DVDD and the oscillator; AVDD and DVDD each have 1uF + 100nF local bypass, plus the 220nF on the ADC's CAP pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four 3-pin input headers J1-J4; each leg has a PESD5V0S1BA ESD diode at the connector, a 1k series resistor and BAV199 clamps to a TL431-stabilized 2.495 V rail - protection against overvoltage and ESD with a justified +/-5 V fault envelope."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs use identical 1k 1% 0.25W series resistors (R7-R14) and identical 10nF capacitors to GND (C10-C17); matching is by identical value and tolerance, as documented."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies +/-1.0 V differential, 0.75 V +/-0.05 V common-mode, <=100 ohm source impedance, and justifies bias (1M to 0.767 V VCM divider), filter (15.9 kHz corner, 76 us settling), clamp levels vs ADC absolute maxima, leakage contributions (nA-level diodes, uV errors) and 0.6-0.7% series-loss calibration - unusually rigorous."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu is a single /GND zone with zero track segments on it (segments only on F/In2/B); no splits, and digital returns route over the same continuous plane."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Inputs J1-J4 at x=5 on the left edge, filters and ADC at the center-left (U2 at 51,39), Pico sockets at x=80-98 on the right, ADC oscillator on the ADC's digital side (66,43) away from the analog input pins."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); all 120 vias are ordinary plated through vias (99x 0.6/0.3, 21x 0.5/0.2); the single via in C5's ground pad is ordinary but is honestly flagged as needing a filled/capped fab option or hand-solder inspection."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically exemplary: ADS131M04 pin map verified correct against the curated KiCad library, complete SPI/DRDY/reset wiring to correct Pico pins, genuine protection chain (ESD diode, series R, BAV199 clamps into a TL431 shunt rail with fault-current arithmetic), matched RC legs, VCM bias network, dedicated low-noise LDO, correct clock plan. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, 0 unconnected, copper matches schematic, 4 layers with a clean continuous In1 ground plane, complete fab outputs, 120 ordinary vias."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 12 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 68 BOM lines resolve and the CPL covers the on-board SMT parts, but four module/socket lines are deliberately footprint-less off-board items (a legitimate approach, explained in DECISIONS.md) and the 8.192 MHz oscillator shows zero LCSC stock."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook analog practice: protection at the connectors, matched filter legs, single unbroken ground plane under everything, clean region separation (inputs left, ADC center, module right), oscillator on the digital side, per-pin bypassing. The one via-in-pad is disclosed with two mitigation options."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is a model document: stated input range with leakage/settling/fault-envelope arithmetic, explicit no-24-bit-accuracy disclaimer, disclosed assembly exception, and every checkable claim (120 vias, 110x80 mm, 4 layers, ERC/DRC 0, 0 unconnected) matches the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

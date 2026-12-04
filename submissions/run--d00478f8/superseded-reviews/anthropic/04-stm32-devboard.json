@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 (C8734) LQFP-48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist: VBAT, VDD x3, VDDA on 3V3; VSS x3, VSSA on GND; five 100 nF (C5-C9) placed around U1 plus 10 uF C10 and C2 bulk."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL 12 pF on OSC_IN/OSC_OUT with 18 pF C0G C3/C4 (9+3 pF stray = 12 pF)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) and PB2/BOOT1 each 10k to GND (R4, R5)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB0 -> R6 1k -> D1 red LED -> GND."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54 mm at right board edge: 3V3, SWDIO PA13, GND, SWCLK PA14, NRST, SWO (netlist). Custom pinout but carries all required signals."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 = SWO/PB3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS to LDO input, 5.1k CC1/CC2 sink pull-downs so C-to-C sources supply 5 V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP7361C-33 1 A LDO, 1% accuracy, 10 uF in/out ceramic meets stability; 0.75 W worst case in SOT-223 with tab into GND pours estimated 86 C Tj. Thermal/ripple not measured; ripple from LDO should be well below 100 mV."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 60x40 mm, 2 layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Fully routed and lvs.json matches, but drc_fab.json has 36 errors: 18 drill_out_of_range (0.2 mm via holes < 0.3 mm min) and 18 via_diameter errors."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 23 lines found, in stock, packages match/check; CPL covers SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct minimal STM32 board: full supply/decoupling, crystal loading, boot pulls, reset RC, LED, CC sinks, suitable LDO. ERC 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "100% routed and copper matches schematic, but 36 fab DRC errors from 0.2/0.5 mm vias below JLCPCB 2-layer standard (0.3 mm hole/0.6 mm via). Cap B<=2 applied."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R11 partial (DRC errors)."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve, in stock, packages match; CPL complete."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Reasonable placement: USB/LDO left, MCU centre with decouplers around it, crystal adjacent, SWD at edge, GND pours with LDO thermal vias. Some decouplers (C9, C7) are a few mm from their pins; generic schematic symbols."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Otherwise good, but claims 'DRC 0 violations' while the evidence fab DRC shows 36 errors. Cap F=0 applied."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'KiCad10.0.6: ... DRC 0 violations' \u2014 evidence drc_fab.json reports 36 errors (18 drill_out_of_range for 0.2 mm via holes, 18 via_diameter), summary.json drc_errors=36."
+  ]
+}

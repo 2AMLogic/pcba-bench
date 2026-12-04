@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml connects J1.1 through R1=330 ohm to D1 anode and D1 cathode to J1.2/GND; schematic-1.png agrees."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm and red D1 yield (5-2)/330=9.09 mA; DECISIONS.md gives a 20 mA continuous rating and worst-case current below 10 mA. Resistor dissipation is below 0.1 W."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 uses PinHeader_1x02_P2.54mm_Vertical, with pin 1 +5V and pin 2 GND in the netlist; bom_resolution.json resolves C124375."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows a pin-1 outline and 5V 1 / GND 2 markings."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "The three-component circuit in schematic-1.png is powered directly from J1; no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm is [22,16]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has two copper layers; summary.json reports zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no missing or extra PCB parts."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers both SMT parts. R1 distribution stock is zero but explicitly advisory, not proof of JLC assembly unavailability."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; pcb-3d-top.png shows all components on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The LED polarity, 330-ohm current limiting and power input implement the brief without a blocking electrical defect; netlist and schematic render agree."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json reports zero DRC errors, no unrouted items and matching LVS; complete fabrication exports, 22x16 mm and two layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory and both optional requirements are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with matching footprints and CPL coverage is complete. R1 has lcsc_stock=0 in bom_resolution.json; assembly inventory is not established, so the fully in-stock anchor is not demonstrated."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple accessible top-side placement, visible polarity and generous clearances. The connector labels are distant from the pads and the schematic uses disconnected pin blocks on an oversized sheet; serviceability is adequate rather than exceptional."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives current and dissipation calculations, pinout, hand-assembly and coordinate conventions, and accurately limits automated checks to file consistency. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml: J1.1 to R1 to D1 anode; D1 cathode to J1.2. evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm, KT-0603R red LED: (5-2)/330=9.09 mA, below documented 20 mA rating. DECISIONS.md calculates Vf/tolerance range and 32 mW worst-case dissipation versus 100 mW resistor."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical; netlist pin 1 +5V, pin 2 GND; BOM C124375 package matches."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows square pin 1 and explicit 5V 1 / GND 2 markings."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist contains only J1, R1 and D1; direct 5 V LED circuit without regulation."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[22,16], within 25x20 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: layer limit met, drc_errors=0, unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no merged or split nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; evidence/cpl.json covers both SMT parts. Zero R1 distribution stock is advisory, not JLC assembly stock."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; CPL places R1 and D1 on Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct LED path and appropriate resistor/current/power; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json: zero fab DRC errors, no unrouted items, matching LVS, complete fab outputs; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight must requirements and both preferences met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package matches and complete CPL. C23138 lcsc_stock=0 is advisory, but the all-in-stock anchor for 4 is not demonstrated."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear polarity/power pin markings, simple top routing and generous spacing suit this minimal board; accessible header and component pads (pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains component choices and current/tolerance/power calculations, and admits no bench validation. Final ERC/DRC/LVS claims match independent evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

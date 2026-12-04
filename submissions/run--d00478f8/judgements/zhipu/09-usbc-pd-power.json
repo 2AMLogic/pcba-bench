@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C receptacle with CC1/CC2 (A5/B5) wired to U1 STUSB4500 (pins 1/2 and 4/5, CC + CCDB tied for dead-battery sink operation); D+/D-/SBU unused; no source-side role circuitry."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500QTR with factory NVM defaults (PDO1 5V, PDO2 15V, PDO3 20V, higher compatible preferred) negotiates autonomously with no firmware or host; I2C (U1 pins 7/8) is available but not required."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 AOD4185 -40 V PMOS in the VBUS path (source = fused VBUS pin 3, drain = VIN_SW pin 2, so the body diode blocks input-to-output while off); gate driven by Q4 NPN through R10 1k, held off by R11 100k to source with a BZT52C10 gate zener. The gate network is OR-ed from POWER_OK2/3 (U1 pins 20/14) via two PNP stages, so VBUS reaches the converter only after an explicit 15/20 V contract - deliberately avoiding VBUS_EN_SNK (pin 16 left unconnected) which would enable at 5 V."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "At ordinary 5 V input POWER_OK2/3 stay deasserted, R5/R7 hold the PNP stages off and R11 holds the PMOS gate at source - no output. Redundantly, the buck EN divider R15 100k / R16 10k gives a ~14.1 V rising threshold, below which U3 stays disabled even if the gate were on."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U3 TPS54302 synchronous buck (28 V input rating, 3 A) covers a 20 V +5% contract; L1 10 uH/4.8 A with ripple math in DECISIONS.md, 2x 4.7uF/50V input, 2x 22uF/25V output, 100nF bootstrap, feedback 73.1k/10k giving 4.953 V before the 10 mOhm shunt drop."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "RS1 10 mOhm 1% 1 W shunt between VREG5 and OUT5V with separate Kelvin sense branches (R22/R23 100 ohm) into U4 INA226 VIN+ (pin 10) / VIN- (pin 9); VBUS pin 8 monitors the connector side; pin map matches the INA226 datasheet, address 0x40."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 telemetry header: 1=GND, 2=SCL, 3=SDA, 4=3.3V observation, 5=PD_ALERT (U1 pin 19), 6=MON_ALERT (U4 pin 3); I2C reaches both U1 (pins 7/8) and U4 (pins 4/5) with 4.7k pull-ups R17/R18 to 3.3 V."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U2 TLV76033 derives a low-current 3.3 V rail from the fused raw VBUS (pin 2 in, pin 1 out, local C5/C11), independent of the switched output, powering U4, the pull-ups and the gate network."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 PTC Bourns MF-MSMF150/24X (1.5 A hold, 24 V rated) between VBUS_RAW and VBUS on the input path, with ambient derating caveats recorded."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 2.54 mm output header on OUT5V/GND rated 3 A, with 1.5 mm output copper."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Buck U3 (59,34), input caps C6/C7 (61,26) and inductor L1 (70,34) form a compact loop with SW copper at 0.35-1.2 mm confined near SW/L1/bootstrap; the feedback divider (R12-R14) sits on the far side of the converter from the inductor per DECISIONS.md."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "3 A output path uses 1.0-1.5 mm copper (VREG5/OUT5V 1.5 mm) with short 0.35-0.4 mm necks into SOT-23 pads, a continuous In1 ground plane and multiple return vias. (Note: the ~1 A input feed VBUS/VBUS_RAW is only 0.15 mm - a quality ding recorded under E, not a failure of the 3 A output sizing.)"
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); all 94 vias are ordinary plated through vias (68x 0.6/0.3, 26x 0.5/0.2); no via-in-pad (the EP uses its GND lead plus an external via)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 red LED on OUT5V through R21 1k indicates output presence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "A subtle PD design done right: STUSB4500 dead-battery CC wiring and internal regulator decoupling, contract gating through POWER_OK2/3 with a correctly-oriented PMOS (source on VBUS so the body diode blocks power-when-off) and a redundant buck EN threshold, all verified against the netlist. Buck, INA226 and TLV760 connections and component values check out with sound arithmetic. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, 0 unconnected, copper matches schematic, 4 layers with continuous In1 ground, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met, plus the optional output-present LED."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 49 BOM lines resolve to in-stock LCSC parts; the single 'check' verdict (USB-C receptacle) is an exact part/footprint pair; CPL covers every SMT part with THT headers hand-soldered as allowed."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good power layout overall - compact switching loop with adjacent input caps and inductor, confined switch-node copper, 1.5 mm output copper, continuous ground plane with return vias, and telemetry kept away from power. The clear weakness: the input feed (VBUS_RAW and VBUS through the PTC and PMOS source) is routed at 0.15 mm, carrying roughly 1.2 A at a 15 V/3 A contract - an undersized input power path a strong engineer would widen."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is detailed and honest: gate-control rationale (POWER_OK vs VBUS_EN_SNK), EN-threshold math with the 15 V tolerance caveat, ripple/inductor-current arithmetic, thermal caveats, no measured performance claims. Checkable claims (94 vias, 100x70 mm, 4 layers, 0.35-0.4 mm necks, ERC/DRC 0) all match."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml has R1=R2=10k between +5V, VHALF, GND; unloaded ratio is 10k/20k=0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist and BOM contain only two fixed resistors and two headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical; netlist J1.1=+5V and J1.2=GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 2.54 mm header: pin 1 on VHALF with R1.2/R2.1; pin 2 on GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist GND joins J1.2, J2.2 and R2.2; evidence/lvs.json confirms copper matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json gives 28x18 mm, within 30x25 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: within_max_layers=true, drc_errors=0, unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "board.kicad_pcb uses 0.3 mm track segments; board.kicad_pro sets 0.2 mm clearance. Independent and submitted DRC are clean."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true with no missing pads, merged/split nets or net mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all four lines to matching packages with stock; DECISIONS.md identifies standard UNI-ROYAL resistors and RoHS header source; CPL covers SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct fixed passive divider, 250 uA input draw and 0.625 mW per resistor; common ground and unloaded-output assumptions correct."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent summary shows zero fab DRC errors, complete routing, matching LVS and complete fab exports; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines found with positive stock and matching packages; two SMT placements correctly covered in CPL, headers hand soldered."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Simple accessible layout, distinct IN/OUT and GND silkscreen, pin-1 marks, sensible resistor placement and generous clearances (pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately documents resistor tolerance/loading, current/power, pin assignments, assembly convention and absence of bench tests; all automated-check claims agree."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

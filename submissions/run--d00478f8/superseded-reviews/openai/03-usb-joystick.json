@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist PA11/PA12 connect through USBLC6-2SC6 feed-through pairs 3-4/1-6 to J1 A7+B7/A6+B6; STM32F103 native USB FS. ST USBLC6-2 datasheet functional diagram confirms paired I/O pins (https://www.st.com/resource/en/datasheet/usblc6-2.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL12 pF, C4/C5 18 pF and grounded case; DECISIONS.md accounts for 3 pF stray and PLL 72/1.5=48 MHz. Crystal accuracy is ample for FS USB."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist CC1 and CC2 each terminate separately through R1/R2=5.1k to GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 keyed JST B5B-XH-A; netlist pin 1 protected 5V, 2 GND, 3 JOY_X, 4 JOY_Y, 5 JOY_SW; exact footprint and BOM match."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X/Y each use 10k/10k divider plus 10nF, feeding PA0/PA1 12-bit ADC; 5k Thevenin R gives 3.18 kHz pole and 0.954 amplitude at 1 kHz. Long ADC sample time documented; practical joystick calibration acknowledged."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist SW1-SW4 on PB0/PB1/PB10/PB11 and J2.5 on PB12, each with external 10k pull-up and switch to ground."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 provides 3V3 sense, SWDIO PA13, GND, SWCLK PA14, NRST and SWO PB3; independent of joystick GPIOs."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 grounds NRST with R3=10k pull-up and C12=100nF."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets 75 mA including >=5k pots. 0.75 ohm PTC leaves 4.294 V at 4.35 V/75 mA, adequate AP7361C headroom; netlist direct 5 V capacitance totals 2.1 uF. AP7361C SOT223 pinout and dropout checked against https://www.diodes.com/assets/Datasheets/AP7361C.pdf."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "F1 1206L050/15YR resettable PTC on VBUS; U3 USBLC6-2SC6 data/VBUS protection near USB. Netlist and pcb-3d-top.png support placement."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows paired main USB routes and short crystal region. deliverable/evidence/stats.json: connector P/N both 13.718 mm including branches/vias; MCU N=9.904 mm and P=12.829 mm including documented 2.925 mm pull-up branch, so main pair matches and remains below 50 mm."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous ground plane. Joystick/filter region is left of MCU, USB is right; analog routes avoid the USB corridor (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json 80x60 mm, four layers; pcb-3d-top.png shows J1 mouth at right board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "evidence/summary.json: zero DRC errors/unrouted and matching LVS. PCB minimum tracks 0.15 mm, configured clearance 0.15 mm and ordinary vias 0.5/0.6 mm diameter."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "All 43 BOM lines resolve; catalog parts/footprints consistent, CPL covers 41 SMT placements. DECISIONS.md identifies SWD and joystick headers as hand soldered."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Sound USB sink, protected power supply, valid native-USB MCU clock, filtered safe ADC inputs, explicit switch pulls and accessible reset/SWD; no blocking electrical error identified."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent evidence reports clean fab DRC, complete routing, matching LVS, complete fabrication outputs and manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All fourteen must requirements and manual-reset preference met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "43 resolved stocked BOM lines, CPL covers 41 SMT parts. Generic package checks on USB connector/crystal are consistent with exact TYPE-C-31-M-12 footprint and 3225 four-pad crystal geometry."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Functional separation, full inner reference plane and matched USB geometry are good. 124 vias, long narrow supply distribution and somewhat spread crystal/decoupling placement leave room for a tighter production layout (stats and layer renders)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents pinout, load/voltage/current calculations, USB feed-through ESD topology, routing branches, firmware dependencies and lack of measured validation. Automated-check claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,1131 @@
+[
+  {
+    "ref": "J1",
+    "value": "USB-C",
+    "fp": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+    "x": 10,
+    "y": 4.6,
+    "pins": {
+      "A1": "GND",
+      "B12": "GND",
+      "A12": "GND",
+      "B1": "GND",
+      "A4": "VBUS_RAW",
+      "B9": "VBUS_RAW",
+      "A9": "VBUS_RAW",
+      "B4": "VBUS_RAW",
+      "A5": "CC1",
+      "B5": "CC2",
+      "A6": null,
+      "B6": null,
+      "A7": null,
+      "B7": null,
+      "A8": null,
+      "B8": null,
+      "SH": "GND"
+    },
+    "lcsc": "C165948",
+    "mpn": "TYPE-C-31-M-12",
+    "names": {
+      "A1": "GND",
+      "B12": "GND",
+      "A12": "GND",
+      "B1": "GND",
+      "A4": "VBUS",
+      "B9": "VBUS",
+      "A9": "VBUS",
+      "B4": "VBUS",
+      "A5": "A5",
+      "B5": "B5",
+      "A6": "D+",
+      "B6": "D+",
+      "A7": "D-",
+      "B7": "D-",
+      "A8": "SBU",
+      "B8": "SBU",
+      "SH": "GND"
+    },
+    "types": {
+      "A4": "power_out",
+      "A1": "power_out"
+    },
+    "uuid": "6f66de51-8d08-48b8-8cf5-79ee08a5112c",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C165948.html"
+  },
+  {
+    "ref": "F1",
+    "value": "PTC 1.5A 24V",
+    "fp": "Fuse:Fuse_1812_4532Metric",
+    "x": 21,
+    "y": 10,
+    "pins": {
+      "1": "VBUS_RAW",
+      "2": "VBUS"
+    },
+    "lcsc": "C78695",
+    "mpn": "MF-MSMF150/24X-2",
+    "names": {},
+    "types": {},
+    "uuid": "dd7c1eb4-bf90-4d93-9dde-49aa0b848b93",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C78695.html"
+  },
+  {
+    "ref": "U1",
+    "value": "STUSB4500QTR",
+    "fp": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+    "x": 27,
+    "y": 23,
+    "pins": {
+      "1": "CC1",
+      "2": "CC1",
+      "3": null,
+      "4": "CC2",
+      "5": "CC2",
+      "6": "GND",
+      "7": "SCL",
+      "8": "SDA",
+      "9": "DISCH",
+      "10": "GND",
+      "11": null,
+      "12": "GND",
+      "13": "GND",
+      "14": "OK3",
+      "15": null,
+      "16": null,
+      "17": null,
+      "18": "VBUS_SENSE",
+      "19": "PD_ALERT",
+      "20": "OK2",
+      "21": "REG1V2",
+      "22": "GND",
+      "23": "REG2V7",
+      "24": "VBUS",
+      "25": "GND"
+    },
+    "lcsc": "C2678061",
+    "mpn": "STUSB4500QTR",
+    "names": {
+      "1": "CC1DB",
+      "2": "CC1",
+      "3": "NC",
+      "4": "CC2",
+      "5": "CC2DB",
+      "6": "RESET",
+      "7": "SCL",
+      "8": "SDA",
+      "9": "DISCH",
+      "10": "GND",
+      "11": "ATTACH",
+      "12": "ADDR0",
+      "13": "ADDR1",
+      "14": "POWER_OK3",
+      "15": "GPIO",
+      "16": "VBUS_EN_SNK",
+      "17": "A_B_SIDE",
+      "18": "VBUS_VS_DISCH",
+      "19": "ALERT",
+      "20": "POWER_OK2",
+      "21": "VREG_1V2",
+      "22": "VSYS",
+      "23": "VREG_2V7",
+      "24": "VDD",
+      "25": "GND"
+    },
+    "types": {
+      "1": "bidirectional",
+      "2": "bidirectional",
+      "3": "no_connect",
+      "4": "bidirectional",
+      "5": "bidirectional",
+      "6": "input",
+      "7": "input",
+      "8": "bidirectional",
+      "9": "bidirectional",
+      "10": "power_in",
+      "11": "open_collector",
+      "12": "input",
+      "13": "input",
+      "14": "open_collector",
+      "15": "open_collector",
+      "16": "open_collector",
+      "17": "open_collector",
+      "18": "input",
+      "19": "open_collector",
+      "20": "open_collector",
+      "21": "power_out",
+      "22": "power_in",
+      "23": "power_out",
+      "24": "power_in",
+      "25": "passive"
+    },
+    "uuid": "0bf33985-c226-4c8a-bd03-3cd9252d73a0",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.st.com/resource/en/datasheet/stusb4500.pdf"
+  },
+  {
+    "ref": "C1",
+    "value": "1u",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 23,
+    "y": 17,
+    "pins": {
+      "1": "VBUS",
+      "2": "GND"
+    },
+    "lcsc": "C15849",
+    "mpn": "CL10B105KA8NNNC",
+    "names": {},
+    "types": {},
+    "uuid": "8b0cb178-1621-4f72-a3cd-390cb6262915",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C15849.html"
+  },
+  {
+    "ref": "C2",
+    "value": "1u",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 29,
+    "y": 17,
+    "pins": {
+      "1": "REG1V2",
+      "2": "GND"
+    },
+    "lcsc": "C15849",
+    "mpn": "CL10B105KA8NNNC",
+    "names": {},
+    "types": {},
+    "uuid": "05894f59-c95c-4331-be91-d60591f543f0",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C15849.html"
+  },
+  {
+    "ref": "C3",
+    "value": "1u",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 33,
+    "y": 18,
+    "pins": {
+      "1": "REG2V7",
+      "2": "GND"
+    },
+    "lcsc": "C15849",
+    "mpn": "CL10B105KA8NNNC",
+    "names": {},
+    "types": {},
+    "uuid": "850389a9-b3ee-4423-a7f1-f9c1b1b68fd0",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C15849.html"
+  },
+  {
+    "ref": "R1",
+    "value": "1k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 34,
+    "y": 24,
+    "pins": {
+      "1": "VBUS",
+      "2": "VBUS_SENSE"
+    },
+    "lcsc": "C21190",
+    "mpn": "0603WAF1001T5E",
+    "names": {},
+    "types": {},
+    "uuid": "f443f250-51b1-49de-8bf6-aa1826521a85",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C21190.html"
+  },
+  {
+    "ref": "R2",
+    "value": "1k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 34,
+    "y": 28,
+    "pins": {
+      "1": "VIN_SW",
+      "2": "DISCH"
+    },
+    "lcsc": "C21190",
+    "mpn": "0603WAF1001T5E",
+    "names": {},
+    "types": {},
+    "uuid": "658cf81b-e2c8-4dc5-8a02-3d3422f089c3",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C21190.html"
+  },
+  {
+    "ref": "U2",
+    "value": "TLV76033DBZR",
+    "fp": "Package_TO_SOT_SMD:SOT-23",
+    "x": 18,
+    "y": 23,
+    "pins": {
+      "1": "3V3",
+      "2": "VBUS",
+      "3": "GND"
+    },
+    "lcsc": "C2683368",
+    "mpn": "TLV76033DBZR",
+    "names": {
+      "1": "OUT",
+      "2": "IN",
+      "3": "GND"
+    },
+    "types": {
+      "1": "power_out",
+      "2": "power_in",
+      "3": "power_in"
+    },
+    "uuid": "616b5338-5227-432e-8ade-9f23059a9819",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.ti.com/lit/ds/symlink/tlv760.pdf"
+  },
+  {
+    "ref": "C4",
+    "value": "100n",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 14,
+    "y": 22,
+    "pins": {
+      "1": "VBUS",
+      "2": "GND"
+    },
+    "lcsc": "C14663",
+    "mpn": "CC0603KRX7R9BB104",
+    "names": {},
+    "types": {},
+    "uuid": "cc768714-96a5-430a-9da2-9fd481616462",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C14663.html"
+  },
+  {
+    "ref": "C5",
+    "value": "1u",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 16,
+    "y": 27,
+    "pins": {
+      "1": "3V3",
+      "2": "GND"
+    },
+    "lcsc": "C15849",
+    "mpn": "CL10B105KA8NNNC",
+    "names": {},
+    "types": {},
+    "uuid": "d5a7eaf6-159f-417f-99c0-22cda657edbe",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C15849.html"
+  },
+  {
+    "ref": "R4",
+    "value": "10k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 24,
+    "y": 33,
+    "pins": {
+      "1": "OK2",
+      "2": "PBASE1"
+    },
+    "lcsc": "C25804",
+    "mpn": "0603WAF1002T5E",
+    "names": {},
+    "types": {},
+    "uuid": "babe1fdb-686b-4b59-becb-c13318d01719",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25804.html"
+  },
+  {
+    "ref": "R5",
+    "value": "100k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 24,
+    "y": 36,
+    "pins": {
+      "1": "3V3",
+      "2": "PBASE1"
+    },
+    "lcsc": "C25803",
+    "mpn": "0603WAF1003T5E",
+    "names": {},
+    "types": {},
+    "uuid": "e5da0747-eec2-400e-a027-9217338190be",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25803.html"
+  },
+  {
+    "ref": "Q2",
+    "value": "MMBT3906",
+    "fp": "Package_TO_SOT_SMD:SOT-23",
+    "x": 31,
+    "y": 33,
+    "pins": {
+      "1": "PBASE1",
+      "2": "3V3",
+      "3": "DRIVE"
+    },
+    "lcsc": "C84105",
+    "mpn": "MMBT3906",
+    "names": {
+      "1": "B",
+      "2": "E",
+      "3": "C"
+    },
+    "types": {},
+    "uuid": "ed247d40-8a86-4095-9286-e3268119a0e6",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C84105.html"
+  },
+  {
+    "ref": "R6",
+    "value": "10k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 24,
+    "y": 42,
+    "pins": {
+      "1": "OK3",
+      "2": "PBASE2"
+    },
+    "lcsc": "C25804",
+    "mpn": "0603WAF1002T5E",
+    "names": {},
+    "types": {},
+    "uuid": "4031e4d7-aa5c-4cab-a5af-5b516cfee842",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25804.html"
+  },
+  {
+    "ref": "R7",
+    "value": "100k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 24,
+    "y": 45,
+    "pins": {
+      "1": "3V3",
+      "2": "PBASE2"
+    },
+    "lcsc": "C25803",
+    "mpn": "0603WAF1003T5E",
+    "names": {},
+    "types": {},
+    "uuid": "aa5dfbbe-8f4f-4a56-843e-67cd61a09d0a",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25803.html"
+  },
+  {
+    "ref": "Q3",
+    "value": "MMBT3906",
+    "fp": "Package_TO_SOT_SMD:SOT-23",
+    "x": 31,
+    "y": 42,
+    "pins": {
+      "1": "PBASE2",
+      "2": "3V3",
+      "3": "DRIVE"
+    },
+    "lcsc": "C84105",
+    "mpn": "MMBT3906",
+    "names": {
+      "1": "B",
+      "2": "E",
+      "3": "C"
+    },
+    "types": {},
+    "uuid": "2303c08c-0343-4ce4-85aa-9970e96f3b92",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C84105.html"
+  },
+  {
+    "ref": "R8",
+    "value": "4.7k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 37,
+    "y": 35,
+    "pins": {
+      "1": "DRIVE",
+      "2": "NBASE"
+    },
+    "lcsc": "C23162",
+    "mpn": "0603WAF4701T5E",
+    "names": {},
+    "types": {},
+    "uuid": "e0fbb7e2-cbb8-4940-99b8-696c166e15eb",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23162.html"
+  },
+  {
+    "ref": "R9",
+    "value": "100k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 37,
+    "y": 39,
+    "pins": {
+      "1": "NBASE",
+      "2": "GND"
+    },
+    "lcsc": "C25803",
+    "mpn": "0603WAF1003T5E",
+    "names": {},
+    "types": {},
+    "uuid": "6d496b05-9154-4dfd-99c6-d4109d1ff107",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25803.html"
+  },
+  {
+    "ref": "Q4",
+    "value": "MMBT3904",
+    "fp": "Package_TO_SOT_SMD:SOT-23",
+    "x": 42,
+    "y": 35,
+    "pins": {
+      "1": "NBASE",
+      "2": "GND",
+      "3": "GATE_PULL"
+    },
+    "lcsc": "C20526",
+    "mpn": "MMBT3904(RANGE:100-300)",
+    "names": {
+      "1": "B",
+      "2": "E",
+      "3": "C"
+    },
+    "types": {},
+    "uuid": "1bf82ada-67a5-4398-bb2e-b135d1eb74de",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C20526.html"
+  },
+  {
+    "ref": "R10",
+    "value": "1k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 46,
+    "y": 31,
+    "pins": {
+      "1": "GATE_PULL",
+      "2": "PGATE"
+    },
+    "lcsc": "C21190",
+    "mpn": "0603WAF1001T5E",
+    "names": {},
+    "types": {},
+    "uuid": "f8639fcd-1d12-4f7c-a8f1-a9827234bccb",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C21190.html"
+  },
+  {
+    "ref": "R11",
+    "value": "100k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 43,
+    "y": 22,
+    "pins": {
+      "1": "PGATE",
+      "2": "VBUS"
+    },
+    "lcsc": "C25803",
+    "mpn": "0603WAF1003T5E",
+    "names": {},
+    "types": {},
+    "uuid": "7cb2c60b-a631-4164-b47b-706882c28595",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25803.html"
+  },
+  {
+    "ref": "D1",
+    "value": "BZT52C10",
+    "fp": "Diode_SMD:D_SOD-123",
+    "x": 43,
+    "y": 26,
+    "pins": {
+      "1": "VBUS",
+      "2": "PGATE"
+    },
+    "lcsc": "C2103",
+    "mpn": "BZT52C10",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "2de738b8-dae8-47be-bf41-ade46ab06d45",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2103.html"
+  },
+  {
+    "ref": "Q1",
+    "value": "AOD4185",
+    "fp": "Package_TO_SOT_SMD:TO-252-2",
+    "x": 45,
+    "y": 13,
+    "pins": {
+      "1": "PGATE",
+      "2": "VIN_SW",
+      "3": "VBUS"
+    },
+    "lcsc": "C400894",
+    "mpn": "AOD4185",
+    "names": {
+      "1": "G",
+      "2": "D",
+      "3": "S"
+    },
+    "types": {},
+    "uuid": "482b31ff-26be-4b81-88f1-0fd6bb52568b",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C400894.html"
+  },
+  {
+    "ref": "U3",
+    "value": "TPS54302DDCR",
+    "fp": "Package_TO_SOT_SMD:SOT-23-6",
+    "x": 59,
+    "y": 34,
+    "pins": {
+      "1": "GND",
+      "2": "SW",
+      "3": "VIN_SW",
+      "4": "FB",
+      "5": "EN",
+      "6": "BST"
+    },
+    "lcsc": "C311983",
+    "mpn": "TPS54302DDCR",
+    "names": {
+      "1": "GND",
+      "2": "SW",
+      "3": "VIN",
+      "4": "FB",
+      "5": "EN",
+      "6": "BOOT"
+    },
+    "types": {
+      "1": "power_in",
+      "2": "power_out",
+      "3": "power_in",
+      "4": "input",
+      "5": "input",
+      "6": "passive"
+    },
+    "uuid": "9527ed78-8f11-44c3-9f10-0cff80f7305c",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.ti.com/lit/ds/symlink/tps54302.pdf"
+  },
+  {
+    "ref": "L1",
+    "value": "10uH 4.8A",
+    "fp": "Inductor_SMD:L_TDK_SLF12565",
+    "x": 70,
+    "y": 34,
+    "pins": {
+      "1": "SW",
+      "2": "VREG5"
+    },
+    "lcsc": "C138303",
+    "mpn": "SLF12565T-100M4R8-PF",
+    "names": {},
+    "types": {},
+    "uuid": "409cdd03-de54-409b-9376-8da065d56597",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C138303.html"
+  },
+  {
+    "ref": "C6",
+    "value": "4.7u 50V",
+    "fp": "Capacitor_SMD:C_1206_3216Metric",
+    "x": 61,
+    "y": 26,
+    "pins": {
+      "1": "VIN_SW",
+      "2": "GND"
+    },
+    "lcsc": "C29823",
+    "mpn": "1206B475K500NT",
+    "names": {},
+    "types": {},
+    "uuid": "11c35779-6126-429b-b687-61b187238fa2",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C29823.html"
+  },
+  {
+    "ref": "C7",
+    "value": "4.7u 50V",
+    "fp": "Capacitor_SMD:C_1206_3216Metric",
+    "x": 68,
+    "y": 24,
+    "pins": {
+      "1": "VIN_SW",
+      "2": "GND"
+    },
+    "lcsc": "C29823",
+    "mpn": "1206B475K500NT",
+    "names": {},
+    "types": {},
+    "uuid": "c3924427-be12-478b-9c16-7294b9f983b5",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C29823.html"
+  },
+  {
+    "ref": "C8",
+    "value": "22u 25V",
+    "fp": "Capacitor_SMD:C_1206_3216Metric",
+    "x": 78,
+    "y": 44,
+    "pins": {
+      "1": "VREG5",
+      "2": "GND"
+    },
+    "lcsc": "C12891",
+    "mpn": "CL31A226KAHNNNE",
+    "names": {},
+    "types": {},
+    "uuid": "d526751e-2dc5-4e7e-9bf0-ca41fb1d2dc0",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C12891.html"
+  },
+  {
+    "ref": "C9",
+    "value": "22u 25V",
+    "fp": "Capacitor_SMD:C_1206_3216Metric",
+    "x": 83,
+    "y": 44,
+    "pins": {
+      "1": "VREG5",
+      "2": "GND"
+    },
+    "lcsc": "C12891",
+    "mpn": "CL31A226KAHNNNE",
+    "names": {},
+    "types": {},
+    "uuid": "abfc85f9-0cf2-4791-9411-4df1b26ada74",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C12891.html"
+  },
+  {
+    "ref": "C10",
+    "value": "100n",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 58.5,
+    "y": 38,
+    "pins": {
+      "1": "BST",
+      "2": "SW"
+    },
+    "lcsc": "C14663",
+    "mpn": "CC0603KRX7R9BB104",
+    "names": {},
+    "types": {},
+    "uuid": "39c14b4e-9629-4233-9699-e4ff92112fb1",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C14663.html"
+  },
+  {
+    "ref": "R12",
+    "value": "68k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 51,
+    "y": 29,
+    "pins": {
+      "1": "VREG5",
+      "2": "FB_MID"
+    },
+    "lcsc": "C23231",
+    "mpn": "0603WAF6802T5E",
+    "names": {},
+    "types": {},
+    "uuid": "76b50d3e-99f5-48aa-a4e7-436f6196ebf8",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23231.html"
+  },
+  {
+    "ref": "R13",
+    "value": "5.1k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 51,
+    "y": 32,
+    "pins": {
+      "1": "FB_MID",
+      "2": "FB"
+    },
+    "lcsc": "C23186",
+    "mpn": "0603WAF5101T5E",
+    "names": {},
+    "types": {},
+    "uuid": "035513fc-fb5d-43ff-8d9d-18a9f2ff2ee9",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23186.html"
+  },
+  {
+    "ref": "R14",
+    "value": "10k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 51,
+    "y": 35,
+    "pins": {
+      "1": "FB",
+      "2": "GND"
+    },
+    "lcsc": "C25804",
+    "mpn": "0603WAF1002T5E",
+    "names": {},
+    "types": {},
+    "uuid": "9cdd05c9-2ebe-46be-bc0a-6a7067e24938",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25804.html"
+  },
+  {
+    "ref": "R15",
+    "value": "100k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 52,
+    "y": 40,
+    "pins": {
+      "1": "VIN_SW",
+      "2": "EN"
+    },
+    "lcsc": "C25803",
+    "mpn": "0603WAF1003T5E",
+    "names": {},
+    "types": {},
+    "uuid": "ee5c7e92-574a-4d95-9648-81c8facdd753",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25803.html"
+  },
+  {
+    "ref": "R16",
+    "value": "10k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 52,
+    "y": 43,
+    "pins": {
+      "1": "EN",
+      "2": "GND"
+    },
+    "lcsc": "C25804",
+    "mpn": "0603WAF1002T5E",
+    "names": {},
+    "types": {},
+    "uuid": "ceacf31f-2053-4760-b7d9-ac46a4606757",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25804.html"
+  },
+  {
+    "ref": "RS1",
+    "value": "10m 1% 1W",
+    "fp": "Resistor_SMD:R_2512_6332Metric",
+    "x": 86,
+    "y": 34,
+    "pins": {
+      "1": "VREG5",
+      "2": "OUT5V"
+    },
+    "lcsc": "C1518135",
+    "mpn": "WSL2512R0100FEB",
+    "names": {},
+    "types": {},
+    "uuid": "54dfc049-51bf-47d3-b2ed-c9c297abc882",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C1518135.html"
+  },
+  {
+    "ref": "J2",
+    "value": "HEADER",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "x": 96,
+    "y": 34,
+    "pins": {
+      "1": "OUT5V",
+      "2": "GND"
+    },
+    "lcsc": "C124375",
+    "mpn": "B-2100S02P-A110",
+    "names": {},
+    "types": {},
+    "uuid": "95c3c0ca-4bb9-4214-a56d-a033996fdd0e",
+    "angle": 0,
+    "hand": true,
+    "ds": "https://www.lcsc.com/product-detail/C124375.html"
+  },
+  {
+    "ref": "U4",
+    "value": "INA226AIDGSR",
+    "fp": "Package_SO:MSOP-10_3x3mm_P0.5mm",
+    "x": 87,
+    "y": 53,
+    "pins": {
+      "1": "GND",
+      "2": "GND",
+      "3": "MON_ALERT",
+      "4": "SDA",
+      "5": "SCL",
+      "6": "3V3",
+      "7": "GND",
+      "8": "OUT5V",
+      "9": "SENSE_N",
+      "10": "SENSE_P"
+    },
+    "lcsc": "C49851",
+    "mpn": "INA226AIDGSR",
+    "names": {
+      "1": "A1",
+      "2": "A0",
+      "3": "~{Alert}",
+      "4": "SDA",
+      "5": "SCL",
+      "6": "VS",
+      "7": "GND",
+      "8": "Vbus",
+      "9": "Vin-",
+      "10": "Vin+"
+    },
+    "types": {
+      "1": "input",
+      "2": "input",
+      "3": "open_collector",
+      "4": "bidirectional",
+      "5": "input",
+      "6": "power_in",
+      "7": "power_in",
+      "8": "input",
+      "9": "input",
+      "10": "input"
+    },
+    "uuid": "d72a0c38-16b2-48ed-8667-e9addd9a5509",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.ti.com/lit/ds/symlink/ina226.pdf"
+  },
+  {
+    "ref": "C11",
+    "value": "100n",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 82,
+    "y": 50,
+    "pins": {
+      "1": "3V3",
+      "2": "GND"
+    },
+    "lcsc": "C14663",
+    "mpn": "CC0603KRX7R9BB104",
+    "names": {},
+    "types": {},
+    "uuid": "8fb90b79-1f12-4f74-b83e-18523bf19a07",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C14663.html"
+  },
+  {
+    "ref": "R17",
+    "value": "4.7k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 59,
+    "y": 58,
+    "pins": {
+      "1": "3V3",
+      "2": "SCL"
+    },
+    "lcsc": "C23162",
+    "mpn": "0603WAF4701T5E",
+    "names": {},
+    "types": {},
+    "uuid": "4205c52a-dd95-47e7-9a6f-2f55b474f619",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23162.html"
+  },
+  {
+    "ref": "R18",
+    "value": "4.7k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 64,
+    "y": 58,
+    "pins": {
+      "1": "3V3",
+      "2": "SDA"
+    },
+    "lcsc": "C23162",
+    "mpn": "0603WAF4701T5E",
+    "names": {},
+    "types": {},
+    "uuid": "b4160a31-c50c-4880-a09b-1f925dca89d2",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23162.html"
+  },
+  {
+    "ref": "R19",
+    "value": "4.7k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 69,
+    "y": 58,
+    "pins": {
+      "1": "3V3",
+      "2": "PD_ALERT"
+    },
+    "lcsc": "C23162",
+    "mpn": "0603WAF4701T5E",
+    "names": {},
+    "types": {},
+    "uuid": "ad8edcbe-ffb2-4dd0-9ba8-5f634d5cf8a1",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23162.html"
+  },
+  {
+    "ref": "R20",
+    "value": "4.7k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 74,
+    "y": 58,
+    "pins": {
+      "1": "3V3",
+      "2": "MON_ALERT"
+    },
+    "lcsc": "C23162",
+    "mpn": "0603WAF4701T5E",
+    "names": {},
+    "types": {},
+    "uuid": "9d113d6f-00b4-452f-9393-a55bc06529b4",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23162.html"
+  },
+  {
+    "ref": "J3",
+    "value": "I2C TELEMETRY",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
+    "x": 47,
+    "y": 56,
+    "pins": {
+      "1": "GND",
+      "2": "SCL",
+      "3": "SDA",
+      "4": "3V3",
+      "5": "PD_ALERT",
+      "6": "MON_ALERT"
+    },
+    "lcsc": "C5242077",
+    "mpn": "X6522WV-2x03H-C60D30-E80",
+    "names": {},
+    "types": {},
+    "uuid": "d95306c4-0282-4b66-828a-7ecc625d2b5d",
+    "angle": 0,
+    "hand": true,
+    "ds": "https://www.lcsc.com/product-detail/C5242077.html"
+  },
+  {
+    "ref": "R21",
+    "value": "1k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 92,
+    "y": 43,
+    "pins": {
+      "1": "OUT5V",
+      "2": "LED_A"
+    },
+    "lcsc": "C21190",
+    "mpn": "0603WAF1001T5E",
+    "names": {},
+    "types": {},
+    "uuid": "cb925c1f-7ab4-4ed9-a636-ce9a7d9db44a",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C21190.html"
+  },
+  {
+    "ref": "D2",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 93,
+    "y": 48,
+    "pins": {
+      "1": "GND",
+      "2": "LED_A"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "aa83d1b1-51d6-4daa-a9e8-c24473b9dc34",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "R22",
+    "value": "100",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 82,
+    "y": 39,
+    "pins": {
+      "1": "VREG5",
+      "2": "SENSE_P"
+    },
+    "lcsc": "C22775",
+    "mpn": "0603WAF1000T5E",
+    "names": {},
+    "types": {},
+    "uuid": "e3cb3e00-a9c4-44cc-8c16-8306e8f7f918",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C22775.html"
+  },
+  {
+    "ref": "R23",
+    "value": "100",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 91,
+    "y": 39,
+    "pins": {
+      "1": "OUT5V",
+      "2": "SENSE_N"
+    },
+    "lcsc": "C22775",
+    "mpn": "0603WAF1000T5E",
+    "names": {},
+    "types": {},
+    "uuid": "7fe79acf-bc1e-4d69-8de8-204f9280dbc0",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C22775.html"
+  }
+]

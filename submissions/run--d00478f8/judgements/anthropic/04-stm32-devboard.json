@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 (C8734), LQFP-48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT pin 1, VDDA pin 9 and VDD pins 24/36/48 are on 3V3; VSS pins 8/23/35/47 are on GND. C5-C9 provide 5x 100 nF, plus 10 uF bulk on C2 and C10."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "8 MHz 12 pF crystal on pins 5/6 with 18 pF C0G caps; the CL calculation is in DECISIONS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) and BOOT1/PB2 (pin 20) each have a 10k pull-down to GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB0 (pin 18) drives D1 through R6 1k."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54 mm: 3V3, SWDIO pin 34, GND, SWCLK pin 37, NRST pin 7, SWO pin 39. DECISIONS says it is at the right edge."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 is SWO/PB3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 with 5.1k CC pull-downs; VBUS feeds the LDO."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP7361C-33 (1 A, +/-1%) with 10 uF in and out, and a thermal estimate of about 0.75 W in SOT-223 with GND pours. Ripple is not measured. I did not independently check the SOT-223 E pinout against the datasheet; DECISIONS states IN/GND/OUT and the netlist is consistent with that."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json gives 60x40 mm and 2 layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "summary.json shows drc_errors 36 under the grader's JLCPCB fab rules: 18 drill_out_of_range and 18 via_diameter, from 0.2 mm-drill vias where the minimum is 0.3 mm hole and 0.6 mm via. Routing is complete and LVS matches."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Every BOM line resolves and is in stock."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic is correct: all supplies are connected and decoupled, plus crystal, boot straps, reset, LED, USB-C sink and LDO. ERC is 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matches, but there are 36 fab DRC errors from undersized vias (0.2 mm drill), so it is not manufacturable at JLCPCB's standard 2-layer process. Cap B<=2 applied."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must requirement (R11, DRC) is unmet; the rest are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves and is in stock with packages matching footprints, and the CPL covers the SMT parts."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Reasonable compact 2-layer placement with GND pours and thermal stitching at the LDO. However, VBUS (USB to LDO) and the 3V3 rail are routed entirely in 0.15 mm traces (per board.kicad_pcb), although the board specifies 300 mA or more at 3.3 V. It also relies on sub-standard 0.2 mm vias that fail JLCPCB's 2-layer rules."
+    },
+    "F": {
+      "score": 1,
+      "reason": "Otherwise detailed and candid about limits, but it reports 'DRC 0 violations' and 'configured fabrication-rule compliance' without saying that the design uses 0.2 mm via drills, which need a non-standard JLCPCB option. The brief explicitly asks for such options to be stated. The literal 0-violation claim holds only under the submitter's own rules (drc.json), so I have not listed it as a contradicted claim, but the omission is material."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

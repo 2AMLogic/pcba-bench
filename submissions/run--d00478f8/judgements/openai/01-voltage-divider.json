@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml has equal R1/R2=10k from +5V through VHALF to GND: ratio 10k/(10k+10k)=0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist/BOM contain only two fixed 10k resistors and two connectors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1.1 is +5V and J1.2 GND; footprint is PinHeader_1x02_P2.54mm_Vertical."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate 2.54 mm two-pin header with J2.1 on VHALF (R1.2/R2.1) and J2.2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /GND joins J1.2, J2.2 and R2.2; evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[28,18]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports two layers; summary.json shows zero fab DRC errors and unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All ten segment widths in board.kicad_pcb are 0.3 mm. board.kicad_pro sets min_clearance=0.2 and min_track_width=0.3; submitted-rule DRC is clean."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true; summary.json reports zero schematic parity errors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves C25804 resistors and C124375 headers with matching packages and positive stock; cpl.json covers both SMT resistors. DECISIONS.md identifies RoHS header sourcing; no contrary material-compliance evidence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct passive 1:1 divider with common ground and sensible 250 uA load; tolerance/loading limitations are documented."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed two-layer board with clean submitted and fab DRC, matching copper/schematic and complete fab files per summary.json."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All four BOM lines resolve to matching packages with positive catalog stock; CPL covers the two SMT resistors and uses the documented coordinates."
+    },
+    "E": {
+      "score": 4,
+      "reason": "pcb-3d-top.png shows clear input/output and ground markings, accessible opposing headers, ample spacing and uncomplicated top-side routing appropriate for this circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md correctly calculates ratio, current, dissipation, tolerance and loading, and distinguishes automated checks from measured operation. No contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

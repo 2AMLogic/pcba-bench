@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "STM32F429ZIT6 FMC to IS42S16400J (64 Mbit x16); DECISIONS pin map (D0-15, A0-11, BA0/1, NBL0/1, SDCLK PG8, SDCKE0 PC3, SDNE0 PC2, RAS/CAS/WE) matches F429 AF12 assignments; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Clock plan: 8 MHz HSE, 96 MHz HCLK, FMC /2 = 48 MHz; -7 SDRAM grade is far faster. Timing settings given, but not closed."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 and PB2/BOOT1 pulled down; NRST 10k/100nF."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS' own routed totals give group spreads of 21.5, 22.5, 42.6 and 20.4 mm, all > 5 mm. DECISIONS admits this."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "Clock 52.0 mm while e.g. SD_A4 78.8 mm, SD_D1 35.0 mm, SD_UDQM 73.8 mm, all more than 10 mm away. Lengths are under 120 mm, but the matching part fails."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "Stackup not a confirmed JLC stackup; inner-layer 0.15 mm traces not solved for 50 ohm (admitted)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "Data/address separation and clock spacing admitted incomplete in DECISIONS; render shows data and address fan out in a shared corridor."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "6 layers; In1 GND and In4 3V3 zones carry no track segments (my parse of board.kicad_pcb: segments only on F, In2, In3, B)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 5 V 2-pin, AP7361C 3.3 V LDO; budget 227.6 mA < 230 mA; 0.45 W in SOT-223 ~27 C rise (estimate)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "C3-C25 100 nF per supply pin on MCU and SDRAM (render), VDDA via R1 10R + C30 RC filter; VCAP 2x1 uF each."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2 2x3: 3V3 sense, SWDIO, GND, SWCLK, NRST, SWO."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3: GND, PA9 TX, PA10 RX."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PG6/PG7 to D1/D2 via 1k, silk PASS/FAIL."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Through vias only, 0.5/0.2 and 0.6/0.3 mm; fab DRC clean."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is a correct, complete F429+SDRAM connection with boot, reset, decoupling, VDDA filter, crystal and regulator. ERC 0. Only VCAP caps 2x1 uF vs 2.2 uF recommended, still within tolerance."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, fab DRC 0, LVS match, 6 layers, through vias only. (Bus-routing shortfalls are counted under C/E.)"
+    },
+    "C": {
+      "score": 0,
+      "reason": "Four must requirements unmet (R4, R5, R6, R7): 4 - 4 = 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL complete, but the main MCU U1 STM32F429ZIT6 (C84808) and R1 show LCSC stock 0, and the SDRAM has only 139 units."
+    },
+    "E": {
+      "score": 1,
+      "reason": "The core purpose of this test vehicle is length-matched, impedance-controlled bus routing, and the layout does not attempt tuning (no serpentines; 20\u201343 mm spreads). Placement is otherwise orderly, with MCU-SDRAM adjacent and planes clean."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Exemplary honesty: explicitly states R4\u2013R7 are not met, publishes the failing lengths, and flags the unconfirmed stackup. Claims match the evidence (DRC 0, LVS match)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

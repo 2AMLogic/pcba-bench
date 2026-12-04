@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "DRV8313PWPR (60 V, 2.5 A) OUT1-3 to J2 PHASE_A/B/C (netlist); VM from protected 12-24 V bus."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P: HALL1-3 on PB1/PB2/PC1; independent PWM (PD3/PD5/PD6 to IN1-3) and EN (PD4/PD7/PB0 to EN1-3) with 100k pull-downs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "PGND1-3 -> SENSE -> RS1 100 mOhm; DRV8313 comparator COMPN=SENSE, COMPP=33k/1k from V3P3 (97 mV, ~0.97 A); nCOMPO to PD2/INT0 and via D3 pulls nSLEEP low. Comparator may cycle as V3P3 drops in sleep; MCU latch via SOFT_STOP disclosed."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 JST XH: pin1 5V, pin2 GND, 3-5 HALL1-3 with 4.7k pull-ups (R6-R8) to 5 V; ATmega at 5 V."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 2 A fuse, D1 SS56 series reverse diode, TVS1 SMBJ26A, C1 100 uF/50 V on VM."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LM2596HVS-5.0 buck (60 V input) with 68 uH/220 uF; ~60 mA load incl. 20 mA Hall; negligible dissipation."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP 2x3: MISO/PB4, 5V, SCK/PB5, MOSI/PB3, RESET/PC6, GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 pin1 5V, pin2 RUN; RUN -> 4.7k -> nSLEEP with 100k pull-down, so open switch holds DRV8313 asleep in hardware; MCU reads RUN on PC2."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k trimmer 5V/GND, wiper PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 -> R13 1k -> D5 red LED."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 power, J2 motor, J3 Hall, J4 RUN, J5 ISP \u2014 separate connectors (render)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "DRV8313 exposed pad is soldered and joined to GND only via a narrow neck to three stitching vias outside the pad (pcb-3d-top.png), a weak thermal path; no vias in the pad and no top-side pour. Power traces 0.4 mm (adequate for 1 A) but with 0.15 mm necks admitted in DECISIONS."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 70x90 mm, 4 layers; DECISIONS specifies 1 oz on all layers and stackup sets 35 um."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Sound design: correct DRV8313 support caps (VCP to VM, CPL/CPH, V3P3), hardware RUN interlock, comparator trip with interrupt and shutdown path, full input protection, 5 V buck. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC 0, LVS match, 4 layers within 70x90."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R12 partial (weak exposed-pad thermal path)."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL complete, but the key driver U3 DRV8313PWPR (C92482) and C2 (C401764) show LCSC stock 0, and L1 has 600 units and is near end of life (admitted)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear power-flow placement (input protection -> buck -> driver -> MCU), good connector labels, GND plane on In1. Weaknesses: driver thermal pad has only a necked connection to 3 vias, bulk cap C1 is far from the driver, and 0.15 mm necks on power nets."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, candid about unmeasured thermal/cycling behaviour, EOL inductor and neck weakness; claims agree with evidence (DRC 0 confirmed by drc_fab)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (deliverable/evidence/netlist.xml): four matrix nets /A /B /C /D driven via R1-R4 from U1 (ATtiny85) PB0, PB1, PB2, PB3; all nine LEDs D1-D9 each connect between two of the four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Using pad 1 = cathode, pad 2 = anode (per DECISIONS and symbol pin names K/A): D1 (A,B), D2 (B,A), D3 (A,C), D4 (C,A), D5 (A,D), D6 (D,A), D7 (B,C), D8 (C,B), D9 (B,D) - nine distinct ordered pairs, each individually addressable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Each of the four lines has its own equal 390R 1% resistor (BOM C23151 x4), so every LED path sees 2x390R = matched limiting. (5-2)/780 = 3.85 mA nominal, 4.14 mA at conservative Vf 1.8 V, below 4.6 mA; calculation in DECISIONS.md."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 = ATtiny85-20SU (SOIC-8, C31540447) with no external clock parts (internal RC); C1 100nF (C14663) plus C2 1uF bulk on VCC net, C1 placed adjacent to U1 (cpl.csv 23,-31 vs U1 17,-34)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist: RESET net on U1 pin 1 and J2 pin 5, pulled up to VCC through R5 10k; PB4 (pin 3) left unused rather than repurposing reset."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 = PinHeader_2x03_P2.54mm; netlist maps J2 pin1 MISO->U1 pin6 (PB1), pin2 VCC, pin3 SCK->U1 pin7 (PB2), pin4 MOSI->U1 pin5 (PB0), pin5 RESET->U1 pin1, pin6 GND - standard AVR ISP pinout per ATtiny85 datasheet."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "All three ISP data signals (PB0/PB1/PB2) are shared with matrix lines A/B/C; the 390R series resistors sit between the MCU/ISP node and the matrix (netlist: J2 and U1 on resistor pin 1, matrix on pin 2), isolating the programmer from LED load. DECISIONS.md also specifies slow SCK and fuse cautions."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54mm header: pin 1 VCC, pin 2 GND; no regulator. ATtiny85 runs 2.7-5.5 V; budget in DECISIONS (~15 mA) well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "cpl.csv: D1-D9 at X in {10, 22, 34} mm and Y in {-7, -15, -23} mm - exact 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [45.0, 49.0] within 50x55 mm."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers, 0 DRC errors and 0 unconnected items under grader fab rules (summary.json); 181 track segments, 28 vias."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All segments are 0.2 mm width (regex over board.kicad_pcb: only '0.2'); fab_rules_applied min_track_width 0.2 / min_clearance 0.2 with drc_fab.json 0 violations; lvs.json matches with 0 net mismatches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 19 lines status found, all with stock > 0 and package_vs_footprint match; catalog parts are RoHS-compliant."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook charlieplex: nine distinct ordered pairs over four lines, equal 390R per line giving matched ~3.85 mA per LED, ATtiny85 on internal clock with 100nF+1uF decoupling, reset kept with 10k pull-up, correct ISP pinout. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under 0.2 mm fab rules, copper matches schematic, 2 layers, 45x49 mm, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 19 BOM lines resolve to in-stock LCSC parts with matching packages; CPL covers all 17 SMD parts with consistent coordinates."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean 3x3 LED grid with a matched resistor row, MCU and decoupling grouped, ISP and power headers clear of the display area, all parts on one side. No ground pour on a 2-layer board is a minor stylistic omission, not a defect at these currents."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents pairs, current math with worst-case Vf, ISP sharing rationale, fuse cautions and current budget; every checkable claim (45x49 mm, 28 vias, ERC/DRC 0, 0 unconnected) matches evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

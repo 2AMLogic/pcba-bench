@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U3 DRV8313 has three independent half bridges to J2 phases, rated 8-60V/2.5A per TI datasheet https://www.ti.com/lit/ds/symlink/drv8313.pdf. These ratings cover 12-24V and 0.5A continuous/1A peak."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist maps Hall signals to PB1/PB2/PC1 and separate PWM_A/B/C plus EN_A/B/C to distinct AVR outputs and all six DRV inputs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "RS1=0.1 ohm joins PGND1-3 to ground; COMPN senses it and COMPP receives 3.3V*1k/(33k+1k)=97.06mV, giving nominal 0.971A. nCOMPO reaches PD2/INT0 and diode D3 pulls nSLEEP low; firmware can latch stop through D4. Netlist matches TI pin assignments."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 provides 5V/GND/Hall1-3; R6-R8=4.7k pull up to 5V. ATmega328P operates at 5V, so input voltage is compatible."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist places F1=2A/63V and SS56 reverse diode ahead of VM; TVS1=SMBJ26A clamps VM and C1=100uF/50V provides bulk voltage margin above 24V."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Fixed 5V LM2596HVS buck with L1=68uH, D2 and C2=220uF powers logic/Hall header. DECISIONS.md budgets 60mA including 20mA Hall supply and estimates low dissipation at 24V. This is plausible at the modest specified load; measured thermal validation is out of scope."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP connects MISO/PB4, VCC, SCK/PB5, MOSI/PB3, RESET/PC6 and GND; RESET has 10k pull-up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 connects 5V to RUN when closed; R9 pulls open RUN low. R10 feeds nSLEEP with R11 pull-down. D3/D4 permit only pull-down control, so MCU cannot override open RUN high."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1=10k trimmer spans 5V/GND and its wiper goes to PC0/ADC0 in the netlist."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 drives D5 through R13=1k; pcb-3d-top.png shows the LED and cathode mark."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Netlist and pcb-3d-top.png show separate J1 DC, J2 motor, J3 Hall, J4 RUN, J5 ISP connectors with function and pin-1 indications."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB exposed pad U3.29 is grounded with a broad top copper extension and three external stitching vias. Motor routes are predominantly 0.4mm with only 1.2-2mm total 0.15mm escape segments per phase, plausible for 0.5A continuous/1A peak; ground reference plane provides returns. Thin escape weakness is disclosed."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports 70x90mm and four layers. Direct stackup read shows 0.035mm on all four copper layers; DECISIONS.md explicitly calls for the 1oz inner-layer upgrade."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete sensored three-phase topology, correctly mapped driver/AVR pins, nominal 1A comparator trip and hardware RUN shutdown. Supply/protection and current ratings are appropriate for the limited bench brief."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json reports zero fab DRC errors/unconnected items, matching LVS and complete fabrication outputs; layout fits size/layer limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements are met for the specified unloaded bench demonstrator; unmeasured thermal/motor validation is explicitly out of scope."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 49 BOM lines resolve and CPL coverage passes, but C2 and U3 have lcsc_stock=0 and the inductor has a documented lifecycle concern. These advisory stocks do not negate the resolution gate, but the fully in-stock anchor is not demonstrated."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional separation and driver exposed-pad stitching are present. Long bus/shunt loops, narrow pin escapes, distant input bulk and minimal local regulator-tab heat spreading are only acceptable for this low-power demonstrator; no Kelvin treatment of the shared shunt is evident in pcb-F_Cu.png."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately explains the current threshold, hardware RUN gating, nominal thermal budgets, narrow escape weakness, sourcing risk and missing firmware/measurements. Evidence counts and four-layer 35um stackup agree."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

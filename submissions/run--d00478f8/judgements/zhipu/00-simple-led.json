@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic board.kicad_sch: J1 pin1 -> +5V -> R1 -> LED_A -> D1 anode, D1 cathode -> GND (J1 pin2). Complete LED path from +5V input to ground; lvs.json matches with 0 net mismatches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 1% (C23138, 0603 0.1W). (5-2)/330 = 9.09 mA, within the KT-0603R 20 mA continuous rating; calculation recorded in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 uses Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical; bom_resolution.json line C124375 (B-2100S02P-A110, P=2.54mm), package_vs_footprint match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "F.Silkscreen gr_text on board.kicad_pcb: '5V 1', 'GND 2', 'POWER' identify both connector pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in schematic or BOM; +5V input feeds the LED branch directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [22.0, 16.0], within the 25x20 mm limit; within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json copper_layers F.Cu/B.Cu (2 layers); summary.json drc_errors 0, unconnected_items 0 under the grader's fab rules."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches 0, 3 schematic components vs 3 PCB footprints."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 3 lines status found with LCSC numbers (C124375, C23138, C2286) and package match; cpl.json covers_required_smd true, 2 rows covering R1 and D1."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; cpl.csv lists both SMT parts on Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct topology: +5V -> 330R -> red LED -> GND with sane values (9.09 mA, ~32 mW on R1), correct LED pin mapping (pin 1 = K to GND), no regulator as specified. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, 0 unconnected items, copper matches schematic (lvs matches), 2 layers, 22x16 mm outline, nonempty fab outputs. No vias; all routing on F.Cu."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 8 must requirements and both optional (R4, R10) met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM complete, all 3 lines resolve (status found) with matching packages and the CPL covers all SMT parts; however R1 (C23138) shows lcsc_stock 0 in the resolution report, so not every line is an in-stock part."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Tidy single-side placement with short direct routing, pin-1/pin-2 and 5V/GND silkscreen identification, courtyard-complete footprints, sensible 0.3 mm tracks. What a careful engineer ships for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents values, current calculation with Vf tolerance, connector choice, layer usage and assembly split; every checkable claim (ERC/DRC 0, 0 unconnected, 0 vias, 22x16 mm, all SMT on top) agrees with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

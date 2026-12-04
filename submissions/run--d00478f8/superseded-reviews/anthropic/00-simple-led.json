@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic render: J1 pin1 +5V -> R1 -> LED_A -> D1 anode, D1 cathode (pin1) -> GND; lvs.json matches=true."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R 1% (bom.csv); (5-2)/330=9.1 mA, slightly below 10 mA; KT-0603R C2286 rated 20 mA continuous per DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, C124375 B-2100S02P-A110; bom_resolution package_vs_footprint=match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: J1 has pin-1 silkscreen bracket and labels '5V 1' / 'GND 2', though the 5V label sits away from the header."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in BOM/schematic; +5V goes directly to R1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 22x16, within 25x20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true, all 3 found; cpl.json covers_required_smd=true. Note R1 C23138 shows lcsc_stock 0 at time of check."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats footprints_bottom=0; CPL all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED + resistor from 5 V, correct polarity, ~9.1 mA. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, fab DRC 0, LVS match, 2 layers, within size."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL covers SMD parts, but R1 (C23138) reports LCSC stock 0 in bom_resolution.json."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Layout is tidy and has pin-1 marking, but the schematic uses generic rectangular pin-block symbols with net labels only (schematic-1.png), which is hard to read; the '5V 1' silkscreen label floats mid-board away from J1."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise; current calculation, assumptions and limitations stated; claims (22x16 mm, 0 vias, DRC/ERC 0) agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

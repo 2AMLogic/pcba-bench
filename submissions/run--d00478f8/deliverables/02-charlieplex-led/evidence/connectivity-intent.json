@@ -1,0 +1,421 @@
+[
+  {
+    "ref": "U1",
+    "value": "ATtiny85-20SU",
+    "fp": "Package_SO:SOIC-8_5.3x5.3mm_P1.27mm",
+    "x": 17,
+    "y": 34,
+    "pins": {
+      "1": "RESET",
+      "2": "GPIO_D",
+      "3": null,
+      "4": "GND",
+      "5": "MOSI_A",
+      "6": "MISO_B",
+      "7": "SCK_C",
+      "8": "VCC"
+    },
+    "lcsc": "C31540447",
+    "mpn": "ATTINY85-20SU",
+    "names": {
+      "1": "PB5/RESET",
+      "2": "PB3",
+      "3": "PB4",
+      "4": "GND",
+      "5": "PB0/MOSI",
+      "6": "PB1/MISO",
+      "7": "PB2/SCK",
+      "8": "VCC"
+    },
+    "types": {
+      "1": "input",
+      "2": "bidirectional",
+      "3": "bidirectional",
+      "4": "power_in",
+      "5": "bidirectional",
+      "6": "bidirectional",
+      "7": "bidirectional",
+      "8": "power_in"
+    },
+    "uuid": "2693e829-d827-4fec-af24-7777b10532d3",
+    "angle": 0,
+    "hand": false,
+    "ds": "https://ww1.microchip.com/downloads/en/DeviceDoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf"
+  },
+  {
+    "ref": "J1",
+    "value": "POWER",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "x": 5,
+    "y": 38,
+    "pins": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "lcsc": "C124375",
+    "mpn": "B-2100S02P-A110",
+    "names": {},
+    "types": {
+      "1": "power_out",
+      "2": "power_out"
+    },
+    "uuid": "59024653-a017-4d3f-9549-ca1f614558a8",
+    "angle": 0,
+    "hand": true,
+    "ds": "https://www.lcsc.com/product-detail/C124375.html"
+  },
+  {
+    "ref": "J2",
+    "value": "AVR_ISP",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical",
+    "x": 34,
+    "y": 35,
+    "pins": {
+      "1": "MISO_B",
+      "2": "VCC",
+      "3": "SCK_C",
+      "4": "MOSI_A",
+      "5": "RESET",
+      "6": "GND"
+    },
+    "lcsc": "C5242077",
+    "mpn": "X6522WV-2x03H-C60D30-E80",
+    "names": {},
+    "types": {},
+    "uuid": "38f607ed-9f52-46d4-8242-2bb5c029045e",
+    "angle": 0,
+    "hand": true,
+    "ds": "https://www.lcsc.com/product-detail/C5242077.html"
+  },
+  {
+    "ref": "C1",
+    "value": "100n",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 23,
+    "y": 31,
+    "pins": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "lcsc": "C14663",
+    "mpn": "CC0603KRX7R9BB104",
+    "names": {},
+    "types": {},
+    "uuid": "d38fe3a9-6a06-4363-94a5-633c4639f115",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C14663.html"
+  },
+  {
+    "ref": "C2",
+    "value": "1u",
+    "fp": "Capacitor_SMD:C_0603_1608Metric",
+    "x": 10,
+    "y": 40,
+    "pins": {
+      "1": "VCC",
+      "2": "GND"
+    },
+    "lcsc": "C15849",
+    "mpn": "CL10B105KA8NNNC",
+    "names": {},
+    "types": {},
+    "uuid": "b0245969-cc90-4aae-84b4-e38d8a90160e",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C15849.html"
+  },
+  {
+    "ref": "R5",
+    "value": "10k",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 11,
+    "y": 32,
+    "pins": {
+      "1": "VCC",
+      "2": "RESET"
+    },
+    "lcsc": "C25804",
+    "mpn": "0603WAF1002T5E",
+    "names": {},
+    "types": {},
+    "uuid": "b5044fb8-39cd-40ab-8ae3-59cdbcd7054c",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C25804.html"
+  },
+  {
+    "ref": "R1",
+    "value": "390",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 8,
+    "y": 27,
+    "pins": {
+      "1": "MOSI_A",
+      "2": "A"
+    },
+    "lcsc": "C23151",
+    "mpn": "0603WAF3900T5E",
+    "names": {},
+    "types": {},
+    "uuid": "999d0862-49f2-4655-944f-40ae83f3c669",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23151.html"
+  },
+  {
+    "ref": "R2",
+    "value": "390",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 16,
+    "y": 27,
+    "pins": {
+      "1": "MISO_B",
+      "2": "B"
+    },
+    "lcsc": "C23151",
+    "mpn": "0603WAF3900T5E",
+    "names": {},
+    "types": {},
+    "uuid": "04b2f7f3-80c3-428e-9f18-6c9e0f0e9908",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23151.html"
+  },
+  {
+    "ref": "R3",
+    "value": "390",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 24,
+    "y": 27,
+    "pins": {
+      "1": "SCK_C",
+      "2": "C"
+    },
+    "lcsc": "C23151",
+    "mpn": "0603WAF3900T5E",
+    "names": {},
+    "types": {},
+    "uuid": "f2026f90-f1d9-41c5-8721-de762e0a19dd",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23151.html"
+  },
+  {
+    "ref": "R4",
+    "value": "390",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "x": 32,
+    "y": 27,
+    "pins": {
+      "1": "GPIO_D",
+      "2": "D"
+    },
+    "lcsc": "C23151",
+    "mpn": "0603WAF3900T5E",
+    "names": {},
+    "types": {},
+    "uuid": "23cb1d98-1b12-4c0b-8152-78b21a0b234f",
+    "angle": 90,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C23151.html"
+  },
+  {
+    "ref": "D1",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 10,
+    "y": 7,
+    "pins": {
+      "1": "B",
+      "2": "A"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "ccc1aa17-5587-4ba1-a36a-67cced1f734b",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D2",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 22,
+    "y": 7,
+    "pins": {
+      "1": "A",
+      "2": "B"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "23cbdabd-eb29-41d8-aeaa-1b04e76dfa1c",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D3",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 34,
+    "y": 7,
+    "pins": {
+      "1": "C",
+      "2": "A"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "4057ad19-da3d-4612-8451-382c7f664dca",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D4",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 10,
+    "y": 15,
+    "pins": {
+      "1": "A",
+      "2": "C"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "e035b18e-fe01-4754-a398-b7f931658279",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D5",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 22,
+    "y": 15,
+    "pins": {
+      "1": "D",
+      "2": "A"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "6c6efa3b-11b4-49bd-a386-a26d3df56e7b",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D6",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 34,
+    "y": 15,
+    "pins": {
+      "1": "A",
+      "2": "D"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "00eb384b-5083-40c9-aa82-495b6d31da0b",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D7",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 10,
+    "y": 23,
+    "pins": {
+      "1": "C",
+      "2": "B"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "652de328-f97e-46d3-81b5-7b3c0553a9a2",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D8",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 22,
+    "y": 23,
+    "pins": {
+      "1": "B",
+      "2": "C"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "6125eae1-8455-4baf-8b10-ebc78fc85e7c",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  },
+  {
+    "ref": "D9",
+    "value": "RED",
+    "fp": "LED_SMD:LED_0603_1608Metric",
+    "x": 34,
+    "y": 23,
+    "pins": {
+      "1": "D",
+      "2": "B"
+    },
+    "lcsc": "C2286",
+    "mpn": "KT-0603R",
+    "names": {
+      "1": "K",
+      "2": "A"
+    },
+    "types": {},
+    "uuid": "548d7e68-8bee-48cd-9ebb-d6d8ac9ad8bc",
+    "angle": 180,
+    "hand": false,
+    "ds": "https://www.lcsc.com/product-detail/C2286.html"
+  }
+]
