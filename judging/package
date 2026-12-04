@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 2
+PACKAGE_VERSION = 3
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
 CLI_TIMEOUT = 600
 KICAD_CLI_CANDIDATES = (
@@ -47,9 +47,14 @@ KICAD_CLI_CANDIDATES = (
     "/usr/bin/kicad-cli",
     "/usr/local/bin/kicad-cli",
 )
-GERBER_EXT = {".gbr", ".gtl", ".gbl", ".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp",
-              ".gko", ".gm1", ".gml", ".gg1", ".gg2", ".g1", ".g2", ".g3", ".g4"}
+GENERIC_GERBER_EXT = {".gbr", ".ger", ".gerber", ".art", ".pho"}
+GERBER_EXT = GENERIC_GERBER_EXT | {".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp", ".gko", ".gm1", ".gml"}
 DRILL_EXT = {".drl", ".xln", ".exc", ".txt"}
+COPPER_EXT = re.compile(r"\.g(?:tl|bl|[gp]?[1-9]\d*)$", re.I)
+FILE_FUNCTION = re.compile(rb"(?:%|G04\s+#@!\s*)TF\.FileFunction\s*,\s*([^,*\r\n]+)", re.I)
+COPPER_NAME = re.compile(
+    r"(?:^|[-_. ])(?:(?:[fb]|in\d+)[-_. ]cu|(?:top|bottom)[-_. ]*(?:copper|layer)"
+    r"|copper[-_. ]*(?:top|bottom)|mid[-_. ]*layer[-_. ]*\d+|copper)$", re.I)
 
 # Blinding: identity markers an agent or its tools may leave in files.
 REDACTIONS = [
@@ -433,33 +438,62 @@ def cpl_evidence(cpl_path: Path | None, pcb: dict | None) -> dict:
     return report
 
 
+def gerber_role(path: Path, header: bytes) -> str:
+    """Prefer the Gerber file function (X2 or its legacy comment spelling)."""
+    function = FILE_FUNCTION.search(header)
+    if function:
+        return {b"copper": "copper", b"profile": "outline"}.get(function[1].strip().lower(), "other")
+    ext = path.suffix.lower()
+    if COPPER_EXT.fullmatch(ext):
+        return "copper"
+    if ext in {".gko", ".gm1", ".gml"}:
+        return "outline"
+    if ext not in GENERIC_GERBER_EXT:
+        return "other"
+    if COPPER_NAME.search(path.stem):
+        return "copper"
+    if re.search(r"edge[-_. ]?cuts?|outline|profile|(?:^|[-_. ])edge$", path.stem, re.I):
+        return "outline"
+    return "unclassified"
+
+
 def fab_evidence(deliv: Path) -> dict:
+    files, empty, gerbers, drills = [], [], [], []
+    roles = defaultdict(list)
+
+    def record(name, path, size, opener):
+        files.append(name)
+        if size == 0:
+            empty.append(name)
+            return
+        ext = path.suffix.lower()
+        if ext in GERBER_EXT or COPPER_EXT.fullmatch(ext):
+            with opener() as stream:
+                role = gerber_role(path, stream.read(65536))
+            gerbers.append(name)
+            roles[role].append(name)
+        elif ext in DRILL_EXT and (ext != ".txt" or re.search(r"drl|drill", str(path), re.I)):
+            drills.append(name)
+
     fab = deliv / "fab"
-    files = sorted(p for p in fab.rglob("*") if p.is_file()) if fab.is_dir() else []
-    # Fab houses accept a zip of Gerbers, so look inside archives too.
-    entries = [(str(p.relative_to(deliv)), p.stat().st_size) for p in files]
-    for z in (p for p in files if p.suffix.lower() == ".zip"):
+    paths = sorted(p for p in fab.rglob("*") if p.is_file())
+    for path in paths:
+        relative = path.relative_to(deliv)
+        record(str(relative), relative, path.stat().st_size, lambda: path.open("rb"))
+    for archive in (p for p in paths if p.suffix.lower() == ".zip"):
+        name = str(archive.relative_to(deliv))
         try:
-            with zipfile.ZipFile(z) as zf:
-                entries.extend((f"{z.relative_to(deliv)}!{m.filename}", m.file_size)
-                               for m in zf.infolist() if not m.is_dir())
+            with zipfile.ZipFile(archive) as zf:
+                for member in zf.infolist():
+                    if not member.is_dir():
+                        record(f"{name}!{member.filename}", Path(member.filename), member.file_size,
+                               lambda: zf.open(member))
         except zipfile.BadZipFile:
-            entries.append((f"{z.relative_to(deliv)}!<corrupt zip>", None))
-
-    def suffix(name: str) -> str:
-        return Path(name.split("!")[-1]).suffix.lower()
-
-    def is_drill(name: str) -> bool:
-        ext = suffix(name)
-        return ext in DRILL_EXT and (ext != ".txt" or re.search(r"drl|drill", name, re.I) is not None)
-
-    gerbers = [n for n, size in entries if size and suffix(n) in GERBER_EXT]
-    drills = [n for n, size in entries if size and is_drill(n)]
-    edge = [n for n in gerbers if re.search(r"edge|gko|gm1|outline", n.split("!")[-1], re.I)]
-    return {"files": [n for n, _ in entries], "empty_files": [n for n, size in entries if size == 0],
-            "gerbers": gerbers, "drills": drills,
-            "has_outline_gerber": bool(edge),
-            "complete": bool(gerbers) and bool(drills) and bool(edge)}
+            files.append(f"{name}!<corrupt zip>")
+    return {"files": files, "empty_files": empty, "gerbers": gerbers, "drills": drills,
+            "copper_gerbers": roles["copper"], "outline_gerbers": roles["outline"],
+            "unclassified_gerbers": roles["unclassified"], "has_outline_gerber": bool(roles["outline"]),
+            "complete": bool(roles["copper"] and drills and roles["outline"])}
 
 
 # ------------------------------------------------------------------- renders
