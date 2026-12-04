@@ -16,6 +16,8 @@ class GraderImage(unittest.TestCase):
         pinned = "pcba-local/grader@sha256:" + "a" * 64
         for override, expected in [(None, "pcba-bench/base"), (pinned, pinned)]:
             with self.subTest(override=override), patch.dict(os.environ), tempfile.TemporaryDirectory() as tmp:
+                os.environ.pop("PCBA_BENCH_LCSC_SNAPSHOT", None)
+                os.environ.pop("PCBA_BENCH_LCSC_SHA256", None)
                 if override is None:
                     os.environ.pop("PCBA_BENCH_GRADER_IMAGE", None)
                 else:
@@ -35,3 +37,5 @@ class GraderImage(unittest.TestCase):
                 inspect, run = [call.args[0] for call in docker.call_args_list]
                 self.assertEqual(inspect, ["docker", "image", "inspect", expected])
                 self.assertEqual(run[run.index("bash") - 1], expected)
+                self.assertNotIn("--network", run)
+                self.assertNotIn("--no-network", run[-1].split())

@@ -626,7 +626,8 @@ def main() -> int:
         cache_path = args.out.resolve() / ".parts-cache.json"
         cache = load_json(cache_path) or {}
         bom_report = bom_evidence(bom, net, pcb, cache, not args.no_network)
-        write_json(cache_path, cache)
+        if not args.no_network or not cache_path.exists():
+            write_json(cache_path, cache)
         write_json(ev / "bom_resolution.json", bom_report)
         cpl_report = cpl_evidence(cpl, pcb)
         write_json(ev / "cpl.json", cpl_report)
