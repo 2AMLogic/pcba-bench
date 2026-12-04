@@ -48,9 +48,10 @@ KICAD_CLI_CANDIDATES = (
     "/usr/local/bin/kicad-cli",
 )
 GENERIC_GERBER_EXT = {".gbr", ".ger", ".gerber", ".art", ".pho"}
-GERBER_EXT = GENERIC_GERBER_EXT | {".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp", ".gko", ".gm1", ".gml"}
+GERBER_EXT = GENERIC_GERBER_EXT | {".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp",
+                                  ".gko", ".gm1", ".gml", ".gg1", ".gg2"}
 DRILL_EXT = {".drl", ".xln", ".exc", ".txt"}
-COPPER_EXT = re.compile(r"\.g(?:tl|bl|[gp]?[1-9]\d*)$", re.I)
+COPPER_EXT = re.compile(r"\.g(?:tl|bl|p?[1-9]\d*)$", re.I)
 FILE_FUNCTION = re.compile(rb"(?:%|G04\s+#@!\s*)TF\.FileFunction\s*,\s*([^,*\r\n]+)", re.I)
 COPPER_NAME = re.compile(
     r"(?:^|[-_. ])(?:(?:[fb]|in\d+)[-_. ]cu|(?:top|bottom)[-_. ]*(?:copper|layer)"
