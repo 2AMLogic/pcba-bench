@@ -22,7 +22,7 @@ Judges must respect these, so evidence outranks impressions:
 
 ## The "Manufacturable" flag
 
-Separately from the score, the evidence pack sets a binary **Manufacturable** flag. It is true only when all of these hold: ERC 0 errors, DRC 0 errors (zones refilled), 100% of connections routed, copper matches the schematic, every BOM line resolves, and fab outputs are present. The leaderboard reports both the rubric score and the Manufacturable flag.
+Separately from the score, the evidence pack sets a binary **Manufacturable** flag. It requires zero ERC errors, zero DRC errors after zone refill, 100% routing, copper that matches the schematic, resolution of every BOM line, nonempty fabrication outputs, and a CPL covering all required SMD placements. The leaderboard reports both the rubric score and the Manufacturable flag.
 
 ## Aggregates
 

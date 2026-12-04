@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 1
+PACKAGE_VERSION = 2
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
 CLI_TIMEOUT = 600
 KICAD_CLI_CANDIDATES = (
@@ -321,19 +321,22 @@ def grader_project(pro_src: Path | None, dst: Path, rules: dict) -> dict:
 
 # ----------------------------------------------------------------- BOM / CPL
 
-def read_csv(path: Path) -> list[dict]:
+def read_csv(path: Path) -> tuple[list[str], list[dict]]:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     sample = text[:4096]
     try:
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
-    return [{(k or "").strip(): (v or "").strip() for k, v in row.items()}
-            for row in csv.DictReader(io.StringIO(text), dialect=dialect)]
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+    reader.fieldnames = [(key or "").strip() for key in reader.fieldnames or []]
+    rows = [{key: (value or "").strip() for key, value in row.items() if key is not None}
+            for row in reader]
+    return reader.fieldnames, rows
 
 
-def pick(row: dict, *needles: str) -> str | None:
-    for key in row:
+def pick(columns: list[str], *needles: str) -> str | None:
+    for key in columns:
         low = key.lower()
         if any(n in low for n in needles):
             return key
@@ -381,11 +384,11 @@ def bom_evidence(bom_path: Path | None, net: dict | None, pcb: dict | None,
                  cache: dict, network: bool) -> dict:
     if not bom_path:
         return {"present": False}
-    rows = read_csv(bom_path)
+    columns, rows = read_csv(bom_path)
     if not rows:
         return {"present": True, "lines": 0, "resolved": False, "error": "empty or unparseable"}
-    k_code = pick(rows[0], "lcsc", "jlc", "part #", "supplier")
-    k_refs = pick(rows[0], "designator", "reference", "refs")
+    k_code = pick(columns, "lcsc", "jlc", "part #", "supplier")
+    k_refs = pick(columns, "designator", "reference", "refs")
     fp_by_ref = {f["ref"]: f["footprint"] for f in (pcb or {}).get("footprints", [])}
     lines, bom_refs = [], set()
     for row in rows:
@@ -414,29 +417,34 @@ def bom_evidence(bom_path: Path | None, net: dict | None, pcb: dict | None,
 
 
 def cpl_evidence(cpl_path: Path | None, pcb: dict | None) -> dict:
-    if not cpl_path:
-        return {"present": False}
-    rows = read_csv(cpl_path)
-    k_ref = pick(rows[0], "designator", "ref") if rows else None
+    columns, rows = read_csv(cpl_path) if cpl_path else ([], [])
+    k_ref = pick(columns, "designator", "ref")
     refs = {row.get(k_ref, "") for row in rows} - {""} if k_ref else set()
-    smt = {f["ref"] for f in (pcb or {}).get("footprints", [])
-           if f["ref"] and "smd" in f["attrs"]}
-    return {"present": True, "rows": len(rows), "ref_column": k_ref,
-            "smd_footprints_not_in_cpl": sorted(smt - refs),
-            "cpl_refs_not_on_pcb": sorted(refs - {f["ref"] for f in (pcb or {}).get("footprints", [])})}
+    report = {"present": cpl_path is not None, "rows": len(rows), "ref_column": k_ref,
+              "smd_footprints_not_in_cpl": None, "cpl_refs_not_on_pcb": None, "covers_required_smd": None}
+    if pcb is not None:
+        footprints = pcb["footprints"]
+        excluded = {"dnp", "board_only", "exclude_from_pos_files"}
+        required = {f["ref"] for f in footprints if f["ref"] and "smd" in f["attrs"]
+                    and excluded.isdisjoint(f["attrs"])}
+        report["smd_footprints_not_in_cpl"] = sorted(required - refs)
+        report["cpl_refs_not_on_pcb"] = sorted(refs - {f["ref"] for f in footprints})
+        report["covers_required_smd"] = cpl_path is not None and required <= refs
+    return report
 
 
 def fab_evidence(deliv: Path) -> dict:
     fab = deliv / "fab"
     files = sorted(p for p in fab.rglob("*") if p.is_file()) if fab.is_dir() else []
     # Fab houses accept a zip of Gerbers, so look inside archives too.
-    names = [str(p.relative_to(deliv)) for p in files]
+    entries = [(str(p.relative_to(deliv)), p.stat().st_size) for p in files]
     for z in (p for p in files if p.suffix.lower() == ".zip"):
         try:
             with zipfile.ZipFile(z) as zf:
-                names += [f"{z.relative_to(deliv)}!{m}" for m in zf.namelist() if not m.endswith("/")]
+                entries.extend((f"{z.relative_to(deliv)}!{m.filename}", m.file_size)
+                               for m in zf.infolist() if not m.is_dir())
         except zipfile.BadZipFile:
-            names.append(f"{z.relative_to(deliv)}!<corrupt zip>")
+            entries.append((f"{z.relative_to(deliv)}!<corrupt zip>", None))
 
     def suffix(name: str) -> str:
         return Path(name.split("!")[-1]).suffix.lower()
@@ -445,10 +453,11 @@ def fab_evidence(deliv: Path) -> dict:
         ext = suffix(name)
         return ext in DRILL_EXT and (ext != ".txt" or re.search(r"drl|drill", name, re.I) is not None)
 
-    gerbers = [n for n in names if suffix(n) in GERBER_EXT]
-    drills = [n for n in names if is_drill(n)]
+    gerbers = [n for n, size in entries if size and suffix(n) in GERBER_EXT]
+    drills = [n for n, size in entries if size and is_drill(n)]
     edge = [n for n in gerbers if re.search(r"edge|gko|gm1|outline", n.split("!")[-1], re.I)]
-    return {"files": names, "gerbers": gerbers, "drills": drills,
+    return {"files": [n for n, _ in entries], "empty_files": [n for n, size in entries if size == 0],
+            "gerbers": gerbers, "drills": drills,
             "has_outline_gerber": bool(edge),
             "complete": bool(gerbers) and bool(drills) and bool(edge)}
 
@@ -584,7 +593,8 @@ def main() -> int:
         bom_report = bom_evidence(bom, net, pcb, cache, not args.no_network)
         write_json(cache_path, cache)
         write_json(ev / "bom_resolution.json", bom_report)
-        write_json(ev / "cpl.json", cpl_evidence(cpl, pcb))
+        cpl_report = cpl_evidence(cpl, pcb)
+        write_json(ev / "cpl.json", cpl_report)
         fab = fab_evidence(deliv)
         write_json(ev / "fab.json", fab)
 
@@ -654,7 +664,8 @@ def main() -> int:
         "lvs_matches": lvs_report.get("matches", False),
         "bom_resolved": bom_report.get("resolved", False),
         "fab_outputs_complete": fab["complete"],
-        "cpl_present": cpl is not None,
+        "cpl_present": cpl_report["present"],
+        "cpl_covers_required_smd": cpl_report["covers_required_smd"],
         "within_max_layers": stats.get("within_max_layers"),
         "within_max_board_mm": stats.get("within_max_board_mm", True),
     }
@@ -662,7 +673,8 @@ def main() -> int:
         gates["schematic_present"] and gates["pcb_present"]
         and erc_errors == 0 and drc_errors == 0 and unconnected == 0 and parity == 0
         and gates["lvs_matches"] and gates["bom_resolved"] and gates["fab_outputs_complete"]
-        and gates["cpl_present"] and gates["within_max_layers"] is True and gates["within_max_board_mm"] is not False
+        and gates["cpl_covers_required_smd"] is True
+        and gates["within_max_layers"] is True and gates["within_max_board_mm"] is not False
     )
     write_json(ev / "summary.json", {
         "package_version": PACKAGE_VERSION,
