@@ -87,7 +87,7 @@ judging/verify-opencode-runtime --session-id "$session_id" --cwd "$judge_repo" \
   --data-home "$judge_data_home" --opencode "$opencode_bin" turn-*.jsonl
 ```
 
-The verifier checks the provider and model recorded on every native assistant message, including child sessions. It binds the main messages to the CLI events and checks a full native export against the isolated SQLite state. OpenCode 1.19.6 can truncate a large export written to a pipe despite a successful exit status, so the verifier uses a temporary regular file. A successful receipt contains model counts and evidence hashes. Keep the detailed session data private.
+The verifier checks the provider and model recorded on every native assistant message, including child sessions. It binds the main messages to the CLI events and checks a full native export against the isolated SQLite state. OpenCode 1.19.6 can truncate a large export written to a pipe despite a successful exit status, so the verifier uses a temporary regular file. The receipt hashes the ordered SQLite session records, user message IDs and actual assistant metadata. To reproduce a submitted run’s complete receipt, add `--verdict-bundle <bundle>` and retain the `.process.json` timing record beside each stream. Keep the detailed session data private.
 
 ## Aggregation
 
