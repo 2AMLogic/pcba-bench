@@ -36,6 +36,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blinding import Blinder, PRESENTATION_VERSION, safe_path  # noqa: E402
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -58,17 +59,6 @@ FILE_FUNCTION = re.compile(rb"(?:%|G04\s+#@!\s*)TF\.FileFunction\s*,\s*([^,*\r\n
 COPPER_NAME = re.compile(
     r"(?:^|[-_. ])(?:(?:[fb]|in\d+)[-_. ]cu|(?:top|bottom)[-_. ]*(?:copper|layer)"
     r"|copper[-_. ]*(?:top|bottom)|mid[-_. ]*layer[-_. ]*\d+|copper)$", re.I)
-
-# Blinding: identity markers an agent or its tools may leave in files.
-REDACTIONS = [
-    (re.compile(r"(?im)^.*(generated|created|written|produced) (with|by) .*$"), "[redacted]"),
-    (re.compile(r"(?im)^co-authored-by:.*$"), "[redacted]"),
-    (re.compile(r"\((generator|generator_version)\s+\"?[^)]*\)"), r'(\1 "redacted")'),
-    (re.compile(r"(?i)\b(claude(?:[- ]code)?|anthropic|openai|chatgpt|gpt-?\d[\w.-]*|codex|gemini|"
-                r"google deepmind|kicad-tools|kicad_tools|circuit-skills|kicad-happy)\b"), "[tool]"),
-    (re.compile(r"(?<![\w-])kct(?![\w-])"), "[tool]"),
-]
-
 
 # --------------------------------------------------------------------- utils
 
@@ -103,12 +93,6 @@ def load_json(path: Path) -> dict | None:
 def write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-
-
-def blind(text: str) -> str:
-    for pattern, repl in REDACTIONS:
-        text = pattern.sub(repl, text)
-    return text
 
 
 def locate(deliv: Path, name: str, pattern: str, notes: list[str]) -> Path | None:
@@ -616,12 +600,23 @@ def main() -> int:
 
     deliv = args.deliverable.resolve()
     board_id = args.board
+    name = args.name or board_id
+    try:
+        if any(len(safe_path(label)) != 1 for label in (board_id, name)):
+            raise ValueError("board and bundle names must be single path components")
+    except ValueError as exc:
+        ap.error(str(exc))
     if not deliv.is_dir():
         sys.exit(f"{deliv}: not a directory")
     if not (REPO / "boards" / board_id / "board.toml").is_file():
         sys.exit(f"unknown board: {board_id}")
-    name = args.name or board_id
     out = args.out.resolve() / name
+    if out.is_symlink() or out.is_relative_to(deliv) or deliv.is_relative_to(out):
+        ap.error("output bundle must be separate from the submission")
+    try:
+        blinder = Blinder(deliv, board_id)
+    except (ValueError, zipfile.BadZipFile) as exc:
+        ap.error(str(exc))
     if out.exists():
         shutil.rmtree(out)
     ev = out / "evidence"
@@ -715,32 +710,16 @@ def main() -> int:
                 stats["within_max_board_mm"] = dims[0] <= lim[0] + 0.01 and dims[1] <= lim[1] + 0.01
         write_json(ev / "stats.json", stats)
 
+        blinded = out / "deliverable"
+        blinder.copy_deliverable(blinded)
         if not args.no_renders:
-            commands += renders(cli, w_sch, w_pcb, pcb["copper_layers"] if pcb else [], out / "renders")
-
-    # Blinded copy of the whole deliverable: judges in a native harness can open
-    # it with kicad-cli themselves. Text files are scrubbed, binaries copied as-is.
-    blinded = out / "deliverable"
-    for src in sorted(deliv.rglob("*")):
-        if not src.is_file():
-            continue
-        dst = blinded / src.relative_to(deliv)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if src.suffix.lower() == ".zip":
-            with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
-                for item in zin.infolist():
-                    data = zin.read(item)
-                    try:
-                        data = blind(data.decode("utf-8")).encode("utf-8")
-                    except UnicodeDecodeError:
-                        pass
-                    zout.writestr(item.filename, data)
-            continue
-        raw = src.read_bytes()
-        try:
-            dst.write_text(blind(raw.decode("utf-8")))
-        except UnicodeDecodeError:
-            dst.write_bytes(raw)
+            # Render from blinded filenames, titles and labels. KiCad may write
+            # caches, so open a temporary copy of the judge's deliverable.
+            visual = Path(tmp) / "render"
+            shutil.copytree(blinded, visual)
+            visual_sch = visual / blinder.name(sch.relative_to(deliv).as_posix()) if sch else None
+            visual_pcb = visual / blinder.name(pcb_file.relative_to(deliv).as_posix()) if pcb_file else None
+            commands += renders(cli, visual_sch, visual_pcb, pcb["copper_layers"] if pcb else [], out / "renders")
 
     erc_errors = count_violations(erc, "violations") if erc else None
     if erc and "sheets" in erc:
@@ -780,6 +759,7 @@ def main() -> int:
     )
     write_json(ev / "summary.json", {
         "package_version": PACKAGE_VERSION,
+        "presentation_version": PRESENTATION_VERSION,
         "kicad_cli_version": version,
         "board": board_id,
         "gates": gates,
@@ -787,6 +767,13 @@ def main() -> int:
         "manufacturable": manufacturable,
         "notes": notes,
     })
+    # The evidence describes the original design. Translate the displayed
+    # references with the same aliases as the files a judge can inspect.
+    for report in ev.glob("*.json"):
+        original = report.read_bytes()
+        masked = blinder.data(report.name, original)
+        if masked != original:
+            report.write_bytes(masked)
     # Command log is for maintainers; it can reveal file names, so keep it out of the judge bundle.
     write_json(out.parent / f"{name}.commands.json", commands)
 
