@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net: nine LEDs D1-D9 sit between nets L0-L3, which reach U1 PB0/PB1/PB2/PB3 (pins 5,6,7,2) through R1-R4. Exactly four GPIO lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "From netlist (LED pin2=A, pin1=K): D1(L0,L1) D2(L1,L0) D3(L0,L2) D4(L2,L0) D5(L1,L2) D6(L2,L1) D7(L0,L3) D8(L3,L0) D9(L1,L3). All nine ordered pairs are distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "One 330R per line (R1-R4), so every LED path has 660R. (5-2.0)/660 = 4.55 mA, at or under 4.6 mA, and lower with GPIO drop."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU (C89852), PB3/PB4 not used for a crystal (internal clock). C1 100nF on VCC/GND near U1 (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: U1.1, R5 10k to VCC, J2.5. Not used as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3: pin1 PB1(MISO), pin2 VCC, pin3 PB2(SCK), pin4 PB0(MOSI), pin5 RESET, pin6 GND, matching the ATtiny85 serial-programming pins. '1' silk marks pin 1."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect directly at the MCU pins, and the LEDs sit behind the 330R series resistors (PB0/1/2 nets contain J2, R and U1 only). The worst-case load is about 4.5 mA, which the programmer can drive. The reasoning is in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54 mm VCC/GND with no regulator. ATtiny85-20 runs from 2.7-5.5 V. Budget under 10 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 44 x 53 mm, within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab 0 errors, 0 unconnected (summary.json). Warnings only."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks 0.2 mm min per DECISIONS and drc_fab shows no width/clearance errors; lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All 7 BOM lines resolve with package match (bom_resolution.json); CPL covers required SMD. Note: LCSC stock shows 0 for C89852 and C23138 (advisory)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology with matched per-line resistors, reset pull-up, decoupling, correct ISP mapping and adequate ISP isolation. ERC 0 errors."
+    },
+    "B": {
+      "score": 3,
+      "reason": "0 DRC errors, 0 unconnected, LVS match, within limits. But drc_fab has 16 track_dangling warnings (B.Cu bus stubs past the last via) and 3 holes_co_located warnings (duplicate vias at the same spot), which is sloppy copper a fab may flag."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves with matching package and the CPL covers all SMD. LCSC stock reports 0 for the MCU (C89852) and the 330R (C23138), so availability is uncertain (advisory)."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Logical grid and bus structure, ISP pin-1 marking, VCC/GND labels. But R1-R4 reference designators overlap illegibly, 'ISP'/'J2' and 'VCC'/'GND' silk collide with pads, the dangling stubs and duplicate vias remain, and there is no ground pour. Acceptable, not polished."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed charlieplex map, current and power calculations, all consistent with the netlist. One muddled sentence says the LCSC numbers were 'not live-verified' and then 'spot-checked against LCSC product pages during the run'. The dangling stubs and duplicate vias are not mentioned."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

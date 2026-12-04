@@ -1,0 +1,93 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist shows four independent chains: IN1-IN4 (J2 odd pins) -> U1 DS90LV031A DIN pins (1, 7, 9, 15 per the TI datasheet pin-functions table, verified) -> L1-L4 pairs -> U2 DS90LV032A RIN pins -> ROUT pins -> OUT1-OUT4 (J3 odd pins). Pinout checked against the TI datasheets (DIN 1,7,9,15 / DOUT+ 2,6,10,14 / DOUT- 3,5,11,13; RIN- 1,7,9,15 / RIN+ 2,6,10,14 / ROUT 3,5,11,13) - the 'from memory' pinout in DECISIONS.md is correct, polarity preserved on all four channels."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: RT1-RT4 (100R, C22775) each sit across one L-pair (RT1 across L1N/L1P etc.) directly at the receiver inputs - drc_fab.json courtyard overlaps of RT1-RT4 with U2 confirm they are right at the U2 pins, i.e. at the receiver end."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: R1-R4 10k pull-downs from IN1-IN4 to GND, so an undriven channel input is defined low; DECISIONS.md also cites the DS90LV032A's internal fail-safe."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Netlist: /3V3 net = J1 pin 1 (2-pin 1x02 2.54 mm header, C124375), C1-C3, U1/U2 VCC and EN pins; /GND = J1 pin 2. No other power source exists in the design."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1 and C2 (100nF each, C14663) are on the 3V3/GND nets with U1.16 and U2.16 (the single VCC pin of each SOIC-16); C3 10uF bulk (C15850) at the connector; both ICs' GND pins (8) on GND. Placement per DECISIONS ~3-4 mm from the VCC pins."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 are separate PinHeader_2x04_P2.54mm_Vertical footprints; netlist: odd pins carry IN1-IN4 / OUT1-OUT4, even pins 2/4/6/8 all on GND - every signal pin has an adjacent ground pin. Full pinout legend on silkscreen ('IN: 1=IN4 3=IN2 5=IN3 7=IN1 even=GND' and the OUT equivalent)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Board file stackup matches DECISIONS.md exactly (F.Cu 0.035 / prepreg 7628 0.2104 mm, er 4.4 / In1.Cu / core 1.065 / In2.Cu / prepreg 7628 0.2104 / B.Cu 0.035). All 167 tracks are 0.25 mm wide; measured pair centerlines are 0.45 mm apart (e.g. L1P y=32.315 vs L1N y=32.765), giving the documented 0.20 mm edge gap. IPC-2141 calculation in DECISIONS.md (Z0 = 60.6, Zdiff = 97.8 ohm) is arithmetically correct and within 100 +/-15% (85-115)."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Verified from board-file coordinates: each pair is routed as mirror-image geometry with identical in-path planar lengths (e.g. Ch1 P and N both 31.433 mm, recomputed segment by segment; Ch3 81.515, Ch4 103.675) - that part is genuinely excellent. But the requirement's own evidence measure (per-net track lengths from the board file) shows a 0.9 mm delta on every pair, because each N net carries a 0.9 mm B.Cu stub in parallel with the F.Cu path, and electrically the P trace traverses two 1.6 mm via barrels that the N signal path (which stays on F.Cu) does not - so neither the copper-length measure (0.9 mm) nor the signal-path measure (~3.2 mm of via barrel on P only) is within 0.1 mm. The reported 0.000 mm skew rests on excluding the stub from planar length while simultaneously counting its vias as traversed vertical length on both sides."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "In1.Cu and In2.Cu are full-board (0,0)-(80,58) filled GND zones with no signal tracks on them (verified: all 167 segments are on F.Cu/B.Cu), so every pair runs over a continuous adjacent ground plane. Caveat noted: at each lane swap (~2.8 mm, disclosed) the two traces sit on opposite outer layers and are uncoupled for that short section, and the 0.9 mm stub adds a small discontinuity."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the JLCPCB JLC04161H-7628 stackup, 0.25 mm width / 0.20 mm gap, the full 97.8-ohm impedance calculation and a per-pair length/skew table; I cross-checked the stackup, widths, gaps and planar lengths against the board file and they all match (the skew accounting itself is questionable - see R8)."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "4 copper layers and all vias are ordinary 0.6/0.3 mm F.Cu-to-B.Cu plated through vias (verified). But 4 vias sit inside SOIC-16 SMD pads: (55.0, 29.365) 3V3 in U2 pad 4, (25.0, 30.635) 3V3 in U1 pad 4, (61.3, 30.635) GND in U2 pad 12, and (54.95, 28.095) OUT2 in U2 pad 3 - violating the no-via-in-pad clause (solder-wicking DFM risk)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically correct: I verified the hand-built DS90LV031A/DS90LV032A pinout against the TI datasheets and it is right (DIN/RIN on 1,7,9,15; outputs on the documented pins); all four channels are input->driver->terminated pair->receiver->output with preserved polarity; inputs pulled down, ICs permanently enabled, 3.3 V-only power with per-IC bypass and bulk. ERC 0 errors. Would work as designed (once orderable ICs are substituted)."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed (unconnected_items 0, 167 segments), copper matches the schematic (lvs matches, 0 parity errors), verified 100-ohm-class geometry over continuous planes, complete fab outputs - but summary.json drc_errors = 7: drc_fab.json reports 7 error-severity courtyard-overlap violations (RT1-RT4 vs U2, R1-R4 vs J2) under the grader's rules, so the DRC-clean cap applies (B <= 2)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "9 of 11 must requirements met; R8 partial (per-net lengths differ by 0.9 mm and the electrical paths by ~3.2 mm of via barrel, so the 0.1 mm matching spec is not demonstrably met despite identical planar geometry) and R11 partial (4 vias inside SOIC pads). 4 - 2*0.5 = 3."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM is present and 7 of 9 lines resolve (C124375, C14663, C15850, C22775, C25804), with a complete CPL - but the two lines that define the board (U1/U2) carry placeholder 'UNVERIFIED-DS90LV03x' codes that resolve as malformed, and J2/J3 use the verified 2x3 code C65114 as a stand-in for 2x4 headers. The board cannot be ordered as submitted; DECISIONS.md discloses this honestly."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Genuinely thoughtful transmission-line layout: mirror-geometry pairs with matched in-path lengths, equal via counts per side, full-board GND reference planes, terminations at the receiver pins, pull-downs at the header, silk pinout legends. Execution flaws: 4 via-in-pads on SOIC pins (solder wicking), 7 courtyard overlaps from packing parts against U2/J2, and 18 silk warnings."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is among the most detailed and honest I reviewed (datasheet caveats, placeholder BOM codes flagged loudly, impedance method disclosed, stub rationale), but two claims are contradicted by the evidence: 'DRC ... 0 violations' (drc_fab.json reports 7 error-severity courtyard-overlap violations after the submitter's courtyards_overlap severity override was dropped - unlike board 04's DECISIONS, this one does not disclose the demotion), and 'none is in a pad' (four vias sit inside SOIC-16 pads). A contradicted claim caps F at 0."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (7 in summary.json) -> B <= 2",
+    "DECISIONS.md claims contradicted by the evidence pack -> F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: 'DRC with schematic parity (JLCPCB-compatible rules, 0.2 mm clearance): 0 violations' - the evidence pack's fab-rule DRC (drc_fab.json, summary.json drc_errors = 7) reports 7 error-severity courtyard-overlap violations; the submitter had demoted courtyards_overlap to warning severity (fab_rules_applied.json shows the override being dropped) and the DECISIONS does not disclose this.",
+    "DECISIONS.md: 'Only ordinary 0.6/0.3 mm plated through vias are used; none is in a pad' - four vias in board.kicad_pcb sit inside SOIC-16 SMD pads: 3V3 via (55.0, 29.365) in U2 pad 4 (EN), 3V3 via (25.0, 30.635) in U1 pad 4 (EN), GND via (61.3, 30.635) in U2 pad 12 (/EN), OUT2 via (54.95, 28.095) in U2 pad 3."
+  ]
+}

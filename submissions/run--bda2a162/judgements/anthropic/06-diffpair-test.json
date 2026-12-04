@@ -1,0 +1,93 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net: IN1-4 (J2) -> U1 DS90LV031A DIN pins 1/7/9/15 -> pairs L1-L4 -> U2 DS90LV032A RIN pins -> ROUT -> OUT1-4 (J3). I checked the pin mapping against the TI SOIC-16 pinouts: polarity preserved, EN=3V3 and EN*=GND on both ICs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "RT1-RT4 100R across each L_P/L_N pair (netlist), placed against U2 (courtyard overlaps RT1-4/U2 in drc_fab.json confirm placement at the receiver)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 10k pull-downs on IN1-IN4 (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin header is the only supply input, on the 3V3/GND nets."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1 100nF at U1 VCC, C2 100nF at U2 VCC, C3 10uF bulk at J1 (netlist, BOM, DECISIONS placement distances)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 2x4 2.54 mm: odd pins carry IN/OUT signals, even pins are GND (netlist), so each signal has an adjacent ground pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "JLC04161H-7628 stackup stated; w=0.25 mm, s=0.20 mm (all pair segments 0.25 mm in board file); IPC-2141 estimate 97.8 \u03a9. A field-solver/solder-mask correction would likely land a few ohms lower, still within 85-115 \u03a9."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "Board file: each P trace changes layer F->B->F through two vias in series, e.g. L1P vias at (27.5,33.175)/(30.04,31.905). The N trace stays continuous on F.Cu, and its two 'dummy' vias (L1N at 30.5/31.4,33.175) plus a 0.9 mm B.Cu link hang off it as shunt stubs, not in series. The P path therefore includes ~2 x 1.6 mm of via barrel that N lacks, so electrical skew is \u22483 mm. Even raw copper segment totals differ by 0.900 mm per pair (e.g. L1P 31.433 vs L1N 32.333). Far above 0.1 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs routed edge-coupled on F.Cu (short swap sections on B.Cu) over In1.Cu/In2.Cu full GND pours (stats.json 4 layers, 2 zones; DECISIONS). Unbroken apart from via antipads."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Stackup, width/gap and calculated impedance are recorded. The skew table is recorded but wrong: it treats the dummy shunt vias as if they were in the N signal path (see R8)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers; only 0.6/0.3 mm through vias, none in pads (board file via positions sit on traces)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct quad driver/receiver chain, with DS90LV031A/032A pin assignments matching the TI pinouts and P/N polarity preserved through the channel swaps. Termination, input pull-downs, enables, bypass and bulk caps are all present. ERC 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed, LVS match, 4-layer with solid GND planes. 7 courtyard-overlap DRC errors under the fab rules (RT1-4 vs U2, R1-R3 vs J2) cap B at 2. The dummy-via stubs on N traces are also an SI wart."
+    },
+    "C": {
+      "score": 2,
+      "reason": "One unmet must (R8) and one partial (R10): 4 - 1 - 0.5 = 2.5, rounded down to 2."
+    },
+    "D": {
+      "score": 1,
+      "reason": "bom_resolved false: U1/U2 carry placeholder 'UNVERIFIED-\u2026' LCSC codes (status malformed), and J2/J3 use C65114, which resolves to a 2x3 header for a 2x4 footprint. The core ICs cannot be ordered as-is."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Thoughtful approach (channel swap to avoid crossings, symmetric corner compensation, termination at the receiver, pinout silkscreen), but the dummy vias create via stubs on N lines, there are courtyard overlaps around U2 and J2, and silk overlaps."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Honest about unverified IC LCSC codes, the header stand-in and the closed-form impedance. But it claims 0.000 mm intra-pair skew 'by construction'; the board file shows the N-side vias are shunt stubs, not in series, so the claim is contradicted. It also reports DRC '0 violations' without noting that courtyard overlaps were downgraded (7 errors under fab rules)."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'All intra-pair skew is 0.000 mm by construction (identical geometry)' and the lengths table counting 2 vias on each N net: in board.kicad_pcb the N trace runs continuously on F.Cu and its two vias are joined only by a 0.9 mm B.Cu link (a shunt stub), while the P trace passes through two vias in series. Raw copper per net also differs by 0.900 mm (L1P 31.433 vs L1N 32.333 mm), so skew is not \u22640.1 mm.",
+    "'DRC ... 0 violations': evidence/drc_fab.json reports 7 courtyards_overlap errors under JLCPCB fab rules (summary.json drc_errors 7); the submitter's run shows them only as warnings."
+  ]
+}

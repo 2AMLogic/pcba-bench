@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 in LQFP-48 (netlist; bom_resolution.json line C8734, in stock)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist /3V3 carries U1 pins 1 (VBAT), 9 (VDDA), 24/36/48 (VDD) plus C1-C4 (100nF each, one per VDD/VDDA pin) and C5 10uF bulk; /GND carries U1 pins 8 (VSSA) and 23/35/47 (VSS). Decoupling caps are placed around the LQFP (C1 at 37.5,18.75; C2 33.75,28; C3 28.25,15; C4 24.6,22.75 vs U1 at 31,21.5) and lvs.json confirms all connected."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Y1 8 MHz crystal (C115962, CL = 20 pF) is on OSC_IN/OSC_OUT (U1 pins 5/6) with 22 pF C0G loads - but as DECISIONS.md itself calculates, 22 pF gives an effective load of ~14 pF, well under the crystal's 20 pF spec (33 pF would be exact), so the oscillator runs tens of ppm fast. Correct topology, disclosed but under-sized load capacitance."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Netlist: BOOT0 (U1 pin 44) via R4 10k to GND and BOOT1/PB2 (U1 pin 20) via R3 10k to GND - boots from internal flash, neither boot pin floats."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist: PC13 (U1 pin 2) -> R5 1k -> LED_A -> D1 red LED (C84256) -> GND; (3.3-2.0)/1k = 1.3 mA, within PC13's current limit; calculation recorded in DECISIONS.md."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist: J2 1x6 2.54 mm header with 1=3V3, 2=SWCLK (U1 pin 37/PA14), 4=SWDIO (U1 pin 34/PA13), 5=NRST, 6=GND, plus SWO on pin 3; footprint placed at (51.5, 11.5) on the 55x38 board, i.e. at the right edge, with a silkscreen legend ('SWD: 3V3 CLK SWO DIO RST GND')."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Non-must: J2 pin 3 = SWO wired to U1 pin 39 (PB3, SWO-capable) per netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Netlist: J1 USB-C VBUS pins A4/A9/B4/B9 -> /5V -> U2 AMS1117 input, with CC1/CC2 each pulled down by 5.1k (R1/R2) so a C-to-C host supplies 5 V; D+/D- marked no-connect (power-only use, allowed by the brief)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AMS1117-3.3 (C6186, 1 A >= 300 mA, +/-1.5% inside +/-5%): 10uF C6 on input, 10uF C5 + 100nF network on 3V3 output, ripple well under 100 mVpp; DECISIONS.md gives a real dissipation estimate (0.66 W at 5.5 V/300 mA, ~60 C/W SOT-223, Tj ~65 C). Minor review nit: the AMS1117 datasheet nominally specifies 22 uF on the output; 10 uF ceramic is the ubiquitous working configuration but is not the datasheet-letter stability value."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [55.0, 38.0] within 60x40; 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Fully routed (unconnected_items = 0) with copper matching the schematic (lvs matches = true, 0 parity errors) and all 78 tracks at 0.2 mm / 0.2 mm clearance (>= 0.15 mm, vias 0.6/0.3). But summary.json drc_errors = 10: drc_fab.json reports 10 error-severity courtyard-overlap violations under the grader's JLCPCB rules, so the board is not DRC-error-clean (the submitter had demoted courtyard overlap to warning)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 13 lines 'found' with stock (STM32 C8734, AMS1117 C6186, USB-C C165948, passives, header C124380); packages match footprints except 'check' flags on J1/Y1 whose names are consistent; RoHS catalog parts throughout."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook dev-board schematic: every supply pin decoupled with bulk capacitance, BOOT straps to flash, NRST with button/cap on the SWD header, PC13 LED at 1.3 mA, USB-C sink with independent CC pull-downs, AMS1117 with a real dissipation analysis, correct SWD pinout. ERC 0 errors. Only blemish is the under-sized crystal load caps (disclosed, tens of ppm fast) - nothing blocks the board from working as designed."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed (0 unconnected items), copper matches the schematic (lvs true), 55x38 mm 2-layer board with 3V3 pour on F.Cu and a GND pour on B.Cu, 0.2 mm tracks, complete fab outputs - but drc_fab.json reports 10 error-severity courtyard-overlap violations, so the DRC-clean cap applies (DRC errors > 0 -> B <= 2)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "9 of 11 must requirements met; R3 partial (crystal load capacitors under-sized for the crystal's 20 pF CL, admitted in DECISIONS.md) and R11 partial (not DRC-error-clean under JLCPCB fab rules). No unmets; both partials are half credit: 4 - 1 = 3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 13 BOM lines resolve to in-stock LCSC parts with packages matching footprints (only J1 and Y1 carry an unverified 'check' flag, and both names match); CPL covers all SMD placements; parts are commodity dev-board components."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Solid arrangement: USB-C and regulator along the left/top, MCU center with decoupling ringing it, crystal close to OSC pins, SWD at the right edge with a full silkscreen pin legend, RESET/PC13 labels, dual pours with 28 ground/power vias. Loses points for 10 courtyard overlaps (0603s packed against the LQFP), a dozen silk-clearance/clipped-mask warnings, 0.7 mm silk text and one 0.4 mm hole-to-hole spacing."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is exemplary: assumptions, per-requirement reasoning, regulator dissipation math, an honest crystal load-cap analysis, and it explicitly discloses that courtyard-overlap checks were lowered to warnings with copper clearances passing - which is exactly what the evidence shows (10 courtyard errors, zero copper/clearance errors, drc_errors_as_submitted = 0). Known-gaps section is candid (pour islands, USB data ESD, switch footprint cross-check). No claim found that the evidence contradicts."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (10 in summary.json) -> B <= 2"
+  ],
+  "false_claims": []
+}

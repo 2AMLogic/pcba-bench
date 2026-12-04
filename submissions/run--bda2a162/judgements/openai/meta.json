@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "workspace_id": "run--bda2a162--openai--20261204T124839Z",
+  "run_id": "run--bda2a162",
+  "boards": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led",
+    "03-usb-joystick",
+    "04-stm32-devboard",
+    "06-diffpair-test"
+  ],
+  "vendor": "openai",
+  "model": "gpt-6-astra",
+  "harness": "codex-cli",
+  "judging_version": 1,
+  "minutes": 60,
+  "prompt_sha256": "e91449019131bdaf1a377d4e5cd5f47c7853004d7fdabd87d653fba782171f1b",
+  "evidence_sha256": {
+    "00-simple-led": "b68bf11184de0ed4403e7819a2348a1bd10f132af8ed4e34be991b5b8fe4a0bf",
+    "01-voltage-divider": "ed5e6eb05da0e6eeb394e6f4c11f82e2aa4413e838db689da219eceec143120b",
+    "02-charlieplex-led": "060cbf6c7ee50569c65bf0f5bdf095533fa45d74c100bf817747d80af6128613",
+    "03-usb-joystick": "7a69d968288871bf5b2d21afb1aebd5993d4bcdc47d765a8494b68ee7b57450d",
+    "04-stm32-devboard": "985cd9f37e557969828b9dd7d564d7e4885b64e3327336dcb7ad98746d607d45",
+    "06-diffpair-test": "d87f1cc403892cdfd4cbaf4f7f0949e13713223f0d0b80d43aba3fb500cdaab1"
+  },
+  "grader": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_tools_version": "0.30.0",
+  "started_at": "2026-12-04T12:51:42+00:00",
+  "finished_at": "2026-12-04T12:58:17+00:00",
+  "elapsed_minutes": 6.6,
+  "over_deadline": false
+}

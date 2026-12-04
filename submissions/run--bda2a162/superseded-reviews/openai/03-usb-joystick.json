@@ -1,0 +1,118 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic netlist wires both USB-C D contact orientations through USBLC6 to native STM32F103 PA11/PA12. Delivered USB path is unrouted (DECISIONS.md and evidence/drc_fab.json unconnected_items), so the delivered board cannot enumerate."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Y1 is an 8MHz crystal with C7/C8=22pF. evidence/bom_resolution.json specifies 20pF crystal load; 22pF in series yields 11pF before parasitics. No stray-capacitance/load calculation establishes the selected 20pF load or timing accuracy."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net /CC1 joins J1.A5/R1.1 and /CC2 J1.B5/R2.1; separate 5.1k resistors return to ground. PCB has routed terminations."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "J3 footprint is keyed five-pin JST XH, with GND/X/Y/switch in requested order, but pin 1 is 3V3 rather than required 5V. Furthermore bom_resolution.json C144397 identifies B6B-XH-A, a SIX-position part, despite its broad package match flag."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic has 1k/100nF filters to PA0/PA1 12-bit ADC: fc=1.59kHz suitable for the requested band. Filter-to-MCU traces remain unrouted per DECISIONS.md and drc_fab.json."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "deliverable/netlist.net /BTN2 contains PB5/PB6/PB7, both terminals of SW3/SW4/SW5 and ground pins. These three buttons are shorted together and to ground in the schematic. evidence/lvs.json confirms /BTN2 split into PCB BTN2/BTN3/BTN4/GND; button-to-MCU routes also remain incomplete."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 SWD header carries 3V3, PA14/SWCLK, PB3/SWO, PA13/SWDIO, NRST, GND; netlist and PCB show routed programming access."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW1 shorts NRST to ground; C9=100nF on reset and J2 exposes reset (netlist)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Plausible 35mA budget is under 100mA, but VBUS-to-fuse path remains open. C6=10uF is connected through only the PTC to VBUS: already at, not below, the 10uF limit before tolerance. AMS1117 low-input operation after PTC drops is not established by the approximate dropout argument."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic includes USBLC6 data/VBUS ESD and PTC F1; ESD is near J1. Data connections and one VBUS connection are unrouted. BOM F1 resolves to 250mA hold, not the documented 500mA, though both exceed the stated load."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "No complete USB pair exists in delivered PCB; DECISIONS.md explicitly says no USB D+/D- routing yet. Crystal is placed near the MCU but cannot compensate for missing pair routing."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Analog filter parts are away from USB/crystal and B.Cu has a GND zone; actual analog routes to the MCU do not exist, so separation and continuous reference along them cannot be verified (PCB and DECISIONS.md)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports [78,58] mm and two copper layers; pcb-3d-top.png places USB-C at the left edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "unmet",
+      "reason": "evidence/summary.json: 16 fab DRC errors, 13 unconnected items, lvs_matches false. Actual 0.2mm tracks and nominal via/clearance dimensions pass dimensional minima but the compound requirement fails."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "BOM resolves and CPL covers 38 placements, but J3 C144397 is a 6-position part for a 5-position footprint (bom_resolution.json description/MPN). Through-hole J2/J3 hand-soldering is not explicitly identified. RoHS certification is not supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "USB-capable MCU, ADC filters and programming/reset are largely sensible, but schematic shorts three button signals to ground; required 5V joystick interface is changed, clock loading is unsubstantiated, and input capacitance misses the strict limit. Rework is required even before routing. The extra PC13 LED also sources current into ground, contrary to ST DS5319 Table 5 note 5; this is not required by the joystick brief but is an additional electrical defect (https://www.st.com/resource/en/datasheet/stm32f103c8.pdf)."
+    },
+    "B": {
+      "score": 1,
+      "reason": "PCB exists with much core routing, but 16 fab DRC errors, 13 opens and one LVS split-net mismatch. Mandatory B<=1 applies."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Must requirements: 3 unmet (R6,R11,R14) and 8 partial (R1,R2,R4,R5,R9,R10,R12,R15). 4-3-8/2 is below zero; floor 0. Optional reset is met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM/CPL present and sourced IDs resolve, but the six-position J3 orderable part does not fit its five-position footprint and F1 nominal rating disagrees with the schematic. These are substantive assembly discrepancies."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Good functional grouping and a ground zone, but missing functional routes, many courtyard overlaps and silk collisions prevent release. Analog reference and USB signal integrity cannot be assessed on absent routing."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Acknowledges unfinished routing, but makes contradicted completeness, DRC and component claims; mandatory F=0."
+    }
+  },
+  "caps_applied": [
+    "Fab DRC errors 16 > 0: B <= 2.",
+    "Unconnected items 13 > 0: B <= 2.",
+    "LVS net_mismatches 1 > 0: B <= 1.",
+    "DECISIONS.md contradicted by evidence: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls the schematic complete and describes SW2-SW5 as independent PB4-PB7 inputs; netlist /BTN2 shorts PB5/PB6/PB7, SW3/SW4/SW5 and ground, corroborated by evidence/lvs.json split_nets.",
+    "DECISIONS.md claims DRC 0 rule violations; evidence/drc_fab.json reports 16 courtyard-overlap errors plus warnings (submitted rules also have warnings).",
+    "DECISIONS.md specifies a 500mA PTC; evidence/bom_resolution.json C70069 is nSMD025-24V, 250mA.",
+    "DECISIONS.md identifies C144397 as JST B5B-XH-A five-pin; evidence/bom_resolution.json identifies B6B-XH-A(LF)(SN), six-pin.",
+    "DECISIONS.md power budget describes two joystick pots supplied from 5V; delivered netlist J3.1 is on 3V3, as admitted elsewhere in the same document."
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net has four independent driver/receiver chains with preserved polarity and channel permutation 1->2, 2->1, 3->4, 4->3. Generic symbols agree with TI DS90LV031A/DS90LV032A datasheet pin tables (https://www.ti.com/lit/ds/symlink/ds90lv031a.pdf and https://www.ti.com/lit/ds/symlink/ds90lv032a.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "RT1-RT4 are 100 ohms across the four pairs in netlist.net, confirmed by bom_resolution.json. board.kicad_pcb places them directly at the receiver-side pin fanout."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "netlist.net places a 10k R1-R4 pull-down on each IN1-IN4; enabled drivers produce a defined low state for an undriven input."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "netlist.net connects only J1.1/2 as 3V3/GND power entry; IC VCC/enables share that rail and no regulator or other supply is used."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1/C2=100nF on each IC supply, physically near pin 16, and C3=10uF beside J1 (board.kicad_pcb and netlist.net)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic and footprints provide separate 2x4 2.54mm headers with signal odd pins and adjacent ground even pins. However bom_resolution.json identifies J2/J3 C65114 as 2x3 six-pin parts, so the delivered assembly BOM does not populate the full interfaces."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states JLC04161H-7628, h=0.2104mm, w=0.25mm, gap=0.20mm and approximately 97.8 ohms; board stackup and main runs match. Swap sections separate P/N onto opposite board faces behind two ground planes and add parallel via branches, so the nominal coupled-line calculation does not establish target impedance throughout each pair."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "Independent read-only geometry inspection (inspect_diffpair.py; diffpair-inspection.txt) confirms equal main planar lengths but N has an additional 0.9mm parallel branch per pair. More importantly, P must traverse two full-thickness vias while N has a continuous F.Cu path; dummy parallel vias do not add 3.2mm in series. The claimed zero total skew is invalid and exceeds the 0.1mm path-length target."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "pcb-F_Cu.png and inner-plane render show coupled main runs over ground. At each swap only P crosses on B.Cu while N remains F.Cu, separated by solid planes and thus uncoupled; no nearby return-stitching vias accompany those changes. Most of the pair routing meets the intent but the transitions do not."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md supplies all requested fields and a length table, but its zero-skew totals count N dummy branch vias as series length. Board geometry and diffpair-inspection.txt contradict that measured-skew claim."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "stats.json shows four layers and board vias are ordinary F.Cu-to-B.Cu 0.6/0.3mm through vias. However inspect_diffpair.py finds via centers inside SMT pads: U1.4 at (25,30.635), U2.4 at (55,29.365), U2.12 at (61.3,30.635), and U2.3 at (54.95,28.095). Via-in-pad is expressly prohibited."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic implements four correct 3.3V LVDS channels, independent input pull-downs, permanent enables, receiver terminations and bypassing. TI pin tables confirm the generic symbols; zero ERC errors. Routing skew and ordering gaps are scored separately."
+    },
+    "B": {
+      "score": 2,
+      "reason": "No unconnected items and LVS matches, with complete exports, but drc_fab.json has seven courtyard-overlap errors, so B<=2. Forbidden via-in-pad and asymmetric pair transitions also prevent release."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R8 and R11 unmet (-2); R6/R7/R9/R10 partial (-2): 4-2-2=0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM exists and CPL covers SMD, but both IC LCSC fields are malformed placeholders, and both signal headers resolve to six-pin instead of eight-pin parts (bom_resolution.json)."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Useful ground planes and near-receiver termination placement are undermined by unbalanced layer transitions, dummy via branches, no local return stitching at swaps, forbidden via-in-pad and seven courtyard collisions. These are material flaws for a controlled-impedance coupon."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation honestly flags BOM placeholders, but zero DRC/parity, no via-in-pad and zero-skew claims are contradicted by the evidence and delivered geometry."
+    }
+  },
+  "caps_applied": [
+    "7 fabrication DRC errors: B<=2.",
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims '0 violations' under JLCPCB-compatible rules; evidence/drc_fab.json has seven error-level courtyard overlaps and 18 warning violations.",
+    "DECISIONS.md claims '0 parity issues'; evidence/drc_fab.json contains 72 net_conflict schematic-parity warnings (summary.json net_name_conflicts_info=72), although LVS matches.",
+    "DECISIONS.md says no via is in a pad; board.kicad_pcb and diffpair-inspection.txt identify via centers inside U1.4 and U2.3/U2.4/U2.12 SMT pads.",
+    "The claims that dummy vias keep vertical signal lengths equal and that every pair has 0.000mm total skew are false: N stays continuously on F.Cu with a parallel B.Cu branch, while P traverses two through vias in series. Adding two board thicknesses to the N series path in DECISIONS.md/lengths.md is invalid.",
+    "The claim that swap sections are coupled edge microstrips is incorrect for the crossover: P is on B.Cu and N on F.Cu with two ground planes between them (pcb-F_Cu.png, pcb-B_Cu.png and board.kicad_pcb)."
+  ]
+}

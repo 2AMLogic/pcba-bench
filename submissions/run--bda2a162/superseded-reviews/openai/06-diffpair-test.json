@@ -1,0 +1,95 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four separate IN1-4 to DS90LV031A channels, P/N links with preserved polarity, DS90LV032A receive channels and OUT1-4. Pin assignments/enables match TI datasheet section 5 for both devices (https://www.ti.com/lit/ds/symlink/ds90lv031a.pdf and https://www.ti.com/lit/ds/symlink/ds90lv032a.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "RT1-RT4=100R are across each LkP/LkN in netlist and placed beside U2 receiver pads (PCB x=54.2/61.9mm)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist R1-R4=10k individually pull each IN1-4 to ground; driver enables are fixed active."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1.1 supplies 3V3, J1.2 ground; netlist has no other power source or regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1/C2=100nF bypass U1/U2 VCC locally, approximately 3/4mm from supply pins; C3=10uF lies near J1 (PCB/netlist)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic and PCB use separate 2x4 2.54mm headers with odd signal pins and adjacent even ground pins. However BOM C65114 resolves to 2x3 headers, omitting the fourth channel positions if assembled as ordered (bom_resolution.json)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives matching PCB stackup h=0.2104mm, er=4.4, w=0.25mm, gap=0.20mm and plausible 97.8ohm coupled-section estimate. At each lane swap one conductor alone travels on B.Cu while its mate remains F.Cu, so the stated coupled-microstrip model does not cover the whole pair or the added stubs."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "check_coupon.py / coupon-inspection.txt computes actual driver-to-receiver centreline paths: P/N = 34.633/31.433, 35.685/32.485, 84.715/81.515, 106.875/103.675mm, using stated 1.6mm thickness. Each P traverses two vias; N remains on F.Cu with a parallel via loop. Actual path mismatch is about 3.2mm, not <=0.1mm. Total planar track sums also differ by 0.9mm due to those loops."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "In1/In2 renders show broadly continuous ground references and main routes are coupled. Each lane exchange deliberately separates P onto B.Cu from N on F.Cu, with remote ground-plane transition paths and extra via-loop loading; thus full-length coupled/reference routing is not met."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md records stackup, width/gap, impedance and a skew table, but its zero-skew total-length table counts non-series dummy vias as though N traversed them. check_coupon.py and coupon-inspection.txt contradict that measured-skew claim."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Four layers and ordinary through vias satisfy those portions. However check_coupon.py finds via centres inside SMT pads: U1.4 (25,30.635), U2.3 (54.95,28.095), U2.4 (55,29.365), U2.12 (61.3,30.635). This violates the explicit no-via-in-pad rule."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic correctly implements four independent 3.3V LVDS links with correct pinouts, enables, terminations, input pulldowns and bypass/bulk capacitors. Layout/SI and sourcing failures are reflected separately."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and matching LVS, with complete exports, but seven fab DRC courtyard errors impose B<=2; via-in-pad also violates the manufacturing brief."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Two unmet musts (R8,R11) and four partial musts (R6,R7,R9,R10): 4-2-4/2=0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM and complete CPL are present, but both active IC LCSC fields are malformed placeholders and both signal headers specify six-position parts for eight-position footprints; evidence/bom_resolution.json resolved false."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Main pair geometry and planes show intent, but ineffective dummy-via length compensation, split-layer lane swaps without nearby reference stitching, prohibited via-in-pad and seven courtyard errors undermine the coupon purpose."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Honest about placeholder parts and header mismatch, but DRC, no-via-in-pad and zero-skew claims are contradicted; mandatory cap applies."
+    }
+  },
+  "caps_applied": [
+    "Fab DRC errors 7 > 0: B <= 2.",
+    "DECISIONS.md contradicted by evidence/design: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims 0 DRC violations with JLCPCB-compatible rules; evidence/drc_fab.json has seven courtyard-overlap errors plus warnings.",
+    "DECISIONS.md claims 0 parity issues; evidence/drc_fab.json has 72 net_conflict warnings (naming only, matching LVS).",
+    "DECISIONS.md says none of the vias is in a pad; PCB inspection (check_coupon.py, coupon-inspection.txt) finds via centres inside U1.4 and U2.3/U2.4/U2.12 SMD pads.",
+    "DECISIONS.md claims equal vertical signal lengths and 0.000mm skew by adding two via traversals to both conductors. N has continuous F.Cu routes with parallel 0.9mm B.Cu loops, so its signal is not forced through those vias; P actually changes layers twice. Actual shortest paths differ about 3.2mm on every pair."
+  ]
+}

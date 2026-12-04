@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net: VIN-R1(10k)-VOUT-R2(10k)-GND; ratio 10k/20k = 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "bom.csv: only two fixed 10k resistors and two pin headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm; pin1 VIN, pin2 GND (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate PinHeader_1x02_P2.54mm; pin1 on VOUT midpoint, pin2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "netlist GND net contains J1.2, J2.2 and R2.2."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 25 x 15 (limit 30 x 25)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json drc_errors 0, unconnected_items 0; 2 copper layers."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All copper tracks are 0.4 mm (board.kicad_pcb segment widths); fab DRC with 0.2 mm clearance passes with 0 errors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all lines found, in stock, package match; standard RoHS JLCPCB parts; CPL covers SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, common ground, sensible 0.25 mA quiescent draw. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors, LVS match, within size/layer limits; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to an in-stock part with matching package; CPL consistent with PCB (cpl_covers_required_smd true)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean symmetric layout, IN/OUT and pin labels on silk. Minor: '2V5' label touches the J2 trace; single-side routing is fine for this circuit."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Clear and mostly accurate, records value choices and gaps. Minor inaccuracy: says 'project min track 0.3 mm', but board.kicad_pro has min_track_width 0.2 (actual tracks are all 0.4 mm, so the requirement still holds). The evidence pack does not contradict this, so the cap is not applied."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

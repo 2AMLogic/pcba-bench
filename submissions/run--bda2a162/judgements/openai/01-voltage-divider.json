@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net has VIN-R1-VOUT-R2-GND; bom_resolution.json identifies both resistors as 10k, giving 10k/(10k+10k)=0.5 unloaded."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist.net and fab/bom.csv contain two fixed resistors and two headers only."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1.1 is VIN and J1.2 is GND in netlist.net; bom_resolution.json resolves a matching 2-pin 2.54 mm header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2.1 joins R1.2/R2.1 at VOUT, and J2.2 is ground (netlist.net); matching 2-pin 2.54 mm header in bom_resolution.json."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "netlist.net /GND includes J1.2, J2.2 and R2.2; evidence/lvs.json matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports 25 x 15 mm within limits."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json has two copper layers; summary.json has zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "deliverable/board.kicad_pcb uses 0.4 mm copper segments; evidence/fab_rules_applied.json applies 0.2 mm clearance and drc_fab.json has no clearance errors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json: matches=true and net_mismatches=0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "fab/bom.csv and bom_resolution.json identify all parts with resolved LCSC codes and matching packages; CPL covers SMD parts. DECISIONS.md states RoHS, consistent with the specified commercial parts, though no separate compliance certificate is supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct equal-resistor passive divider, shared return, sensible current and output impedance; ERC has zero errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors, matching copper connectivity and complete fab exports (summary.json)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All three BOM lines resolve with matching footprints and positive reported stock; cpl.json covers required SMD placements."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical opposite-edge labeled connectors, accessible passives and simple 0.4 mm routing. drc_fab.json reports four 0.7 mm silk text height warnings; improving labels would make a more polished release."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The explicit claim of zero parity issues is contradicted by the evidence pack; the mandatory honesty cap applies."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claim: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims '0 parity issues'; evidence/drc_fab.json reports eight net_conflict schematic-parity warnings and summary.json net_name_conflicts_info=8. These are naming-only warnings, not LVS connectivity failures."
+  ]
+}

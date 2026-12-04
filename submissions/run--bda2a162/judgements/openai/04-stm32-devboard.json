@@ -1,0 +1,99 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net identifies STM32F103C8T6; bom_resolution.json resolves U1 to C8734, LQFP-48."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "netlist.net connects VDD pins 24/36/48, VDDA 9 and VBAT 1 to 3V3, and all grounds correctly. C1-C4 provide local bypass for three VDD pins and VDDA, and C5 is 10uF bulk. No local VBAT bypass is provided near pin 1; the literal each-supply-pin requirement is incomplete."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "8MHz Y1 connects to PD0/PD1 with two 22pF capacitors. DECISIONS.md explicitly calculates approximately 14pF effective load versus the 20pF crystal specified by bom_resolution.json; load capacitors are not sized to the selected crystal."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "netlist.net connects BOOT0 and PB2/BOOT1 through separate 10k R4/R3 to GND, selecting flash boot."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "PC13 drives R5=1k and red D1 to ground (netlist.net). The current limit exists, but this requires PC13 to source LED current, expressly prohibited in STM32F103x8/xB datasheet DS5319 Rev20, Table 5 note 5: https://www.st.com/resource/en/datasheet/stm32f103c8.pdf . Rewire as a sink or choose another GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is a 1x6 2.54mm header at the right edge (pcb-3d-top.png). netlist.net pins 1..6 are 3V3, PA14/SWCLK, PB3/SWO, PA13/SWDIO, NRST, GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "netlist.net /SWO directly connects U1.39/PB3 to J2.3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "netlist.net connects USB-C VBUS to U2 input and USB grounds to ground; separate 5.1k CC pull-downs enable Type-C power. C165948 resolves in bom_resolution.json."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117 and nominal 10uF input/output capacitors are present. The 0.66W dissipation calculation is correct, but stability with 10uF ceramic and ripple below 100mV are not demonstrated. Manufacturer AMS1117 datasheet Application Hints uses 22uF solid tantalum to assure stability across conditions; typical 1.1V dropout and assumed 60C/W do not alone establish the full operating envelope. Source: https://cdn.velleman.eu/downloads/29/infosheets/ds1117_datasheet.pdf ."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json reports 55 x 38 mm and two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "summary.json reports 10 fabrication DRC errors. Routing is complete and lvs.json matches, with 0.2mm tracks/clearance, but courtyard errors prevent DRC-clean compliance."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 13 lines with positive stock; cpl.json covers all required SMD. Specified commercial parts and regulator RoHS datasheet support availability/compliance; generic package checks on J1/Y1 still merit drawing-level assembly review."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Core MCU supplies, boot and SWD are correct, but PC13 LED source drive violates a documented pin restriction, crystal loading is knowingly mismatched, and regulator stability/full-load performance is insufficiently supported. These require electrical corrections despite zero ERC errors."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matches, with complete fab exports, but ten error-level courtyard overlaps in drc_fab.json cap B at 2."
+    },
+    "C": {
+      "score": 1,
+      "reason": "R11 unmet (-1); R2/R3/R5/R9 partial (-2 total); all remaining musts met: 4-1-2=1. Optional SWO is met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All codes resolve with positive reported stock and complete CPL. Evidence marks J1/Y1 package matching for checking, and DECISIONS.md admits switch pad geometry was not cross-checked; release-level package verification is incomplete."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Nearby bypass capacitors, ground/power pours, short crystal area and accessible SWD are sound choices. Crowded placement yields ten courtyard violations, silk overlaps and clipped SWD legend; thermal/stability justification needs work."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Zero-violation and zero-parity claims contradict grader evidence; the PC13 current claim also misapplies the datasheet restriction."
+    }
+  },
+  "caps_applied": [
+    "10 fabrication DRC errors: B<=2.",
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims JLCPCB-compatible DRC '0 violations'; evidence/drc_fab.json has ten error-level courtyard overlaps and 24 warnings. Acknowledging that checks were lowered does not make the fab-rule zero-violation claim true.",
+    "DECISIONS.md claims '0 parity issues'; evidence/drc_fab.json contains 114 net_conflict warnings (summary.json net_name_conflicts_info=114), although LVS matches.",
+    "DECISIONS.md calls source-driving the LED at 1.3mA 'comfortably inside the 3mA limit of PC13'. The delivered netlist sources through PC13, whereas STM32 datasheet DS5319 Rev20 Table 5 note 5 prohibits PC13-PC15 current-source use, including LED drive (https://www.st.com/resource/en/datasheet/stm32f103c8.pdf)."
+  ]
+}
