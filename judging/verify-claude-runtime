@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Check native Claude Code model evidence across all turns of one judge session."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import flow
+
+
+def inspect_turn(path, expected):
+    digest = hashlib.sha256()
+    session_ids = set()
+    assistant_models = set()
+    billed_models = set()
+    assistant_messages = 0
+    results = 0
+    awaiting_result = False
+    with path.open("rb") as stream:
+        for number, line in enumerate(stream, 1):
+            digest.update(line)
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+            except (UnicodeDecodeError, ValueError):
+                raise ValueError(f"invalid JSON on line {number}") from None
+            if not isinstance(event, dict):
+                raise ValueError(f"invalid event on line {number}")
+            kind = event.get("type")
+            starting = kind == "system" and event.get("subtype") == "init" and not event.get("parent_tool_use_id")
+            if starting and awaiting_result:
+                raise ValueError(f"previous invocation has no completed native result before line {number}")
+            if kind == "assistant" or starting:
+                awaiting_result = True
+            if kind == "assistant":
+                message = event.get("message")
+                model = message.get("model") if isinstance(message, dict) else None
+                if not isinstance(model, str) or not model:
+                    raise ValueError(f"missing assistant model on line {number}")
+                assistant_models.add(model)
+                assistant_messages += 1
+            elif kind == "result":
+                if event.get("subtype") != "success" or event.get("is_error"):
+                    raise ValueError(f"unsuccessful native result on line {number}")
+                usage = event.get("modelUsage")
+                if not isinstance(usage, dict) or not usage:
+                    raise ValueError(f"missing provider modelUsage on line {number}")
+                for model, details in usage.items():
+                    if not isinstance(details, dict):
+                        raise ValueError(f"invalid provider usage for {model}")
+                    billed_models.add(model)
+                    if details.get("canonicalModel"):
+                        canonical = details["canonicalModel"]
+                        if not isinstance(canonical, str):
+                            raise ValueError(f"invalid canonical provider model on line {number}")
+                        billed_models.add(canonical)
+                results += 1
+                awaiting_result = False
+            if (kind == "result" or starting
+                    or (kind == "assistant" and not event.get("parent_tool_use_id"))):
+                session_id = event.get("session_id")
+                if not isinstance(session_id, str) or not session_id:
+                    raise ValueError(f"missing native session ID on line {number}")
+                session_ids.add(session_id)
+    if len(session_ids) != 1 or not results or not assistant_models or awaiting_result:
+        raise ValueError("expected one session with assistant events and a completed native result for the last turn")
+    if assistant_models != {expected} or billed_models != {expected}:
+        raise ValueError(f"panel pins {expected}, assistant models {sorted(assistant_models)}, "
+                         f"provider usage models {sorted(billed_models)}")
+    return session_ids.pop(), {"sha256": digest.hexdigest(), "assistant_messages": assistant_messages, "results": results,
+                               "assistant_models": sorted(assistant_models), "provider_models": sorted(billed_models)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--session-id", help="expected native Claude Code session ID, if recorded separately")
+    parser.add_argument("streams", nargs="+", type=Path, help="one complete --output-format stream-json file per turn")
+    args = parser.parse_args()
+    expected = flow.judge_entry("anthropic")["model"]
+    session_id = args.session_id
+    turns = []
+    for path in args.streams:
+        try:
+            observed, turn = inspect_turn(path, expected)
+            if session_id is not None and observed != session_id:
+                raise ValueError("session ID differs from the other turns or the supplied session ID")
+            if any(t["sha256"] == turn["sha256"] for t in turns):
+                raise ValueError("duplicate turn stream")
+        except (OSError, ValueError) as exc:
+            print(f"{path.name}: {exc}", file=sys.stderr)
+            return 1
+        session_id = observed
+        turns.append(turn)
+    print(json.dumps({"vendor": "anthropic", "expected_model": expected,
+                      "session_id": session_id, "turns": turns}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

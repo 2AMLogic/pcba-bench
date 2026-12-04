@@ -59,7 +59,26 @@ Each judge runs much like a benchmark run: a fresh session of its own native har
    3. writes `score.json` and `results/rows/<run-id>.json`, and re-renders `results/RESULTS.md`;
    4. commits, pushes and **opens the PR to main** (from a fork, to `rjwalters/pcba-bench`).
 
-   `finalize` refuses judgements from any model other than the one the panel pins.
+   `finalize` compares the declared model and judging version in each judge's `meta.json` with the panel.
+
+### Verify the Claude Code judge model
+
+Claude Code can use a separate model inside tools such as `WebFetch`. In version 2.1.336, a datasheet lookup billed Haiku even though every primary assistant message identified Opus. Pin the main and fast models when launching the Anthropic judge. The following example uses the current Anthropic entry in `judging/panel.toml`. Supply the resolved judge-session prompt on standard input and save the native stream in the operator's private run directory.
+
+```sh
+judge_model="$(python3 -c 'import sys; sys.path.insert(0, "judging"); import flow; print(flow.judge_entry("anthropic")["model"])')"
+ANTHROPIC_SMALL_FAST_MODEL="$judge_model" ANTHROPIC_DEFAULT_HAIKU_MODEL="$judge_model" \
+  claude --model "$judge_model" --print --verbose --output-format stream-json \
+  < "$judge_prompt" > "$private_run_dir/001.jsonl"
+```
+
+Use the same model settings for any `--resume` call. During review, pass the complete stream from every invocation in the session to the verifier.
+
+```sh
+judging/verify-claude-runtime --session-id "$judge_session_id" "$private_run_dir"/*.jsonl
+```
+
+The check reads assistant model IDs and each completed native result's `modelUsage`, including helper models that appear only in provider accounting. Its JSON receipt contains the session ID, model IDs, counts and SHA-256 digests. The operator can share the receipt while retaining the tool output and reasoning in the private run directory.
 
 **Judge environment.** Each judge's harness has `kicad-cli` (KiCad 10) and kicad-tools at the version pinned in `panel.toml` (`kicad_tools_version`, currently 0.22.0) on `PATH`, and `judging/prepare` refuses a mismatched version. These are inspection aids for confirming DRC, connectivity or BOM questions on a copy of a deliverable. The evidence pack stays ground truth, and every submission is inspected with the same tools whatever toolkit produced it.
 
