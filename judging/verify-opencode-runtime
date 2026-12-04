@@ -6,6 +6,7 @@ from collections import Counter
 from contextlib import closing
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -22,15 +23,97 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
+def compact(value):
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def provider_429(error):
+    """Keep the full error for source comparison, but never publish its headers/body."""
+    require(
+        isinstance(error, dict)
+        and set(error) == {"name", "data"}
+        and error["name"] == "APIError",
+        "expected a structured native APIError",
+    )
+    data = error["data"]
+    require(
+        isinstance(data, dict)
+        and set(data)
+        == {
+            "message",
+            "statusCode",
+            "isRetryable",
+            "responseHeaders",
+            "responseBody",
+            "metadata",
+        }
+        and type(data["statusCode"]) is int
+        and data["statusCode"] == 429
+        and isinstance(data["message"], str)
+        and data["message"]
+        and type(data["isRetryable"]) is bool
+        and isinstance(data["responseBody"], str)
+        and isinstance(data["metadata"], dict),
+        "expected a structured provider HTTP 429",
+    )
+    body = json.loads(data["responseBody"])
+    detail = body.get("error") if isinstance(body, dict) else None
+    require(
+        isinstance(detail, dict)
+        and set(body) == {"error"}
+        and set(detail) == {"code", "message"}
+        and type(detail["code"]) in (str, int)
+        and isinstance(detail["message"], str)
+        and set(data["metadata"]) <= {"url"}
+        and all(isinstance(v, str) for v in data["metadata"].values()),
+        "429 diagnostic contains unexpected provider or response output",
+    )
+    headers = data["responseHeaders"]
+    require(
+        isinstance(headers, dict) and all(isinstance(v, str) for v in headers.values()),
+        "invalid 429 headers",
+    )
+    cookies = [v for k, v in headers.items() if k.casefold() == "set-cookie"]
+    require(len(cookies) <= 1, "ambiguous native Set-Cookie header")
+    clean_headers = {k: v for k, v in headers.items() if k.casefold() != "set-cookie"}
+    clean = {**error, "data": {**data, "responseHeaders": clean_headers}}
+    return hashlib.sha256(compact(clean)).hexdigest(), next(iter(cookies), None)
+
+
+def zero_usage(value):
+    if isinstance(value, dict):
+        return bool(value) and all(zero_usage(v) for v in value.values())
+    return type(value) in (int, float) and value == 0
+
+
 def streamed_messages(paths, session):
     messages, parts, turns = set(), {}, []
     for path in paths:
         digest = hashlib.sha256()
         started, finished, turn_messages = set(), set(), set()
+        terminal = None
+        event_count = 0
         with path.open("rb") as source:
             for line in source:
                 digest.update(line)
                 event = json.loads(line)
+                require(
+                    terminal is None,
+                    "provider error must be the single terminal CLI event",
+                )
+                if event["type"] == "error":
+                    require(
+                        set(event) == {"type", "timestamp", "sessionID", "error"}
+                        and event["sessionID"] == session
+                        and type(event["timestamp"]) is int,
+                        "invalid terminal provider error event",
+                    )
+                    signature, cookie = provider_429(event["error"])
+                    terminal = (event["timestamp"], signature, cookie)
+                    continue
+                event_count += 1
                 part = event["part"]
                 require(
                     event["sessionID"] == part["sessionID"] == session,
@@ -51,7 +134,7 @@ def streamed_messages(paths, session):
                     )
                     finished.add(mid)
         require(
-            started
+            (started or terminal is not None)
             and started == finished == turn_messages
             and not messages.intersection(turn_messages),
             "incomplete or repeated native CLI turn",
@@ -61,22 +144,63 @@ def streamed_messages(paths, session):
             {
                 "sha256": digest.hexdigest(),
                 "messages": sorted(turn_messages),
-                "events": sum(
-                    1 for entry in parts.values() if entry[0] in turn_messages
-                ),
+                "events": event_count,
+                "terminal": terminal,
             }
         )
+    require(bool(messages), "no completed native assistant step in any CLI turn")
     return messages, parts, turns
 
 
-def assistant(mid, info, session):
+def assistant(mid, info, session, failures):
     require(
-        info["role"] == "assistant"
-        and not info.get("error")
-        and info.get("finish")
-        and isinstance(info["time"]["completed"], int),
-        "unfinished or errored native assistant",
+        info["role"] == "assistant" and type(info["time"]["completed"]) is int,
+        "unfinished or invalid native assistant",
     )
+    if info.get("error") is not None:
+        require(
+            set(info)
+            <= {
+                "id",
+                "sessionID",
+                "role",
+                "parentID",
+                "providerID",
+                "modelID",
+                "path",
+                "agent",
+                "mode",
+                "time",
+                "finish",
+                "error",
+                "cost",
+                "tokens",
+            }
+            and info.get("id", mid) == mid
+            and info.get("sessionID", session) == session
+            and set(info["time"]) == {"created", "completed"}
+            and set(info["path"]) == {"cwd", "root"}
+            and type(info["time"]["created"]) is int
+            and info.get("finish") is None,
+            "provider-only row contains a finish, output or unexpected metadata",
+        )
+        require(
+            (
+                "cost" not in info
+                or type(info["cost"]) in (int, float)
+                and info["cost"] == 0
+            )
+            and (
+                "tokens" not in info
+                or isinstance(info["tokens"], dict)
+                and zero_usage(info["tokens"])
+            ),
+            "provider-only row reports model usage",
+        )
+        provider_429(info["error"])
+        failures[mid] = {k: info[k] for k in ("error", "cost", "tokens") if k in info}
+    else:
+        require(info.get("finish"), "unfinished native assistant")
     return {
         "id": mid,
         "session": session,
@@ -101,7 +225,11 @@ def projection_digest(sessions, messages, users):
     return hashlib.sha256(data).hexdigest(), projection
 
 
-def native_database(directory):
+def native_database(directory, failures=None, user_times=None):
+    if failures is None:
+        failures = {}
+    if user_times is None:
+        user_times = {}
     db_path = directory / "opencode" / "opencode.db"
     with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("PRAGMA query_only=ON")
@@ -117,10 +245,14 @@ def native_database(directory):
         messages, users = {}, {}
         for mid, sid, raw in db.execute("SELECT id, session_id, data FROM message"):
             info = json.loads(raw)
+            require(
+                mid not in messages and mid not in users, "duplicate SQLite message ID"
+            )
             if info["role"] == "user":
                 users[mid] = sid
+                user_times[mid] = info.get("time", {}).get("created")
             else:
-                messages[mid] = assistant(mid, info, sid)
+                messages[mid] = assistant(mid, info, sid, failures)
         parts = {
             p: (mid, sid, kind)
             for p, mid, sid, kind in db.execute(
@@ -152,10 +284,96 @@ def native_export(executable, session, cwd, data_home):
         return json.load(output), digest, size
 
 
+def process_clock(path):
+    raw = path.with_suffix(".process.json").read_bytes()
+    clock = json.loads(raw)
+    start, end = clock["started_epoch"], clock["ended_epoch"]
+    require(
+        all(type(t) in (float, int) and math.isfinite(t) for t in (start, end))
+        and start <= end,
+        "invalid archived process interval",
+    )
+    return start * 1000, end * 1000, hashlib.sha256(raw).hexdigest(), clock.get("exit")
+
+
+def bind_failures(session, messages, failures, turns, clocks, user_times):
+    pending = {}
+    for mid, fields in failures.items():
+        require(
+            messages[mid]["session"] == session,
+            "unbound provider error in a child or unrelated session",
+        )
+        pending[mid] = provider_429(fields["error"])
+    require(
+        all(clocks[i][1] <= clocks[i + 1][0] for i in range(len(clocks) - 1)),
+        "ambiguous or unordered archived process intervals",
+    )
+    proof, used = {}, set()
+    for i, turn in enumerate(turns):
+        if turn["terminal"] is None:
+            continue
+        timestamp, signature, cli_cookie = turn["terminal"]
+        start, end, _, exit_code = clocks[i]
+        require(
+            type(exit_code) is int and exit_code == 1,
+            "provider-only terminal error lacks native process failure",
+        )
+        require(
+            math.floor(start) <= timestamp <= math.ceil(end),
+            "CLI 429 outside its archived process interval",
+        )
+        matched = []
+        for mid, (native_hash, native_cookie) in pending.items():
+            row = messages[mid]
+            if (
+                signature == native_hash
+                and (
+                    cli_cookie == native_cookie
+                    or native_cookie is not None
+                    and cli_cookie == "[redacted]"
+                )
+                and math.floor(start)
+                <= row["created"]
+                <= row["completed"]
+                <= math.ceil(end)
+                and row["created"] <= timestamp
+                and abs(timestamp - row["completed"]) <= 1000
+            ):
+                matched.append(mid)
+        require(
+            len(matched) == 1 and matched[0] not in used,
+            "CLI 429 lacks a unique matching native error row",
+        )
+        mid = matched[0]
+        parent_time = user_times.get(messages[mid]["parent"])
+        require(
+            type(parent_time) is int
+            and math.floor(start) <= parent_time <= messages[mid]["created"],
+            "provider error has no user request in its original process interval",
+        )
+        used.add(mid)
+        proof[f"{i + 1:03d}"] = [
+            {
+                "native_message_id": mid,
+                "status_code": 429,
+                "error_sha256": signature,
+                "native_created_ms": messages[mid]["created"],
+                "native_completed_ms": messages[mid]["completed"],
+                "cli_timestamp_ms": timestamp,
+            }
+        ]
+    require(used == set(failures), "native provider error row lacks a terminal CLI 429")
+    return proof
+
+
 def verify(data_home, cwd, session, logs, executable, model, bundle=None):
     require(re.fullmatch(r"ses_[a-zA-Z0-9]+", session), "invalid native session ID")
     observed, cli_parts, turns = streamed_messages(logs, session)
-    rows, projects, messages, users, native_parts = native_database(data_home)
+    failures, export_failures = {}, {}
+    user_times, export_user_times = {}, {}
+    rows, projects, messages, users, native_parts = native_database(
+        data_home, failures, user_times
+    )
     sessions = {
         r["id"]: (r["parent_id"], r["directory"], r["project_id"], r["version"])
         for r in rows
@@ -207,10 +425,19 @@ def verify(data_home, cwd, session, logs, executable, model, bundle=None):
             )
             if msg["role"] == "user":
                 exported_users[mid] = sid
+                export_user_times[mid] = msg.get("time", {}).get("created")
             else:
-                exported[mid] = assistant(mid, msg, sid)
+                exported[mid] = assistant(mid, msg, sid, export_failures)
+                if mid in export_failures:
+                    require(
+                        set(row) == {"info", "parts"} and row["parts"] == [],
+                        "exported provider error has native parts",
+                    )
     require(
-        messages == exported and users == exported_users,
+        messages == exported
+        and users == exported_users
+        and compact(failures) == compact(export_failures)
+        and (not failures or user_times == export_user_times),
         "full native export and SQLite disagree",
     )
     counts = Counter()
@@ -225,24 +452,47 @@ def verify(data_home, cwd, session, logs, executable, model, bundle=None):
             and m["created"] <= m["completed"],
             "assistant parent, path or timestamps differ",
         )
-        counts[m["provider"] + "/" + m["model"]] += 1
+        if m["id"] not in failures:
+            counts[m["provider"] + "/" + m["model"]] += 1
     require(
-        observed == {mid for mid, m in messages.items() if m["session"] == session},
+        all(mid not in failures for mid, _, _ in native_parts.values()),
+        "SQLite provider error has native parts",
+    )
+    require(
+        observed
+        == {
+            mid
+            for mid, m in messages.items()
+            if m["session"] == session and mid not in failures
+        },
         "main native CLI and assistant message sets differ",
     )
     require(
         all(native_parts.get(pid) == record for pid, record in cli_parts.items()),
         "CLI event is absent from native message parts",
     )
+    has_errors = bool(failures) or any(t["terminal"] is not None for t in turns)
+    if has_errors:
+        owners = {**users, **{mid: m["session"] for mid, m in messages.items()}}
+        require(
+            all(owners.get(mid) == sid for mid, sid, _ in native_parts.values()),
+            "SQLite part has an unexplained message or session",
+        )
+    clocks = [process_clock(path) for path in logs] if bundle or has_errors else []
+    failure_proof = (
+        bind_failures(session, messages, failures, turns, clocks, user_times)
+        if has_errors
+        else {}
+    )
     digest, projection = projection_digest(rows, messages, users)
     expected = "zai-coding-plan/" + model
     receipt = {
-        "schema": 1,
+        "schema": 2 if failure_proof else 1,
         "vendor": "zhipu",
         "expected_model": expected,
         "native_session_id": session,
         "assistant_message_counts": dict(counts),
-        "assistant_messages": len(messages),
+        "assistant_messages": sum(counts.values()),
         "sqlite_identity_projection_sha256": digest,
         "native_export_sha256": archives,
         "cli_trace_sha256": {f"{i:03d}": t["sha256"] for i, t in enumerate(turns, 1)},
@@ -250,29 +500,28 @@ def verify(data_home, cwd, session, logs, executable, model, bundle=None):
         "event_ids_verified": True,
         "all_assistant_models_verified": True,
     }
-    if bundle:
-        # These optional archived process records and the Git bundle bind the generic
-        # native identity result to a submitted run without opening its rating files.
+    if failure_proof:
+        receipt["nonresponding_api_errors"] = failure_proof
+    if bundle or failure_proof:
+        # Hash every original process and stream, including failed-only turns.
         details = {}
-        for i, (path, t) in enumerate(zip(logs, turns), 1):
-            proc = path.with_suffix(".process.json")
-            clock = json.loads(proc.read_bytes())
+        for i, (t, (start, end, clock_hash, _)) in enumerate(zip(turns, clocks), 1):
             for mid in t["messages"]:
                 require(
-                    clock["started_epoch"] * 1000 - 1000
+                    start - 1000
                     <= messages[mid]["created"]
                     <= messages[mid]["completed"]
-                    <= clock["ended_epoch"] * 1000 + 1000,
+                    <= end + 1000,
                     "assistant outside its archived process interval",
                 )
             details[f"{i:03d}"] = {
                 "message_ids": t["messages"],
                 "events": t["events"],
-                "process_sha256": hashlib.sha256(proc.read_bytes()).hexdigest(),
-                "model_counts": {expected: len(t["messages"])},
+                "process_sha256": clock_hash,
+                "model_counts": {expected: len(t["messages"])} if t["messages"] else {},
             }
         audit = {
-            "schema": 1,
+            "schema": receipt["schema"],
             "native_session_id": session,
             "root_derived_from_registered_seat": True,
             "sqlite_identity_projection": projection,
@@ -280,9 +529,13 @@ def verify(data_home, cwd, session, logs, executable, model, bundle=None):
             "native_export_bytes": sizes,
             "turns": details,
         }
+        if failure_proof:
+            audit["nonresponding_api_errors"] = failure_proof
         audit_digest = hashlib.sha256(
             (json.dumps(audit, sort_keys=True, indent=2) + "\n").encode()
         ).hexdigest()
+        receipt["private_evidence_sha256"] = audit_digest
+    if bundle:
         heads = subprocess.check_output(
             ["git", "bundle", "list-heads", bundle.resolve()], cwd=cwd, text=True
         )
@@ -303,7 +556,6 @@ def verify(data_home, cwd, session, logs, executable, model, bundle=None):
             run_id=head[2],
             verdict_commit=head[1],
             bundle_sha256=bundle_hash,
-            private_evidence_sha256=audit_digest,
         )
     return receipt
 

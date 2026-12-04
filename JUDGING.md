@@ -89,6 +89,8 @@ judging/verify-opencode-runtime --session-id "$session_id" --cwd "$judge_repo" \
 
 The verifier checks the provider and model recorded on every native assistant message, including child sessions. It binds the main messages to the CLI events and checks a full native export against the isolated SQLite state. OpenCode 1.19.6 can truncate a large export written to a pipe despite a successful exit status, so the verifier uses a temporary regular file. The receipt hashes the ordered SQLite session records, user message IDs and actual assistant metadata. To reproduce a submitted run’s complete receipt, add `--verdict-bundle <bundle>` and retain the `.process.json` timing record beside each stream. Keep the detailed session data private.
 
+If a turn ends with a provider HTTP 429, retain the `.process.json` records for every turn. The verifier matches the structured error in the CLI, native export and SQLite to a single assistant record in the original failed process. It checks the parent request, session, model, provider and working directory, and requires zero native parts, zero reported usage and an absent finish reason. Receipt schema 2 records the native ID, timestamps and error digest in `nonresponding_api_errors`. Completed responses earlier in the turn still count. A turn consisting solely of the provider error contributes zero responses. Runs without these interruptions retain receipt schema 1.
+
 ## Aggregation
 
 For each attempted board, `judging/finalize` (via `judging/scoring.py`) applies these steps:

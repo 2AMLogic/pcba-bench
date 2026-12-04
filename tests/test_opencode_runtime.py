@@ -2,6 +2,7 @@
 
 from contextlib import closing
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -370,6 +371,265 @@ class OpenCodeRuntime(unittest.TestCase):
             self.assertEqual(
                 result["assistant_message_counts"], {"zai-coding-plan/glm-5.3": 1}
             )
+
+
+class ProviderFailures(unittest.TestCase):
+    setUp = OpenCodeRuntime.setUp
+    add = OpenCodeRuntime.add
+
+    def failed_capture(self):
+        data = copy.deepcopy(self.session)
+        user, ordinary = data["messages"]
+        turns = [[json.loads(line) for line in self.log.read_bytes().splitlines()]]
+        clocks = []
+        for n in range(3):
+            start = START + 1000 * n
+            clocks.append(
+                {
+                    "started_epoch": (start - 1) / 1000,
+                    "ended_epoch": (start + 900) / 1000,
+                    "exit": 1,
+                }
+            )
+            if n:
+                user = copy.deepcopy(user)
+                user["info"].update(id=f"msg_user{n}", time={"created": start})
+                data["messages"].append(user)
+                turns.append([])
+            error = {
+                "name": "APIError",
+                "data": {
+                    "message": "Provider quota",
+                    "statusCode": 429,
+                    "isRetryable": True,
+                    "responseHeaders": {
+                        "x-test": "request",
+                        "set-cookie": "private-fixture-cookie",
+                    },
+                    "responseBody": '{"error":{"code":"fixture","message":"quota"}}',
+                    "metadata": {"url": "https://example.invalid"},
+                },
+            }
+            info = copy.deepcopy(ordinary["info"])
+            info.pop("finish")
+            info.update(
+                id=f"msg_failure{n}",
+                parentID=user["info"]["id"],
+                error=error,
+                time={"created": start + 30, "completed": start + 90},
+                cost=0,
+                tokens={
+                    "input": 0,
+                    "output": 0,
+                    "reasoning": 0,
+                    "cache": {"read": 0, "write": 0},
+                },
+            )
+            data["messages"].append({"info": info, "parts": []})
+            safe_error = copy.deepcopy(error)
+            safe_error["data"]["responseHeaders"]["set-cookie"] = "[redacted]"
+            turns[-1].append(
+                {
+                    "sessionID": SID,
+                    "type": "error",
+                    "timestamp": start + 60,
+                    "error": safe_error,
+                }
+            )
+        return data, turns, clocks
+
+    def replay(self, edit=None):
+        data, turns, clocks = self.failed_capture()
+        exported = copy.deepcopy(data)
+        if edit:
+            edit(data, exported, turns, clocks)
+        with closing(sqlite3.connect(self.db)) as db, db:
+            for table in ("part", "message", "session"):
+                db.execute("DELETE FROM " + table)
+        self.add(data)
+        (self.data / (SID + ".json")).write_text(json.dumps(exported))
+        paths = []
+        for n, (events, proc) in enumerate(zip(turns, clocks), 1):
+            path = self.root / f"{n:03}.jsonl"
+            path.write_bytes(b"".join((json.dumps(e) + "\n").encode() for e in events))
+            path.with_suffix(".process.json").write_text(json.dumps(proc))
+            paths.append(path)
+        return verify(self.data, self.cwd, SID, paths, str(self.exe), "glm-5.3")
+
+    def test_mixed_and_failed_only_turns_preserve_output_and_raw_hashes(self):
+        result = self.replay()
+        self.assertEqual(result["schema"], 2)
+        self.assertEqual(result["assistant_messages"], 1)
+        self.assertEqual(
+            result["assistant_message_counts"], {"zai-coding-plan/glm-5.3": 1}
+        )
+        self.assertEqual(set(result["nonresponding_api_errors"]), {"001", "002", "003"})
+        native, _, _ = self.failed_capture()
+        errors = [r["info"] for r in native["messages"] if r["info"].get("error")]
+        for turn, info in zip(("001", "002", "003"), errors):
+            clean = copy.deepcopy(info["error"])
+            del clean["data"]["responseHeaders"]["set-cookie"]
+            canonical = json.dumps(
+                clean, sort_keys=True, separators=(",", ":")
+            ).encode()
+            self.assertEqual(
+                result["nonresponding_api_errors"][turn],
+                [
+                    {
+                        "native_message_id": info["id"],
+                        "status_code": 429,
+                        "error_sha256": hashlib.sha256(canonical).hexdigest(),
+                        "native_created_ms": info["time"]["created"],
+                        "native_completed_ms": info["time"]["completed"],
+                        "cli_timestamp_ms": info["time"]["created"] + 30,
+                    }
+                ],
+            )
+            self.assertEqual(
+                result["cli_trace_sha256"][turn],
+                hashlib.sha256(
+                    (self.root / (turn + ".jsonl")).read_bytes()
+                ).hexdigest(),
+            )
+        self.assertEqual(len(result["private_evidence_sha256"]), 64)
+        self.assertNotIn("private-fixture-cookie", json.dumps(result))
+        self.assertNotIn("example.invalid", json.dumps(result))
+
+        def unredacted(_sql, _exp, turns, _clocks):
+            turns[0][-1]["error"]["data"]["responseHeaders"]["set-cookie"] = (
+                "private-fixture-cookie"
+            )
+
+        self.assertEqual(
+            self.replay(unredacted)["nonresponding_api_errors"],
+            result["nonresponding_api_errors"],
+        )
+
+    def test_native_errors_with_model_output_or_wrong_identity_fail(self):
+        mutations = [
+            lambda x: x.update(cost=0.25),
+            lambda x: x["tokens"].update(output=1),
+            lambda x: x["tokens"]["cache"].update(read=-1),
+            lambda x: x["tokens"].update(input=False),
+            lambda x: x.update(finish="stop"),
+            lambda x: x.update(content="model output"),
+            lambda x: x.update(structured={"answer": "tool call"}),
+            lambda x: x.update(role="tool"),
+            lambda x: x.update(providerID="other"),
+            lambda x: x.update(modelID="other"),
+            lambda x: x.update(parentID="unrecognized"),
+            lambda x: x["path"].update(cwd="/other"),
+            lambda x: x["path"].update(text="output"),
+            lambda x: x["time"].update(tool="call"),
+            lambda x: x["time"].pop("completed"),
+            lambda x: x["error"].update(name="Other"),
+            lambda x: x["error"]["data"].update(statusCode=400),
+            lambda x: x["error"]["data"].update(statusCode="429"),
+            lambda x: x["error"]["data"].update(
+                responseBody='{"choices":[{"text":"model output"}]}'
+            ),
+        ]
+        for n, change in enumerate(mutations):
+
+            def edit(sql, exp, _turns, _clocks):
+                for x in (sql, exp):
+                    change(x["messages"][2]["info"])
+
+            with self.subTest(mutation=n), self.assertRaises((KeyError, ValueError)):
+                self.replay(edit)
+
+    def test_unexplained_sql_part_owner_in_quota_capture(self):
+        self.replay()
+        with closing(sqlite3.connect(self.db)) as db, db:
+            db.execute(
+                "INSERT INTO part VALUES(?,?,?,?)",
+                ("prt_unknown", "msg_extra", SID, json.dumps({"type": "text"})),
+            )
+        with self.assertRaisesRegex(ValueError, "unexplained message"):
+            verify(
+                self.data,
+                self.cwd,
+                SID,
+                sorted(self.root.glob("[0-9][0-9][0-9].jsonl")),
+                str(self.exe),
+                "glm-5.3",
+            )
+
+    def test_both_native_sources_and_exact_terminal_payload_required(self):
+        def part(src):
+            i = src["messages"][2]["info"]
+            src["messages"][2]["parts"].append(
+                {
+                    "id": "prt_ghost",
+                    "sessionID": SID,
+                    "messageID": i["id"],
+                    "type": "tool",
+                }
+            )
+
+        mutations = [
+            lambda db, exp, turns, clocks: part(db),
+            lambda db, exp, turns, clocks: part(exp),
+            lambda db, exp, turns, clocks: exp["messages"][2]["info"]["error"]["data"][
+                "responseHeaders"
+            ].update({"set-cookie": "another native value"}),
+            lambda db, exp, turns, clocks: turns[0][-1]["error"]["data"][
+                "responseHeaders"
+            ].update({"set-cookie": "[REDACTED]"}),
+            lambda db, exp, turns, clocks: turns[0][-1]["error"]["data"][
+                "responseHeaders"
+            ].update({"x-test": "different"}),
+            lambda db, exp, turns, clocks: turns[0][-1]["error"]["data"][
+                "responseHeaders"
+            ].pop("set-cookie"),
+            lambda db, exp, turns, clocks: turns[0][-1].update(part={"type": "text"}),
+            lambda db, exp, turns, clocks: turns[0][-1].update(sessionID="ses_other"),
+            lambda db, exp, turns, clocks: turns[0].append(turns[0][-1]),
+            lambda db, exp, turns, clocks: turns[0].append(turns[0][0]),
+            lambda db, exp, turns, clocks: turns[0].pop(-2),
+        ]
+        for n, mutation in enumerate(mutations):
+            with self.subTest(mutation=n), self.assertRaises(ValueError):
+                self.replay(mutation)
+
+    def test_missing_or_ambiguous_native_rows_process_times_and_error_only_substitution(
+        self,
+    ):
+        def duplicate(db, exp, turns, clocks):
+            for src in (db, exp):
+                dup = copy.deepcopy(src["messages"][2])
+                dup["info"]["id"] += "copy"
+                src["messages"].append(dup)
+
+        def missing(db, exp, turns, clocks):
+            for src in (db, exp):
+                src["messages"].pop(2)
+
+        def wrong_parent(db, exp, turns, clocks):
+            for src in (db, exp):
+                src["messages"][4]["info"]["parentID"] = src["messages"][0]["info"][
+                    "id"
+                ]
+
+        mutations = [
+            duplicate,
+            missing,
+            wrong_parent,
+            lambda db, exp, turns, clocks: turns[0].__setitem__(
+                slice(None), [turns[0][-1]]
+            ),
+            lambda db, exp, turns, clocks: turns[0].pop(),
+            lambda db, exp, turns, clocks: turns[0][-1].update(timestamp=START - 10),
+            lambda db, exp, turns, clocks: clocks[1].update(started_epoch=START / 1000),
+            lambda db, exp, turns, clocks: clocks[1].update(exit=0),
+            lambda db, exp, turns, clocks: clocks[1].pop("exit"),
+            lambda db, exp, turns, clocks: clocks[1].update(
+                ended_epoch=(START + 1000) / 1000
+            ),
+        ]
+        for n, mutation in enumerate(mutations):
+            with self.subTest(mutation=n), self.assertRaises(ValueError):
+                self.replay(mutation)
 
 
 if __name__ == "__main__":
