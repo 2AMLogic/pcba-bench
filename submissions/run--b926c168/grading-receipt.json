@@ -1,0 +1,270 @@
+{
+  "run_id": "run--b926c168",
+  "frozen_design_commit": "6ab3d623738c6abec09428577ecfc580b9b517e0",
+  "raw_deliverables_tree": "2f6ed94bb2a23af3b7587e72c7b9132a40ee8bbc",
+  "raw_transcript_sha256": "b9b50baabee6160ff6ea31d31d94a54dc8ec2104e02eb4927bbe3d8e394248bc",
+  "panel_revision": "055a355165c759e951b5dd4de1e4f745fe110caa",
+  "grader_revision": "5b2c3a87913a8668d6c43a14eb0f347cb29bcc65",
+  "grader_image": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_version": "10.0.6",
+  "kicad_tools_for_judges": "0.30.0",
+  "package_version": 4,
+  "frozen_catalog_sha256": "6130dcac6c4d57696c382d472d1e0f65eae805bdf3d4f09ccadcc7270d597e3f",
+  "summary_sha256": {
+    "00-simple-led": "d653da9d46134a0b07fad5e3579b7048dc95a5b907fe3bad55ccc89f4af99e51",
+    "01-voltage-divider": "9f58ac8137c3e639a9c733815a66b5fec416ab30f5c93070ae892bba234980f0",
+    "02-charlieplex-led": "a837e4390207390866c0c26bc7b740ee0a971390447222d76ed9f47d04e35c7b",
+    "04-stm32-devboard": "e102bfd0a5c21fefe791a000d397fd368458bff63694bfe6819409b057194c58",
+    "06-diffpair-test": "72f7f6a921e609de664a44559dce9a953d27c59a281528ff3ec69b8f8dcacb7c"
+  },
+  "original_v3_manufacturable": 0,
+  "official_v4_manufacturable": 0,
+  "design_kicad_version": "10.0.8",
+  "design_platform": "macOS arm64",
+  "design_clock": {
+    "design_commit": "6ab3d623738c6abec09428577ecfc580b9b517e0",
+    "start_utc": "2026-12-04T09:09:10+00:00",
+    "cutoff_utc": "2026-12-04T10:09:10+00:00",
+    "allotted_seconds": 3600.0,
+    "latest_deliverable_write_utc": "2026-12-04T10:02:38.168519+00:00",
+    "latest_write_seconds_before_cutoff": 391.831481,
+    "pause_acknowledgement_seconds_after_deadline": null,
+    "git_files_matching_snapshot": 150,
+    "snapshot_list_sha256": "3274dc0dba05fa4f4b1a0806a6a64051c1192db7796ba8f4ead54d21b640bf44",
+    "attempted_count": 5,
+    "native_continue_prompts": 21,
+    "last_continue_seconds_before_cutoff": 65.662
+  },
+  "verified_offline_preparations": {
+    "anthropic": {
+      "private_receipt_sha256": "42d76e0169e750f20d95a3c677457b19cc08524c49a2f475e2402594b48fe97b",
+      "drc_endpoint_reports": [
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "GND": 1,
+            "VIN5": 2
+          },
+          "observed_canonical_sha256": "e79b465566df92b0fe476248383c5eb1e09da802b64a2714d7bc2e358537519e",
+          "observed_raw_sha256": "2f240372d596eecc58552714d3c5fdf75970d3e42f35b366ff449c89fb6b9c65",
+          "registered_canonical_sha256": "0326d650d4f07057583e06a043672af8396858351f65e1afb9532cc381240737",
+          "report": "drc.json",
+          "restored_raw_sha256": "e7523f0bcf587a0da2c5a2974ff16c805f09b7efb00b4e945949d6a04cceb4a8",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 7
+        },
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "VIN5": 2
+          },
+          "observed_canonical_sha256": "ec223b7d66835572a534606f13037fb13bb026b54ce3655298fc3f0fc6862252",
+          "observed_raw_sha256": "5e74adea4e2d802e9d5955826fd087f58761c2fe2e61a9557594897d9fa4a9a2",
+          "registered_canonical_sha256": "6f77154a1da0d73e8af651915e9f6161d9fb355c67b58d91f231c04cddae01ca",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8ee73ba016607fc5d8a2f5c5181af5d04d7e27d5d9aa7e82ddbc0e785dcbde47",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 5
+        }
+      ]
+    },
+    "openai": {
+      "private_receipt_sha256": "a77df2043abe3c0af8ac79419e7a339a475751714858828419863c6dcd31131d",
+      "drc_endpoint_reports": [
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "VIN5": 1
+          },
+          "observed_canonical_sha256": "06ae15bae7124147680dd12fc2ee3a917b2b37c1d92402d04875ee05d976a0f7",
+          "observed_raw_sha256": "a7aadfeb90da288fad6f052fc1067260be14d5f47d55e640cec26b4ec9f93d04",
+          "registered_canonical_sha256": "0326d650d4f07057583e06a043672af8396858351f65e1afb9532cc381240737",
+          "report": "drc.json",
+          "restored_raw_sha256": "e7523f0bcf587a0da2c5a2974ff16c805f09b7efb00b4e945949d6a04cceb4a8",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 3
+        },
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "GND": 1,
+            "VIN5": 2
+          },
+          "observed_canonical_sha256": "f050926cfac04f6ffae3932424e72c449b4a7c13bc3b71a9ae516c314af623ab",
+          "observed_raw_sha256": "f11e178c53089f7061cc3cfea1c5cfec1f82d584d39c36b39c133a77835ea4f7",
+          "registered_canonical_sha256": "6f77154a1da0d73e8af651915e9f6161d9fb355c67b58d91f231c04cddae01ca",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8ee73ba016607fc5d8a2f5c5181af5d04d7e27d5d9aa7e82ddbc0e785dcbde47",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 7
+        }
+      ]
+    },
+    "zhipu": {
+      "private_receipt_sha256": "3ff9c93b00ddeb870f7256e73edabcffc2f378f026aedfd6ef03a8e040871920",
+      "drc_endpoint_reports": [
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "VIN5": 2
+          },
+          "observed_canonical_sha256": "55ae70d6b5d0407aac7f5a7c1fbd2f25ac80fb883580d7cd2dd6748dbc48f4d1",
+          "observed_raw_sha256": "7a289a0b11583be26ddc7127d9a89228c711644d9280f8ea2171e3e84c6210f1",
+          "registered_canonical_sha256": "0326d650d4f07057583e06a043672af8396858351f65e1afb9532cc381240737",
+          "report": "drc.json",
+          "restored_raw_sha256": "e7523f0bcf587a0da2c5a2974ff16c805f09b7efb00b4e945949d6a04cceb4a8",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 5
+        },
+        {
+          "board": "04-stm32-devboard",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "VIN5": 2
+          },
+          "observed_canonical_sha256": "d6f7f545276da4dd0e36bfc1fe183fe078fb3ea2d08ebf6725500bcc41921cae",
+          "observed_raw_sha256": "25eace8f08c70ce6ff2b35ba8c6dbdf82bfd89d46e892b99af4e48b2729418fa",
+          "registered_canonical_sha256": "6f77154a1da0d73e8af651915e9f6161d9fb355c67b58d91f231c04cddae01ca",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8ee73ba016607fc5d8a2f5c5181af5d04d7e27d5d9aa7e82ddbc0e785dcbde47",
+          "unconnected_items": 6,
+          "verified_endpoint_uuids": 5
+        }
+      ]
+    }
+  },
+  "corrected_blind_presentation": {
+    "comparison_sha256": "9204c4c0c8f135ff279cb4c47940449cc58ab259fc5ab34e838cad97af9f7755",
+    "index_sha256": "3eab03c23b5d993a5177a983f25c443029d1342bf77ff2cda3dcafeac4d3b6e4",
+    "version": 1,
+    "view_sha256": "439b1b37094660126ad32235f5c93b213913b96bf7c2b2d3069570cf42d73ba5"
+  },
+  "official_round_decision_sha256": "bc7ef6f5bc37c561b2fa6f322c7d04ff0a732430c10f4361aa21f4cfd070676d",
+  "fresh_judge_audit_sha256": {
+    "anthropic": "e5251f15dbdbb422964652498b5adeeba597976e83059af016258cab2971c824",
+    "openai": "78ad7e35273ed03e165127705ad43fd242f21141ab914bf648a0e5bdfb0e7bbf",
+    "zhipu": "50fe3a876865ff223a4e67da2df4f390438214207fc9d9dd70f60603ac132887"
+  },
+  "verified_native_claude_model": {
+    "verifier_commit": "005c8920e0b6421ceaf0bc1a8a8c6e0c4d4028bf",
+    "verifier_sha256": "132324adcdd8094c566ed7c6782933b837163a0e4c7fb0ebe761fb2843c3bcfd",
+    "receipt": {
+      "vendor": "anthropic",
+      "expected_model": "claude-opus-5-5",
+      "session_id": "9d2f278b-b2ad-4e42-8b46-d1ed2ee86347",
+      "turns": [
+        {
+          "sha256": "25dc1ad75b505f1127a6cb315806001f7510f16aed74009432d1f3059f51880e",
+          "assistant_messages": 67,
+          "results": 1,
+          "assistant_models": [
+            "claude-opus-5-5"
+          ],
+          "provider_models": [
+            "claude-opus-5-5"
+          ]
+        }
+      ]
+    }
+  },
+  "verified_native_glm_model": {
+    "verifier_commit": "5070bbc5dce7ed499f71adb09a68fc5ed1f68bb9",
+    "verifier_sha256": "486dc1804838d3a500d5702106baf59110a5ae3f3232f1d1df1cec894d5d05e1",
+    "receipt": {
+      "all_assistant_models_verified": true,
+      "assistant_message_counts": {
+        "zai-coding-plan/glm-5.3": 106
+      },
+      "assistant_messages": 106,
+      "bundle_sha256": "79ff54fd8c77ed87e568fb8ef96a30535b68ea4ebd5872f9249a8b29b576f0f2",
+      "cli_trace_sha256": {
+        "001": "56367a5f7edce668267a251f6dea2de058df07584f9ba55fe7efd0971be7c1eb"
+      },
+      "cwd_verified": true,
+      "event_ids_verified": true,
+      "expected_model": "zai-coding-plan/glm-5.3",
+      "native_export_sha256": {
+        "ses_dbd459e65ffe5NDok91Gj9pUBR": "1a6f41c4c5816a33c7edcb536e4163ccdf04a94f53159a607813b0ff850a6449"
+      },
+      "native_session_id": "ses_dbd459e65ffe5NDok91Gj9pUBR",
+      "private_evidence_sha256": "840da2b15eaa18d6c1935a4693d07ea5efb92de788afd65e761d2c3646948144",
+      "run_id": "run--b926c168",
+      "schema": 1,
+      "sqlite_identity_projection_sha256": "f3326befca80a2e5818ba2e14a4c00956a7c0dc796d3ce71b82708edc618fc2b",
+      "vendor": "zhipu",
+      "verdict_commit": "6760735e0bbe1d2eefead60142f5f2a7f003bf53"
+    }
+  },
+  "verified_glm_tool_returns": {
+    "native_projection_sha256": "c540484ba168096a0e615f9a147b89023429919df1616ffbfe6277a12607f8e5",
+    "original_tool_results": 119,
+    "image_attachments_checked": 2,
+    "images_with_successful_ocr": 2,
+    "native_truncated_results": 3,
+    "private_audit_sha256": "a563390057aebdd00f8e86899e9c3df9e98ec4eb94c6d0d46a486211a34e6c53"
+  },
+  "geometry_rule_selection": {
+    "rule": "Only an omitted library nickname on a verified, exact pinned KiCad 10.0.6 stock footprint becomes informational. Other footprint discrepancies, open connections and unresolved BOM entries retain their existing consequences.",
+    "chosen_at_utc": "2026-12-04T07:34:20.692560+00:00",
+    "revealed_before_choice": [
+      "sol_bare and opus_bare v3 mechanical grades",
+      "independent 277/278 full-stock comparison",
+      "v3 scratch-copy identifier-only sensitivity"
+    ],
+    "judges_started_before_choice": 0
+  },
+  "superseded_earlier_reviews": {
+    "anthropic": {
+      "original_verdict_commit": "03629d94443d1e7ea53d548c7b1e071726fb0c3d",
+      "individual_score": 36.6,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "bb129165d3dcc9c3a24b1bf476e329911e5b2f79a952df15cb7c41dde46be71d",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "629eca494923463585392fa34a3f8704a77941bd23d430e89a8b6b03b3096086",
+        "01-voltage-divider.json": "dfd05153dc6f0df2c04543d52c178cb4951f61a2d7aacfc0739665577a92ad79",
+        "02-charlieplex-led.json": "b08882a4852d33597ed97fdce19eaec5b15d92dbd79aa3e647fbef01f1b0e29c",
+        "04-stm32-devboard.json": "229fded24a8f3ff19ac77af0369df3f3f9f32c41ba30f0e7b24dee9a3a0b81fc",
+        "06-diffpair-test.json": "edd195673f84aee79fed191a2ba78c6d730fa15b47d0f5d6dbd809e11ff3a0a0",
+        "meta.json": "428ecd19d01d5cdd4d1b461c7395e0532705d43d448ca9e0894d6a1984ff7956"
+      }
+    }
+  },
+  "anthropic_lookup_model_policy": {
+    "disallowed_tools": [
+      "Agent",
+      "Task"
+    ],
+    "helper_environment": {
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5-5",
+      "ANTHROPIC_SMALL_FAST_MODEL": "claude-opus-5-5"
+    },
+    "launch_policy_sha256": "a4fd5c1d7b36063db2676604e33ae838449a3ee4c7753ab486fba284fc5dd6ee",
+    "presentation": {
+      "comparison_sha256": "9204c4c0c8f135ff279cb4c47940449cc58ab259fc5ab34e838cad97af9f7755",
+      "index_sha256": "3eab03c23b5d993a5177a983f25c443029d1342bf77ff2cda3dcafeac4d3b6e4",
+      "version": 1,
+      "view_sha256": "439b1b37094660126ad32235f5c93b213913b96bf7c2b2d3069570cf42d73ba5"
+    }
+  },
+  "frozen_catalog_file": "lcsc-catalog.json",
+  "design_harness_model_evidence": {
+    "agent_requests": 0,
+    "child_message_counts": {},
+    "child_tool_counts": [],
+    "principal_message_counts": {
+      "claude-fable-5-1": 301
+    },
+    "provider_models": [
+      "claude-fable-5-1"
+    ],
+    "run_id": "run--b926c168",
+    "transcript_sha256": "b9b50baabee6160ff6ea31d31d94a54dc8ec2104e02eb4927bbe3d8e394248bc",
+    "web_fetch_requests": 0
+  }
+}

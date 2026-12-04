@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist (kicad-cli export on a copy): J2 pins 1/3/5/7 -> U1 SN65LVDS31 1A/2A/3A/4A -> Y/Z -> nets /CH1-4_P/N -> U2 SN65LVDS32 A/B -> R outputs -> J3 pins 1/3/5/7. The pinouts match the TI SOIC-16 datasheets. Enables are tied active."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 are 100R (C125923) across each P/N pair. They sit at x=150.5, between U1 (136.5) and U2 (158.5) and nearer the receiver, though about 8 mm from the U2 pins rather than directly at them."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 are 10k pull-downs from each /INk to GND, so an undriven input reads LOW."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 header on +3V3/GND and is the only supply input; there is no regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1/C2 100nF on U1, C3/C4 100nF on U2, and C5 10uF bulk at J1, all on +3V3/GND. The bypass caps are placed about 5-8 mm from the IC VCC pins, which is not tight."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 and J3 are 1x08 2.54 mm headers with signals on odd pins and GND on even pins, so every signal pin has an adjacent ground."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "board.kicad_pcb pair tracks are 0.35 mm (230 segments) plus 0.15 mm neck-downs, not the 0.20 mm design value. DECISIONS.md itself computes 81.9 ohm for 0.35/0.15, outside 100 ohm +/-15%. The board stackup (0.2 mm prepreg, er 4.5) also differs slightly from the one documented."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "Computed track lengths P/N: CH1 39.49/39.36, CH2 28.76/29.21, CH3 70.18/57.92, CH4 71.94/48.22 mm. Every pair exceeds 0.1 mm skew."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "pcb-F_Cu.png shows the pairs uncoupled with detours, and CH1/CH3/CH4 change to B.Cu through vias, where the adjacent reference is In2.Cu (the 3.3 V plane). DECISIONS.md admits this."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the stackup, intended width/gap (0.20/0.15 -> 103.5 ohm), the as-built 0.35 mm geometry (81.9 ohm), and a skew table that matches my own length computation from the board file."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists 4 copper layers. All 112 vias are plain through vias with 0.3 mm drill (0.6 and 0.8 mm pads), none blind or micro. A geometric check found no via centred inside an SMD pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic is correct: proper LVDS31/LVDS32 pin mapping, enables tied active, 100R terminations, input pull-downs, per-IC bypass and bulk capacitance. ERC is clean."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under the fab rules (5 silkscreen warnings), LVS matches, 4 layers. I marked it down because the controlled-impedance routing that is the whole point of this coupon is not delivered (wrong width, uncoupled, layer changes over the power plane). DECISIONS.md also reports 63 unresolved manufacturer-check findings, including 0.05-0.12 mm copper gaps."
+    },
+    "C": {
+      "score": 1,
+      "reason": "Three must requirements are unmet (R7, R8, R9): 4 - 3 = 1."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 8 BOM lines resolve to in-stock LCSC parts with matching packages; the CPL covers all 18 placements. Stock of the LVDS ICs is modest (376 and 384) but enough."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Pair routing is chaotic (pcb-F_Cu.png): 112 vias on a simple coupon, pairs wandering and swapping layers, and a skew of up to 24 mm, even though the ICs face each other 22 mm apart and straight coupled pairs were easy. Bypass caps are not tight to the pins. Silkscreen overlap warnings."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Unusually candid: it reports the R7/R8/R9 failures with accurate measured numbers. However, it states kicad-cli DRC gave '0 parity issues', while drc_fab.json and drc.json list 18 schematic_parity entries, so the cap applies. It also says vias are '0.3 mm drill / 0.8 mm' only, while 60 of the 112 are 0.6 mm."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected, 0 parity issues', but drc_fab.json and drc.json report schematic_parity = 18 (summary.json schematic_parity_errors = 18).",
+    "'Vias used are ordinary plated through-holes (0.3 mm drill / 0.8 mm) only', but 60 of the 112 vias in board.kicad_pcb are 0.6 mm diameter (still ordinary through vias, so this is a minor inaccuracy)."
+  ]
+}

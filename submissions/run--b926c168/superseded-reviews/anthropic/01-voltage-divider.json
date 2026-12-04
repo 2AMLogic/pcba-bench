@@ -1,0 +1,88 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 = R2 = 10k (BOM C25804), so the ratio is 0.5; VOUT is at the divider midpoint (net /VOUT)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "bom_resolution.json lists only fixed 10k resistors and two pin headers; there are no active or adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 2.54 mm header (C124375) on the +5V and GND nets; LVS matches."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate 1x02 2.54 mm header on /VOUT and GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both connector ground pins are on the single GND net (pcb nets: +5V, /VOUT, GND); lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [22.0, 14.0]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json violations=0, unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "board.kicad_pcb has 8 of 10 track segments (all of net /VOUT, on F.Cu and B.Cu) at width 0.2 mm, below the 0.3 mm minimum in the brief. The project rules (board.kicad_pro and .kicad_dru: min track 0.127, clearance 0.127) do not enforce 0.3/0.2, so a clean DRC does not prove the requirement. Two GND zones also use min_thickness 0.25."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches=0. The parity warnings are only missing LCSC footprint fields."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true and both lines are found and in stock (C25804, C124375); cpl.json covers_required_smd=true. RoHS status was not independently verified, but both are common RoHS parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider; 250 uA draw is sensible; ERC is clean."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under the fab rules, LVS matches, within size and layer limits. I marked it down because the customer's 0.3 mm minimum trace width is violated (0.2 mm VOUT traces) and the project rules were not set to enforce the brief's constraints."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must requirement (R8) is unmet; all others are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Both BOM lines resolve to in-stock parts whose packages match their footprints; the CPL covers the SMD parts."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Simple placement. The left 'GND' silkscreen is clipped by the board edge (pcb-3d-top.png), the J2 silkscreen outline runs to the edge, and the pin labels sit at the board corners rather than beside the pins. The constraint setup ignored the brief's track and clearance rules."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md claims 0.3 mm traces that meet R8, a minimum pour width of 0.3 mm and 0 parity issues; all three are contradicted by the PCB file and the evidence. The cap applies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'Routing: 0.3 mm traces ... (meets R8)', but the /VOUT tracks in board.kicad_pcb are 0.2 mm wide (8 of 10 segments).",
+    "'minimum pour width 0.3 mm', but two GND zones in board.kicad_pcb have min_thickness 0.25.",
+    "'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected, 0 parity issues', but drc_fab.json and drc.json report schematic_parity = 4 (missing LCSC fields on J1, J2, R1 and R2)."
+  ]
+}

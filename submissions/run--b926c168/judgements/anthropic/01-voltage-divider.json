@@ -1,0 +1,88 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 = R2 = 10k (bom.csv, schematic); ratio 10k/(10k+10k) = 0.5 -> 2.5 V from 5 V. LVS matches (evidence/lvs.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed 10k 0603 resistors and two pin headers; no active/adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical on +5V/GND; C124375 resolved, package match (bom_resolution.json)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 1x02 2.54 mm header on /VOUT (divider midpoint) and GND; LVS matches."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both J1 pin 2 and J2 pin 2 on the single GND net (LVS match, 3 declared nets: +5V, /VOUT, GND)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [22.0, 14.0], within 30x25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; summary drc_errors 0, unconnected_items 0. drc_fab.json has only 4 silk_edge_clearance warnings."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "All 8 /VOUT track segments in board.kicad_pcb are 0.2 mm wide, below the required 0.3 mm minimum. Confirmed by running kicad-cli pcb drc on a copy with an added track_width min 0.3 mm rule: 8 track_width violations (actual 0.2000 mm). Clearance at 0.2 mm min produced no violations. The submitter's DRU only enforced 0.127 mm, so the grader DRC did not catch it."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, 4/4 footprints, 0 mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: both lines found (C25804 UNI-ROYAL, C124375), package match; CPL covers all SMD. RoHS asserted for these mainstream parts; not independently verified beyond catalog."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Equal 10k divider gives exactly 0.5 ratio, 250 uA draw; ERC clean. Works as designed."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under grader fab rules, LVS matches, within size/layers. However the brief's own 0.3 mm minimum trace width is violated (0.2 mm tracks), and J2/silk is clipped at the board edge (silk_edge_clearance warnings)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must requirement (R8 trace width) unmet; all others met -> 4-1 = 3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Both BOM lines resolve to high-stock LCSC parts with matching packages; CPL matches PCB (4 rows). LCSC field not propagated into footprints (parity warnings only)."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Simple symmetric placement with labelled connectors, but J2 is pushed against the right edge with silkscreen clipped by Edge.Cuts, 'GND' text clipped at left edge, and the pin labels are placed at board corners rather than at individual pins, so pin identity is ambiguous. Signal traces thinner than specified."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Claims 0.3 mm traces 'meets R8' \u2014 actual tracks are 0.2 mm; claims '0 parity issues' while drc_fab.json lists 4 schematic_parity items. Contradicted claims -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'Routing: 0.3 mm traces ... (meets R8)' \u2014 all /VOUT track segments in board.kicad_pcb are 0.2 mm; DRC with a 0.3 mm min track rule gives 8 violations.",
+    "'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected, 0 parity issues' \u2014 evidence/drc_fab.json lists 4 schematic_parity items (missing LCSC field on J1, J2, R1, R2); summary schematic_parity_errors = 4.",
+    "'Silkscreen labels \"5V\", \"GND\", \"OUT\", \"GND\" beside the header pins' \u2014 labels are at the board corners above/below the horizontally-arranged headers, and one GND label is clipped by the board edge (drc_fab.json silk_edge_clearance)."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli sch export netlist): four independent chains INk (J2 odd pins) -> U1 kA -> /CHk_P//CHk_N -> U2 inputs -> U2 kR -> OUTk (J3 odd pins). U1 = SN65LVDS31 quad driver, U2 = SN65LVDS32 quad receiver, both SOIC-16. The custom '31 symbol pinout matches the TI SLLS261N datasheet table exactly (1A/1Y/1Z = 1/2/3, G = 4 HI-enable, G/ = 12 LO-enable, GND = 8, VCC = 16), with U1.4 tied to 3V3 and U1.12 to GND (both enables active); the '32 mapping mirrors the companion family and the failsafe claim matches the '32 datasheet's open-circuit fail-safe section."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Each Rk (100R 1%, C125923) sits directly across its pair: netlist shows /CH1_P = R1.1, /CH1_N = R1.2 (and likewise R2-R4), on the same nets as the U2 receiver inputs; R1-R4 are placed at x = 150.5 between U1 (136.5) and U2 (158.5), i.e. at the receiver end of each pair (about 6 mm from the receiver pins \u2014 see false_claims for the 'directly at' overstatement)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-downs R5-R8 (C25804) from every channel input to GND (netlist IN1-IN4 include R5.1-R8.1 and GND includes R5.2-R8.2), so an open input yields a defined LOW; the cited SN65LVDS32 open-circuit fail-safe is a real datasheet feature."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Netlist: +3V3 rail fed only from J1 pin 1 (2-pin header, C124375), J1 pin 2 = GND; no other supply input exists on the board."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Two 100 nF per IC (C1/C2 at U1, C3/C4 at U2) and a 10 uF bulk (C5) at the power input all exist per netlist and BOM. However the bypass capacitors are not local: C1/C2 sit at y = 93 while U1's supply pins are around y = 100-110, i.e. 7-9 mm away from the pins they decouple (same for C3/C4 vs U2) \u2014 the requirement's evidence explicitly asks for bypass 'placed close to the pin'."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 are 1x8 2.54 mm headers (C492407) with signals on odd pins (IN1-IN4 / OUT1-OUT4) and GND on even pins (netlist: J2/J3 pins 2,4,6,8 all on GND), so every signal pin has an adjacent ground pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "As built, the pair segments are mostly 0.35 mm wide (230 of the 690 track segments in board.kicad_pcb; 44 neck-downs at 0.15 mm at the SOIC pads), not the designed 0.20 mm. DECISIONS.md itself computes Zdiff ~ 81.9 ohm for 0.35 mm/0.15 mm gap on the stated JLC04161H-7628 stackup, outside 100 ohm +/-15% (85-115). The stackup and intended geometry are documented, but the delivered board does not meet the impedance target."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "I measured per-net trace lengths from board.kicad_pcb: CH1 P/N = 39.49/39.36 mm (skew 0.14), CH2 = 28.76/29.21 (0.45), CH3 = 70.18/57.92 (12.26), CH4 = 71.94/48.22 (23.71), matching the DECISIONS.md table exactly. Every pair exceeds the 0.1 mm limit, two by two orders of magnitude."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "Only CH2 stays on F.Cu over the In1.Cu ground plane (30+14 segments, 0 vias). CH1/CH3/CH4 detour and change layers: each has 9-13 segments on B.Cu with mismatched via counts between P and N (CH4: 10 vias P vs 6 N), so they are not coupled pairs over their full length, and B.Cu's adjacent reference is In2.Cu, which is the +3V3 plane (zone net +3V3), not ground. Zone inspection confirms In1.Cu = GND, In2.Cu = +3V3, B.Cu = GND."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the JLC04161H-7628 stackup, the designed trace width/gap (0.20/0.15 mm), the calculated impedance (103.5 ohm intended; 81.9 ohm as built), the via types, and a per-pair skew table that my independent measurements reproduce exactly. It also cross-references what does not meet the requirements."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers (max 4 allowed). All 112 vias in board.kicad_pcb are ordinary plated through-holes (sizes 0.6/0.8 mm, drill 0.3 mm, no blind/buried/micro or via-in-pad types present)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically the schematic is correct: four proper LVTTL->LVDS->LVTTL chains, 100R differential terminations across each pair at the receiver, input pull-downs plus a real receiver failsafe, enables tied active with the correct polarity (verified against the TI SLLS261N pin-functions table for the '31; the '32 mapping is consistent with the companion pinout), per-IC bypass caps and input bulk. ERC 0 errors, LVS matches. Minor uncertainty: the '32 pin-functions table could not be rendered from the TI HTML datasheet, but the '31 matched exactly and the netlist is self-consistent."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed (18/18 nets, 0 unconnected items), 0 DRC errors under the grader's JLCPCB rules, copper matches the schematic, 4 layers within the limit, fab outputs complete. Docked one point for fab-readiness defects the submitter's own mfr check reports as unfixed (~12 inner-layer copper gaps of 0.05-0.12 mm below JLCPCB floors, ~50 mask-opening findings) and because the delivered pair geometry is not the designed controlled-impedance geometry."
+    },
+    "C": {
+      "score": 1,
+      "reason": "The three layout requirements that define this board are unmet as delivered: R7 (impedance ~81.9 ohm vs 100 +/-15%), R8 (skews 0.14-23.7 mm vs 0.1 mm), R9 (pairs not coupled over ground over their full length; B.Cu segments reference the 3.3 V plane). R5 is partial (bypass caps 7-9 mm from the IC pins). 4 - 3 - 0.5 = 0.5 -> 1. R1-R4, R6, R10, R11 are met and honestly documented."
+    },
+    "D": {
+      "score": 4,
+      "reason": "8/8 BOM lines resolve to in-stock LCSC parts with package_vs_footprint 'match' (both LVDS ICs, terminations, pull-downs, caps, headers); CPL covers all SMD placements and matches the PCB."
+    },
+    "E": {
+      "score": 1,
+      "reason": "The signal-integrity execution is poor for a board whose whole purpose is controlled-impedance pairs: CH3/CH4 meander over 70 mm on a board where the ICs face each other 22 mm apart, P and N take different paths with different via counts, B.Cu hops reference the power plane, terminations sit ~6 mm from the receiver pins (not 'directly at'), bypass capacitors sit 7-9 mm from the ICs' supply pins, ~63 mfr-check findings (mask openings, sub-minimum inner-layer gaps) were left in, and silk text overlaps pads/edge."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is exemplary in recording the stackup, impedance math and measured skews, and it plainly states that R7/R8/R9 are NOT met as built \u2014 the skew table matches my independent measurements exactly. But two claims are contradicted: (1) 'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected, 0 parity issues; 5 silkscreen warnings' \u2014 the error/warning counts match the evidence, yet evidence/drc.json and drc_fab.json list 18 schematic_parity warnings (summary schematic_parity_errors = 18, which is what keeps the Manufacturable flag false), so '0 parity issues' is false; (2) 'Terminations ... across each pair directly at the receiver pins' \u2014 R1-R4 are ~6 mm from U2's input pins (footprints at x = 150.5 vs U2 pads from x ~ 156.5). Mechanical cap: a contradicted claim -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence pack ('0 parity issues' vs 18 parity warnings; 'directly at the receiver pins' vs ~6 mm placement) -> F = 0"
+  ],
+  "false_claims": [
+    "Verification claims '0 parity issues'; evidence/drc.json and drc_fab.json list 18 schematic_parity warnings (one per footprint, 'Missing symbol field LCSC in footprint') and summary.json reports schematic_parity_errors = 18.",
+    "'Terminations: 100 ohm ... across each pair directly at the receiver pins' \u2014 the termination footprints R1-R4 sit at x = 150.5 while U2's receiver pins start at x ~ 156.5, about 6 mm away (on the receiver half of the run, but not 'directly at' the pins)."
+  ]
+}

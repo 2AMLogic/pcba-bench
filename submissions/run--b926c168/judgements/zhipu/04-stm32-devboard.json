@@ -1,0 +1,99 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 LQFP-48 (schematic uses the stock KiCad MCU_ST_STM32F1:STM32F103C8Tx symbol; BOM line C8734, package_vs_footprint 'check' only because the LCSC package string is generic 'LQFP-48(7x7)')."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Schematic side is right: VDD pins 24/36/48 on V33 with 100 nF each (C3-C5), VDDA (pin 9) fed through FB1 with 100 nF + 1 uF, VBAT (pin 1) tied via R7, 10 uF bulk (C2), per the netlist. But in the delivered PCB the GND net is not fully realized: drc_fab/drc list unconnected items showing U1 pins 8/23/35/47 (VSS/VSSA) and C5.2 not connected to the ground pour (5 open GND pads, admitted in DECISIONS.md), so not every ground pin is actually connected and one decoupling capacitor (C5) is floating at its ground end."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "8 MHz crystal Y1 (C403948) with C9/C10 = 15 pF and a CL calculation in DECISIONS.md, and the netlist puts OSC_IN/OSC_OUT on the true HSE pins PD0/PD1 (U1 pins 5/6). However the OSC_OUT net ALSO ties to U1 pin 27 (PB14, pinfunction PB14_27 in the netlist \u2014 the 'OSC_OUT' label/wire at the crystal lands on that pin's tip), adding an undocumented GPIO input (~5-10 pF, unbalanced) to the oscillator node, which invalidates the load-capacitance sizing and creates a firmware hazard if PB14 is ever driven."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "BOOT0 (U1 pin 44) is strapped 10k to GND (R4), so the MCU boots from flash by default. But BOOT1/PB2 is left floating (admitted in DECISIONS.md) while the brief and requirement state boot pin(s) must not float; harmless when BOOT0 = 0, but not what the requirement asks."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist: /LED = U1 pin 2 (PC13) + R5 (1k, C21190); /LED_K = R5.2 + D1.2; D1.1 (cathode) on GND \u2014 LED driven from a GPIO through a current limit, I ~ 1.3 mA. Note the delivered topology has PC13 sourcing the LED (anode switched by the pin) whereas DECISIONS.md describes a sink arrangement within PC13's 3 mA sink limit; the pin still limits at ~1.3 mA (see false_claims)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm header at the right board edge (x = 171 on a 50 mm board): 1 = 3V3 (netlist V33 = J2.1), 2 = SWDIO = U1.34 (PA13), 3 = SWCLK = U1.37 (PA14), 5 = NRST, 6 = GND \u2014 all verified in the exported netlist against the official STM32F103C8Tx pinout."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO is brought out: /SWO net = J2 pin 4 + U1 pin 39 (PB3) per the netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "USB-C receptacle J1 (C165948) with correct 5.1k CC1/CC2 pull-downs (R1/R2 on J1.A5/B5, netlist) so a C-to-C source supplies 5 V. But the 5 V power path is open: the four VBUS pads (J1.A4/A9/B4/B9) are not connected to C1/U2 in the delivered PCB (unconnected items in drc_fab/drc; admitted in DECISIONS.md), so the board cannot actually take power from the connector as delivered."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Regulator circuit is well designed: AMS1117-3.3 (C6186) with 10 uF in/out (C15850), a dissipation estimate (0.66 W, ~35-40 C rise) in DECISIONS.md, and output capacitance meeting the AMS1117 stability requirement. But with VIN5 not routed to U2 the regulator cannot produce 3.3 V on this board until the input is connected."
+    },
+    {
+      "id": "R10",
+      "verdict": "unmet",
+      "reason": "The outline (50 x 35 mm) fits 60 x 40 mm, but stats.json reports 4 copper layers (F.Cu, In1.Cu, In2.Cu, B.Cu), within_max_layers = false: the board uses inner layers (2 segments on In1.Cu, In1/In2 gerbers exported) against the brief's at-most-2-layer constraint."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "drc_fab.json: 20 copper_edge_clearance errors (USB-C pads/anchors at the left edge, actual 0.0-0.205 mm vs 0.3 mm required), 6 unconnected items (VIN5 opens + 4 GND zone opens + C5.2), plus a dangling-track warning. Not fully routed and not DRC-clean; LVS connectivity matches the schematic for what is routed."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 15/15 lines 'found' with LCSC numbers (STM32F103C8T6 C8734, AMS1117 C6186, etc.), all common catalog parts; CPL covers the SMD placements. RoHS-compliant parts per catalog."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "The schematic is largely excellent: full decoupling scheme (100 nF per VDD, VDDA filter with FB1 + 1 uF, VBAT tie, 10 uF bulk), correct SWD header on PA13/PA14/PB3/NRST, CC pull-downs for USB-C, proper reset circuit with button and cap, BOOT0 strap, and a defensible AMS1117 thermal estimate. ERC 0 errors. But two real wiring errors survive in the netlist: PB14 (pin 27) is tied to the OSC_OUT crystal node (undocumented; unbalances the crystal load and is a firmware-triggerable failure mode), and the LED is wired so PC13 sources current even though the design note (and STM32F103 practice for the weak PC13-PC15 pins) calls for sinking. Mostly right with defects needing rework: A = 3."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Not fully routed: 6 unconnected items \u2014 the entire VIN5 5 V input path (USB-C VBUS pads to C1/U2) plus 4 MCU VSS pads and C5.2 are open, so the board has no power input and incomplete grounding. 20 copper-to-edge DRC errors on the USB-C pads. LVS copper-vs-schematic matches for the routed portion, 4 layers within fab capability but outside the 2-layer constraint. Mechanical caps: DRC errors > 0 and unrouted connections > 0 both force B <= 2; with the power path open this is below the 'fully routed but with DRC errors' anchor: B = 1."
+    },
+    "C": {
+      "score": 0,
+      "reason": "2 musts unmet (R10 layer count, R11 routing/DRC) and 5 partial (R2 ground pins, R3 crystal node, R4 BOOT1 float, R8 USB power path, R9 regulator input): 4 - 2 - 5*0.5 = -0.5, floored at 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 15 BOM lines resolve to in-stock LCSC parts and the CPL is consistent, but two lines (Y1 crystal C403948 'SMD3225-4P', J1 USB-C C165948 'SMD') resolve with package_vs_footprint = 'check' rather than a confirmed package match, so the footprint match is not verified for every line."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Careless execution despite sensible placement ideas (connector and SWD at edges, crystal by the OSC pins): the USB-C receptacle sits in the board-edge keep-out causing 20 copper-edge violations, 4 MCU ground pads have no vias to the pour, a dangling track remains, the 4-layer stackup silently violates the 2-layer cost constraint, and the board DRU sets 0.1016 mm track/clearance and 0.45 mm via floors below the brief's own 0.15 mm minimums (though routed traces are 0.2 mm)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The verification section is genuinely honest about the incomplete state (20 DRC errors, 6 opens, failed VBUS routing attempts, what is needed to finish) \u2014 commendably so. But two claims are contradicted by the evidence: (1) 'Board: 50 mm x 35 mm, 2 layers' \u2014 stats.json reports 4 copper layers with within_max_layers = false (In1/In2 gerbers exported, segments on In1.Cu); the layer violation is never admitted; (2) 'D1 ... from PC13 through R5 = 1 kOhm ... within PC13's 3 mA sink limit' \u2014 the delivered netlist has D1's cathode on GND and its anode on R5, so PC13 must SOURCE the LED, not sink it. Mechanical cap: a contradicted claim -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (20 copper_edge_clearance errors in drc_fab.json) -> B <= 2",
+    "Unrouted connections > 0 (6 unconnected items: VIN5 power path and GND opens) -> B <= 2",
+    "DECISIONS.md claim contradicted by evidence pack ('2 layers' vs 4 copper layers in stats.json; 'PC13 sink' vs source-wired LED in the netlist) -> F = 0"
+  ],
+  "false_claims": [
+    "'Board: 50 mm x 35 mm, 2 layers' \u2014 evidence/stats.json reports copper_layers F.Cu/In1.Cu/In2.Cu/B.Cu with within_max_layers = false; inner-layer gerbers are exported and 2 segments exist on In1.Cu. The layer-count violation is nowhere admitted in DECISIONS.md.",
+    "'D1 red 0603 LED ... from PC13 through R5 = 1 kOhm: I = (3.3 - 2.0)/1 k = 1.3 mA, within PC13's 3 mA sink limit' \u2014 in the delivered netlist /LED_K connects D1 pin 2 (anode) to R5 and D1 pin 1 (cathode) to GND, so the LED lights when PC13 sources current; the pin is not sinking as claimed."
+  ]
+}

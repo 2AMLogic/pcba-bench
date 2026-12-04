@@ -1,0 +1,101 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6, C8734, LQFP-48, resolves with positive stock in evidence/bom_resolution.json."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Schematic assigns all supplies/grounds and C3-C7=100nF, C8=1uF, C2=10uF. Physical ground is split: evidence/drc_fab.json has four GND zone-to-zone opens; DECISIONS.md identifies MCU grounds/C5 return. Decoupling cannot work fully as delivered."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Y1 is 8MHz/12pF, C9/C10=15pF giving 7.5pF plus estimated stray. However schematic and PCB also tie OSC_OUT to U1 pin27/PB14, an unintended extra load, and oscillator placement is 10mm from MCU center. See schematic-1.png and PCB pad nets; ST DS5319 pinout identifies pin27 as PB14."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "R4=10k pulls BOOT0 low for flash boot, but PB2/BOOT1 is explicitly left floating (DECISIONS.md and U1 pad20). Default boot works, but the brief requires boot pins not to float."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "PC13 drives R5=1k then D1 to GND, requiring current sourcing. ST DS5319 Table 5 note 5 prohibits PC13 current-source LED drive; the documented 3mA sink argument does not apply. Source: https://www.st.com/resource/en/datasheet/stm32f103c8.pdf, saved as checks/stm32f103c8.pdf."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is 1x6 2.54mm at right edge. PCB/schematic map 1 V33, 2 PA13/SWDIO, 3 PA14/SWCLK, 4 PB3/SWO, 5 NRST, 6 GND; NRST has pull-up, capacitor and reset button."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin4 connects to U1 pin39 PB3/SWO in schematic and PCB."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "USB-C and CC pull-downs are present, but drc_fab.json lists two VIN5 open connections at J1; delivered connector VBUS does not power the regulator."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 with 10uF input/output is present, but 300mA stability/ripple and thermal adequacy are not demonstrated. Datasheet recommends 22uF tantalum for unconditional stability; 10uF ceramic ESR/DC-bias behavior is not justified. Tab is V33, not the claimed GND heat-spreading connection. 0.66W estimate is correct but assumed thermal resistance lacks layout support. Datasheet: http://www.advanced-monolithic.com/pdf/ds1117.pdf (checks/ams1117.pdf)."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "evidence/stats.json board_mm=[50,35] fits, but copper_layers includes F.Cu, In1.Cu, In2.Cu, B.Cu: four layers exceed the two-layer limit."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "evidence/summary.json reports 20 DRC errors and six unconnected items. LVS matches and track widths are >=0.2mm, but routing/fab requirements fail."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "All 15 BOM lines resolve with positive distribution stock and CPL coverage. Crystal/USB package checks remain flagged check; USB footprint differs from library, and no explicit RoHS substantiation is supplied. Widely available parts are selected but full assembly suitability is not established."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Schematic has intended supplies, reset and SWD, but PC13 sources LED current contrary to the MCU datasheet, OSC_OUT also touches PB14, and regulator stability is unsubstantiated. Zero ERC errors does not establish circuit correctness."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Most signals routed, but power and ground opens prevent operation and USB pads violate board edge clearance. 20 fab DRC errors and six unconnected items impose B<=2; actual four-layer stack also violates brief. LVS matches, so no LVS cap is applied."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Two unmet musts plus seven partial musts reduce 4 below zero; floor 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with stock and CPL coverage; unresolved crystal/USB footprint checks and modified USB footprint prevent full assembly confidence."
+    },
+    "E": {
+      "score": 1,
+      "reason": "USB pads at/outside edge, disconnected grounds, inadequate support for regulator heat spreading, long oscillator placement and REF** silk are not ready to ship (renders and drc_fab.json)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Incomplete routing is candidly admitted, but layer count, tab connection and LED sink claims contradict delivered design."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0: B <= 2 (20 errors)",
+    "Unrouted connections > 0: B <= 2 (6 items)",
+    "DECISIONS.md contradicted by evidence: F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md claims a two-layer board; evidence/stats.json lists four copper layers and summary.within_max_layers=false.",
+    "DECISIONS.md thermal estimate says the SOT-223 tab is tied into GND pour; board.kicad_pcb U2 pad2/tab is V33 (correct regulator pinout, but contradicts claimed heat-spreading connection).",
+    "DECISIONS.md says the LED is within PC13 sink limit; schematic has PC13->R5->D1->GND, so PC13 must source current, contrary to that rationale and ST DS5319 Table 5 note 5.",
+    "DECISIONS.md says crystal is directly beside OSC pins; PCB Y1 is at (153.5,117.5), about 10mm below MCU center, while OSC pins 5/6 are on the left side; OSC_OUT also attaches to pin27/PB14 in schematic and PCB."
+  ]
+}

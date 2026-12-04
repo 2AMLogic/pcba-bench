@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic render: +5V -> R1 330R -> D1 (red LED) -> GND; lvs.json matches=true, 3 components / 3 footprints."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R, Vf~2.0V: (5-2)/330 = 9.1 mA, slightly below 10 mA as allowed; KT-0603R (C2286) is rated 20 mA continuous. Value is in schematic and BOM (C23138, 330R 0603)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C124375 (2-pos 2.54 mm header), pin1 +5V, pin2 GND per schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "pcb-3d-top.png: pin 1 has a square pad and there are '+5V' and 'GND' silkscreen labels, but they sit at the far-left board edge above and below the header rather than next to each pin. The GND label is not beside pin 2, so the labels are ambiguous; the square pad gives the pin-1 cue."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic: J1 feeds the R1/D1 string directly; no regulator in the BOM."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [20.0, 15.0], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json 2 copper layers; drc_fab.json violations=0, unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true with no net mismatches. The 3 schematic_parity warnings are only a missing LCSC field on footprints, not connectivity."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true; all 3 lines were found and match their packages (C23138, C2286, C124375). cpl.json covers_required_smd=true, 3 rows."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; the 3D render shows every part on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct minimal circuit with a sensible resistor value, red LED within its rating, PWR_FLAGs present and ERC clean (erc.json has no violations)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed; 0 DRC errors under the fab rules (drc_fab.json); LVS matches; 20x15 mm, 2 layers. The schematic-parity entries are warnings about a missing LCSC field, not copper mismatches, so I did not apply the copper-mismatch cap. Note that the evidence pack still sets manufacturable=false, presumably because of these parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must requirement is met; the only partial is the optional R4."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve to in-stock parts whose packages match their footprints, and the CPL covers every SMD part. One minor point: LCSC numbers exist in the BOM but not as footprint fields (the cause of the parity warnings)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Tidy, compact placement with GND pours and a polarity dot on the LED. The +5V/GND silkscreen labels are placed far from the pins they name, and a lot of board area is left empty."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is clear and honest about checking stock offline only. However, it claims kicad-cli DRC reported '0 schematic parity issues', while drc_fab.json and drc.json both list 3 schematic_parity entries. The mandatory cap applies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'kicad-cli pcb drc --refill-zones: 0 violations, 0 unconnected, 0 schematic parity issues', but evidence/drc_fab.json and drc.json report schematic_parity = 3 (missing LCSC field on footprints D1, J1 and R1), and summary.json schematic_parity_errors = 3."
+  ]
+}

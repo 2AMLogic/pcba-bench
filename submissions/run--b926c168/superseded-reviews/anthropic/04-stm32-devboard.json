@@ -1,0 +1,99 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 is an STM32F103C8T6, LQFP-48, LCSC C8734 (bom_resolution.json found, 45k stock)."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "In the schematic netlist (kicad-cli export on a copy), VDD 24/36/48, VDDA 9, VBAT 1, VSS 23/35/47 and VSSA 8 are all connected, with 100nF on each supply, 1uF on VDDA and 10uF bulk (C2). On the PCB, however, kct net-status reports GND incomplete with 5 pads unconnected; DECISIONS.md names U1 pins 8, 23, 35 and 47 plus C5.2. The MCU ground pins therefore have no copper connection. C6 and C7 sit some distance from their pins (pcb-3d-top.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "An 8 MHz crystal with CL 12pF (C403948) and 15pF C0G load caps is on PD0/PD1, which is reasonable. However, the schematic netlist puts U1 pin 27 (PB14) on net /OSC_OUT, a wiring error that adds pin capacitance and leakage to the oscillator node. Y1 is also placed several mm from the OSC pins, with long traces."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "/BOOT0 is pulled to GND through R4 10k, so the MCU boots from flash. BOOT1 (PB2) is unconnected, which is acceptable because it is ignored when BOOT0 = 0."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 (pin 2) drives D1 anode through R5 1k, with the cathode to GND: about 1.3 mA. The net named /LED_K is actually the anode, which is cosmetic only."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is a 1x6 2.54 mm header: 1 V33, 2 PA13 SWDIO, 3 PA14 SWCLK, 4 PB3 SWO, 5 NRST, 6 GND. It sits on the right board edge (render)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 4 is wired to PB3 (SWO)."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "USB-C J1 with 5.1k CC pull-downs is correct in the schematic, but drc_fab.json unconnected_items and kct net-status show VIN5 incomplete: the 4 VBUS pads are not connected to C1/U2 (admitted in DECISIONS.md). The board cannot take power from USB as built."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 (1 A, about 0.66 W worst case on SOT-223) is acceptable, but the output cap is 10uF X5R ceramic where the datasheet calls for 22uF tantalum for stability. Dropout of 1.1-1.3 V leaves almost no margin at the 4.5 V USB minimum. The regulator also has no input power because VIN5 is not routed."
+    },
+    {
+      "id": "R10",
+      "verdict": "unmet",
+      "reason": "Board is 50 x 35 mm, which is OK, but stats.json shows copper_layers F.Cu, In1.Cu, In2.Cu, B.Cu, and summary.json within_max_layers=false. board.kicad_pcb routes /BOOT0 on In1.Cu (2 segments), so this is a 4-layer board against a 2-layer limit."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "drc_fab.json has 20 copper_edge_clearance errors (USB-C pads at the edge) and 6 unconnected items (VIN5 and GND islands). LVS matches schematic-wise, but the board is not fully routed and not DRC-clean."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true; all 15 lines are found with healthy stock and are common parts (AMS1117, STM32F103C8T6, HRO Type-C). cpl.json covers_required_smd=true."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "The schematic is largely a correct Blue-Pill-style design (supplies, decoupling, BOOT0, NRST RC with button, SWD with SWO, CC pull-downs) and ERC is clean. Defects: PB14 is erroneously tied to OSC_OUT, the AMS1117 output cap is below the datasheet recommendation, and dropout margin at 4.5 V is minimal. None of these is strictly blocking at the schematic level."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Caps apply: 20 DRC errors and 6 unconnected items, so B <= 2. Worse than the anchor-2 level: the board is not fully routed, and the opens are fatal (no VBUS feed into the regulator, MCU VSS/VSSA pads with no ground connection). It also uses 4 copper layers (In1 routing) against a 2-layer limit, and the USB-C pads violate edge clearance."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three must requirements are unmet (R8, R10, R11) and three are partial (R2, R3, R9): 4 - 3 - 1.5 gives less than 0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 15 BOM lines resolve to in-stock LCSC parts with matching packages; Y1 and J1 are marked 'check' but their footprints match the parts. The CPL covers all 25 placements."
+    },
+    "E": {
+      "score": 1,
+      "reason": "The board is left electrically unfinished. The crystal is far from the OSC pins, some decoupling caps are distant from their pins, the SW1 silkscreen shows a leftover 'REF**', and the USB-C connector violates the edge keep-out. The 4-layer stackup is unintended. Placement of the SWD header at the edge is good."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md honestly discloses the incomplete routing and DRC errors. However, it states the board is '2 layers', while the PCB has 4 copper layers with routing on In1.Cu. It also says the crystal is 'placed directly beside the OSC pins', which the render does not support. The cap applies."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2",
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'Board: 50 mm x 35 mm, 2 layers', but stats.json lists 4 copper layers (F.Cu, In1.Cu, In2.Cu, B.Cu), summary.json within_max_layers=false, and /BOOT0 is routed on In1.Cu.",
+    "'Crystal is placed directly beside the OSC pins', but pcb-3d-top.png shows Y1 below U1, several mm from PD0/PD1 (pins 5/6 on the left side), joined by long diagonal traces."
+  ]
+}
