@@ -5,35 +5,24 @@
                 --tools prompts/tools/kicad-tools.md [--minutes 60]
 
 The workspace (outside the checkout) holds every board's input set under boards/<id>/
-and an empty deliverables/<id>/ for each. PROMPT.md is the initial prompt plus the
-tools supplement. A run's id is opaque (run--<hex>); agent and toolkit live only in run.json.
+and an empty deliverables/<id>/ for each. The branch records the manifest and tools
+supplement so bench/restore can recreate the workspace on another host.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
-import re
 import secrets
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-INPUT_FILES = ("BRIEF.md", "requirements.toml", "board.toml")
-MARKER = "---- TOOLS SUPPLEMENT"
+from workspace import REPO, checked_runs_dir, write_workspace
+
 PROMPT_VERSION = 3
 DEFAULT_MINUTES = 60
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def strip_comment(text: str) -> str:
-    return re.sub(r"<!--.*?-->\s*", "", text, count=1, flags=re.S)
 
 
 def all_boards() -> list[str]:
@@ -59,9 +48,7 @@ def main() -> int:
     tools = args.tools.resolve()
     if not tools.is_file():
         sys.exit(f"tools supplement not found: {tools}")
-    runs_dir = args.runs_dir.expanduser().resolve()
-    if runs_dir.is_relative_to(REPO):
-        sys.exit("--runs-dir must be outside the pcba-bench checkout (PROTOCOL.md §2)")
+    runs_dir = checked_runs_dir(args.runs_dir)
 
     run_id = f"run--{secrets.token_hex(4)}"
     branch = args.branch or f"run/{run_id}"
@@ -72,21 +59,6 @@ def main() -> int:
         subprocess.run(["git", "-C", str(REPO), "switch", "-q", "-c", branch], check=True)
 
     ws = runs_dir / run_id
-    for b in boards:
-        (ws / "boards" / b).mkdir(parents=True)
-        for name in INPUT_FILES:
-            shutil.copy2(REPO / "boards" / b / name, ws / "boards" / b / name)
-        (ws / "deliverables" / b).mkdir(parents=True)
-
-    initial = strip_comment((REPO / "prompts/initial.md").read_text())
-    board_list = "\n".join(f"- `{b}`" for b in boards)
-    initial = (initial.replace("{RUN_ID}", run_id).replace("{MINUTES}", str(args.minutes))
-               .replace("{BOARD_COUNT}", str(len(boards))).replace("{BOARD_LIST}", board_list))
-    head, _, _ = initial.partition(MARKER)
-    prompt = head.rstrip() + "\n\n" + strip_comment(tools.read_text()).strip() + "\n"
-    (ws / "PROMPT.md").write_text(prompt)
-    shutil.copy2(tools, ws / ".tools.md")
-
     run = {
         "schema": 2,
         "run_id": run_id,
@@ -97,23 +69,21 @@ def main() -> int:
         "agent": args.agent,
         "minutes": args.minutes,
         "prompt_version": PROMPT_VERSION,
-        "initial_prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-        "continue_prompt_sha256": sha256(REPO / "prompts/continue.md"),
-        "tools_sha256": sha256(tools),
-        "inputs_sha256": {b: {n: sha256(REPO / "boards" / b / n) for n in INPUT_FILES} for b in boards},
         "started_at": None,
         "finished_at": None,
         "continue_prompts_sent": None,
     }
+    run.update(write_workspace(ws, run, tools.read_bytes(), lambda path: (REPO / path).read_bytes()))
     (ws / ".run.json").write_text(json.dumps(run, indent=2) + "\n")
 
     if not args.no_branch:
         # Record the run's condition on its branch (neutral message: blinding).
         rec = REPO / "submissions" / run_id
         rec.mkdir(parents=True)
-        (rec / "run.json").write_text(json.dumps(run, indent=2) + "\n")
-        subprocess.run(["git", "-C", str(REPO), "add", "--", str(rec.relative_to(REPO))], check=True)
-        subprocess.run([sys.executable, str(REPO / "bench" / "instructions"), run_id], check=True,
+        shutil.copy2(ws / ".run.json", rec / "run.json")
+        shutil.copy2(ws / ".tools.md", rec / "tools.md")
+        subprocess.run([sys.executable, str(REPO / "bench" / "instructions"), run_id,
+                        "--runs-dir", str(runs_dir)], check=True,
                        capture_output=True)
         subprocess.run(["git", "-C", str(REPO), "add", "--", str(rec.relative_to(REPO))], check=True)
         subprocess.run(["git", "-C", str(REPO), "commit", "-q", "-m", f"Start {run_id}"], check=True)
@@ -122,7 +92,8 @@ def main() -> int:
         print(f"branch:    {branch}   (judges later use judge/{run_id})")
     print(f"workspace: {ws}")
     print(f"prompt:    {ws / 'PROMPT.md'}")
-    print(f"Operator steps: submissions/{run_id}/TEST_INSTRUCTIONS.md")
+    if not args.no_branch:
+        print(f"Operator steps: submissions/{run_id}/TEST_INSTRUCTIONS.md")
     return 0
 
 

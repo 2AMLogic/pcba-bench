@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -35,14 +36,18 @@ def strip_comment(text: str) -> str:
     return re.sub(r"<!--.*?-->\s*", "", text, count=1, flags=re.S).strip()
 
 
-def render(run: dict, model_override: str | None) -> str:
+def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     rid, track, agent, minutes = run["run_id"], run["track"], run["agent"], run["minutes"]
     branch = run.get("branch") or f"run/{rid}"
     jbranch = run.get("judge_branch") or f"judge/{rid}"
     harness = harness_of(agent)
     model = model_override or model_of(agent)
-    ws = f"~/pcba-bench-runs/{rid}"
-    side = f"~/pcba-bench-runs/.{rid}"           # operator-side files, outside the workspace
+    root, runs_option = "~/pcba-bench-runs", ""
+    if runs_dir != (Path.home() / "pcba-bench-runs").resolve():
+        root = shlex.quote(str(runs_dir))
+        runs_option = f" --runs-dir {root}"
+    ws = f"{root}/{rid}"
+    side = f"{root}/.{rid}"           # operator-side files, outside the workspace
     kct = track == "kicad-tools"
     cont = strip_comment((REPO / "prompts" / "continue.md").read_text())
     model_note = ("" if re.fullmatch(r"[\w.\-]+", model) and model not in ("sol", "<MODEL_ID>") else
@@ -55,7 +60,7 @@ def render(run: dict, model_override: str | None) -> str:
            "| | |", "|---|---|",
            f"| Agent / model | {agent} |",
            f"| Harness | {harness} |",
-           f"| Toolkit | **{track}** (`prompts/tools/{'kicad-tools' if kct else 'bare'}.md`) |",
+           f"| Toolkit | **{track}** (see the supplement in `PROMPT.md`) |",
            f"| Time | **{minutes} minutes**, whole suite |",
            f"| Operator branch | `{branch}` |",
            f"| Judge branch | `{jbranch}` (created by `bench/finish`; the only branch judges see) |",
@@ -74,6 +79,7 @@ def render(run: dict, model_override: str | None) -> str:
            "",
            "```bash",
            f"cd ~/GitHub/pcba-bench && git fetch -q && git switch {branch} && git pull -q",
+           f"if [ ! -d {ws} ]; then bench/restore {rid}{runs_option}; fi",
            f"mkdir -p {side}",
            "```", ""]
 
@@ -140,7 +146,7 @@ def render(run: dict, model_override: str | None) -> str:
     out += ["### A3. Pre-flight checks", "",
             "```bash",
             f"ls {ws}                       # boards/  deliverables/  PROMPT.md   (nothing else visible)",
-            f"ls {ws}/boards | wc -l        # 10",
+            f"ls {ws}/boards | wc -l        # {len(run['boards'])}",
             f"find {ws}/deliverables -type f | wc -l   # 0",
             f"ls ~/.claude/CLAUDE.md ~/.codex/AGENTS.md 2>/dev/null   # global instruction files would leak in: move them aside for the run",
             "```", "",
@@ -156,7 +162,7 @@ def render(run: dict, model_override: str | None) -> str:
     out += [f"   {v}" for v in verify] + [""] if verify else []
     out += ["2. Send the contents of `PROMPT.md` as the first message, verbatim, and **in the same moment** start "
             "the clock in a second terminal:", "",
-            "   ```bash", f"   ~/GitHub/pcba-bench/bench/finish {rid} --mark-start", "   ```", "",
+            "   ```bash", f"   ~/GitHub/pcba-bench/bench/finish {rid}{runs_option} --mark-start", "   ```", "",
             "   It prints the deadline.",
             "3. Until the deadline, the only message you may send is the continue prompt below. Send it whenever the "
             "agent stops early, with `{REMAINING}` filled in. Don't answer questions, approve anything, or give "
@@ -167,7 +173,7 @@ def render(run: dict, model_override: str | None) -> str:
             "```bash",
             f"cd ~/GitHub/pcba-bench && git switch {branch}",
             f"T=$({transcript})",
-            f"bench/finish {rid} --transcript \"$T\" --continues <number of continue prompts sent>",
+            f"bench/finish {rid}{runs_option} --transcript \"$T\" --continues <number of continue prompts sent>",
             f"git push origin {branch} {jbranch}",
             "```", "",
             "`bench/finish` copies `deliverables/` and the transcript, runs the leak scan and commits "
@@ -180,13 +186,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_id")
     ap.add_argument("--model-id", help="exact model ID, if run.json's agent string lacks it")
+    ap.add_argument("--runs-dir", type=Path, default=Path.home() / "pcba-bench-runs")
     args = ap.parse_args()
     run_path = REPO / "submissions" / args.run_id / "run.json"
     if not run_path.is_file():
         sys.exit(f"no {run_path}; is run/{args.run_id} checked out?")
     run = json.loads(run_path.read_text())
     out = run_path.parent / "TEST_INSTRUCTIONS.md"
-    out.write_text(render(run, args.model_id))
+    out.write_text(render(run, args.model_id, args.runs_dir.expanduser().resolve()))
     print(f"wrote {out}")
     return 0
 

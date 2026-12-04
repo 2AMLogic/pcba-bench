@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Rebuild an unstarted run's workspace from its committed inputs.
+
+    bench/restore <run-id> [--ref origin/<operator-branch>] [--runs-dir DIR]
+
+Use --tools FILE for an older run whose custom supplement was stored off-branch.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from workspace import REPO, checked_runs_dir, write_workspace
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run_id")
+    ap.add_argument("--ref", default="HEAD", help="Git revision holding the prepared run (default: HEAD)")
+    ap.add_argument("--tools", type=Path, help="the exact tools supplement used at preparation")
+    ap.add_argument("--runs-dir", type=Path, default=Path.home() / "pcba-bench-runs")
+    args = ap.parse_args()
+    if not re.fullmatch(r"run--[0-9a-f]+", args.run_id):
+        ap.error("expected an opaque run ID of the form run--<hex>")
+    runs_dir = checked_runs_dir(args.runs_dir)
+    ws = runs_dir / args.run_id
+    if ws.exists() or ws.is_symlink():
+        sys.exit(f"workspace already exists at {ws}")
+
+    git = ["git", "-C", str(REPO)]
+    rev = subprocess.run([*git, "rev-parse", "--verify", "--end-of-options", f"{args.ref}^{{commit}}"],
+                         capture_output=True, text=True)
+    if rev.returncode:
+        sys.exit(f"unknown Git revision {args.ref}")
+    commit = rev.stdout.strip()
+
+    def read(path: str) -> bytes:
+        result = subprocess.run([*git, "cat-file", "blob", f"{commit}:{path}"], capture_output=True)
+        if result.returncode:
+            raise FileNotFoundError(f"{path} is missing at {args.ref}")
+        return result.stdout
+
+    record = f"submissions/{args.run_id}"
+    manifest = read(f"{record}/run.json")
+    run = json.loads(manifest)
+    if not isinstance(run, dict) or run.get("schema") != 2 or run.get("run_id") != args.run_id:
+        sys.exit(f"invalid run manifest at {args.ref}:{record}/run.json")
+    if run["started_at"] is not None or run["finished_at"] is not None:
+        sys.exit(f"{args.run_id} has already started")
+    boards = run["boards"]
+    if (not isinstance(boards, list) or not boards
+            or any(not isinstance(b, str) or b in ("", "..") or Path(b).name != b for b in boards)
+            or len(set(boards)) != len(boards)):
+        sys.exit(f"invalid board list in {record}/run.json")
+
+    if args.tools:
+        supplement = args.tools.read_bytes()
+    else:
+        try:
+            supplement = read(f"{record}/tools.md")
+        except FileNotFoundError:
+            # Older prepared branches recorded only the digest of the supplement.
+            try:
+                supplement = read(f"prompts/tools/{run['track']}.md")
+            except FileNotFoundError:
+                sys.exit("supply the original tools supplement with --tools FILE")
+
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=runs_dir, prefix=".restore-") as tmp:
+        candidate = Path(tmp) / args.run_id
+        hashes = write_workspace(candidate, run, supplement, read)
+        mismatches = [key for key, digest in hashes.items() if digest != run.get(key)]
+        if mismatches:
+            hint = ". Supply the original supplement with --tools FILE" if "tools_sha256" in mismatches else ""
+            sys.exit(f"{args.run_id} hash mismatch at {args.ref}: {', '.join(mismatches)}{hint}")
+        (candidate / ".run.json").write_bytes(manifest)
+        candidate.rename(ws)
+    print(f"Restored {args.run_id} from {args.ref} ({commit[:12]}) to {ws}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError) as exc:
+        sys.exit(str(exc))
