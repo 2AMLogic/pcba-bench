@@ -37,8 +37,8 @@ For each attempted board, `judging/package` (in the pinned grader container) bui
   - `drc_fab.json`: KiCad DRC under **grader-owned** fab rules. These **gate**. For each minimum, the grader takes the stricter of the submitter's setting and `judging/fab_rules/<fab>.toml` for the layer count, and resets rule severities and DRC exclusions to KiCad defaults (`fab_rules_applied.json` records what was dropped). A submission therefore can't pass by relaxing its own rules.
   - `lvs.json`: the schematic netlist (`kicad-cli sch export netlist`) against PCB pad nets, compared **by connectivity partition, not by net name**. It reports split nets, merged nets, and missing or extra footprints. KiCad's own `net_conflict` parity items also fire on name-only differences (`X` vs `/X`), so they are reported but do not gate; `lvs.json` covers wrong-net pads.
   - `bom_resolution.json`: each BOM line's LCSC lookup (exists, MPN, package), with package-vs-footprint marked `match`/`check`/`unknown`, plus BOM↔schematic reference coverage. Stock figures are LCSC distribution stock, which is advisory: it is not JLCPCB assembly stock.
-  - `cpl.json`: SMD footprints missing from the CPL, and CPL references not on the PCB.
-  - `fab.json`: Gerber, drill and outline files present, looking inside zips too.
+  - `cpl.json` lists missing placement references and references absent from the PCB. Evidence package v2 requires a CPL containing every footprint marked `smd`, except those marked `dnp`, `board_only` or `exclude_from_pos_files`. Through-hole and unspecified footprints are optional. A header-only CPL suffices when a parsed board has no required placements. Coverage is unknown when the PCB could not be read.
+  - `fab.json` inventories loose files and ZIP members. The Gerber, drill and outline checks use filenames and require a nonzero uncompressed size. Zero-byte entries appear in `empty_files`. This check measures file presence and size only.
   - `stats.json`: copper layers, board size, footprints (and how many are on the bottom), nets, tracks, vias and zones, checked against `board.toml` limits.
   - `summary.json`: the gates and the **Manufacturable** flag.
   - Renders: schematic pages, per-copper-layer PCB plots and top and bottom 3D views, as PNG.
@@ -110,3 +110,5 @@ Each judge scores each run once.
 | delete the PCB | `pcb_present` |
 
 Run it after every grader change, against any clean submission you have locally. No fixture is committed, because committing a clean solution to one of the ten boards would publish it.
+
+Run `python3 -m unittest discover -s judging` for the fabrication and placement regressions. The grader image runs the integration test with real KiCad exports from a synthetic board.
