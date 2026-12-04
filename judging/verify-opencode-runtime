@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Verify an OpenCode judge's actual assistant messages from its isolated native state."""
+
+import argparse
+from collections import Counter
+from contextlib import closing
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+import flow
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def streamed_messages(paths, session):
+    messages, parts, turns = set(), {}, []
+    for path in paths:
+        digest = hashlib.sha256()
+        started, finished, turn_messages = set(), set(), set()
+        with path.open("rb") as source:
+            for line in source:
+                digest.update(line)
+                event = json.loads(line)
+                part = event["part"]
+                require(event["sessionID"] == part["sessionID"] == session, "foreign native CLI session")
+                mid, pid = part["messageID"], part["id"]
+                require(pid not in parts, "duplicate CLI part or turn")
+                parts[pid] = (mid, session, part["type"])
+                turn_messages.add(mid)
+                if event["type"] == "step_start":
+                    require(part["type"] == "step-start", "wrong native step-start record")
+                    started.add(mid)
+                if event["type"] == "step_finish":
+                    require(part["type"] == "step-finish", "wrong native step-finish record")
+                    finished.add(mid)
+        require(started and started == finished == turn_messages and not messages.intersection(turn_messages),
+                "incomplete or repeated native CLI turn")
+        messages.update(turn_messages)
+        turns.append({"sha256": digest.hexdigest(), "assistant_messages": len(started)})
+    return messages, parts, turns
+
+
+def assistant(info, session):
+    require(info["role"] == "assistant" and not info.get("error") and info.get("finish")
+            and isinstance(info["time"]["completed"], int), "unfinished or errored native assistant")
+    return (session, info["modelID"], info["providerID"], info["parentID"],
+            info["path"]["cwd"], info["path"]["root"], info["time"]["created"], info["time"]["completed"])
+
+
+def native_database(directory):
+    db_path = directory / "opencode" / "opencode.db"
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN")
+        sessions = {s: (parent, path, project, version) for s, parent, path, project, version in db.execute(
+            "SELECT id, parent_id, directory, project_id, version FROM session")}
+        projects = dict(db.execute("SELECT id, worktree FROM project"))
+        messages, users = {}, {}
+        for mid, sid, raw in db.execute("SELECT id, session_id, data FROM message"):
+            info = json.loads(raw)
+            if info["role"] == "user":
+                users[mid] = sid
+            else:
+                messages[mid] = assistant(info, sid)
+        parts = {p: (mid, sid, kind) for p, mid, sid, kind in db.execute(
+            "SELECT id, message_id, session_id, json_extract(data,'$.type') FROM part")}
+    return sessions, projects, messages, users, parts
+
+
+def native_export(executable, session, cwd, data_home):
+    env = dict(os.environ, XDG_DATA_HOME=str(data_home), OPENCODE_DISABLE_AUTOUPDATE="1")
+    # OpenCode 1.19.6 can exit zero with incomplete JSON when stdout is a pipe.
+    # A regular file drains the full archive and is removed automatically.
+    with tempfile.TemporaryFile() as output:
+        subprocess.run([executable, "export", "--pure", session], cwd=cwd, env=env, check=True,
+                       stdout=output, stderr=subprocess.DEVNULL)
+        output.seek(0)
+        digest = hashlib.file_digest(output, "sha256").hexdigest()
+        output.seek(0)
+        return json.load(output), digest
+
+
+def verify(data_home, cwd, session, logs, executable, model):
+    require(re.fullmatch(r"ses_[a-zA-Z0-9]+", session), "invalid native session ID")
+    observed, cli_parts, turns = streamed_messages(logs, session)
+    sessions, projects, messages, users, native_parts = native_database(data_home)
+    require(session in sessions and sessions[session][0] is None, "expected native parent session missing")
+    require(set(projects) == {sessions[session][2]} and projects[sessions[session][2]] == str(cwd),
+            "unexpected native project or working directory")
+    exported, exported_users, archives = {}, {}, {}
+    for sid, (parent, path, project, version) in sessions.items():
+        seen, node = set(), sid
+        while node != session:
+            require(node in sessions and node not in seen, "unrelated session in isolated judge data")
+            seen.add(node)
+            node = sessions[node][0]
+        require(path == str(cwd) and project == sessions[session][2], "foreign assistant session directory or project")
+        data, archives[sid] = native_export(executable, sid, cwd, data_home)
+        info = data["info"]
+        require((info["id"], info.get("parentID"), info["directory"], info["projectID"], info["version"]) ==
+                (sid, parent, path, project, version), "native archive session metadata differs from SQLite")
+        for row in data["messages"]:
+            msg = row["info"]
+            mid = msg["id"]
+            require(msg["sessionID"] == sid and mid not in exported and mid not in exported_users,
+                    "duplicate or foreign native archive message")
+            if msg["role"] == "user":
+                exported_users[mid] = sid
+            else:
+                exported[mid] = assistant(msg, sid)
+    require(messages == exported and users == exported_users, "full native export and SQLite disagree")
+    counts = Counter()
+    for sid, actual, provider, parent, path, root, start, end in messages.values():
+        require((provider, actual) == ("zai-coding-plan", model), "unexpected native assistant provider or model")
+        require(users.get(parent) == sid and path == root == str(cwd) and start <= end,
+                "assistant parent, path or timestamps differ")
+        counts[provider + "/" + actual] += 1
+    require(observed == {mid for mid, m in messages.items() if m[0] == session},
+            "main native CLI and assistant message sets differ")
+    require(all(native_parts.get(pid) == record for pid, record in cli_parts.items()),
+            "CLI event is absent from native message parts")
+    projection = json.dumps(messages, sort_keys=True, separators=(",", ":")).encode()
+    return {"vendor": "zhipu", "expected_model": "zai-coding-plan/" + model, "session_id": session,
+            "assistant_message_counts": dict(counts), "assistant_messages": len(messages), "turns": turns,
+            "sqlite_identity_projection_sha256": hashlib.sha256(projection).hexdigest(),
+            "native_export_sha256": archives, "cwd_verified": True}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--session-id", required=True, help="native session from the judge's OpenCode invocation")
+    parser.add_argument("--cwd", required=True, type=Path, help="original neutral judge repository")
+    parser.add_argument("--data-home", required=True, type=Path, help="dedicated XDG_DATA_HOME of that judge")
+    parser.add_argument("--opencode", default="opencode", help="native OpenCode executable used by the judge")
+    parser.add_argument("streams", nargs="+", type=Path, help="complete opencode run --format json output for each turn")
+    args = parser.parse_args()
+    try:
+        result = verify(args.data_home.resolve(), args.cwd.resolve(), args.session_id, args.streams,
+                        args.opencode, flow.judge_entry("zhipu")["model"])
+    except (OSError, sqlite3.Error, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
+        print(f"OpenCode identity verification failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
