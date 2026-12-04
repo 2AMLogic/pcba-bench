@@ -148,7 +148,6 @@ def streamed_messages(paths, session):
                 "terminal": terminal,
             }
         )
-    require(bool(messages), "no completed native assistant step in any CLI turn")
     return messages, parts, turns
 
 
@@ -369,6 +368,7 @@ def bind_failures(session, messages, failures, turns, clocks, user_times):
 def verify(data_home, cwd, session, logs, executable, model, bundle=None):
     require(re.fullmatch(r"ses_[a-zA-Z0-9]+", session), "invalid native session ID")
     observed, cli_parts, turns = streamed_messages(logs, session)
+    require(observed, "judge session has no completed main assistant response")
     failures, export_failures = {}, {}
     user_times, export_user_times = {}, {}
     rows, projects, messages, users, native_parts = native_database(

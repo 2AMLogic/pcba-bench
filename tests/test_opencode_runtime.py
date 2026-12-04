@@ -505,6 +505,20 @@ class ProviderFailures(unittest.TestCase):
             result["nonresponding_api_errors"],
         )
 
+    def test_all_turns_with_only_provider_errors_cannot_issue_a_judge_receipt(self):
+        def only_provider_errors(sql, exported, turns, _clocks):
+            for source in (sql, exported):
+                source["messages"] = [
+                    row
+                    for row in source["messages"]
+                    if row["info"]["role"] == "user" or "error" in row["info"]
+                ]
+            for events in turns:
+                events[:] = [event for event in events if event["type"] == "error"]
+
+        with self.assertRaisesRegex(ValueError, "no completed main assistant response"):
+            self.replay(only_provider_errors)
+
     def test_native_errors_with_model_output_or_wrong_identity_fail(self):
         mutations = [
             lambda x: x.update(cost=0.25),
