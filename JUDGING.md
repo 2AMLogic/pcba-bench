@@ -46,6 +46,8 @@ For each attempted board, `judging/package` (in the pinned grader container) bui
 
 ## Judge procedure (native harness, on the run branch)
 
+`judging/prepare` and `judging/finalize` use the local Docker image `pcba-bench/base` by default. Set `PCBA_BENCH_GRADER_IMAGE` to the same immutable image reference in each judge and finalization process to pin the grader for a run.
+
 Each judge runs much like a benchmark run: a fresh session of its own native harness, a fixed prompt, a fixed time, and committed files as its output.
 
 1. **Open the run branch** (`run/<run-id>`) in the judge's harness, as listed in `panel.toml`, with the repository root as the working directory.
