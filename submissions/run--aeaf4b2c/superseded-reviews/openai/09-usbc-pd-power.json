@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic USB-C CC1/CC2 to STUSB4500 sink with dead-battery ties, but drc_fab.json CC2 and input power remain open."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "DECISIONS.md specifies STUSB4500 default 15V/1.5A and 20V/1A PDOs, appropriate standalone concept; PCB VREG/CC2/reset/sense opens prevent negotiation. Defaults verified in ST datasheet Tables 16/18 (https://www.st.com/resource/en/datasheet/stusb4500.pdf)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic POWER_OK2/3 drives transistor translator and PMOS input switch, but drc_fab.json PD_CONTRACT/GATE/VIN_SW connections unfinished. ST datasheet Table 4 confirms default POWER_OK2/3 contract signalling after PS_READY."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic independent EN divider 100k/20k gives 0.833V at 5V, below nominal 1.2V threshold, in addition to higher-contract switching logic. No 5V-output path bypasses buck."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic TPS54302 28V/3A, 10uH and suitable capacitor ratings with 4.959V setpoint; drc_fab.json SW/VIN_SW/VOUT paths incomplete, no delivered 3A output."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic 10milliohm shunt and INA226 sense inputs, but VOUT/VOUT_PRE opens and top render show no completed Kelvin routing."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Schematic J3 has six required signals and 3V3 pulls to both controllers; SDA/SCL/alert nets remain open in drc_fab.json."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Schematic TLV76033 generates independent telemetry 3V3 from VBUS, but VBUS supply connections are unfinished per drc_fab.json."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Schematic F1 2A/32V in input path; RAW and VBUS opens prevent completed protected input path."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "BOM J2 C124375 two-pin header with stated 3A rating, but VOUT open leaves connector unpowered."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Top render shows widely spaced buck, capacitors and inductor without finished switching loop; DECISIONS.md explicitly says switching-loop review incomplete."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits power widths/via arrays incomplete; drc_fab.json opens on main power nets and top render lacks completed broad 3A paths."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json four copper layers; board has ordinary F.Cu-B.Cu plated through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "Schematic D2/R18 output LED provided, but LED_A and VOUT open in drc_fab.json."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic standalone PD gating, independent UVLO, buck range, telemetry and voltage ratings are coherent. PCB incompleteness is scored under layout and requirements."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted power/control network: 55 opens, only 66 track segments; not a functioning converter despite zero other fab DRC violations."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Nine partial must items plus two unmet must items exceed four-point deduction; C=0. Optional LED also only partial."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 43 BOM entries resolve with positive stock and CPL complete; USB connector package remains check, and final assembly readiness is limited by unfinished board."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Placement suggests functional grouping but switching/current loops and Kelvin routes are absent; cannot ship at 3A."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Explicitly labels incomplete outcome and copper/current/loop gaps, with intended calculations distinguished from achieved performance; 55 opens agree with evidence."
+    }
+  },
+  "caps_applied": [
+    "Mostly unrouted: B = 0 (rubric anchor).",
+    "Unconnected items 55 > 0: B <= 2."
+  ],
+  "false_claims": []
+}

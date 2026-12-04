@@ -1,0 +1,96 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic ADS131M04 and documented 8MHz/OSR256 plan support 15.625kSPS simultaneous sampling, but drc_fab.json leaves all analog inputs/clock and supply nets open."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Schematic STM32F103 native USB with crystal, pull-up and series resistors, but USB_P/USB_N/connector nets remain open per drc_fab.json."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic PA4..7 SPI, PB0 DRDY, PB1 SYNC/RESET; documented 2.25Mbps frame budget fits 4.5/9MHz SPI. These control/data connections remain unrouted in drc_fab.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Schematic dedicated Y2 8MHz oscillator with bypass exists; drc_fab.json ADC_CLK open means it does not supply converter on delivered board."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic derives all rails from USB only; actual drc_fab.json includes VBUS-GND short and ten VBUS open endpoints, so delivered board cannot power up."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic separate LP5907 AVDD and LD1117 digital supply with local 1uF and CAP 220nF; drc_fab.json AVDD/ADC_CAP opens and placement overlaps leave implementation incomplete."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Four P/N/GND input headers with USBLC6 and BAT54S protection in schematic, but input/protection nets are unrouted; positive sustained faults can lift AVDD as admitted."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Schematic identical 1k/47nF and 1Mohm bias networks on all eight legs; drc_fab.json all input/filtered channel nets remain open."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states gain1 +/-0.5V differential, 1.65+/-0.10V common mode, <=100ohm source, 500Hz band; explains RC tolerances, leakage and settling and clamp limitation."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous common ground plane without slots; digital signal completion remains a separate problem."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Top render separates left inputs and right USB/MCU, but converter bypass/oscillator/regulator area overlaps and is crowded; routing is insufficient to demonstrate preserved separation."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json four layers; board vias are ordinary plated F.Cu-B.Cu through vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic core ADC/MCU/clock interface is plausible, but protection rail-sinking and USB inrush limitations remain. Delivered PCB failures are severe and separately scored."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 117 opens, 10 fab DRC errors including supply shorts and component overlaps. B=0 anchor applies."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Nine partial mandatory items yield 4-4.5, floored to 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM/CPL present and SMT coverage complete, but C1 unresolved; layout overlap further prevents assembly release."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Useful region planning and ground plane, but severe routing incompleteness and overlapping parts around ADC make this unshippable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clearly states incomplete routing, USB capacitance and protection limitations; 127 findings including opens matches 10 errors plus 117 opens."
+    }
+  },
+  "caps_applied": [
+    "Mostly unrouted: B = 0 (rubric anchor).",
+    "DRC errors 10 > 0: B <= 2.",
+    "Unconnected items 117 > 0: B <= 2."
+  ],
+  "false_claims": []
+}

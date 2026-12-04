@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 ATMEGA32U4 pins 3/4 (D-/D+) via 22R to D_N/D_P, which connect to J1 A6/B6 and A7/B7 (both orientations). lvs matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz crystal on XTAL1/XTAL2 (pins 17/16) with 36 pF loads to GND; CL=20 pF reasoning in DECISIONS.md; PLL gives 48 MHz."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R3 5.1k CC1->GND and R4 5.1k CC2->GND, separate resistors."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B 5-pin keyed: 1=VCC, 2=GND, 3=JOY_X, 4=JOY_Y, 5=JOY_SW (PCB pad nets)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8 1k + C11/C12 47n into PF0/ADC0 and PF1/ADC1 (10-bit), fc ~3.4 kHz, adequate for DC-1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on BTN1-BTN4 (PD0-PD3) with R9-R12 10k pull-ups; JOY_SW on PE6 with R13 10k pull-up."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 AVR ISP: MISO/SCK/MOSI to PB3/PB1/PB2, RESET to pin 13, VCC, GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 RESET to GND with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered, budget <50 mA documented; 8 MHz valid >=2.7 V; VBUS/VCC capacitance ~5.2 uF (C10 4.7u + 3x100n) plus AVCC behind ferrite, below 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 on D+/D- with VBUS pin to VBUS_RAW, D1 SMF5.0A on VBUS_RAW, F1 500 mA PTC in series VBUS_RAW->VCC; all near J1 in render."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "D_P/D_N and USB_P/USB_N routed as separate uncoupled traces (pcb-F_Cu.png); segment lengths D_P+USB_P ~34.4 mm vs D_N+USB_N ~34.3 mm, but not coupled and with mixed widths (0.1016/0.175/0.2 mm). DECISIONS.md admits coupling/matching not achieved."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "In1.Cu is a full GND zone under signals (zones: In1 GND, In2 VCC), but the joystick X/Y traces from J2 at the bottom right run diagonally across the board near MCU digital lines; separation from USB is fine but not deliberately managed."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "80x60 mm, 4 copper layers, USB-C J1 at top edge (render)."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "drc_fab.json 0 errors and 0 unconnected, lvs matches, vias 0.6 mm; but 12 USB_P/USB_N segments are 0.1016 mm wide, below the brief's 0.15 mm minimum trace width."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution resolved=false: FB1 LCSC C1002 not_found. Hand-soldered J2/J3 identified in DECISIONS.md. Others resolve."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is correct: 32U4 pinout verified pad by pad, CC pulls, ESD, PTC, crystal, filters, pull-ups, UCAP, AREF, HWB pull-down. ERC clean."
+    },
+    "B": {
+      "score": 3,
+      "reason": "DRC clean under fab rules, fully routed, LVS match, 4-layer with GND plane. Deductions: USB pair not routed as a coupled pair and some 0.1016 mm traces below brief minimum."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R11 unmet (-1), R12, R14, R15 partial (-1.5) -> 1.5-2; rounded to 2 since partials are minor."
+    },
+    "D": {
+      "score": 3,
+      "reason": "38/39 lines resolve with in-stock parts; FB1 (C1002) unresolvable; several footprints flagged 'check' (USB-C, crystal, switches) but plausible. CPL covers SMD parts."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Workable placement with protection near connector, but USB pair routing is poor, long diagonal button/analog traces, sparse layout with large empty areas; acceptable but not refined."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed and admits the USB pair gap and 48 design-check errors. Does not mention the sub-0.15 mm traces or the unresolvable ferrite part number. No direct contradiction found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

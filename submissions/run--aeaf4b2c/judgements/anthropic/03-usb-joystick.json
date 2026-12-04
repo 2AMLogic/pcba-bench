@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported netlist: D_P on J1.A6+B6, D_N on J1.A7+B7, via 22R R1/R2 to ATmega32U4 D+/D- (U1.4/U1.3)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz 20 pF crystal Y1 with 36 pF loads C1/C2 on XTAL1/XTAL2; 8 MHz is a valid PLL input for the 32U4 USB clock (DECISIONS.md)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 -> R3 5.1k -> GND and CC2 -> R4 5.1k -> GND, independent (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH 5-pin (keyed): pin1 VCC, pin2 GND, pin3 JOY_X, pin4 JOY_Y, pin5 JOY_SW (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JOY_X/Y -> 1k + 47 nF RC (fc ~3.4 kHz) -> PF0/ADC0 and PF1/ADC1, 10-bit ADC."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on PD0-PD3 with 10k pull-ups R9-R12; JOY_SW on PE6 with R13 pull-up; switches to GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 AVR ISP: MISO PB3, SCK PB1, MOSI PB2, RESET, VCC, GND (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 from RESET to GND with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered via PTC F1; budget <50 mA in DECISIONS; 8 MHz allows operation well below 4.35 V; VBUS capacitance ~5.5 uF (C10 4.7u + 100n parts) < 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 U2 on D+/D- with VBUS pin, SMF5.0A D1 on VBUS_RAW, F1 500 mA PTC in series with VBUS (netlist); placed near J1 on render."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "USB pair not coupled: D_P/USB_P are F.Cu only while D_N changes to B.Cu, widths 0.175/0.1016/0.2 mm (board.kicad_pcb segments); DECISIONS admits coupled routing not achieved. Crystal traces XTAL1 ~24 mm and XTAL2 ~21 mm of track, not short."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "In1.Cu is a GND zone under the board (continuous reference). ADC_X/ADC_Y traces are 35-41 mm and run past the MCU area on F/B.Cu (pcb-F_Cu.png); separation from fast digital is not clearly maintained."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "80x60 mm, 4 layers (stats.json); J1 at top board edge (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "drc_fab 0 errors, 0 unconnected, lvs matches; but USB_P/USB_N segments are 0.1016 mm wide, below the brief's 0.15 mm minimum trace width."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution: FB1 C1002 not_found; other 38 lines found. Hand-soldered J2/J3 identified in BOM and DECISIONS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is correct: USB, CC terminations, ESD, PTC, crystal, AVCC ferrite, UCAP, filters, pull-ups and ISP all present with sensible values; ERC 0."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under fab rules, 0 unconnected, LVS match, 4-layer with GND plane. Deducted for 0.1016 mm USB segments below the brief's 0.15 mm minimum and an uncoupled USB pair."
+    },
+    "C": {
+      "score": 2,
+      "reason": "One unmet must (R11) and three partial musts (R12, R14, R15): 4 - 1 - 1.5 = 1.5, rounded to 2."
+    },
+    "D": {
+      "score": 2,
+      "reason": "38/39 lines resolve but FB1 (C1002) is not_found, so bom_resolved=false; several footprints flagged 'check' (USB-C, crystal, switches) though plausible. CPL covers all SMD."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Solid GND plane and protection near connector, but long crystal traces, long analog runs across the board, uncoupled USB pair and scattered diagonal routing."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Records assumptions, budgets and openly admits the USB-pair gap and 48 design-check findings; no claim contradicted by evidence found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

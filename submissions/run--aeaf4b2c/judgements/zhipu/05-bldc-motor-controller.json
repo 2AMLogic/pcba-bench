@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic: DRV8313 (60V, 2.5A class) triple half-bridge covers 12-24V / 0.5-1A with margin, ratings verified against TI product page. But the delivered PCB has pad-escape shorts (PWM_A-GND, IREF-GND per drc_fab.json shorting_items), so the bridge cannot work as delivered; DECISIONS flags R1 as a known gap."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist wiring is complete and correct (Halls PC1/2/3 via J3 with pull-ups; PWM_A/B/C and EN_A/B/C on distinct MCU pins to U2 IN/EN pins), but the PCB shorts PWM_A to GND and leaves 5 nets open."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Hardware current limit is well designed: RS1 0.1R shunt, IREF divider 32.4k/1k from V3P3 -> 98.8mV -> 0.988A trip, nCOMPO to MCU INT0 and driver nRESET (verified in netlist; DRV8313 uncommitted comparator confirmed via TI datasheet page). But IREF is shorted to GND on the PCB, breaking the trip point."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Hall inputs PC1/2/3 with 10k pull-ups to 5V (R10-R12), J3 XH-5 carries 5V/GND/HallA/B/C; ATmega328P is 5V logic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Input path: 1.5A/63V fuse F1, SS56 series reverse diode D1, SMBJ24A TVS D2, 100uF/50V bulk C1 - all in BOM/netlist with margin over 24V."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "LM317 5.02V with 47mA budget incl. 20mA Hall allowance and 0.9W worst-case dissipation estimate; but thermal adequacy is an admitted estimate ('requiring final copper/temperature review') and the final copper review never happened."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Standard 2x3 AVR ISP J5 (MISO/MOSI/SCK/RESET pins to U1 pins 15/16/17/29) with RESET pulled up R8."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN switch feeds +5V to nSLEEP (U2 pin 17) with 10k pull-down R7: open switch = driver asleep = motor cannot run, independent of firmware."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k potentiometer, wiper on SPEED net to U1 pin 23 (PC0/ADC0)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "LED_FAULT: U1 pin 13 (PB1) through R9 1k to D3; LED_0603 footprint carries polarity marking."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Five distinct connectors: J1 power 1x2, J2 phases 1x3, J3 Hall XH-5, J4 RUN 1x2, J5 ISP 2x3."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "DRV8313 PowerPAD footprint (HTSSOP-28 with ThermalVias) provides the thermal structure, but the board's own design check reports 51 ampacity findings and DECISIONS admits current-carrying copper is not sized/verified for 1A."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "70x90mm and 4 layers are within limits, but the board file lacks an authored 35um stackup; DECISIONS admits R13/stackup is an open gap."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is a genuinely good sensored-BLDC design: correct DRV8313 application (verified against TI datasheet), computed 0.988A trip point, fault-to-nRESET latch, nSLEEP RUN interlock, protections; ERC 0. The defects are in the PCB, not the schematic."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Cap B<=2 applies (12 DRC errors, 5 unrouted). Below the cap on the anchors: 4 shorting_items (PWM_A-GND, CPL-CPH, DRV3V3-OCFAULT, IREF-GND), 4 mask bridges, 3 crossing tracks, 5 opens - not fully routed and unsafe to fab; better than 'mostly unrouted' (486 segments, 1m of routing)."
+    },
+    "C": {
+      "score": 1,
+      "reason": "7 of 13 musts met, 6 partial (R1,R2,R3,R6,R12,R13) => 4-3=1."
+    },
+    "D": {
+      "score": 3,
+      "reason": "36/38 lines found with package match; C3 (C53084528) and C4 (C136131) not_found; CPL covers SMT parts."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Driver pad-escape shorts, mask bridges, 51 ampacity findings, no authored stackup, thermal copper unverified - careless final routing despite careful intent."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is exemplary in honesty: states the board 'must not be fabricated/assembled as a working motor controller', lists the shorts, opens and stackup gap; all numeric claims (ERC 0, DRC-incl-opens 17, opens 5, design-check 120) match the evidence pack exactly."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2 (B set to 1)",
+    "Unrouted connections > 0 -> B <= 2 (B set to 1)"
+  ],
+  "false_claims": []
+}

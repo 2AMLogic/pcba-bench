@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48 (C8734) in schematic and BOM."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist +3V3: U1 pins 1(VBAT),24,36,48(VDD),9(VDDA) each with a 100nF (C3-C7), pins 8/23/35/47 grounded, 22uF tantalum C2 bulk on 3.3V."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "8MHz CL=20pF crystal Y1 with 2x36pF loads (36*36/72+2pF=20pF, correct); case pads grounded (Y1 pins 2/4 to GND)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (U1 pin 44) 10k R1 to GND and PB2/BOOT1 (pin 20) 10k R2 to GND - boots from flash, no floating boot pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "USER_LED: U1 pin 2 (PC13) sinks D1 through R4 1k: (3.3-2)/1k=1.3mA, within PC13 low-current guidance noted in DECISIONS."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 SWD: 1 3V3, 2 SWDIO/PA13(pin34), 3 GND, 4 SWCLK/PA14(pin37), 5 NRST, 6 SWO/PB3(pin39) - standard order; header at (105,57) near the right edge (~3.6mm inside), functionally accessible."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO on PB3 brought to J2 pin 6 (netlist SWO net)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB Micro-B Molex 1050170001 (C136000), VBUS pin 1 -> C1 10uF -> LD1117 input (U2 pin 3); power-only, D+/D-/ID intentionally NC per DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LD1117S33TR (800mA class >=300mA), 10uF input, 22uF tantalum output meeting ST's >=10uF stability requirement; thermal estimate in DECISIONS (0.66W worst case) with F.Cu +3V3 zone spreading under the SOT-223 tab."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Edge.Cuts bbox 50-110 x 50-90 = 60x40mm; two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "0 unconnected items, drc_fab 0 violations, LVS matches; track widths 0.15/0.2/0.5mm only (all >=0.15); vias 0.6/0.3mm."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "19/20 lines resolve with stock; C1 10uF 0805 (C53084528) not_found in the resolution report, so one assembled part lacks a sourceable LCSC number."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook STM32 minimal board: all supplies decoupled, boot strapping, NRST RC + pull-up, correct crystal loads, PC13 sink with current math; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under grader fab rules, LVS matches, 2-layer 60x40mm, GND pour on B.Cu + 3V3 pour on F.Cu."
+    },
+    "C": {
+      "score": 3,
+      "reason": "11 of 12 musts met; R12 partial (one BOM line unresolvable) => 4-0.5=3.5 rounded down."
+    },
+    "D": {
+      "score": 3,
+      "reason": "19/20 BOM lines found with package match and stock; C1 (C53084528) unresolved; CPL covers SMT; hand-solder SWD header identified."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Solid placement (USB at edge, thermal pour on regulator tab, pours both sides) but own design check reports 46 errors (42 mask_to_copper, 3 copper gaps) and the J1 footprint deviates from the stock library footprint (grader note)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records all choices and honestly reports design-check errors 46 and unmeasured ripple/thermal; claims match evidence. Minor dangling cross-reference: thermal copper 'described in STATUS.md' but STATUS.md does not discuss it (the F.Cu +3V3 pour does exist)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

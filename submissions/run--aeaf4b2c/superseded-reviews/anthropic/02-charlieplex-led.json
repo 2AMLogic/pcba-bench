@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported netlist: U1 PB0/PB1/PB2/PB3 -> R1..R4 -> LINE_A..D; nine LEDs D1-D9 between LINE pairs. LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist (anode,cathode): D1(A,B) D2(B,A) D3(A,C) D4(C,A) D5(A,D) D6(D,A) D7(B,C) D8(C,B) D9(B,D) - all nine distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 390R 1% (C23151), one per line; two in series per lit LED: (5-1.8)/(2*386) = 4.14 mA worst-case < 4.6 mA per DECISIONS calc."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATTINY85-20SU (C31540447) on internal RC; C1 100 nF on VCC/GND near U1 (~5 mm, see pcb-3d-top.png) plus C2 1 uF at input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist RESET: U1.1, R5 10k to VCC, J2.5; not used as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist: J2.1=PB1(MISO), J2.2=VCC, J2.3=PB2(SCK), J2.4=PB0(MOSI), J2.5=RESET, J2.6=GND - matches ATtiny85 serial programming pins. 'ISP PIN1' silkscreen present."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect at MCU pins upstream of 390R series resistors, so any LED load on a programming line is through >=780 ohm (~4-6 mA); DECISIONS.md explains this."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header labelled 3V3-5V feeding VCC; no regulator; one-LED-at-a-time budget <20 mA in DECISIONS.md."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a regular 3x3 grid (12 x 9 mm pitch)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [50.0, 55.0], within limits."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks parsed from PCB: 0.2 mm and 0.5 mm only; netclass clearance 0.2; DRC clean; lvs.json matches=true (parity net_conflict is only the intentionally unconnected PB4 pad)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true, every line found with package match; CPL covers all 17 SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex wiring with matched resistors, valid ISP mapping, reset pull-up, decoupling, ERC 0 errors. Would work as designed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors/warnings under fab rules, LVS match, 2 layers, within outline."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to real parts with matching packages; CPL complete; THT headers marked hand-solder. ATtiny85 LCSC stock is low (855) but available."
+    },
+    "E": {
+      "score": 2,
+      "reason": "LED grid and ISP labelling are good, but routing is meandering with long diagonal runs and many vias, no ground pour, C1 bypass ~5 mm from VCC pin rather than adjacent, J1 pins not individually labelled (+/GND). Acceptable."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is precise (pair table, current calc, fuse advice, ISP loading caveat, no measurements). Claims agree with netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

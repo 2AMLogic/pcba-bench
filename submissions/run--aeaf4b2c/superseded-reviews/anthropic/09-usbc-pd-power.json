@@ -1,0 +1,104 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "HRO TYPE-C-31-M-12 J1 with CC1/CC2 to STUSB4500 (CC1DB/CC2DB tied for dead-battery Rd); sink-only controller, no source path."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory default PDOs (5 V, 15 V/1.5 A, 20 V/1 A) negotiated autonomously; no MCU on board (DECISIONS.md, netlist)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic: POWER_OK2/3 wired-OR -> Q2/Q3 translator -> AO3401A Q1 gate (VBUS -> VIN_SW), zener-clamped Vgs. But the switch/converter path is unrouted in copper (drc_fab.json 55 unconnected items)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "POWER_OK2/3 stay high on 5 V-only contract, so Q1 stays off; additionally EN divider 100k/20k gives ~7.2 V UVLO (netlist R16/R17)."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 (4.5-28 V, 3 A synchronous), 73.2k/10k FB -> ~4.96 V, 10 uH 5 A inductor (schematic/BOM). Buck is essentially unrouted (render shows almost no copper; stats.json 86.9 mm total track)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "INA226 with 10 mohm RS1 (Vin+ = VOUT_PRE, Vin- = VOUT); Kelvin routing not done - DECISIONS admits shunt sense routing has not passed review and copper is unrouted."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 3V3, 5 PD_ALERT, 6 MON_ALERT; I2C to both U1 and U4 with pull-ups to +3V3 (netlist). Not routed (PD_ALERT J3-R12-U1 listed unconnected)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "TLV76033 3.3 V LDO from VBUS powers INA226 VS and I2C/alert pull-ups; 10 mA budget in DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 2 A fuse between connector VBUS (RAW) and VBUS."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin header C124375 (DECISIONS claims 3 A rating) on VOUT/GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Input loop, switch node and feedback are not routed (pcb-3d-top.png); DECISIONS.md states the switching loop has not passed layout review."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md: power paths not expanded to 3 A widths or fitted with via arrays; copper essentially absent."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 copper layers, through vias only (stats.json)."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "D2 LED with R18 from VOUT in schematic; LED_A connection unrouted per drc_fab unconnected list."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is coherent and well reasoned: STUSB4500 default PDOs, POWER_OK-gated PMOS input switch with Vgs clamp, EN UVLO as second interlock, TPS54302 rated to 28 V, INA226 high-side shunt, 3.3 V LDO for telemetry, fuse. ERC 0. No blocking schematic error identified."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 55 unconnected items with only 66 segments / 86.9 mm of track on an 80x80 mm 4-layer board. DRC shows only silk warnings otherwise; caps B<=2 apply but anchor 0 ('mostly unrouted') fits."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Two musts unmet (R11, R12) and four partial (R3, R5, R6, R7): 4 - 2 - 2 = 0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "bom_resolution: all 43 lines found, packages match (USB-C 'check' only); CPL covers all SMD parts; THT headers hand-fit. TLV76033 stock is low (340)."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Placement has some logic (power chain diagonally, telemetry corner) but switching loop, power copper, Kelvin sense and ground return are not implemented; sprawling placement on a large board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is thorough and explicitly says routing is incomplete and not to order it as a working supply; '55 open connections' matches drc_fab.json."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

@@ -1,0 +1,170 @@
+{
+  "size": [
+    30,
+    25
+  ],
+  "width": 0.3,
+  "flags": [
+    "VIN",
+    "GND"
+  ],
+  "components": [
+    {
+      "ref": "J1",
+      "value": "5V INPUT",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "lcsc": "C124375",
+      "at": [
+        54,
+        58
+      ],
+      "nets": {
+        "1": "VIN",
+        "2": "GND"
+      },
+      "uuid": "b28241bb-46f7-5ede-ac36-bcadff623e9e"
+    },
+    {
+      "ref": "J2",
+      "value": "HALF OUTPUT",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "lcsc": "C124375",
+      "at": [
+        76,
+        58
+      ],
+      "nets": {
+        "1": "VOUT",
+        "2": "GND"
+      },
+      "uuid": "aa05e011-e0c9-5028-a337-a53730fd32dc"
+    },
+    {
+      "ref": "R1",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        62,
+        58
+      ],
+      "nets": {
+        "1": "VIN",
+        "2": "VOUT"
+      },
+      "uuid": "ef780eae-2221-5d93-98c9-a8f118d4458b"
+    },
+    {
+      "ref": "R2",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        69,
+        58
+      ],
+      "nets": {
+        "1": "VOUT",
+        "2": "GND"
+      },
+      "uuid": "48c1ad99-bbbc-5d45-970f-d2a2a1de0e6a"
+    }
+  ],
+  "routes": [
+    {
+      "net": "VIN",
+      "pts": [
+        "J1.1",
+        "R1.1"
+      ]
+    },
+    {
+      "net": "VOUT",
+      "pts": [
+        "R1.2",
+        "R2.1"
+      ]
+    },
+    {
+      "net": "VOUT",
+      "pts": [
+        "R1.2",
+        [
+          64,
+          56
+        ],
+        [
+          74,
+          56
+        ],
+        "J2.1"
+      ]
+    },
+    {
+      "net": "GND",
+      "pts": [
+        "J1.2",
+        [
+          56,
+          64
+        ],
+        [
+          74,
+          64
+        ],
+        "J2.2"
+      ]
+    },
+    {
+      "net": "GND",
+      "pts": [
+        "R2.2",
+        [
+          71,
+          60
+        ],
+        [
+          71,
+          64
+        ]
+      ]
+    }
+  ],
+  "texts": [
+    [
+      "VIN",
+      54,
+      54,
+      0.8
+    ],
+    [
+      "GND",
+      54,
+      65.5,
+      0.8
+    ],
+    [
+      "HALF",
+      76,
+      54,
+      0.8
+    ],
+    [
+      "GND",
+      76,
+      65.5,
+      0.8
+    ],
+    [
+      "PASSIVE 1:2",
+      65,
+      70,
+      1
+    ]
+  ],
+  "root_uuid": "8ef01957-7646-4e5c-b946-0523e48d6cd2"
+}

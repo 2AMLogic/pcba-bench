@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48, LCSC C8734 found (bom_resolution)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT(1), VDDA(9), VDD 24/36/48 on +3V3; VSS 23/35/47 and VSSA(8) on GND; five 100 nF (C3-C7) plus 22 uF tantalum C2 bulk. VDDA has only 100 nF (ST suggests 10 nF+1 uF) and some caps are 3-4 mm from pins - minor."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL=20 pF on OSC_IN/OSC_OUT (PD0/PD1) with 36 pF loads; calc in DECISIONS (18 + 2 pF stray)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 -> R1 10k -> GND; PB2/BOOT1 -> R2 10k -> GND (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 sinks D1 via R4 1k from +3V3 (~1.3 mA)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 +3V3, 2 SWDIO PA13, 3 GND, 4 SWCLK PA14, 5 NRST, 6 SWO PB3; placed along right board edge (pcb-3d-top.png), ~5 mm in."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 = PB3 SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Micro-B J1 VBUS -> C1 -> U2 VI; GND to GND (netlist)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LD1117S33 (800 mA, +/-1%) with 10 uF in and 22 uF tantalum out (meets ST >=10 uF ESR window); dissipation 0.66 W estimated in DECISIONS with copper spreading via F.Cu +3V3 zone."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 60 x 40 mm, 2 layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab 0 errors (2 warnings), 0 unconnected; tracks 0.15/0.2/0.5 mm, Default clearance 0.2 mm; lvs matches."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "bom_resolution: C1 (C53084528) not_found; bom_resolved=false. Other 19 lines found."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete and correct STM32 minimum system: all power pins, decoupling, bulk, HSE with sized loads, boot straps, NRST RC, LED, SWD+SWO, LDO with stable output cap. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors (warnings only: hole_to_hole, silk_over_copper), 0 unconnected, LVS match, within 60x40 and 2 layers; GND pour on B.Cu."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R12 partial (one unresolved BOM line): 4 - 0.5 -> 3."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C1 C53084528 not resolvable (bom_resolved=false); J1 flagged 'check' and differs from stock footprint (notes). CPL covers all SMD."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible placement: regulator by USB, crystal close to MCU, SWD at edge, B.Cu ground pour, labels. Decoupling caps a few mm from pins; somewhat roundabout SWD routing."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and honest; STATUS admits 46 design-check findings; claims (pins, values, edge header) agree with netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

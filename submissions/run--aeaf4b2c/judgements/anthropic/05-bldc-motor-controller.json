@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "unmet",
+      "reason": "Schematic DRV8313 (60 V, 2.5 A) is a valid choice, but as delivered PH_B and PH_C have no copper at all (drc_fab unconnected: J2 pads 2/3), and PH_A is a 0.15 mm track; the board cannot drive the three phases."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist: Halls on PC1-PC3, PWM on PD6/PD5/PD3, EN on PD4/PD7/PB0 - correct in schematic. In copper PWM_A is shorted to GND at U2 pad 28 (drc_fab shorting_items)."
+    },
+    {
+      "id": "R3",
+      "verdict": "unmet",
+      "reason": "Schematic: 0.1R shunt, DRV8313 comparator, IREF 32.4k/1k -> 0.988 A, nCOMPO to INT0 and nRESET - correct. In copper IREF is shorted to GND (pad 14) and OCFAULT shorted to DRV3V3 (pad 15) per drc_fab shorting_items, so the fault path is non-functional as built."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3: 1 +5V, 2 GND, 3-5 HALL_A/B/C with 10k pull-ups R10-R12 to +5V; ATmega328P at 5 V accepts 5 V logic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 1.5 A/63 V fuse, SS56 series reverse diode, SMBJ24A TVS, C1 100 uF 50 V radial bulk (netlist/BOM)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LM317 SOT-223 set to ~5.02 V (120/360R), ~47 mA budget incl. 20 mA Halls; ~0.9 W at 24 V estimated in DECISIONS with tab copper spreading - marginal but plausible."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 ISP to PB3/PB4/PB5/RESET/+5V/GND with RESET pull-up R8 (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN connects +5V to DRV8313 nSLEEP, R7 10k pull-down keeps nSLEEP low when open - hardware stop. RUN is not read by the MCU, but the motor cannot run when open."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k pot across +5V/GND, wiper SPEED to PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PB1 -> R9 1k -> D3 red LED -> GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Separate J1 power, J2 motor, J3 Hall, J4 RUN, J5 ISP connectors."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "DRV8313 EP tied to GND with thermal-via footprint and In1 GND plane, but phase copper is 0.15 mm (PH_A) or missing (PH_B/PH_C), not sized for 1 A peak."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "70x90 mm, 4 layers (stats.json); DECISIONS admits no authored 35 um stackup for all layers."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is electrically sound: DRV8313 with shunt/comparator trip at ~0.99 A, independent EN/IN, Hall pull-ups, input protection, LM317 5 V rail, RUN hardware interlock, ISP; ERC 0."
+    },
+    "B": {
+      "score": 1,
+      "reason": "12 DRC errors incl. 4 copper shorts (PWM_A-GND, CPH-CPL, OCFAULT-DRV3V3, IREF-GND) and 5 unconnected items incl. two motor phases unrouted; caps B<=2 apply. LVS reported as matching, but physical shorts and opens make the board non-functional."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three unmet musts (R1, R3, R12) and two partial (R2, R13): 4 - 3 - 1 = 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C3 (C53084528) and C4 (C136131) not_found; DRV8313 C92482 shows 0 LCSC stock; bom_resolved=false. CPL covers SMD parts."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Escape routing at the driver is broken (shorts, crossing tracks), phase traces undersized/missing; GND/5V planes on inner layers are the main positive."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS candidly states the board is incomplete, lists the shorts, five opens, missing stackup and 'must not be fabricated'; the 17 DRC+open count matches evidence (12 errors + 5 unconnected). No contradicted claims found."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

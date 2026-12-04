@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported netlist: LINE_A..D via R1-R4 from U1 PB0,PB1,PB2,PB3 (GPIO_A..D); nine LEDs each between two LINE nets."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist pairs (A,K): D1 A/B, D2 B/A, D3 A/C, D4 C/A, D5 A/D, D6 D/A, D7 B/C, D8 C/B, D9 B/D - all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four equal 390R series resistors, one per line; two in series per LED: (5-1.8)/(2*386) = 4.14 mA max, under 4.6 mA (DECISIONS.md)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATTINY85-20SU (C31540447) on internal RC; C1 100 nF across VCC/GND plus C2 1 uF. C1 is ~5 mm from U1 and reached via a via, so decoupling placement is only moderately tight."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: U1.1, J2.5 and R5 10k pull-up to VCC."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2: 1=PB1(MISO), 2=VCC, 3=PB2(SCK), 4=PB0(MOSI), 5=RESET, 6=GND per netlist; 'ISP PIN1' silkscreen."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect to MCU pins upstream of the 390R line resistors, so the LED load is at least 780R + Vf; reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header labelled 3V3-5V; ATtiny85 and LED currents work across 3.3-5 V; budget <20 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LEDs D1-D9 in a regular 3x3 grid (pcb-3d-top.png)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab.json 0 errors, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks 0.2/0.5 mm, Default netclass clearance 0.2 mm, DRC clean; lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution 19/19 found, packages match; CPL covers all SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Charlieplex, ISP mapping, reset pull-up, decoupling and current limit all correct per exported netlist; ERC 0. PB4 left unconnected (intentional)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, within limits. Parity warnings only (footprint lib nickname / LCSC field, PB4 no-net)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 19 lines resolve, packages match, CPL complete."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional but routing is meandering with 34 vias and diagonal tracks through the LED field; C1 bypass not right at U1 pins; no ground pour; power pin labels for J1 only a '3V3-5V' legend rather than per-pin marking."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, accurate: pair table, current calc, ISP pinout and caveats all match netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

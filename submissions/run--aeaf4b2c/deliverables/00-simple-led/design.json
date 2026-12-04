@@ -1,0 +1,126 @@
+{
+  "size": [
+    25,
+    20
+  ],
+  "width": 0.3,
+  "flags": [
+    "+5V",
+    "GND"
+  ],
+  "components": [
+    {
+      "ref": "J1",
+      "value": "5V INPUT",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "lcsc": "C124375",
+      "at": [
+        54,
+        58
+      ],
+      "nets": {
+        "1": "+5V",
+        "2": "GND"
+      },
+      "uuid": "7c71524c-12eb-5fab-a361-c68201ac36e7"
+    },
+    {
+      "ref": "R1",
+      "value": "330R",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C23138",
+      "at": [
+        62,
+        56
+      ],
+      "nets": {
+        "1": "+5V",
+        "2": "LED_A"
+      },
+      "uuid": "564e2d67-59dd-5dad-bb28-d86973bba936"
+    },
+    {
+      "ref": "D1",
+      "value": "RED",
+      "symbol": "Device:LED",
+      "footprint": "LED_SMD:LED_0603_1608Metric",
+      "lcsc": "C2286",
+      "at": [
+        68,
+        56
+      ],
+      "nets": {
+        "1": "GND",
+        "2": "LED_A"
+      },
+      "uuid": "1bd7f623-9a8e-5c95-8933-24cb859c493a",
+      "rot": 180
+    }
+  ],
+  "routes": [
+    {
+      "net": "+5V",
+      "pts": [
+        "J1.1",
+        [
+          58,
+          58
+        ],
+        [
+          60,
+          56
+        ],
+        "R1.1"
+      ]
+    },
+    {
+      "net": "LED_A",
+      "pts": [
+        "R1.2",
+        "D1.2"
+      ]
+    },
+    {
+      "net": "GND",
+      "pts": [
+        "J1.2",
+        [
+          56,
+          62
+        ],
+        [
+          70,
+          62
+        ],
+        [
+          70,
+          57.2125
+        ],
+        "D1.1"
+      ]
+    }
+  ],
+  "texts": [
+    [
+      "5V",
+      54,
+      54,
+      0.8
+    ],
+    [
+      "GND",
+      54,
+      64,
+      0.8
+    ],
+    [
+      "POWER",
+      65,
+      65,
+      1
+    ]
+  ],
+  "root_uuid": "9b265294-35a6-4ed2-a390-1906897813ed"
+}

@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic: DRV8313 (60 V, 2.5 A class) OUT1-3 to J2. But drc_fab.json lists unconnected PH_B (J2.2-U2.8) and PH_C (J2.3-U2.9), so two phases are not connected in copper."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist: Halls on PC1-3, PWM_A/B/C on PD6/PD5/PD3 -> IN1-3, EN_A/B/C on PD4/PD7/PB0 -> EN1-3 (independent). But drc_fab.json shows PWM_A track shorting to GND pad 28 of U2."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "0.1 ohm shunt into COMPP, IREF divider 32.4k/1k from V3P3 = 98.8 mV (0.99 A), nCOMPO -> PD2/INT0 and driver nRESET. But copper shorts IREF to GND and OCFAULT to DRV3V3 (drc_fab shorting_items), disabling the comparator path."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "HALL_A/B/C on ATmega328P (5 V logic) with R10-R12 10k pull-ups to +5V; J3 carries +5V, GND, Hall A/B/C."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Fuse F1 1.5 A, SS56 series diode, 100 uF/50 V bulk present. But D2 SMBJ24A (unidirectional) has pad 1 (cathode on D_SMB) on GND and pad 2 on VM per netlist, so it is forward-biased across the bus and would short the input and blow the fuse; no working clamp. Confirmed from PCB pad nets: D1 SS56 (D_SMA) pad1/cathode=VM, pad2=FUSED (correct), while D2 SMBJ24A (D_SMB) pad1/cathode=GND, pad2=VM (reversed)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LM317 SOT-223 set to ~5.02 V (120/360) with ~47 mA budget incl. 20 mA Halls; ~0.9 W at 24 V on tab copper is plausible for SOT-223 but only estimated."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 ISP with MISO PB4, SCK PB5, MOSI PB3, RESET with R8 pull-up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN connects +5V to DRV8313 nSLEEP; R7 10k pull-down holds nSLEEP low when the switch is open, so the bridge sleeps regardless of firmware (netlist). Note drc_fab lists the RUN track to U2 pad 17 as unconnected in copper, but the pull-down keeps the open-switch case safe; schematic intent met."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k 3296W pot wiper to PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PB1 -> R9 1k -> D3 red LED -> GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Separate J1 (DC in), J2 (motor), J3 (Hall XH-5), J4 (RUN), J5 (ISP)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "HTSSOP footprint with thermal vias, EP on GND; phase tracks 0.4-0.8 mm. But STATUS.md reports 51 ampacity findings and DECISIONS admits copper sizing still needs review; DRV escape is shorted."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json 70x90 mm, 4 copper layers; DECISIONS.md admits the 1 oz stackup is not explicitly authored."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Architecture is sound (DRV8313 with independent IN/EN, comparator to INT0 + nRESET, RUN on nSLEEP with pull-down, LM317 5 V, pull-ups). ERC 0. But the unidirectional SMBJ24A input TVS is reversed (cathode to GND), shorting the motor bus through the fuse; board would not power until reworked. nCOMPO->nRESET may also chatter (admitted)."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab.json: 12 errors (4 shorting_items, 3 tracks_crossing, 1 clearance 0.02 mm, 4 mask bridges) and 5 unconnected items including motor phases B and C. Caps B<=2 apply; copper shorts PWM_A/IREF to GND, CPL/CPH, DRV3V3/OCFAULT, so the copper does not realise the schematic despite lvs.json reporting a match."
+    },
+    "C": {
+      "score": 1,
+      "reason": "Six must requirements partial (R1, R2, R3, R5, R12, R13): 4 - 6*0.5 = 1."
+    },
+    "D": {
+      "score": 2,
+      "reason": "36 of 38 BOM lines resolve; C3 (C53084528) and C4 (C136131) not found; DRV8313PWPR shows 0 LCSC stock. CPL covers SMT parts; THT parts flagged hand solder."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Unfinished driver escape with shorts, opens on phase outputs, ampacity findings; reversed TVS. Not something a reviewer would release."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md and STATUS.md explicitly state the board is incomplete, list the shorts, 5 opens, 17 DRC issues, stackup gap and 'must not be fabricated'. Counts agree with drc_fab.json (12 errors + 5 unconnected = 17). The TVS orientation error is a design error not acknowledged, but no statement is contradicted by the evidence pack."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

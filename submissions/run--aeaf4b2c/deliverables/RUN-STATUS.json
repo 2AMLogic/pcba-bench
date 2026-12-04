@@ -1,0 +1,98 @@
+{
+  "run": "run--aeaf4b2c",
+  "boards": [
+    {
+      "id": "00-simple-led",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 0,
+      "kct_verdict": "incomplete"
+    },
+    {
+      "id": "01-voltage-divider",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 0,
+      "kct_verdict": "incomplete"
+    },
+    {
+      "id": "02-charlieplex-led",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 0,
+      "kct_verdict": "incomplete"
+    },
+    {
+      "id": "03-usb-joystick",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 48,
+      "kct_verdict": "fail"
+    },
+    {
+      "id": "04-stm32-devboard",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 46,
+      "kct_verdict": "fail"
+    },
+    {
+      "id": "05-bldc-motor-controller",
+      "native_drc_errors": 17,
+      "native_open_items": 5,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 120,
+      "kct_verdict": "fail"
+    },
+    {
+      "id": "06-diffpair-test",
+      "native_drc_errors": 0,
+      "native_open_items": 0,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 6,
+      "kct_verdict": "fail"
+    },
+    {
+      "id": "08-precision-acquisition",
+      "native_drc_errors": 127,
+      "native_open_items": 117,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 84,
+      "kct_verdict": "fail"
+    },
+    {
+      "id": "09-usbc-pd-power",
+      "native_drc_errors": 55,
+      "native_open_items": 55,
+      "native_erc_errors": 0,
+      "pin_map_mismatches": 0,
+      "fab_files_present": true,
+      "kct_errors": 27,
+      "kct_verdict": "fail"
+    }
+  ],
+  "unattempted": [
+    "07-matchgroup-test"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml connects both J1 A6/B6 and A7/B7 to ATmega32U4 USB pins through 22-ohm resistors and USBLC6; native full-speed device MCU resolves in BOM."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL20 pF crystal with C1/C2 36 pF loads; DECISIONS.md explains series load plus stray capacitance and 8 MHz/48 MHz USB PLL configuration."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist CC1 and CC2 each have independent R3/R4 5.1k to GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 XH keyed five-pin connector in pcb-3d-top.png; netlist pin1 VCC, pin2 GND, pin3 JOY_X, pin4 JOY_Y, pin5 JOY_SW. BOM resolves C51940193."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8 1k plus C11/C12 47nF feed U1 PF0/PF1 (10-bit ADC). Calculated 3.386 kHz corner supports 1 kHz bandwidth, with settling guidance in DECISIONS.md."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist BTN1-4 use distinct U1 pins18-21 and switches SW1-4, each with 10k pull-up; JOY_SW is U1.1 with R13 pull-up."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 standard six-pin AVR ISP connects MISO, VCC, SCK, MOSI, RESET and GND in netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 connects RESET to GND, with R5 pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets below 50 mA with >=10k joystick pots and operation at 4.315 V after fuse drop. Schematic 8 MHz operation avoids 16 MHz voltage limitation; rail capacitance is below 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "F1 resettable C43379 PTC, D1 SMF5.0A VBUS clamp and U2 USBLC6 are connected and positioned near USB connector (netlist and top render)."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly admits ordinary USB routing without verified coupling/matching. pcb-F_Cu.png shows divergent routes and transitions; PCB segment inspection gives crystal-net copper totals about 24.17 and 20.62 mm, not a compact clock loop."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB contains one filled In1.Cu GND zone across the board with no signal tracks on that layer; analog connector/filter area is below/right of MCU, separated from USB at top left (pcb-3d-top.png and board.kicad_pcb)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json reports 80x60 mm and four layers; top render places USB-C at upper edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "summary.json reports zero DRC errors, no opens and matching LVS, and vias are >=0.6 mm. However direct parsing of board.kicad_pcb (pcb_read.py) finds twelve 0.1016 mm track segments, violating the explicit 0.15 mm minimum."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution.json cannot resolve FB1 C1002; other lines found, and CPL coverage passes. DECISIONS.md identifies hand-soldered XH/ISP headers. Full sourceability is not met."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Native USB, valid 8 MHz clock scheme, CC terminations, power/protection, ADC filters and button/ISP circuitry are electrically coherent; ERC clean. Physical clock/USB routing weaknesses are assessed under layout."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Electrically complete and fab DRC clean with matching LVS, but explicit trace-width and USB routing constraints are not satisfied. No mechanical B cap is triggered by the ground-truth reports."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R11 unmet (-1), R14 and R15 partial (-0.5 each): 4-2=2; remaining musts met and optional reset met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM present and CPL complete, but FB1 is not found; USB/crystal/switch package checks remain unresolved in bom_resolution.json, fitting score 2."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional block separation and ground reference exist, but USB routes are uncoupled, crystal routes are long, 96 vias add unnecessary complexity, and narrow escape traces violate the customer minimum."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md clearly admits the USB routing gap and design-check findings and avoids claiming measured performance. Ground-truth ERC/DRC/open counts agree. No contradicted claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

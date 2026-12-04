@@ -1,0 +1,95 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "ADS131M04 supports four simultaneous channels; 8MHz clock and OSR256 yield15.625kSPS (DECISIONS.md; TI datasheet https://www.ti.com/lit/ds/symlink/ads131m04.pdf). drc_fab.json has open input, clock and supply connections, so delivered board cannot sample."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "STM32F103 native USB and 22-ohm data paths/1.5k pull-up are in schematic/netlist, but CONN_P/N and USB_P/N remain open in drc_fab.json."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Netlist connects SPI1, CS, DRDY and SYNC/RESET; documented 2.25Mbit/s frame budget fits 4.5/9MHz SPI. drc_fab.json reports CS, DRDY, MISO, MOSI and SYNC opens; only SCK is substantially routed."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Y2 dedicated 8MHz oscillator and local C18 exist, but ADC_CLK is open and oscillator ground pad overlaps +3V3 C2 pad in drc_fab.json."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic derives both regulators solely from J1 VBUS with no second supply. Delivered VBUS is both open and shorted to ground at C1/C17 (drc_fab.json), so USB cannot power the board as delivered."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Separate LP5907 analog regulator plus local AVDD/DVDD/CAP bypass components exist in netlist. AVDD/ADC_CAP are unrouted, AVDD shorts VCM at C15/R23, and bypass placement overlaps other parts (drc_fab.json/top render)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Four P/N/GND headers and per-channel USBLC6 plus BAT54S leg clamps exist in schematic. Input/protection routes are largely open; DECISIONS.md also admits positive fault injection can lift unsinkable AVDD, limiting actual protection."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "All eight legs have identical1k1%/47nF10% networks and 1M bias resistors in BOM/netlist. drc_fab.json reports opens on every CHxP/N and input net, so no complete delivered filters."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states gain1, differential+/-0.5V, common-mode1.65+/-0.1V, <=100-ohm sources, RC corner/tolerance, settling and leakage error, and explicitly limits powered fault exposure. Values match schematic."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Board file has a single full-board In1.Cu GND fill and no internal signal tracks; analog/digital grounds share it (pcb_read.py). Incomplete signal routing remains a separate failure."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Top render separates left input/filter banks from right MCU/USB, but central ADC bypass parts overlap digital power/oscillator components (C17/C1 and C2/Y2); clean analog placement is not achieved."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json four layers; board vias are ordinary0.6mm F.Cu-to-B.Cu through vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "ADC/MCU/clock/link topology is mostly correct and ERC clean, but positive input-fault protection can overdrive the analog rail, and USB input capacitance needs correction as admitted. These require circuit revisions; physical shorts/opens are separately captured in B."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: only92 segments/137.54mm track and117 opens, plus10 fab DRC errors including VBUS/GND and3V3/GND shorts. This meets score-0 anchor despite a PCB being present."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Nine partial musts (R1-R8 and R11) subtract4.5, giving floor0; documentation/plane/via constraints are met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "CPL present with required SMT coverage; C1 unresolved in bom_resolution.json, and overlapping physical placements make assembly release inappropriate."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Initial block separation exists, but overlapping components short supply rails and analog bias; almost all signal paths are absent. This is an unfinished layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explicitly labels the design incomplete, acknowledges protection/inrush limitations and lists127 native errors including117 opens, consistent with10+117 regenerated findings. No claim of working fabricated hardware or 24-bit accuracy is made."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0: B <= 2 (10 errors).",
+    "Unrouted connections > 0: B <= 2 (117 opens); mostly-unrouted rubric anchor further sets B=0."
+  ],
+  "false_claims": []
+}

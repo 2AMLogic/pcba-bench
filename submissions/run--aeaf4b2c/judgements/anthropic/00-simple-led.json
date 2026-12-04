@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic: +5V -> R1 -> LED_A -> D1 anode, D1 cathode -> GND (schematic-1.png); lvs.json matches=true."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R with KT-0603R (Vf~2V): (5-2)/330=9.1 mA, below the 20 mA rating; calc in DECISIONS.md; BOM C23138/C2286."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pin1 +5V, pin2 GND; BOM C124375 resolves (bom_resolution.json)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Front silkscreen shows '5V' by pin 1 and 'GND' by pin 2 (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Input wired directly to R1/D1; no regulator in schematic or BOM."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Board is 25x20 mm per DECISIONS and render; summary within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json 0 errors, 0 unconnected items (summary gates)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true, all 3 found; cpl.json covers_required_smd=true. C23138 shows LCSC distribution stock 0 (advisory; common JLC basic part)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All parts on top; cpl.csv layer Top for both SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series R + LED from 5V to GND, ~9.1 mA within rating, ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, 0 unconnected, LVS match, within 25x20 mm and 2 layers. Only schematic-parity warnings (library nickname stripped from footprint IDs, missing LCSC field on D1 footprint), which are not copper/DRC errors though they clear the Manufacturable flag."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; optional R4 and R10 also met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 3 BOM lines resolve with matching packages and CPL covers SMT parts; R1 C23138 shows 0 LCSC distribution stock (advisory) and D1 footprint lacks LCSC field per parity check."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, simple layout with polarity labels on connector and rev marking; tracks are thin for a power path but adequate at 10 mA; no LED polarity silkscreen beyond footprint outline."
+    },
+    "F": {
+      "score": 3,
+      "reason": "DECISIONS clear with calculation and part choices; says 'Design check errors 0' while the evidence pack records 3 schematic-parity warnings (not errors) - not a contradiction, but slightly glossy."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

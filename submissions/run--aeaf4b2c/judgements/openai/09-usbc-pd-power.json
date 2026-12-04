@@ -1,0 +1,104 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "J1 USB-C and STUSB4500 sink-only CC/DB wiring are in netlist; drc_fab.json reports open CC2 and RAW/VBUS, preventing completed input operation."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "STUSB4500 factory15V/20V PDO plan is documented with ST datasheet https://www.st.com/resource/en/datasheet/stusb4500.pdf and needs no host. But CC2, internal-regulator bypasses, reset and VBUS connections remain open (drc_fab.json)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic Q1 PMOS is in series with buck VIN_SW and controlled through Q2/Q3 by POWER_OK2/3. PD_CONTRACT, gate-drive and VIN_SW paths are open in drc_fab.json, so this is not a completed controlled power path."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "R16/R17 100k/20k set EN approximately0.833V at5V and nominal7.2V turn-on. Contract gating also excludes PDO1 in schematic. Incomplete VBUS/VIN_SW/control routing prevents verifying intended autonomous behavior as delivered."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 28V/3A synchronous buck,10uH inductor and73.2k/10k divider plausibly target4.959V at21V input; BOM ratings support it. SW,VIN_SW,VOUT_PRE/VOUT are unrouted (drc_fab.json)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "INA226 and10mohm shunt are connected in schematic, but board has no routed VOUT_PRE/VOUT sense paths or Kelvin takeoffs; drc_fab.json lists those opens and pcb_read.py finds no segments on those nets."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3 has required six signals and3.3V pulls in netlist; SDA/SCL and both alerts remain open in drc_fab.json."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "TLV76033 derives independent3.3V from VBUS for INA226/pulls; correct supply architecture in netlist, but regulator input VBUS remains open."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "F1 C206969 is a2A32V fuse in schematic VBUS path and resolves in BOM. RAW/VBUS routes are open, leaving no completed protected input path."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "J2 is the documented3A-rated C124375 two-pin output header, resolved/package-matched in BOM, but VOUT power connection is open in drc_fab.json."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "No routed SW/VIN_SW/VOUT_PRE loop exists (pcb_read.py and drc_fab.json). Physical buck/inductor/capacitor grouping is only placement; a compact functioning switching loop has not been delivered."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "Only0.15/0.2mm signal traces exist; main3A nets have no segments or power pours, and no power via arrays are provided (board.kicad_pcb/pcb_read.py). Documentation admits incomplete power copper."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json four copper layers; all40 vias are ordinary0.6mm through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "D2/R18 form an output-present LED in schematic, but LED_A/VOUT are open in drc_fab.json."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic has coherent autonomous PD profiles, high-contract-controlled PMOS with gate clamp, backup UVLO, rated synchronous buck and INA226 telemetry; ERC clean. Major delivered defects are physical routing omissions."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted:55 opens and only66 segments/86.91mm, with no routed main converter or telemetry paths. Zero fab DRC errors does not remedy missing connections; score0 anchor applies."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Ten partial musts (R1-R10), two unmet musts (R11/R12) and one met must (R13) give floor0. Optional LED also partial."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All43 BOM lines resolve with stock and CPL covers SMT; USB connector package is still flagged check, so the all-package-verified score4 anchor is not established."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Initial placement regions exist, but no completed switching loop, Kelvin sense or3A copper. Not a releasable power layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explicitly states routing is incomplete, power copper/via arrays unfinished and calculations describe intended circuitry, not achieved performance. Its55 native opens match evidence. Kelvin text is qualified by final statement that sense routing has not passed review; no unqualified completion claim remains."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0: B <= 2 (55 opens); mostly-unrouted rubric anchor further sets B=0."
+  ],
+  "false_claims": []
+}

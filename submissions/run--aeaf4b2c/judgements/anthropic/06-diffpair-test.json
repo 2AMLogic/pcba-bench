@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four chains INn -> SN65LVDS1 D -> CHn_P/N (Y pin7/Z pin8) -> SN65LVDS2 A pin2/B pin1 -> R pin7 -> OUTn on J3. Pin mapping consistent with DECISIONS' cited TI pinout (not independently re-verified against the datasheet)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R across CHn_P/CHn_N placed right at the receiver inputs (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-downs R5-R8 on each driver input (IN1: J2.1 R5.1 U1.2)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin: +3V3 / GND, sole supply; no regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each of U1-U8 has its own 100 nF (C1-C8) adjacent to its VCC pin; C9 10 uF bulk at J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2: IN1..IN4 on pins 1/3/5/7 with GND on 2/4/6/8; J3 same for OUT1..4; 2.54 mm headers."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Board file stackup matches DECISIONS (0.0994 mm prepreg Er 4.1, JLC04161H-3313); 0.15 mm width / 0.20 mm gap microstrip -> 98.8 ohm stated, plausible for that geometry."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Per-net F.Cu track length 36.0811 mm for every P and N (computed from board.kicad_pcb): skew ~0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs on F.Cu, coupled straight runs, no vias; In1.Cu is a full GND zone directly beneath; no internal signal traces."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS records stackup, width/gap, Zdiff 98.82 ohm and per-pair skew, which agree with the board file."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); only through vias in board file, none in pads."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Clean, correct four-channel LVDS chain with terminations, input pull-downs, per-IC bypass and bulk; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, 0 unconnected, LVS match, 4 layers, impedance-controlled pairs with exact length match."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C9 bulk cap (C53084528) not_found so bom_resolved=false; all other 27 lines resolve. CPL covers SMD."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook coupon layout: symmetric straight coupled pairs over solid GND, terminations at receivers, bypass at pins, labelled alternating-ground headers."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed and accurate: stackup, geometry, lengths and pinouts match the board file and netlist; limitations stated."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

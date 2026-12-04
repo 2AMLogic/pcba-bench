@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "schematic-1.png and BOM: STM32F103C8T6 LQFP48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic VDD24/36/48, VDDA9, VBAT1 and all grounds wired; five 100nF caps placed around MCU in top render and 22uF bulk."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic Y1 8MHz C254258, 36pF loads; DECISIONS.md calculates 18pF+2pF stray=20pF."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic BOOT0 and PB2/BOOT1 each pulled down with 10k."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic PC13 sinks D1 through 1k, about 1.3mA; top render polarity marked."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 six-pin 2.54mm header at right edge; schematic PA13 SWDIO, PA14 SWCLK, NRST,3V3,GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Schematic PB3 SWO reaches J2.6."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Schematic Micro-B VBUS feeds LD1117 input; DECISIONS.md notes source current permission."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Schematic LD1117S33 with 22uF tantalum output; DECISIONS.md 0.66W thermal estimate. board.kicad_pcb top +3V3 zone connects tab solidly and provides broad spreading copper. Ripple is a design estimate, not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 60x40mm, two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Grader summary.json has zero fab DRC errors/opens and matching LVS. Tracks meet 0.15mm, but an inspection-copy kicad-cli pcb drc check with explicit 0.15mm clearance detects saved zone-to-pad gaps of 0.1275mm (inspection/04-drc.json). This stricter brief check does not replace grader gates."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "bom_resolution.json C1 C53084528 not_found, resolved=false; other 19 lines resolve, CPL complete."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete power/boot/reset/HSE/SWD/LED circuitry; zero ERC and plausible full-load regulator thermal approach."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully connected and grader fab DRC clean, LVS matches; saved copper fails the brief-specific 0.15mm clearance requirement. Summary also notes connector library/parity differences."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Two partial must items R11/R12: 4-0.5-0.5=3; optional SWO met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "One unresolvable capacitor prevents assembly-ready BOM; CPL covers required SMT."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical placement, local decoupling and solid output-tab copper; oscillator routes and debug silk could be tighter/clearer."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Documents assumptions, estimated thermal/ripple performance and external current entitlement; reported native check counts agree."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

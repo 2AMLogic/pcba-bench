@@ -1,0 +1,18 @@
+{
+  "vendor": "anthropic",
+  "pinned_model": "claude-opus-5-5",
+  "verified_native_models": [
+    "claude-opus-5-5"
+  ],
+  "native_harness_model_settings": {
+    "disallowed_tools": [
+      "Agent",
+      "Task"
+    ],
+    "helper_environment": {
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-opus-5-5",
+      "ANTHROPIC_SMALL_FAST_MODEL": "claude-opus-5-5"
+    }
+  },
+  "public_tool_transcript_sha256": "f26014fea497bf857e5adc27da707eedeb69ff355e7a5ff520e58a4b22f024f7"
+}

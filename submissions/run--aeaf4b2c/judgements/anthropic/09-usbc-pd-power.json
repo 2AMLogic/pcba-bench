@@ -1,0 +1,104 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 HRO TYPE-C-31-M-12; CC1/CC2 to STUSB4500 CC and CCxDB pins (sink-only dead-battery Rd); no source circuitry (netlist)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory default PDOs 15 V/1.5 A and 20 V/1 A per cited datasheet Table 16; standalone, no firmware."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "VBUS -> AO3401A Q1 (source VBUS, drain VIN_SW) -> TPS54302 VIN; gate driven via Q3/Q2 from POWER_OK2/POWER_OK3 (PD_CONTRACT), zener-clamped (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Q1 only on for PDO2/PDO3 contract; additionally EN divider 100k/20k gives ~7.2 V turn-on, 0.83 V at 5 V input (DECISIONS)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous 4.5-28 V, 3 A; FB 73.2k/10k -> 4.96 V; 10 uH 5 A-sat inductor, peak ~3.5 A at 21 V; 50 V input / 16 V output caps."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "RS1 10 mOhm between VOUT_PRE and VOUT with INA226 Vin+/Vin- on each side (schematic). PCB Kelvin routing not completed/verified (DECISIONS admits)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 +3V3, 5 PD_ALERT, 6 MON_ALERT; SCL/SDA reach U1 and U4 with 4.7k pull-ups to +3V3 (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "TLV76033 from VBUS makes +3V3 feeding INA226 VS, pull-ups and translator; dissipation estimate in DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 2 A/32 V fuse between RAW VBUS and VBUS."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 2.54 mm header C124375 (3 A rated per DECISIONS) on VOUT/GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Board mostly unrouted (55 unconnected, 87 mm of track total, stats.json/drc_fab.json); DECISIONS admits switching loop has not passed layout review."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "Power paths not widened nor given via arrays; DECISIONS states this explicitly; many power-net pads unconnected (VIN_SW, VOUT_PRE, VBUS)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 copper layers, through vias only (stats.json)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 red LED with R18 1k on VOUT."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is well conceived: standalone STUSB4500 sink, contract-gated PMOS input switch with gate clamp, second EN-UVLO, correctly rated TPS54302 buck, Kelvin INA226 shunt, isolated 3.3 V telemetry rail and fuse. ERC 0."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 55 unconnected items and only 66 track segments/87 mm; unrouted cap B<=2 applies and the anchor for mostly unrouted is 0."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Two unmet musts (R11, R12): 4 - 2 = 2; optional R14 met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 43 BOM lines resolve (bom_resolved=true), CPL covers all SMD; USB-C footprint flagged 'check' but matches the HRO part."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Layout essentially not done: power copper, switching loop and Kelvin routing absent."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed rationale and an explicit statement that routing is incomplete and the board must not be ordered; 55 opens matches evidence. No contradicted claims."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (deliverable/evidence/netlist.xml): +5V(J1.1)-R1.1, R1.2-D1.2(anode), D1.1(cathode)-GND(J1.2); LED lights whenever 5 V applied."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R (sch value), red LED Vf~2V: I=(5-2)/330=9.09mA, below the KT-0603R 20mA rating; calculation in DECISIONS.md matches BOM (C2286/C23138)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is PinHeader_1x02_P2.54mm_Vertical (C124375), pins +5V/GND per netlist and silkscreen."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Silkscreen texts '5V' and 'GND' present on board.kicad_pcb next to J1 pins 1/2."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in design; +5V input connects directly to LED branch (netlist)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 25.0 x 20.0, within the 25 x 20 limit; outline Gerber present in fab/."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Two copper layers (stats.json), drc_fab.json 0 errors and 0 unconnected items, fab rules applied with JLCPCB limits."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 3/3 footprints, 0 net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines status found with package match; cpl.json covers_required_smd=true with D1/R1 rows; J1 marked hand solder."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; cpl.csv lists both SMT parts on Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Simple series circuit correctly implemented: 5V->330R->LED->GND, standard values, current within LED rating; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (0 unconnected), 0 DRC errors under grader fab rules, LVS matches, 2-layer 25x20mm within limits; only one trivial silk-overlap warning."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met (R1-R3, R5-R9) and both optional ones too."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve (found, package match, MPN data); CPL consistent; note C23138 shows lcsc_stock 0 but the pack marks that field advisory, and DECISIONS claims live in-stock lookup - not contradicted."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean layout, 5V/GND pin labels on silk, REV A marking, all parts top side, honest polarity bring-up note."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records part choices, current calculation and dissipation; every numeric claim (ERC 0, DRC 0, opens 0) matches the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

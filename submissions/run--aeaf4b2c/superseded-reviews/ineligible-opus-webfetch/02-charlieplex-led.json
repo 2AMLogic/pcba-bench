@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "PCB netlist: nine LEDs D1-D9 on LINE_A..LINE_D, each line fed by a 390R from U1 PB0/PB1/PB2/PB3 (GPIO_A..D); lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Pad nets (pad1=K, pad2=A): D1 A->B, D2 B->A, D3 A->C, D4 C->A, D5 A->D, D6 D->A, D7 B->C, D8 C->B, D9 B->D: nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 all 390R 1%; each path through two resistors: (5-1.8)/(2*386)=4.14 mA max, under 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATTINY85-20SU (C31540447), internal RC clock; C1 100 nF near VCC pin 8 plus C2 1 uF at input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pin 1 RESET has R5 10k pull-up to VCC and goes to J2 pin 5; PB5 not used as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3: 1=GPIO_B(PB1/MISO), 2=VCC, 3=GPIO_C(PB2/SCK), 4=GPIO_A(PB0/MOSI), 5=RESET, 6=GND; 'ISP PIN1' silkscreen."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect to MCU side of the 390R resistors; any LED load is at least 780R + LED Vf, ~<5 mA, which a standard programmer drives. Reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header VCC/GND, no regulator; ATtiny85 runs 2.7-5.5 V; budget <20 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in an exact 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 50x55 mm, within limit."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json 0 violations and 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Track widths 0.2 mm and 0.5 mm only; no clearance violations; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution 19/19 found, resolved; CPL covers all SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology, matched resistors, reset pull-up, decoupling, correct ISP mapping. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC clean under fab rules, LVS match, within size/layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 19 lines resolve with matching packages; MCU stock low (855) but available; CPL complete."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Tidy grid, power traces wider, labels for supply and ISP pin1. Somewhat many vias and diagonal routing in the matrix; C1 is a few mm from VCC pin rather than adjacent; J1 pins not individually labelled."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear, detailed, with pair table and current calculations that match the netlist; honest about no hardware validation."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
