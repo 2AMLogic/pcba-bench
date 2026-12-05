@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist maps PB0/U1.5, PB1/U1.6, PB2/U1.7 and PB3/U1.2 through R1-R4 to A/B/C/D; D1-D9 connect only between these four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist D1-D9 anode/cathode pairs are A/B, B/A, A/C, C/A, A/D, D/A, B/C, C/B, B/D: nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are equal 390-ohm 1% parts; every active LED path includes two. At Vf=1.8 V and -1% resistance, current is 3.2/(780*0.99)=4.14 mA, below 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is ATtiny85-20SU with no external clock, C1=100n and C2=1u across VCC/GND. pcb-3d-top.png places C1 adjacent to U1.8; DECISIONS.md specifies the default internal 1 MHz clock."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET joins J2.5 and R5=10k to VCC; PB5 is not a matrix line."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 uses 2x03 P2.54mm footprint; netlist pins 1/2/3/4/5/6 map to PB1/VCC/PB2/PB0/RESET/GND, matching AVR ISP."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects on the MCU side of 390-ohm matrix resistors; no LED is directly across ISP pins. DECISIONS.md specifies slow SCK, retained reset and matched target supply. Limited LED loading is plausible for standard ISP."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is a two-pin 2.54 mm VCC/GND input. Default low-speed AVR operation and 1.7-4.1 mA selected-LED current fit 3.3-5 V and the documented 15 mA budget, far below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows nine LEDs in three evenly spaced rows and columns."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[45,49]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports two layers; summary.json has zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "board.kicad_pcb segment widths are all 0.2 mm; project minimum clearance is 0.2 mm and submitted-rule DRC is clean. evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 19 lines with matching packages and positive stock; summary.json confirms complete SMT CPL coverage. Selected documented catalog parts are conventional RoHS parts; no contrary evidence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct distinct charlieplex pairs, equal current limiting, AVR pinout, reset pull-up and decoupling. Firmware scanning/fuse constraints are appropriate and within the allowed scope."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed 45x49 mm two-layer PCB, zero DRC errors under both rule sets, matched LVS and complete fab package (summary.json)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen mandatory requirements are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages and positive stock; CPL covers required SMT placements. Through-hole headers are explicitly hand assembled."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Grid alignment, local bypassing and accessible ISP are sensible. Routing uses 28 vias and individual ground traces without a plane; connector power polarity could be more explicit. Adequate for this low-speed display, but not exceptional layout quality."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately describes pair mapping, resistor calculation, ISP sharing, clock/fuse assumptions and lack of firmware or bench validation; automated counts match the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

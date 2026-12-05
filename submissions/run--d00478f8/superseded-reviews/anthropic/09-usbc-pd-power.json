@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C, STUSB4500 sink controller with CC1/CC1DB and CC2/CC2DB tied (netlist); no source path."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory NVM PDOs 5/15/20 V negotiate autonomously; no MCU on board."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 AOD4185 PMOS between fused VBUS and VIN_SW; gate pulled low only via Q4 driven by Q2/Q3 from POWER_OK2/POWER_OK3 (netlist), i.e. only after a 15/20 V contract."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "At 5 V, POWER_OK2/3 inactive so Q1 off; additionally EN divider 100k/10k keeps TPS54302 off below ~14 V."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous buck (28 V max VIN, 3 A) covers 21 V; 10 uH 4.8 A inductor, ripple/peak calcs in DECISIONS; FB 73.1k/10k \u2248 4.95 V."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "RS1 10 mOhm 2512; separate Kelvin branches via R22/R23 100R to INA226 Vin+/Vin- (SENSE_P/SENSE_N nets); INA226 on I2C."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 3V3, 5 PD_ALERT, 6 MON_ALERT; SCL/SDA reach U1 and U4 with 4.7k pull-ups to on-board 3V3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "TLV76033 (U2) from fused VBUS makes 3V3 for INA226, pull-ups and PNP stages."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 MF-MSMF150/24X PTC in VBUS_RAW\u2192VBUS path."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 2.54 mm header, DECISIONS claims 3 A rating (same B-2100 series header family rated 3 A)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "C6/C7 input caps adjacent to U3, SW copper confined to U3\u2013L1\u2013C10; FB divider R12\u2013R14 on the side of U3 opposite L1 (render)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Wide (1\u20131.5 mm) copper on VIN_SW, VREG5, shunt and output (render), GND plane on In1; short 0.35\u20130.4 mm necks at SOT-23 pads admitted. Input VBUS from J1 to F1 is a narrower trace but carries only ~1.1 A."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 layers, through vias only (stats, DECISIONS)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 LED with R21 on OUT5V."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Thoughtful contract-gated design (POWER_OK-driven PMOS plus EN UVLO backup), correct TPS54302/INA226/STUSB4500 hookups, Kelvin sense, 3V3 telemetry rail. ERC 0. 15 V sources at low tolerance sit near the EN threshold (disclosed)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC 0, LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL complete, but U2 TLV76033DBZR shows only 5 units and RS1 88 units at LCSC; risky for an assembly order."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical left-to-right power flow, compact buck with wide power copper and Kelvin shunt; SOT-23 buck at 3 A is thermally marginal (admitted), input VBUS trace narrow, generic schematic symbols."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, accurate and honest about margins (EN threshold, thermal, stock). Claims agree with the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

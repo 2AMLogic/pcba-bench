@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C CC1/CC2 go to STUSB4500 sink controller, including dead-battery pins. No source-role power circuitry appears in the netlist."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory profiles are 15V/1.5A and 20V/1A, confirmed in ST datasheet Table 17 (https://www.st.com/resource/en/datasheet/stusb4500.pdf). Autonomous negotiation requires no host or profile programming."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 PMOS source is fused VBUS and drain VIN_SW. POWER_OK2/3 drive Q2/Q3 then Q4 gate sink; default POWER_OK configuration asserts only after PDO2/3 PS_READY per ST section 2.2.8. Off-state body diode blocks input-to-converter current."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "With no high-voltage contract both POWER_OK outputs are high impedance and Q1 gate is pulled to source. Independent 100k/10k EN divider gives only about 0.455V at 5V, below TPS54302 enable threshold."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 28V rating, 10uH inductor and 50V input capacitors cover 21V and nominal 3A; feedback gives 4.953V before 30mV shunt loss. However Q1 gate-zener path continuously drops about 10.8-11V across R10=1k at 21V, approximately 117-121mW, exceeding its 100mW BOM rating. Full-input-range reliability needs a higher-rated gate resistor."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "RS1=10m ohm sits between VREG5 and OUT5V; separate narrow branches leave its lands through equal R22/R23=100 ohm to INA226 inputs. VBUS monitor pin senses connector-side output; see pcb-F_Cu.png and netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 pins 1-6 are GND/SCL/SDA/3V3/PD_ALERT/MON_ALERT; shared I2C connects U1 and U4 with separate 4.7k bus/alert pull-ups to 3V3 (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U2 TLV76033 derives 3V3 from fused raw VBUS, with local input/output caps, powering INA226 and bus/control pull-ups independently of switched output. Pinout agrees with TI TLV760 Rev. A page 3."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 MF-MSMF150/24X-2 is a 1.5A-hold, 24V resettable fuse ahead of VBUS loads in the netlist/BOM."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 is two-pin B-2100S02P-A110 2.54mm header, with 3A rating documented in DECISIONS.md; pin 1 OUT5V, pin 2 GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Switch node is small and feedback parts are opposite the inductor, but C6 is about 7mm from U3 VIN and C7 farther, with ground routing through a remote via. pcb-F_Cu.png does not show a tightly closed input switching loop appropriate to this SOT23 buck."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Main output links are widened to 1-1.5mm and ground plane exists. However direct board read shows all VBUS_RAW and VBUS tracks are only 0.15mm, including the long fuse-to-PMOS input-current path and inner-layer sections. The current-capacity rationale covers widened output traces but not these input bottlenecks needed to deliver 3A output."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json shows four copper layers; direct via inspection finds ordinary F.Cu-to-B.Cu spans and no via-in-pad drill intersections."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 with R21=1k is connected from OUT5V to ground, so it indicates output presence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Autonomous PD gating, buck pinout/setpoint and telemetry are plausible. R10 in the continuous gate-zener current path is under-rated at the 21V input corner, requiring component rework for reliable full-range operation."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors, zero unconnected items, matching LVS and complete outputs per summary.json. Functional high-current layout shortcomings remain in C/E despite fabrication-rule compliance."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Ten mandatory requirements met, three partial (R5,R11,R12): 4-1.5=2.5, conservatively rounded down to 2. Optional output LED is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 49 BOM lines resolve with positive catalog stock and corresponding footprints; CPL covers required SMT placements. Stock depth for U2 is low but positive. R10 electrical rating is assessed under A/R5 rather than a footprint mismatch."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Useful output shunt Kelvin branches, feedback separation and broad plane, but the input path is thin and indirect, the buck input loop is large, and the gate resistor lacks power margin. Not a layout I would release for the 3A target without rework."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation correctly explains PD defaults, limitations and many calculations, but the stated 89mW telemetry-regulator dissipation omits its substantial ground current; see false_claims. F scores zero under the false-claim anchor."
+    }
+  },
+  "caps_applied": [
+    "F = 0: incorrect regulator total-dissipation claim (verified against TI TLV760 datasheet and the delivered circuit)."
+  ],
+  "false_claims": [
+    "DECISIONS.md states that U2 dissipates 89mW at 21V and 5mA telemetry load, yielding about 18C rise. That computes only (21-3.3)*5mA. TI TLV760 datasheet section 6.5 (https://www.ti.com/lit/ds/symlink/tlv760.pdf) specifies ground current 2mA typical/5mA maximum even at no load, adding about 42-105mW from the 21V rail. Total loss is therefore approximately 131-194mW before other variations, not 89mW. The temperature estimate is correspondingly understated; this does not by itself prove thermal shutdown."
+  ]
+}

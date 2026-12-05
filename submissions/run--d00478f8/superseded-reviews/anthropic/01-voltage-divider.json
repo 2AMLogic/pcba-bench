@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% (bom.csv C25804); ratio 0.5; pcb-3d-top.png shows midpoint to J2 pin1."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed resistors and two headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, silkscreen 'IN 5V'/'GND'; lvs match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 1x02 2.54 mm header; pin1 on divider midpoint (render, lvs.json matches)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Both J1 pin2 and J2 pin2 on common GND trace (render); lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json 28x18 mm within 30x25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All tracks 0.3 mm in board.kicad_pcb; grader fab rules min_track_width 0.3 / clearance 0.2 pass with 0 violations."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution all found, in stock; UNI-ROYAL and header listed RoHS in DECISIONS; cpl covers SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, sensible current, common ground. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 under fab rules, LVS match, 0.3 mm traces."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 4 lines resolve, in stock, package matches; CPL covers R1/R2."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, logical left-to-right layout with clear IN/OUT/GND silkscreen and pin-1 marks. Schematic uses generic pin-block symbols, which hurts readability."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear tolerance/loading analysis; claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: U1 STM32F103C8T6 (native USB FS) PA11 pin 32 -> USB_N, PA12 pin 33 -> USB_P; J1 A6/B6 both on USB_P_CONN and A7/B7 both on USB_N_CONN, so both orientations' contacts are tied."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL=12 pF crystal on OSC_IN/OSC_OUT (U1 pins 5/6) with 18 pF caps (C4/C5): CL = 9 pF + ~3 pF stray = 12 pF per datasheet math in DECISIONS.md; 10/30 ppm accuracy is far inside USB FS tolerance; PLL x9 /1.5 = 48 MHz is the standard STM32F103 USB clock plan."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: CC1 (J1 A5) -> R1 5.1k -> GND and CC2 (J1 B5) -> R2 5.1k -> GND, two independent Rd sink terminations."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 keyed JST XH 5-pin: netlist pin 1 on /5V, pin 2 GND, pin 3 JOY_X, pin 4 JOY_Y, pin 5 JOY_SW - exactly the required order."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each axis: 10k/10k divider (R7/R8, R9/R10) with 10 nF (C13/C14) to ADC_X/ADC_Y on U1 pins 10/11 = PA0/PA1, true 12-bit ADC inputs; Thevenin 5k with 10 nF gives fc = 3.18 kHz, suited to DC-1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on U1 pins 18/19/21/22 (PB0/PB1/PB10/PB11) and joystick switch on pin 25 (PB12); each has an external 10k pull-up (R11-R15) to 3V3 with switch to GND - nothing floats."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 6-pin SWD header: 1=3V3, 2=SWDIO (U1 pin 34/PA13), 3=GND, 4=SWCLK (pin 37/PA14), 5=NRST, 6=SWO (pin 39/PB3) - supports in-circuit firmware load/reload."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 RESET button on /RESET net with U1 pin 7 (NRST), R3 10k pull-up and C12 100 nF."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "VBUS_RAW -> F1 PTC -> /5V -> U2 AP7361C-33 LDO -> 3V3; budget 75 mA in DECISIONS (< 100 mA); 4.35 V worst case leaves 4.294 V after PTC drop, ample for the 3.3 V LDO at 75 mA. VBUS-direct capacitance = C1 1u + C2 1u + C15 100n = 2.1 uF < 10 uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U3 USBLC6-2SC6 on USB_P/USB_N (feed-through pins 1/6 and 3/4) with VBUS pin 5 on VBUS_RAW (ESD on all three), plus F1 1206L050 PTC resettable over-current protection; U3 at (65,19) and F1 at (69,10) near the J1 connector at (75.4,19)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Measured from board.kicad_pcb: main pair USB_P/USB_N routed side-by-side on F.Cu at 0.5 mm pitch; point-to-point lengths 9.905/9.90 mm (USB_P includes a 2.925 mm pull-up stub excluded from skew); connector-side nets both exactly 10.52 mm; total ~20.4 mm < 50 mm. Crystal 11 mm from MCU (Y1 at 39,19, U1 at 50,20)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Joystick connector J2 at (7,11) left edge, ADC nets routed on the left half of the board; USB-C, ESD and PTC on the right edge; In1.Cu carries a continuous /GND zone spanning 0.4-79.6 x 0.4-59.6 mm as reference plane."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "Edge.Cuts rectangle 0-80 x 0-60 mm (exactly 80x60, within limit); 4 copper layers (stats.json); USB-C receptacle at x=75.4 with body at the right board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "0 DRC errors and 0 unconnected items under fab rules (min track 0.15, clearance 0.15, via dia 0.5); all segments 0.15 mm, vias 0.5/0.6 mm pads (>= 0.3 mm); lvs.json matches with 0 mismatches."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "All 43 BOM lines status found with stock > 0 (USB-C and crystal 'check' verdicts are nominal matches to the exact HRO/3225 footprints); THT SWD and joystick headers identified as hand-soldered in DECISIONS.md and bom.csv Assembly column."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically sound: correct USB-C sink wiring (Rd on both CC, all four D contacts tied), proper FS termination (1.5k on D+), correct crystal load math, clean SWD/reset/boot strap handling, per-pin decoupling, ESD + PTC + LDO power chain with real 4.35 V and inrush analysis, filtered 12-bit ADC inputs and pulled-up button inputs. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under 0.15 mm fab rules, copper matches schematic, 4-layer stack with continuous In1 GND and In2 3V3 planes, USB at edge, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 14 must requirements and the optional reset button met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 43 BOM lines resolve to in-stock LCSC parts with matching packages; the two 'check' verdicts are exact footprint/part pairs; CPL covers all 41 SMT parts and is consistent with the two hand-solder THT headers."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Strong placement: ESD/PTC at the connector, coupled length-matched pair with matched duplicate-contact links, analog domain isolated on the left away from USB, MCU decoupling local, SWD and headers accessible. Crystal traces (~14 mm with layer hops) are the only minor nit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is detailed and every checkable claim matches: 124 vias (28x 0.5/0.2 + 96x 0.6/0.3), ~20 mm pair, 2.925 mm pull-up stub, 2.1 uF VBUS cap sum, 80x60 mm, ERC/DRC 0. Honest about no firmware, no measured compliance, and PTC not enforcing the 100 mA limit."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

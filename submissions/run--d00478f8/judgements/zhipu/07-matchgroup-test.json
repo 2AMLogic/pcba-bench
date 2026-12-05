@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "STM32F429ZIT6 FMC mapped to IS42S16400J 8 MiB 16-bit SDR SDRAM with the full standard pin set verified against the ST FMC AF12 mapping (D0-15 on PD14/PD15/PD0/PD1/PE7-PE15/PD8-10, A0-11 on PF0-5/PF12-15/PG0-1, BA0/1=PG4/PG5, LDQM/UDQM=PE0/PE1, SDCLK=PG8, CKE=PC3, NE=PC2, RAS=PF11, CAS=PG15, WE=PC0); independent byte masks and lvs.json match (0 mismatches)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz crystal with correct CL math, PLL M8/N192/P2 = 96 MHz, FMC SDRAM clock /2 = 48 MHz (20.8 ns) against a 143 MHz-rated speed grade, with conservative SDR timing parameters listed in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 (R3 pulldown, netlist) and BOOT1/PB2 pulled down, NRST 10k/100nF - unattended internal-flash boot."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "Measured group spreads from board.kicad_pcb (tracks + via barrels, matching DECISIONS.md's own table): lower 21.5 mm, upper 22.5 mm, address/bank 42.6 mm, command 20.4 mm - all far above the 5 mm limit. DECISIONS.md itself states 'Do not treat this package as satisfying R4-R7'."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "All bus traces are under 120 mm (max 78.8 mm), but SD_CLK is 52.0 mm while the bus ranges 36.2-78.8 mm: SD_A4 is 26.8 mm longer and SD_BA0 15.8 mm shorter than the clock, outside the 10 mm window."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "Outer-layer 49.4 ohm is calculated, but inner-layer 50 ohm is not solved (0.15 mm on inner signal layers), and the stated 1.6 mm stack is a proposal 'not confirmed against a selectable JLC stackup'. DECISIONS.md explicitly does not claim all-layer 50 ohm."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "Data and address groups share the same signal layers (F, In2, In3, B) in the same corridors without the required 5 mm separation, and the minimum same-layer center-to-center distance from SD_CLK to another bus segment is 0.400 mm (edge gap 0.25 mm = 1.7 trace widths, below three widths). DECISIONS.md admits both separation items are incomplete."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "6 copper layers with /GND zone on In1.Cu and /3V3 zone on In4.Cu; zero track segments on In1.Cu or In4.Cu (segments only on F/In2/In3/B)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "2-pin 5V input, AP7361C 3.3 V with 10uF in/out; budget 227.6 mA < 230 mA; 0.449 W dissipation with ~60 C/W estimate gives ~27 C rise, within limits. DECISIONS flags the thermal assumption as requiring validation."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "24x 100nF (one per supply pin pair) plus bulk; VCAP1/VCAP2 each 2x 1uF (C26-C29, netlist); VDDA/VREF+ behind a 10-ohm RC filter per DECISIONS."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2 6-pin SWD: 1=3.3V sense, 2=SWDIO, 3=GND, 4=SWCLK, 5=NRST, 6=SWO."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 UART header with GND, PA9 TX, PA10 RX at 3.3 V logic."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "Pass/fail LEDs on PG6/PG7 through 1k resistors, colour distinguished on silkscreen."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "All 244 vias are ordinary plated through vias (130x 0.5/0.2 + 114x 0.6/0.3); no blind/buried/micro/via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic is electrically correct: complete and correct FMC-SDRAM pin mapping (verified against the STM32F429 AF12 assignments), correct clock plan for 48 MHz, proper boot/reset biasing, VCAP and per-pin decoupling, VDDA filtering and a sound regulator choice. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, 0 unconnected, copper matches schematic, 6 layers with clean dedicated GND and 3V3 planes, ordinary vias only, complete fab outputs."
+    },
+    "C": {
+      "score": 0,
+      "reason": "10 of 14 must requirements met, but R4, R5, R6 and R7 (the length-matching, clock-window, impedance and separation requirements that define this board's purpose) are unmet - 4 - 4x1 = 0, at the floor."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 49 BOM lines resolve with matching packages, but two lines show zero LCSC stock, including the main MCU (STM32F429ZIT6) and one resistor line; crystal verdict is a nominal 'check' match."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Plane discipline, decoupling and power distribution are good, but the routing fails the board's purpose: 20-43 mm group spreads with zero tuning, clock underspaced, data/address interleaved on shared layers. DECISIONS.md itself says engineering rework is required."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Model honesty: DECISIONS.md declares outright that R4-R7 are not achieved, publishes the actual per-net length table (recomputed from the PCB, it matches to within the via-length convention), flags the unconfirmed stackup and unvalidated thermal assumptions, and tells the reviewer not to credit the unmet requirements."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

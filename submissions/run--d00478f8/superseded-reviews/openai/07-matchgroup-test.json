@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist connects STM32F429ZIT6 FMC D0-D15, A0-A11, BA0/1, LDQM/UDQM and six clock/control signals to IS42S16400J-7TLI 4-bank x4096x256x16 SDRAM; full 8MiB and both masks present."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "DECISIONS.md gives 8MHz HSE, PLL M8/N192/P2 ->96MHz HCLK and FMC /2 ->48MHz, with CAS3 and timing register starting values; -7 SDRAM speed is adequate. Physical SI limitations are assessed under R4-R7."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist BOOT0/PB2 pulled down, NRST 10k/100nF and PDR_ON tied 3V3; unattended flash boot supported."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md reports group spreads 21.532,22.492,42.561,20.442mm, all >5mm. Direct PCB segment sums plus 1.6mm per through via reproduce endpoints including D1=35.037, LDQM=56.569, A4=78.816mm."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "All bus traces <120mm, but SD_CLK=52.014mm versus A4=78.816mm gives 26.801mm mismatch; many exceed 10mm. Confirmed by direct segment/via sum and deliverable/evidence/stats.json."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md expressly lacks a selectable JLC stack and inner-layer impedance solution. PCB routes 0.15mm on outer and inner signal layers with very different reference distances; 50 ohm on all layers is not established."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits incomplete group/clock spacing. pcb-In2_Cu.png and board-file signal-layer allocation show intermingled long bus runs, not segregated data/address groups or enforced 3W clock clearance."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Six layers per evidence/stats.json. Direct PCB segment inventory has tracks only F.Cu/In2.Cu/In3.Cu/B.Cu; In1 GND and In4 3V3 are dedicated plane zones."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 supplies 5V to AP7361C-33E; local 10uF caps. DECISIONS.md budgets 227.6mA and 0.449W maximum LDO loss with 27C estimated rise at30C; plausible bench design estimate, hardware verification explicitly excluded."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Netlist has individual 100nF bypass allocation for MCU and memory supply pins; PCB/CPL distributes caps around ICs. VDDA/VREF+ use R1=10 ohm plus C30=1uF and local 100nF caps; VCAP rails separately bypassed."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2 carries PA13 SWDIO, PA14 SWCLK, NRST, 3V3 sense, GND and PB3 SWO per netlist."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 pins1/2/3 =GND/PA9 UART_TX/PA10 UART_RX, on 3.3V-powered MCU."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PG6 and PG7 drive D1/D2 via1k; pcb-3d-top.png marks PASS and FAIL and LED polarity."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "244 ordinary F.Cu-B.Cu through vias; fanout vias lie outside SMT lands in board/layer renders, no blind/buried/micro vias recorded. Read-only pad_review.py geometric audit found zero via centers inside SMT pad lands."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements full FMC SDRAM topology, valid clock plan, reset/boot, filtered analog supply, VCAP bypasses and test interfaces. Layout performance shortcomings are substantial but no blocking schematic error identified."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Independent evidence reports fully routed PCB, matching LVS, zero fab DRC errors and complete exports; manufacturable=true. This does not certify timing/impedance compliance."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R4,R6,R7 unmet and R5 partial: raw 4-3-0.5=0.5, conservatively represented as integer0; other ten must items met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "49 BOM lines resolve with matching packages, 46 SMT CPL placements covered; STM32 C84808 and resistor C22859 show zero advisory distribution stock."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Central purpose is unmet: broad group length spreads, unqualified internal impedances, mixed group routing and inadequate clock isolation. Dedicated planes and per-pin bypassing are positive, but layout needs substantial engineering rework."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explicitly disclaims R4-R7, provides actual length results that reproduce from PCB, identifies custom unconfirmed stack and unmeasured timing/thermal limits. Automated checks agree with independent evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

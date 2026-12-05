@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Four SN65LVDS1DBVR drivers + four SN65LVDS2DBVR receivers, one per channel; pinouts in DECISIONS match TI datasheet; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 100R 1% placed directly at each receiver's A/B inputs (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-down (R1-R4) on each driver LVTTL input."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin 3.3 V/GND; no regulator in BOM."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 100 nF, one per IC adjacent to it; C9 10 uF at J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 8-pin 2.54 mm headers, odd pins signal, even pins GND (DECISIONS; render shows alternating connections)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "JLC04161H-7628 stackup stated; 0.23/0.20 mm on 0.2104 mm prepreg, Dk 4.6 \u2192 my recalculation of the stated formula gives ~100 ohm; within \u00b115% even allowing soldermask reduction."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "My parse of board.kicad_pcb: every CHn_P and CHn_N is 48.622 mm, skew 0.000 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs on F.Cu all 0.23 mm, coupled; In1.Cu is an unbroken GND plane under the pairs (pcb-In1_Cu.png)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS records stackup, width/gap, calculated 100.18 ohm and states skew ~0 (values in stats.json)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 layers; only through vias (stats vias=44, DECISIONS and pad check); no vias in pair region."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct LVDS driver/receiver pinouts, termination at receiver, defined input state, decoupling and bulk. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC 0, LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve, in stock, packages match; CPL complete."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, symmetric, zero-skew pairs over solid GND with terminations at receivers. Minor: on channel 4 a supply trace loops around the pair on the same layer within a few tenths of a mm, which an SI reviewer would avoid; generic schematic symbols."
+    },
+    "F": {
+      "score": 4,
+      "reason": "States stackup, formula and limits (no soldermask, no TDR); claims verified against the PCB."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

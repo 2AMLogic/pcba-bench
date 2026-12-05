@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.xml: nets A,B,C,D each via 390R to U1 PB0/PB1/PB2/PB3; 9 LEDs between them."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist.xml pairs (A,B),(B,A),(A,C),(C,A),(A,D),(D,A),(B,C),(C,B),(B,D) all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 390R 1% series resistors, one per line; peak (5-2)/780=3.85 mA, worst ~4.1 mA < 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU (C31540447), internal RC clock; C1 100n placed next to VCC pin 8, plus C2 1u (render)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: U1 pin1 PB5/RESET, R5 10k to VCC, J2 pin5; DECISIONS forbids RSTDISBL."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 pins: 1 MISO/PB1, 2 VCC, 3 SCK/PB2, 4 MOSI/PB0, 5 RESET, 6 GND per netlist; 'ISP 1' silk and pin-1 bracket."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect to MCU side of 390R resistors; LED load at most ~4 mA through two 390R, acceptable for programmers; reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm VCC/GND, no regulator; ATtiny85 and LED currents well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1\u2013D9 in a 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 45x49 mm within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks 0.2 mm; fab DRC clean; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution all 15 lines found with package match; CPL covers SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex with matched per-line resistors, correct ISP mapping, reset pull-up, decoupling. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC 0, LVS match, within size/layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve, packages match, CPL complete. Minor: C2 BOM MPN CL10B105KA8NNNC differs from the LCSC C15849 part (CL10A105KB8NNNC), but they are equivalent 1 uF 0603 parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical placement: grid on top, MCU with C1 near pin 8, ISP header to side; pin-1 marks. No ground pour, thin 0.2 mm power traces, generic pin-block schematic symbols, J1 pins unlabeled beyond '3.3-5V'."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and accurate: pairs, current calc, ISP caveats; consistent with netlist and evidence. MPN typo for C2 is in BOM not DECISIONS."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

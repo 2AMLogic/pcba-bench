@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 (simultaneous-sampling, 4 differential channels) with CH0-3 P/N on pins 3-10. 8.192 MHz/2/512 = 8 kSPS."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "A Raspberry Pi Pico W (RP2040, native USB) in sockets J5/J6, which is allowed by the brief. Listed in the BOM."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: SCLK goes to GP2, DIN to GP3, DOUT to GP4, CS to GP5 (10k pull-up), DRDY to GP6 and SYNC/RESET to GP7 (10k pull-up). 8 MHz SPI is about 14% duty."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 7W-8.192MBC-T oscillator drives CLKIN (U2.17) through a 33 ohm R1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "USB5V comes from Pico VBUS (pin 40) and DVDD from Pico 3V3 (pin 36). VSYS is unused and there is no other power connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD comes from its own LP5907 LDO (U3) on USB5V, separate from DVDD. AVDD has C2/C3/C4, DVDD has C5/C6, and CAP has C7 at 220 nF."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 are separate 3-pin headers. Each leg has a PESD5V0S1BA ESD diode, then a 1k 1206 series resistor, then BAV199 clamps to GND and to the TL431 2.495 V rail."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Each leg has an identical 1k 1% resistor and 10 nF capacitor to GND on all 8 legs. Matching relies on value/tolerance (10% X7R C), and there is no differential cap. That is acceptable but not tightly matched."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states +/-1.0 V differential and 0.75 V +/-0.05 V common-mode, with a <=100 ohm source. It justifies the bias (1M to VCM), clamp levels, leakage, filter corner and settling."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "The In1.Cu GND zone carries no tracks (segment counts F/In2/B only), so the plane is continuous."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows inputs, protection and filters on the left, the ADC in the middle, and the Pico/USB on the right. The ADC oscillator sits on the ADC's digital side, away from the inputs."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json gives 4 layers; only through vias are used."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "A well-engineered front end: ESD, series R, low-leakage clamps to a shunt rail, VCM bias, separate analog LDO and correct SPI mapping. The conservative common-mode choice is documented. No blocking errors found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, 4 layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must requirement is met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves and the CPL covers the SMT parts. The dedicated oscillator Y1 (C2452221) shows lcsc_stock 0, and the off-board Pico/headers have no footprint (handled deliberately)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Exemplary partitioning with a clean signal flow and identical channel layouts, a solid ground plane and labelled connectors. Reads like a careful human design."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and candid: input range, leakage and limitations are all stated. The claims are consistent with the netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

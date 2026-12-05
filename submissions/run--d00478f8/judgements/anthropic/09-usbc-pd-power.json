@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Input is J1, an HRO TYPE-C-31-M-12 receptacle. STUSB4500 (sink-only controller) has CC1/CC2 tied to CC1DB/CC2DB; the data pins are unconnected."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory NVM PDOs are 5 V, 15 V and 20 V; it negotiates standalone with RESET tied low and needs no firmware."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: Q1 AOD4185 PMOS has source on VBUS and drain on VIN_SW to U3 VIN. The gate is pulled down via Q4 NPN, driven by Q2/Q3 PNPs from POWER_OK2/POWER_OK3 (U1 pins 20/14), so the switch closes only after a PDO2/PDO3 contract. Zener D1 clamps Vgs and R11 100k pulls the gate off."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "With a 5 V contract POWER_OK2/3 stay high, so Q1 is off. In addition, the EN divider 100k/10k gives 0.45 V at 5 V, below the EN threshold."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous buck, rated 28 V input (covers 21 V) and 3 A. FB 73.1k/10k gives about 4.95 V, with the inductor ripple and peak current checked in DECISIONS."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "10 mOhm RS1 between VREG5 and OUT5V, with separate 100 ohm branches (R22/R23) to INA226 IN+/IN- (pins 10/9) on I2C. The Kelvin take-off geometry is per DECISIONS; LVS cannot verify that geometry."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 3V3, 5 PD_ALERT (U1 pin 19), 6 MON_ALERT (U4 pin 3). SCL/SDA reach both U1 and U4, with 4.7k pull-ups to 3V3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "TLV76033 makes 3V3 from fused VBUS and powers the INA226, pull-ups and PNP stages. It is not taken from the host."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 MF-MSMF150/24X PTC sits between VBUS_RAW and VBUS."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 is a 2-pin 2.54 mm header (C124375) that DECISIONS cites as rated 3 A. That is marginal but acceptable."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "The SW node is small (about 9 mm of copper) and FB R12-R14 sit at x=51 mm, opposite the inductor at x=70 mm. However, the input caps C6 (61,26) and C7 (68,24) are about 8-13 mm from U3 (59,34), so the input loop is not compact."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "My parse of board.kicad_pcb shows VBUS_RAW (connector to PTC, 14 mm) and VBUS (PTC to PMOS source, about 60 mm) routed entirely in 0.15 mm traces. That path carries about 0.85-1.1 A input at 3 A out, far too narrow (large heating/fusing risk). The output side uses 1.0-1.5 mm, and the GND plane is on In1."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 layers with only 0.5 and 0.6 mm through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 LED on OUT5V through R21 1k."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic is clever and correct: contract-gated PMOS from POWER_OK2/3, EN divider backup, and correct STUSB4500/TPS54302/INA226 pinouts in the netlist. I could not confirm the TLV76033 DBZ pinout against its datasheet."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed, 0 fab DRC errors, LVS match. However, the whole input power path is in 0.15 mm traces at about 1 A, so it is not really fit for the stated 3 A output."
+    },
+    "C": {
+      "score": 3,
+      "reason": "R12 is unmet and R11 partial, giving about 2.5. The optional R14 is met, which breaks the tie upward to 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves with matching packages and the CPL covers the SMT parts. However, U2 TLV76033 has stock 5 and RS1 has 88, so they are effectively unavailable for a build."
+    },
+    "E": {
+      "score": 1,
+      "reason": "0.15 mm traces on the input power path, and input bulk caps 8-13 mm from the buck VIN, are significant power-integrity and thermal mistakes, though FB placement and the GND plane are good."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Otherwise detailed and candid, but it claims '1.0-1.5 mm main power links' with only short 0.35-0.4 mm necks, while the input VBUS path is 0.15 mm throughout (from board.kicad_pcb). That is a contradicted claim, so F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'Explicit 1.0-1.5 mm main power links, very short 0.35-0.4 mm necks into SOT23 pads': VBUS_RAW and VBUS (connector -> PTC -> PMOS) are routed entirely in 0.15 mm traces (about 75 mm total) per board.kicad_pcb."
+  ]
+}

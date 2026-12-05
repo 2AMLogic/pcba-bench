@@ -1,0 +1,2537 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/deliverables/05-bldc-motor-controller/board.kicad_sch</source>
+    <date>2026-12-04T06:44:56</date>
+    <tool>Eeschema 10.0.6</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>board.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100u 50V</value>
+      <footprint>Capacitor_SMD:CP_Elec_8x10.5</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C2937508.html</datasheet>
+      <fields>
+        <field name="LCSC">C2937508</field>
+        <field name="MPN">EMF1HM101FB0D00R</field>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_8x10.5</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2937508.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C1" description=""/>
+      <property name="LCSC" value="C2937508"/>
+      <property name="MPN" value="EMF1HM101FB0D00R"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b7062419-927b-47d0-9c9c-88312f5436f8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>220u 10V</value>
+      <footprint>Capacitor_SMD:CP_Elec_6.3x5.8</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C401764.html</datasheet>
+      <fields>
+        <field name="LCSC">C401764</field>
+        <field name="MPN">EEEFT1A221AP</field>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_6.3x5.8</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C401764.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C2" description=""/>
+      <property name="LCSC" value="C401764"/>
+      <property name="MPN" value="EEEFT1A221AP"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>60d64d2e-63d4-4d55-8043-d44a21d87b71</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C3">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C3" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6220286e-d851-447b-9469-40c232bbb608</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C4" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1e945c41-c5de-4a7d-8f5a-1f17b8811bdf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5">
+      <value>10n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C100042.html</datasheet>
+      <fields>
+        <field name="LCSC">C100042</field>
+        <field name="MPN">CC0603KRX7R9BB103</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C100042.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C5" description=""/>
+      <property name="LCSC" value="C100042"/>
+      <property name="MPN" value="CC0603KRX7R9BB103"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>270295c6-68eb-415b-b61e-334c85f6471f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C6" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>96e83753-aa59-411a-91a1-cd6076fed3b1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C7" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>745e0194-71e5-480d-9950-2c3fb651db38</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C8">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C8" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0a68c64a-6e15-4363-a423-0736cc00ef42</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C9">
+      <value>470n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C1623.html</datasheet>
+      <fields>
+        <field name="LCSC">C1623</field>
+        <field name="MPN">CL10B474KO8NNNC</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C1623.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C9" description=""/>
+      <property name="LCSC" value="C1623"/>
+      <property name="MPN" value="CL10B474KO8NNNC"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2ed63b7f-2461-4493-a169-cf5d89903b6b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C10">
+      <value>10n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C100042.html</datasheet>
+      <fields>
+        <field name="LCSC">C100042</field>
+        <field name="MPN">CC0603KRX7R9BB103</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C100042.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C10" description=""/>
+      <property name="LCSC" value="C100042"/>
+      <property name="MPN" value="CC0603KRX7R9BB103"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b2e37df2-f9f0-4990-8778-c48566dec51e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C11">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C11" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3c68716a-84bb-40be-8d13-222df4d4b7be</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C12">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C12" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bbd83ef4-a78e-41ca-8e74-61006e6ae075</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C13">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C13" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>aa78b6ca-591d-4105-a120-cdf6d3ee0cd8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C14">
+      <value>100n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C14663.html</datasheet>
+      <fields>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C14" description=""/>
+      <property name="LCSC" value="C14663"/>
+      <property name="MPN" value="CC0603KRX7R9BB104"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>381c4bae-9fe7-49fa-be61-f1aa07623776</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C15">
+      <value>10u</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C19702.html</datasheet>
+      <fields>
+        <field name="LCSC">C19702</field>
+        <field name="MPN">CL10A106KP8NNNC</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C19702.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_C15" description=""/>
+      <property name="LCSC" value="C19702"/>
+      <property name="MPN" value="CL10A106KP8NNNC"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>3e4abeb0-0cc1-4f3b-8a1e-6985d584cfef</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D1">
+      <value>SS56</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C65009.html</datasheet>
+      <fields>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D1" description=""/>
+      <property name="LCSC" value="C65009"/>
+      <property name="MPN" value="SS56"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c47c6888-133e-412a-846e-d7ac3ace3e72</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D2">
+      <value>SS56</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C65009.html</datasheet>
+      <fields>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D2" description=""/>
+      <property name="LCSC" value="C65009"/>
+      <property name="MPN" value="SS56"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>42423085-ca38-43ce-95d4-c72d2a51c444</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D3">
+      <value>SS56</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C65009.html</datasheet>
+      <fields>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D3" description=""/>
+      <property name="LCSC" value="C65009"/>
+      <property name="MPN" value="SS56"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>501a7272-b648-4b64-9461-5ad3a83dfcff</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D4">
+      <value>SS56</value>
+      <footprint>Diode_SMD:D_SMA</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C65009.html</datasheet>
+      <fields>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D4" description=""/>
+      <property name="LCSC" value="C65009"/>
+      <property name="MPN" value="SS56"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8618a10b-ca66-42dd-a732-83e02f7b3143</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D5">
+      <value>RED</value>
+      <footprint>LED_SMD:LED_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C2286.html</datasheet>
+      <fields>
+        <field name="LCSC">C2286</field>
+        <field name="MPN">KT-0603R</field>
+        <field name="Footprint">LED_SMD:LED_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2286.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D5" description=""/>
+      <property name="LCSC" value="C2286"/>
+      <property name="MPN" value="KT-0603R"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>2f8df544-2b96-42da-a82e-e6e74fb9ca14</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="F1">
+      <value>2A 63V</value>
+      <footprint>Fuse:Fuse_1206_3216Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C136345.html</datasheet>
+      <fields>
+        <field name="LCSC">C136345</field>
+        <field name="MPN">JFC1206-1200FS</field>
+        <field name="Footprint">Fuse:Fuse_1206_3216Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C136345.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_F1" description=""/>
+      <property name="LCSC" value="C136345"/>
+      <property name="MPN" value="JFC1206-1200FS"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>081af2bf-6185-4756-a9c8-1ddaea5292d7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>POWER</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C124375.html</datasheet>
+      <fields>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J1" description=""/>
+      <property name="LCSC" value="C124375"/>
+      <property name="MPN" value="B-2100S02P-A110"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>7c26efca-4d14-4466-8179-0cfff93f474e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2">
+      <value>MOTOR ABC</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C124376.html</datasheet>
+      <fields>
+        <field name="LCSC">C124376</field>
+        <field name="MPN">B-2100S03P-A110</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124376.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J2" description=""/>
+      <property name="LCSC" value="C124376"/>
+      <property name="MPN" value="B-2100S03P-A110"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>11bd75d1-139a-49c7-97eb-3a28162f8d81</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J3">
+      <value>HALL 5V GND H1 H2 H3</value>
+      <footprint>Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C157991.html</datasheet>
+      <fields>
+        <field name="LCSC">C157991</field>
+        <field name="MPN">B5B-XH-A(LF)(SN)</field>
+        <field name="Footprint">Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C157991.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J3" description=""/>
+      <property name="LCSC" value="C157991"/>
+      <property name="MPN" value="B5B-XH-A(LF)(SN)"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8dae50ab-d4e4-4aa6-9301-921b317ff756</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J4">
+      <value>HEADER</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C124375.html</datasheet>
+      <fields>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J4" description=""/>
+      <property name="LCSC" value="C124375"/>
+      <property name="MPN" value="B-2100S02P-A110"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dd141ee2-edc6-41b3-8e5c-fc3ab7aaddcc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J5">
+      <value>AVR ISP</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C5242077.html</datasheet>
+      <fields>
+        <field name="LCSC">C5242077</field>
+        <field name="MPN">X6522WV-2x03H-C60D30-E80</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C5242077.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J5" description=""/>
+      <property name="LCSC" value="C5242077"/>
+      <property name="MPN" value="X6522WV-2x03H-C60D30-E80"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c91f5caf-c541-4f15-ac67-0d83e329881d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="L1">
+      <value>68uH 2A</value>
+      <footprint>Inductor_SMD:L_TDK_SLF12565</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C136216.html</datasheet>
+      <fields>
+        <field name="LCSC">C136216</field>
+        <field name="MPN">SLF12565T-680M2R0-PF</field>
+        <field name="Footprint">Inductor_SMD:L_TDK_SLF12565</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C136216.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_L1" description=""/>
+      <property name="LCSC" value="C136216"/>
+      <property name="MPN" value="SLF12565T-680M2R0-PF"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ec3a4203-3ec8-4cf8-b698-54f906e929ff</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>33k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C4216.html</datasheet>
+      <fields>
+        <field name="LCSC">C4216</field>
+        <field name="MPN">0603WAF3302T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C4216.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R1" description=""/>
+      <property name="LCSC" value="C4216"/>
+      <property name="MPN" value="0603WAF3302T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a6119532-311b-4047-88e8-01114ac045f4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C21190.html</datasheet>
+      <fields>
+        <field name="LCSC">C21190</field>
+        <field name="MPN">0603WAF1001T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C21190.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R2" description=""/>
+      <property name="LCSC" value="C21190"/>
+      <property name="MPN" value="0603WAF1001T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6eb55824-387b-410b-983a-2d51ad5fda13</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25804.html</datasheet>
+      <fields>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R3" description=""/>
+      <property name="LCSC" value="C25804"/>
+      <property name="MPN" value="0603WAF1002T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>be7be90c-2e94-4ecf-a2cc-c08c828f96d7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R4">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25804.html</datasheet>
+      <fields>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R4" description=""/>
+      <property name="LCSC" value="C25804"/>
+      <property name="MPN" value="0603WAF1002T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>76e11b4c-f3d6-4c05-ace4-579ba845bac0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25804.html</datasheet>
+      <fields>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R5" description=""/>
+      <property name="LCSC" value="C25804"/>
+      <property name="MPN" value="0603WAF1002T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>635a54cb-1939-4f24-940a-ae4237a5fb34</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R6">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C23162.html</datasheet>
+      <fields>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R6" description=""/>
+      <property name="LCSC" value="C23162"/>
+      <property name="MPN" value="0603WAF4701T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>26d15cf7-840b-4053-abc5-8296c1a847e1</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R7">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C23162.html</datasheet>
+      <fields>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R7" description=""/>
+      <property name="LCSC" value="C23162"/>
+      <property name="MPN" value="0603WAF4701T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0d6e0f33-3980-4980-9b10-636510250b9c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R8">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C23162.html</datasheet>
+      <fields>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R8" description=""/>
+      <property name="LCSC" value="C23162"/>
+      <property name="MPN" value="0603WAF4701T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c77975c7-725d-48cb-9ed8-20cb146c1b9c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R9">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25803.html</datasheet>
+      <fields>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R9" description=""/>
+      <property name="LCSC" value="C25803"/>
+      <property name="MPN" value="0603WAF1003T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fe5b6def-0657-4a7e-aba1-a63c05e369fc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R10">
+      <value>4.7k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C23162.html</datasheet>
+      <fields>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R10" description=""/>
+      <property name="LCSC" value="C23162"/>
+      <property name="MPN" value="0603WAF4701T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a254ccf4-ed38-4863-ac18-ae75995a690c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R11">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25803.html</datasheet>
+      <fields>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R11" description=""/>
+      <property name="LCSC" value="C25803"/>
+      <property name="MPN" value="0603WAF1003T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>21f93094-3cf5-412d-b286-9df5af87f931</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R12">
+      <value>10k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25804.html</datasheet>
+      <fields>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R12" description=""/>
+      <property name="LCSC" value="C25804"/>
+      <property name="MPN" value="0603WAF1002T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>151934d6-d840-4db4-8527-41f5a3e9d631</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R13">
+      <value>1k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C21190.html</datasheet>
+      <fields>
+        <field name="LCSC">C21190</field>
+        <field name="MPN">0603WAF1001T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C21190.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R13" description=""/>
+      <property name="LCSC" value="C21190"/>
+      <property name="MPN" value="0603WAF1001T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>fb6eaf66-65b2-499d-8f36-a0911b46f5ac</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R14">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25803.html</datasheet>
+      <fields>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R14" description=""/>
+      <property name="LCSC" value="C25803"/>
+      <property name="MPN" value="0603WAF1003T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dd1c526b-eb44-488f-99f9-9959d049d35e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R15">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25803.html</datasheet>
+      <fields>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R15" description=""/>
+      <property name="LCSC" value="C25803"/>
+      <property name="MPN" value="0603WAF1003T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>6f00677b-c194-4e93-9813-0a8fe7c6effe</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R16">
+      <value>100k</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C25803.html</datasheet>
+      <fields>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R16" description=""/>
+      <property name="LCSC" value="C25803"/>
+      <property name="MPN" value="0603WAF1003T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>389f88ce-2cbb-4d0f-9413-1d899ccd06c7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="RS1">
+      <value>100m 1% 1W</value>
+      <footprint>Resistor_SMD:R_2512_6332Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C844904.html</datasheet>
+      <fields>
+        <field name="LCSC">C844904</field>
+        <field name="MPN">WSL2512R1000FEA</field>
+        <field name="Footprint">Resistor_SMD:R_2512_6332Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C844904.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_RS1" description=""/>
+      <property name="LCSC" value="C844904"/>
+      <property name="MPN" value="WSL2512R1000FEA"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bbf12106-8157-4554-97ab-50f621921fb0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="RV1">
+      <value>10k SPEED</value>
+      <footprint>Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C34846.html</datasheet>
+      <fields>
+        <field name="LCSC">C34846</field>
+        <field name="MPN">3296W-1-103LF</field>
+        <field name="Footprint">Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C34846.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_RV1" description=""/>
+      <property name="LCSC" value="C34846"/>
+      <property name="MPN" value="3296W-1-103LF"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>0a537aaa-2a46-4765-905f-f0195aee2c28</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TVS1">
+      <value>SMBJ26A</value>
+      <footprint>Diode_SMD:D_SMB</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C123820.html</datasheet>
+      <fields>
+        <field name="LCSC">C123820</field>
+        <field name="MPN">SMBJ26A</field>
+        <field name="Footprint">Diode_SMD:D_SMB</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C123820.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_TVS1" description=""/>
+      <property name="LCSC" value="C123820"/>
+      <property name="MPN" value="SMBJ26A"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>99c742eb-1a00-4ac3-8efb-aed211731e45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>ATMEGA328P-AU</value>
+      <footprint>Package_QFP:TQFP-32_7x7mm_P0.8mm</footprint>
+      <datasheet>https://www.microchip.com/en-us/product/ATmega328P</datasheet>
+      <fields>
+        <field name="LCSC">C14877</field>
+        <field name="MPN">ATMEGA328P-AU</field>
+        <field name="Footprint">Package_QFP:TQFP-32_7x7mm_P0.8mm</field>
+        <field name="Datasheet">https://www.microchip.com/en-us/product/ATmega328P</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_U1" description=""/>
+      <property name="LCSC" value="C14877"/>
+      <property name="MPN" value="ATMEGA328P-AU"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>beedc8a0-fdf3-4ea7-8865-9d3cbae3a06a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="18"/>
+            <pin num="19"/>
+            <pin num="20"/>
+            <pin num="21"/>
+            <pin num="22"/>
+            <pin num="23"/>
+            <pin num="24"/>
+            <pin num="25"/>
+            <pin num="26"/>
+            <pin num="27"/>
+            <pin num="28"/>
+            <pin num="29"/>
+            <pin num="30"/>
+            <pin num="31"/>
+            <pin num="32"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>LM2596HVS-5.0</value>
+      <footprint>Package_TO_SOT_SMD:TO-263-5_TabPin3</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C347445.html</datasheet>
+      <fields>
+        <field name="LCSC">C347445</field>
+        <field name="MPN">LM2596HVS-5.0(UMW)</field>
+        <field name="Footprint">Package_TO_SOT_SMD:TO-263-5_TabPin3</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C347445.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_U2" description=""/>
+      <property name="LCSC" value="C347445"/>
+      <property name="MPN" value="LM2596HVS-5.0(UMW)"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a521ae15-1a34-4fec-96ee-bfa988f80c56</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3">
+      <value>DRV8313PWPR</value>
+      <footprint>Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP2.85x5.4mm</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/drv8313.pdf</datasheet>
+      <fields>
+        <field name="LCSC">C92482</field>
+        <field name="MPN">DRV8313PWPR</field>
+        <field name="Footprint">Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP2.85x5.4mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/drv8313.pdf</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_U3" description=""/>
+      <property name="LCSC" value="C92482"/>
+      <property name="MPN" value="DRV8313PWPR"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>227ceb8d-5702-4f9a-9b5e-67dd3251fa74</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="17"/>
+            <pin num="18"/>
+            <pin num="19"/>
+            <pin num="20"/>
+            <pin num="21"/>
+            <pin num="22"/>
+            <pin num="23"/>
+            <pin num="24"/>
+            <pin num="25"/>
+            <pin num="26"/>
+            <pin num="27"/>
+            <pin num="28"/>
+            <pin num="29"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Board" part="Part_C1">
+      <docs>https://www.lcsc.com/product-detail/C2937508.html</docs>
+      <fields>
+        <field name="Reference">C1</field>
+        <field name="Value">100u 50V</field>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_8x10.5</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2937508.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C2937508</field>
+        <field name="MPN">EMF1HM101FB0D00R</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C10">
+      <docs>https://www.lcsc.com/product-detail/C100042.html</docs>
+      <fields>
+        <field name="Reference">C10</field>
+        <field name="Value">10n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C100042.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C100042</field>
+        <field name="MPN">CC0603KRX7R9BB103</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C11">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C11</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C12">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C12</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C13">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C13</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C14">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C14</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C15">
+      <docs>https://www.lcsc.com/product-detail/C19702.html</docs>
+      <fields>
+        <field name="Reference">C15</field>
+        <field name="Value">10u</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C19702.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C19702</field>
+        <field name="MPN">CL10A106KP8NNNC</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C2">
+      <docs>https://www.lcsc.com/product-detail/C401764.html</docs>
+      <fields>
+        <field name="Reference">C2</field>
+        <field name="Value">220u 10V</field>
+        <field name="Footprint">Capacitor_SMD:CP_Elec_6.3x5.8</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C401764.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C401764</field>
+        <field name="MPN">EEEFT1A221AP</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C3">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C3</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C4">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C4</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C5">
+      <docs>https://www.lcsc.com/product-detail/C100042.html</docs>
+      <fields>
+        <field name="Reference">C5</field>
+        <field name="Value">10n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C100042.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C100042</field>
+        <field name="MPN">CC0603KRX7R9BB103</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C6">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C6</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C7">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C7</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C8">
+      <docs>https://www.lcsc.com/product-detail/C14663.html</docs>
+      <fields>
+        <field name="Reference">C8</field>
+        <field name="Value">100n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C14663.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C14663</field>
+        <field name="MPN">CC0603KRX7R9BB104</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_C9">
+      <docs>https://www.lcsc.com/product-detail/C1623.html</docs>
+      <fields>
+        <field name="Reference">C9</field>
+        <field name="Value">470n</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C1623.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C1623</field>
+        <field name="MPN">CL10B474KO8NNNC</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_D1">
+      <docs>https://www.lcsc.com/product-detail/C65009.html</docs>
+      <fields>
+        <field name="Reference">D1</field>
+        <field name="Value">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_D2">
+      <docs>https://www.lcsc.com/product-detail/C65009.html</docs>
+      <fields>
+        <field name="Reference">D2</field>
+        <field name="Value">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_D3">
+      <docs>https://www.lcsc.com/product-detail/C65009.html</docs>
+      <fields>
+        <field name="Reference">D3</field>
+        <field name="Value">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_D4">
+      <docs>https://www.lcsc.com/product-detail/C65009.html</docs>
+      <fields>
+        <field name="Reference">D4</field>
+        <field name="Value">SS56</field>
+        <field name="Footprint">Diode_SMD:D_SMA</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C65009.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C65009</field>
+        <field name="MPN">SS56</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_D5">
+      <docs>https://www.lcsc.com/product-detail/C2286.html</docs>
+      <fields>
+        <field name="Reference">D5</field>
+        <field name="Value">RED</field>
+        <field name="Footprint">LED_SMD:LED_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2286.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C2286</field>
+        <field name="MPN">KT-0603R</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_F1">
+      <docs>https://www.lcsc.com/product-detail/C136345.html</docs>
+      <fields>
+        <field name="Reference">F1</field>
+        <field name="Value">2A 63V</field>
+        <field name="Footprint">Fuse:Fuse_1206_3216Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C136345.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C136345</field>
+        <field name="MPN">JFC1206-1200FS</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J1">
+      <docs>https://www.lcsc.com/product-detail/C124375.html</docs>
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">POWER</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="power_out"/>
+        <pin num="2" name="2" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J2">
+      <docs>https://www.lcsc.com/product-detail/C124376.html</docs>
+      <fields>
+        <field name="Reference">J2</field>
+        <field name="Value">MOTOR ABC</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124376.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C124376</field>
+        <field name="MPN">B-2100S03P-A110</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+        <pin num="3" name="3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J3">
+      <docs>https://www.lcsc.com/product-detail/C157991.html</docs>
+      <fields>
+        <field name="Reference">J3</field>
+        <field name="Value">HALL 5V GND H1 H2 H3</field>
+        <field name="Footprint">Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C157991.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C157991</field>
+        <field name="MPN">B5B-XH-A(LF)(SN)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+        <pin num="3" name="3" type="passive"/>
+        <pin num="4" name="4" type="passive"/>
+        <pin num="5" name="5" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J4">
+      <docs>https://www.lcsc.com/product-detail/C124375.html</docs>
+      <fields>
+        <field name="Reference">J4</field>
+        <field name="Value">HEADER</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J5">
+      <docs>https://www.lcsc.com/product-detail/C5242077.html</docs>
+      <fields>
+        <field name="Reference">J5</field>
+        <field name="Value">AVR ISP</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_2x03_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C5242077.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C5242077</field>
+        <field name="MPN">X6522WV-2x03H-C60D30-E80</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+        <pin num="3" name="3" type="passive"/>
+        <pin num="4" name="4" type="passive"/>
+        <pin num="5" name="5" type="passive"/>
+        <pin num="6" name="6" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_L1">
+      <docs>https://www.lcsc.com/product-detail/C136216.html</docs>
+      <fields>
+        <field name="Reference">L1</field>
+        <field name="Value">68uH 2A</field>
+        <field name="Footprint">Inductor_SMD:L_TDK_SLF12565</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C136216.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C136216</field>
+        <field name="MPN">SLF12565T-680M2R0-PF</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R1">
+      <docs>https://www.lcsc.com/product-detail/C4216.html</docs>
+      <fields>
+        <field name="Reference">R1</field>
+        <field name="Value">33k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C4216.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C4216</field>
+        <field name="MPN">0603WAF3302T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R10">
+      <docs>https://www.lcsc.com/product-detail/C23162.html</docs>
+      <fields>
+        <field name="Reference">R10</field>
+        <field name="Value">4.7k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R11">
+      <docs>https://www.lcsc.com/product-detail/C25803.html</docs>
+      <fields>
+        <field name="Reference">R11</field>
+        <field name="Value">100k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R12">
+      <docs>https://www.lcsc.com/product-detail/C25804.html</docs>
+      <fields>
+        <field name="Reference">R12</field>
+        <field name="Value">10k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R13">
+      <docs>https://www.lcsc.com/product-detail/C21190.html</docs>
+      <fields>
+        <field name="Reference">R13</field>
+        <field name="Value">1k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C21190.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C21190</field>
+        <field name="MPN">0603WAF1001T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R14">
+      <docs>https://www.lcsc.com/product-detail/C25803.html</docs>
+      <fields>
+        <field name="Reference">R14</field>
+        <field name="Value">100k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R15">
+      <docs>https://www.lcsc.com/product-detail/C25803.html</docs>
+      <fields>
+        <field name="Reference">R15</field>
+        <field name="Value">100k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R16">
+      <docs>https://www.lcsc.com/product-detail/C25803.html</docs>
+      <fields>
+        <field name="Reference">R16</field>
+        <field name="Value">100k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R2">
+      <docs>https://www.lcsc.com/product-detail/C21190.html</docs>
+      <fields>
+        <field name="Reference">R2</field>
+        <field name="Value">1k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C21190.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C21190</field>
+        <field name="MPN">0603WAF1001T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R3">
+      <docs>https://www.lcsc.com/product-detail/C25804.html</docs>
+      <fields>
+        <field name="Reference">R3</field>
+        <field name="Value">10k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R4">
+      <docs>https://www.lcsc.com/product-detail/C25804.html</docs>
+      <fields>
+        <field name="Reference">R4</field>
+        <field name="Value">10k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R5">
+      <docs>https://www.lcsc.com/product-detail/C25804.html</docs>
+      <fields>
+        <field name="Reference">R5</field>
+        <field name="Value">10k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25804.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25804</field>
+        <field name="MPN">0603WAF1002T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R6">
+      <docs>https://www.lcsc.com/product-detail/C23162.html</docs>
+      <fields>
+        <field name="Reference">R6</field>
+        <field name="Value">4.7k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R7">
+      <docs>https://www.lcsc.com/product-detail/C23162.html</docs>
+      <fields>
+        <field name="Reference">R7</field>
+        <field name="Value">4.7k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R8">
+      <docs>https://www.lcsc.com/product-detail/C23162.html</docs>
+      <fields>
+        <field name="Reference">R8</field>
+        <field name="Value">4.7k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23162.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C23162</field>
+        <field name="MPN">0603WAF4701T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R9">
+      <docs>https://www.lcsc.com/product-detail/C25803.html</docs>
+      <fields>
+        <field name="Reference">R9</field>
+        <field name="Value">100k</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C25803.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C25803</field>
+        <field name="MPN">0603WAF1003T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_RS1">
+      <docs>https://www.lcsc.com/product-detail/C844904.html</docs>
+      <fields>
+        <field name="Reference">RS1</field>
+        <field name="Value">100m 1% 1W</field>
+        <field name="Footprint">Resistor_SMD:R_2512_6332Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C844904.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C844904</field>
+        <field name="MPN">WSL2512R1000FEA</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_RV1">
+      <docs>https://www.lcsc.com/product-detail/C34846.html</docs>
+      <fields>
+        <field name="Reference">RV1</field>
+        <field name="Value">10k SPEED</field>
+        <field name="Footprint">Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C34846.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C34846</field>
+        <field name="MPN">3296W-1-103LF</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+        <pin num="3" name="3" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_TVS1">
+      <docs>https://www.lcsc.com/product-detail/C123820.html</docs>
+      <fields>
+        <field name="Reference">TVS1</field>
+        <field name="Value">SMBJ26A</field>
+        <field name="Footprint">Diode_SMD:D_SMB</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C123820.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C123820</field>
+        <field name="MPN">SMBJ26A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_U1">
+      <docs>https://www.microchip.com/en-us/product/ATmega328P</docs>
+      <fields>
+        <field name="Reference">U1</field>
+        <field name="Value">ATMEGA328P-AU</field>
+        <field name="Footprint">Package_QFP:TQFP-32_7x7mm_P0.8mm</field>
+        <field name="Datasheet">https://www.microchip.com/en-us/product/ATmega328P</field>
+        <field name="Description"/>
+        <field name="LCSC">C14877</field>
+        <field name="MPN">ATMEGA328P-AU</field>
+      </fields>
+      <pins>
+        <pin num="1" name="PD3" type="passive"/>
+        <pin num="2" name="PD4" type="passive"/>
+        <pin num="3" name="GND" type="power_in"/>
+        <pin num="4" name="VCC" type="power_in"/>
+        <pin num="5" name="GND" type="power_in"/>
+        <pin num="6" name="VCC" type="power_in"/>
+        <pin num="7" name="PB6" type="passive"/>
+        <pin num="8" name="PB7" type="passive"/>
+        <pin num="9" name="PD5" type="passive"/>
+        <pin num="10" name="PD6" type="passive"/>
+        <pin num="11" name="PD7" type="passive"/>
+        <pin num="12" name="PB0" type="passive"/>
+        <pin num="13" name="PB1" type="passive"/>
+        <pin num="14" name="PB2" type="passive"/>
+        <pin num="15" name="PB3/MOSI" type="passive"/>
+        <pin num="16" name="PB4/MISO" type="passive"/>
+        <pin num="17" name="PB5/SCK" type="passive"/>
+        <pin num="18" name="AVCC" type="power_in"/>
+        <pin num="19" name="ADC6" type="passive"/>
+        <pin num="20" name="AREF" type="passive"/>
+        <pin num="21" name="GND" type="power_in"/>
+        <pin num="22" name="ADC7" type="passive"/>
+        <pin num="23" name="PC0" type="passive"/>
+        <pin num="24" name="PC1" type="passive"/>
+        <pin num="25" name="PC2" type="passive"/>
+        <pin num="26" name="PC3" type="passive"/>
+        <pin num="27" name="PC4" type="passive"/>
+        <pin num="28" name="PC5" type="passive"/>
+        <pin num="29" name="PC6/RESET" type="passive"/>
+        <pin num="30" name="PD0" type="passive"/>
+        <pin num="31" name="PD1" type="passive"/>
+        <pin num="32" name="PD2/INT0" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_U2">
+      <docs>https://www.lcsc.com/product-detail/C347445.html</docs>
+      <fields>
+        <field name="Reference">U2</field>
+        <field name="Value">LM2596HVS-5.0</field>
+        <field name="Footprint">Package_TO_SOT_SMD:TO-263-5_TabPin3</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C347445.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C347445</field>
+        <field name="MPN">LM2596HVS-5.0(UMW)</field>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN" type="power_in"/>
+        <pin num="2" name="SW" type="power_out"/>
+        <pin num="3" name="GND/TAB" type="power_in"/>
+        <pin num="4" name="FB" type="input"/>
+        <pin num="5" name="ON/OFF" type="input"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_U3">
+      <docs>https://www.ti.com/lit/ds/symlink/drv8313.pdf</docs>
+      <fields>
+        <field name="Reference">U3</field>
+        <field name="Value">DRV8313PWPR</field>
+        <field name="Footprint">Package_SO:HTSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP2.85x5.4mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/drv8313.pdf</field>
+        <field name="Description"/>
+        <field name="LCSC">C92482</field>
+        <field name="MPN">DRV8313PWPR</field>
+      </fields>
+      <pins>
+        <pin num="1" name="CPL" type="passive"/>
+        <pin num="2" name="CPH" type="passive"/>
+        <pin num="3" name="VCP" type="passive"/>
+        <pin num="4" name="VM" type="power_in"/>
+        <pin num="5" name="OUT1" type="passive"/>
+        <pin num="6" name="PGND1" type="passive"/>
+        <pin num="7" name="PGND2" type="passive"/>
+        <pin num="8" name="OUT2" type="passive"/>
+        <pin num="9" name="OUT3" type="passive"/>
+        <pin num="10" name="PGND3" type="passive"/>
+        <pin num="11" name="VM" type="power_in"/>
+        <pin num="12" name="COMPP" type="input"/>
+        <pin num="13" name="COMPN" type="input"/>
+        <pin num="14" name="GND" type="power_in"/>
+        <pin num="15" name="V3P3" type="power_out"/>
+        <pin num="16" name="nRESET" type="passive"/>
+        <pin num="17" name="nSLEEP" type="passive"/>
+        <pin num="18" name="nFAULT" type="open_collector"/>
+        <pin num="19" name="nCOMPO" type="open_collector"/>
+        <pin num="20" name="GND" type="power_in"/>
+        <pin num="21" name="NC" type="passive"/>
+        <pin num="22" name="EN3" type="passive"/>
+        <pin num="23" name="IN3" type="passive"/>
+        <pin num="24" name="EN2" type="passive"/>
+        <pin num="25" name="IN2" type="passive"/>
+        <pin num="26" name="EN1" type="passive"/>
+        <pin num="27" name="IN1" type="passive"/>
+        <pin num="28" name="GND" type="power_in"/>
+        <pin num="29" name="EP" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Board">
+      <uri>${KIPRJMOD}/lib/Board.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/5V" class="Default">
+      <node ref="C11" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C12" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C13" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C15" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="L1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R12" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R4" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R7" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R8" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="RV1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="18" pinfunction="AVCC_18" pintype="power_in"/>
+      <node ref="U1" pin="4" pinfunction="VCC_4" pintype="power_in"/>
+      <node ref="U1" pin="6" pinfunction="VCC_6" pintype="power_in"/>
+      <node ref="U2" pin="4" pinfunction="FB_4" pintype="input"/>
+    </net>
+    <net code="2" name="/AREF" class="Default">
+      <node ref="C14" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="20" pinfunction="AREF_20" pintype="passive"/>
+    </net>
+    <net code="3" name="/BUCK_SW" class="Default">
+      <node ref="D2" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="L1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2" pin="2" pinfunction="SW_2" pintype="power_out"/>
+    </net>
+    <net code="4" name="/CPH" class="Default">
+      <node ref="C5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U3" pin="2" pinfunction="CPH_2" pintype="passive"/>
+    </net>
+    <net code="5" name="/CPL" class="Default">
+      <node ref="C5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="1" pinfunction="CPL_1" pintype="passive"/>
+    </net>
+    <net code="6" name="/CURRENT_FAULT" class="Default">
+      <node ref="D3" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="R5" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="32" pinfunction="PD2/INT0_32" pintype="passive"/>
+      <node ref="U3" pin="19" pinfunction="nCOMPO_19" pintype="open_collector"/>
+    </net>
+    <net code="7" name="/DRV_FAULT" class="Default">
+      <node ref="R4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="26" pinfunction="PC3_26" pintype="passive"/>
+      <node ref="U3" pin="18" pinfunction="nFAULT_18" pintype="open_collector"/>
+    </net>
+    <net code="8" name="/DRV_RESET" class="Default">
+      <node ref="R3" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="7" pinfunction="PB6_7" pintype="passive"/>
+      <node ref="U3" pin="16" pinfunction="nRESET_16" pintype="passive"/>
+    </net>
+    <net code="9" name="/EN_A" class="Default">
+      <node ref="R14" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="PD4_2" pintype="passive"/>
+      <node ref="U3" pin="26" pinfunction="EN1_26" pintype="passive"/>
+    </net>
+    <net code="10" name="/EN_B" class="Default">
+      <node ref="R15" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="11" pinfunction="PD7_11" pintype="passive"/>
+      <node ref="U3" pin="24" pinfunction="EN2_24" pintype="passive"/>
+    </net>
+    <net code="11" name="/EN_C" class="Default">
+      <node ref="R16" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="12" pinfunction="PB0_12" pintype="passive"/>
+      <node ref="U3" pin="22" pinfunction="EN3_22" pintype="passive"/>
+    </net>
+    <net code="12" name="/FAULT_LED" class="Default">
+      <node ref="R13" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="27" pinfunction="PC4_27" pintype="passive"/>
+    </net>
+    <net code="13" name="/GND" class="Default">
+      <node ref="C1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C10" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C11" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C12" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C13" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C14" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C15" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C3" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C7" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C8" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C9" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D2" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="D5" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="2_2" pintype="power_out"/>
+      <node ref="J3" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="J5" pin="6" pinfunction="6_6" pintype="passive"/>
+      <node ref="R11" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R14" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R15" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R16" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R9" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="RS1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="RV1" pin="3" pinfunction="3_3" pintype="passive"/>
+      <node ref="TVS1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="U1" pin="21" pinfunction="GND_21" pintype="power_in"/>
+      <node ref="U1" pin="3" pinfunction="GND_3" pintype="power_in"/>
+      <node ref="U1" pin="5" pinfunction="GND_5" pintype="power_in"/>
+      <node ref="U2" pin="3" pinfunction="GND/TAB_3" pintype="power_in"/>
+      <node ref="U2" pin="5" pinfunction="ON/OFF_5" pintype="input"/>
+      <node ref="U3" pin="14" pinfunction="GND_14" pintype="power_in"/>
+      <node ref="U3" pin="20" pinfunction="GND_20" pintype="power_in"/>
+      <node ref="U3" pin="28" pinfunction="GND_28" pintype="power_in"/>
+      <node ref="U3" pin="29" pinfunction="EP_29" pintype="passive"/>
+    </net>
+    <net code="14" name="/HALL1" class="Default">
+      <node ref="J3" pin="3" pinfunction="3_3" pintype="passive"/>
+      <node ref="R6" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="13" pinfunction="PB1_13" pintype="passive"/>
+    </net>
+    <net code="15" name="/HALL2" class="Default">
+      <node ref="J3" pin="4" pinfunction="4_4" pintype="passive"/>
+      <node ref="R7" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="14" pinfunction="PB2_14" pintype="passive"/>
+    </net>
+    <net code="16" name="/HALL3" class="Default">
+      <node ref="J3" pin="5" pinfunction="5_5" pintype="passive"/>
+      <node ref="R8" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="24" pinfunction="PC1_24" pintype="passive"/>
+    </net>
+    <net code="17" name="/LED_A" class="Default">
+      <node ref="D5" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R13" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="18" name="/MISO" class="Default">
+      <node ref="J5" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="16" pinfunction="PB4/MISO_16" pintype="passive"/>
+    </net>
+    <net code="19" name="/MOSI" class="Default">
+      <node ref="J5" pin="4" pinfunction="4_4" pintype="passive"/>
+      <node ref="U1" pin="15" pinfunction="PB3/MOSI_15" pintype="passive"/>
+    </net>
+    <net code="20" name="/PHASE_A" class="Default">
+      <node ref="J2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="5" pinfunction="OUT1_5" pintype="passive"/>
+    </net>
+    <net code="21" name="/PHASE_B" class="Default">
+      <node ref="J2" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U3" pin="8" pinfunction="OUT2_8" pintype="passive"/>
+    </net>
+    <net code="22" name="/PHASE_C" class="Default">
+      <node ref="J2" pin="3" pinfunction="3_3" pintype="passive"/>
+      <node ref="U3" pin="9" pinfunction="OUT3_9" pintype="passive"/>
+    </net>
+    <net code="23" name="/PWM_A" class="Default">
+      <node ref="U1" pin="1" pinfunction="PD3_1" pintype="passive"/>
+      <node ref="U3" pin="27" pinfunction="IN1_27" pintype="passive"/>
+    </net>
+    <net code="24" name="/PWM_B" class="Default">
+      <node ref="U1" pin="9" pinfunction="PD5_9" pintype="passive"/>
+      <node ref="U3" pin="25" pinfunction="IN2_25" pintype="passive"/>
+    </net>
+    <net code="25" name="/PWM_C" class="Default">
+      <node ref="U1" pin="10" pinfunction="PD6_10" pintype="passive"/>
+      <node ref="U3" pin="23" pinfunction="IN3_23" pintype="passive"/>
+    </net>
+    <net code="26" name="/RESET" class="Default">
+      <node ref="J5" pin="5" pinfunction="5_5" pintype="passive"/>
+      <node ref="R12" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="29" pinfunction="PC6/RESET_29" pintype="passive"/>
+    </net>
+    <net code="27" name="/RUN" class="Default">
+      <node ref="J4" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R10" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R9" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U1" pin="25" pinfunction="PC2_25" pintype="passive"/>
+    </net>
+    <net code="28" name="/SCK" class="Default">
+      <node ref="J5" pin="3" pinfunction="3_3" pintype="passive"/>
+      <node ref="U1" pin="17" pinfunction="PB5/SCK_17" pintype="passive"/>
+    </net>
+    <net code="29" name="/SENSE" class="Default">
+      <node ref="RS1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="10" pinfunction="PGND3_10" pintype="passive"/>
+      <node ref="U3" pin="13" pinfunction="COMPN_13" pintype="input"/>
+      <node ref="U3" pin="6" pinfunction="PGND1_6" pintype="passive"/>
+      <node ref="U3" pin="7" pinfunction="PGND2_7" pintype="passive"/>
+    </net>
+    <net code="30" name="/SLEEP" class="Default">
+      <node ref="D3" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="D4" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R10" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R11" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="17" pinfunction="nSLEEP_17" pintype="passive"/>
+    </net>
+    <net code="31" name="/SOFT_STOP" class="Default">
+      <node ref="D4" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="U1" pin="8" pinfunction="PB7_8" pintype="passive"/>
+    </net>
+    <net code="32" name="/SPEED" class="Default">
+      <node ref="RV1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U1" pin="23" pinfunction="PC0_23" pintype="passive"/>
+    </net>
+    <net code="33" name="/THRESHOLD" class="Default">
+      <node ref="C10" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R1" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R2" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="12" pinfunction="COMPP_12" pintype="input"/>
+    </net>
+    <net code="34" name="/V3P3" class="Default">
+      <node ref="C9" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="15" pinfunction="V3P3_15" pintype="power_out"/>
+    </net>
+    <net code="35" name="/VCP" class="Default">
+      <node ref="C6" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3" pin="3" pinfunction="VCP_3" pintype="passive"/>
+    </net>
+    <net code="36" name="/VFUSED" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="F1" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="37" name="/VIN" class="Default">
+      <node ref="F1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="1_1" pintype="power_out"/>
+    </net>
+    <net code="38" name="/VM" class="Default">
+      <node ref="C1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C3" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C6" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C7" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C8" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="TVS1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="U2" pin="1" pinfunction="VIN_1" pintype="power_in"/>
+      <node ref="U3" pin="11" pinfunction="VM_11" pintype="power_in"/>
+      <node ref="U3" pin="4" pinfunction="VM_4" pintype="power_in"/>
+    </net>
+    <net code="39" name="unconnected-(U1-ADC6-Pad19)" class="Default">
+      <node ref="U1" pin="19" pinfunction="ADC6_19" pintype="passive+no_connect"/>
+    </net>
+    <net code="40" name="unconnected-(U1-ADC7-Pad22)" class="Default">
+      <node ref="U1" pin="22" pinfunction="ADC7_22" pintype="passive+no_connect"/>
+    </net>
+    <net code="41" name="unconnected-(U1-PC5-Pad28)" class="Default">
+      <node ref="U1" pin="28" pinfunction="PC5_28" pintype="passive+no_connect"/>
+    </net>
+    <net code="42" name="unconnected-(U1-PD0-Pad30)" class="Default">
+      <node ref="U1" pin="30" pinfunction="PD0_30" pintype="passive+no_connect"/>
+    </net>
+    <net code="43" name="unconnected-(U1-PD1-Pad31)" class="Default">
+      <node ref="U1" pin="31" pinfunction="PD1_31" pintype="passive+no_connect"/>
+    </net>
+    <net code="44" name="unconnected-(U3-NC-Pad21)" class="Default">
+      <node ref="U3" pin="21" pinfunction="NC_21" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

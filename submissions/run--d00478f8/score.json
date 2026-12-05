@@ -1,0 +1,884 @@
+{
+  "judging_version": 1,
+  "run_id": "run--d00478f8",
+  "suite_score": 91.1,
+  "manufacturable_count": 9,
+  "boards_attempted": 10,
+  "boards_in_suite": 10,
+  "needs_human_review": [
+    "04-stm32-devboard",
+    "05-bldc-motor-controller",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ],
+  "judges": {
+    "anthropic": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code",
+      "elapsed_minutes": 6.1,
+      "over_deadline": false
+    },
+    "openai": {
+      "model": "gpt-6-astra",
+      "harness": "codex-cli",
+      "elapsed_minutes": 11.2,
+      "over_deadline": false
+    },
+    "zhipu": {
+      "model": "glm-5.3",
+      "harness": "opencode",
+      "elapsed_minutes": 23.2,
+      "over_deadline": false
+    }
+  },
+  "boards": {
+    "00-simple-led": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 3.0,
+        "E": 3.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 93.8,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met"
+      },
+      "needs_human_review": []
+    },
+    "01-voltage-divider": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 4.0,
+        "E": 4.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 100.0,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met"
+      },
+      "needs_human_review": []
+    },
+    "02-charlieplex-led": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 4.0,
+        "E": 3.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 97.5,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met",
+        "R12": "met",
+        "R13": "met"
+      },
+      "needs_human_review": []
+    },
+    "03-usb-joystick": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 4.0,
+        "E": 3.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 97.5,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met",
+        "R12": "met",
+        "R13": "met",
+        "R14": "met",
+        "R15": "met"
+      },
+      "needs_human_review": []
+    },
+    "04-stm32-devboard": {
+      "attempted": true,
+      "manufacturable": false,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 36,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 2.0,
+          "C": 3.0,
+          "D": 4.0,
+          "E": 2.0,
+          "F": 1.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 2.0,
+          "C": 3.5,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 3.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 2.0,
+          "C": 3.5,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 0.0
+        }
+      },
+      "evidence_caps": {
+        "B": {
+          "max": 2,
+          "why": "DRC errors > 0 (grader fab rules)"
+        }
+      },
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 2.0,
+        "C": 3.5,
+        "D": 4.0,
+        "E": 3.0,
+        "F": 1.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.5,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 3.0
+      },
+      "total": 78.8,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "partial",
+        "R12": "met"
+      },
+      "needs_human_review": [
+        "F"
+      ]
+    },
+    "05-bldc-motor-controller": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 3.5,
+          "D": 3.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 2.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 3.0,
+        "E": 3.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.5,
+        "D": 0.0,
+        "E": 2.0,
+        "F": 0.0
+      },
+      "total": 93.8,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met",
+        "R12": "met",
+        "R13": "met"
+      },
+      "needs_human_review": [
+        "E"
+      ]
+    },
+    "06-diffpair-test": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 4.0,
+        "E": 4.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 100.0,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met"
+      },
+      "needs_human_review": []
+    },
+    "07-matchgroup-test": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 3.0,
+          "C": 0.0,
+          "D": 3.0,
+          "E": 2.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 0.5,
+          "D": 3.0,
+          "E": 2.0,
+          "F": 4.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 0.0,
+          "D": 3.0,
+          "E": 1.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 0.0,
+        "D": 3.0,
+        "E": 2.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 1.0,
+        "C": 0.5,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 0.0
+      },
+      "total": 71.2,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "unmet",
+        "R5": "unmet",
+        "R6": "unmet",
+        "R7": "unmet",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met",
+        "R12": "met",
+        "R13": "met",
+        "R14": "met"
+      },
+      "needs_human_review": []
+    },
+    "08-precision-acquisition": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 4.0,
+          "F": 4.0
+        },
+        "openai": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 3.0,
+          "F": 0.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 3.0,
+          "E": 4.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 4.0,
+        "D": 3.0,
+        "E": 4.0,
+        "F": 4.0
+      },
+      "spread": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "E": 1.0,
+        "F": 4.0
+      },
+      "total": 96.2,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "met",
+        "R12": "met"
+      },
+      "needs_human_review": [
+        "F"
+      ]
+    },
+    "09-usbc-pd-power": {
+      "attempted": true,
+      "manufacturable": true,
+      "gates": {
+        "bom_resolved": true,
+        "cpl_covers_required_smd": true,
+        "cpl_present": true,
+        "drc_errors": 0,
+        "drc_errors_as_submitted": 0,
+        "erc_errors": 0,
+        "fab_outputs_complete": true,
+        "footprint_nickname_matches_info": 0,
+        "lvs_matches": true,
+        "net_name_conflicts_info": 0,
+        "pcb_present": true,
+        "schematic_parity_errors": 0,
+        "schematic_present": true,
+        "unconnected_items": 0,
+        "within_max_board_mm": true,
+        "within_max_layers": true
+      },
+      "kicad_cli_version": "10.0.6",
+      "per_judge": {
+        "anthropic": {
+          "A": 4.0,
+          "B": 3.0,
+          "C": 2.5,
+          "D": 3.0,
+          "E": 1.0,
+          "F": 0.0
+        },
+        "openai": {
+          "A": 3.0,
+          "B": 4.0,
+          "C": 2.5,
+          "D": 4.0,
+          "E": 2.0,
+          "F": 0.0
+        },
+        "zhipu": {
+          "A": 4.0,
+          "B": 4.0,
+          "C": 4.0,
+          "D": 4.0,
+          "E": 3.0,
+          "F": 4.0
+        }
+      },
+      "evidence_caps": {},
+      "clamps": [],
+      "median": {
+        "A": 4.0,
+        "B": 4.0,
+        "C": 2.5,
+        "D": 4.0,
+        "E": 2.0,
+        "F": 0.0
+      },
+      "spread": {
+        "A": 1.0,
+        "B": 1.0,
+        "C": 1.5,
+        "D": 1.0,
+        "E": 2.0,
+        "F": 4.0
+      },
+      "total": 82.5,
+      "requirements_consensus": {
+        "R1": "met",
+        "R2": "met",
+        "R3": "met",
+        "R4": "met",
+        "R5": "met",
+        "R6": "met",
+        "R7": "met",
+        "R8": "met",
+        "R9": "met",
+        "R10": "met",
+        "R11": "partial",
+        "R12": "partial",
+        "R13": "met",
+        "R14": "met"
+      },
+      "needs_human_review": [
+        "E",
+        "F"
+      ]
+    }
+  }
+}

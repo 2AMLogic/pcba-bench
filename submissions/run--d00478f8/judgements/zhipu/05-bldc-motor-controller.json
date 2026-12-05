@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U3 DRV8313 (three 60 V/2.5 A half-bridges) outputs OUT1/OUT2/OUT3 (U3 pins 5/8/9) on PHASE_A/B/C to J2; VM is the protected 12-24 V bus. Comfortably above 0.5 A continuous / 1 A peak."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: ATmega328P-AU reads HALL1-3 on PB1/PB2/PC1 (U1 pins 13/14/24) and drives IN1-3 (PWM_A/B/C, U1 pins 1/9/10 = PD3-OC2B, PD5-OC0B, PD6-OC0A) plus EN1-3 (EN_A/B/C, pins 2/11/12 = PD4/PD7/PB0) with 100k pull-downs - per-phase PWM and enable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Shared low-side shunt RS1 100 mR 1% from all PGND returns (U3 pins 6/7/10/13 = SENSE) to GND; DRV8313 internal comparator: COMPN (pin 13) = SENSE, COMPP (pin 12) = threshold from V3P3 via 33k/1k = 97 mV -> 0.97 A trip; nCOMPO (pin 19) pulled up 10k to 5V, wired to U1 pin 32 (PD2/INT0, interrupt-capable) and via Schottky D3 pulls nSLEEP (U3 pin 17) low, shutting down the bridge in hardware."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 JST XH 5-pin (keyed): 1=5V, 2=GND, 3-5=Hall1-3; each Hall line has 4.7k pull-up (R6-R8) to 5V; ATmega328P runs at 5V so inputs accept 5 V logic and open-drain sensors work."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "VIN -> F1 2A/63V fuse -> VFUSED -> D1 SS56 series reverse-polarity diode -> VM; TVS1 SMBJ26A (26 V standoff vs 24 V bus) across VM; C1 100uF/50V bulk (2x voltage margin) plus 100n locals."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U2 LM2596HVS-5.0 buck (60 V input) with 68uH/2A inductor, SS56 freewheel diode and 220uF output, delivers 5V for logic and J3 (Hall 20 mA within a 60 mA budget); TO-263 tab into ground copper with vias, loss ~0.3 W estimated in DECISIONS.md."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP 2x3 2.54 mm: 1=MISO/PB4, 2=5V, 3=SCK/PB5, 4=MOSI/PB3, 5=RESET (PC6 pin 29, 10k pull-up R12), 6=GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN connector: pin1 5V, pin2 RUN. RUN drives nSLEEP through R10 4.7k; R9 100k pulldown on RUN and R11 100k pulldown on nSLEEP mean an open switch physically holds the DRV8313 asleep, so the motor cannot run while the switch is open. MCU can only pull nSLEEP low via D4 (never high), preserving the interlock."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k trimmer (3296W) across 5V/GND with wiper on SPEED -> U1 pin 23 (PC0/ADC0); hand-soldered THT as the brief allows."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D5 red LED on PC4 (U1 pin 27) through R13 1k to GND, ~3 mA."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Five separate connectors: J1 power, J2 motor phases, J3 Hall, J4 RUN switch, J5 ISP."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U3 HTSSOP-28 exposed pad lands on ground copper with stitching vias (34 GND vias on the board); motor/power nets routed at 0.4 mm nominal for the 1 A peak (DECISIONS.md honestly admits the short 0.15 mm pin-escape necks as a current-density weakness)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 70x90 mm board, 4 copper layers; stackup sets 35 um (1 oz) on every copper layer with core adjusted for 1.6 mm overall."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Excellent electrical design: correct DRV8313 usage (charge-pump caps, V3P3, nRESET/nFAULT pull-ups, per-phase IN/EN), a genuine hardware over-current comparator trip at ~0.97 A feeding an interrupt pin and hard-pulling nSLEEP, a hardware RUN interlock the MCU cannot override high, proper input protection chain and a sound buck. Custom TQFP-32 symbol pin map verified against the real ATmega328P pinout. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under the grader's fab rules, 0 unconnected, copper matches schematic, 4 layers with In1 solid ground and B.Cu ground pour, 1 oz stackup documented, 70x90 mm."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 49 BOM lines resolve with matching packages and the CPL covers all 41 SMT parts, but two lines show zero LCSC stock in the resolution report - the 220 uF output capacitor (C401764) and, more critically, the motor driver itself (C92482). DECISIONS.md flags only the inductor's EOL status."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean domain separation (power in/motor out on the left, logic and controls to the right), solid inner ground plane, exposed-pad thermal path with vias, power tracks at 0.4 mm. The 0.15 mm pin-escape necks on power nets are an admitted, bounded weakness at 1 A peak."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is unusually thorough: trip-point math, thermal and ripple estimates with 'design estimates requiring measured validation' caveats, admitted neck weakness, EOL inductor warning, 1 oz fab option stated. Every checkable claim (148 vias, 70x90, ERC/DRC 0, 0 unconnected) matches the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

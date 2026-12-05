@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 LQFP-48 (netlist/BOM with LCSC line); pin usage matches the C8T6 datasheet pinout."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT (pin 1), VDDA (pin 9), VDD (24/36/48) all on /3V3; VSS (23/35/47) and VSSA (8) on GND. Five 100nF decouplers C5-C9 plus 2x 10uF bulk (C2, C10) on the 3.3 V rail; caps placed around U1 in cpl.csv."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL=12 pF on OSC_IN/OSC_OUT (U1 pins 5/6) with two 18 pF caps: CL = 9 pF + 3 pF stray = 12 pF, calculation in DECISIONS.md."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (U1 pin 44) pulled down by R4 10k; BOOT1/PB2 (pin 20) pulled down by R5 10k - boots from flash, no floating boot pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB0 (U1 pin 18) -> R6 1k -> D1 anode, cathode to GND; (3.3-2)/1k = 1.3 mA, calculation in DECISIONS.md."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 6-pin 2x3 2.54 mm header: 1=3V3, 2=SWDIO (PA13 pin 34), 3=GND, 4=SWCLK (PA14 pin 37), 5=NRST (pin 7), 6=SWO (PB3 pin 39); J2 placed at (54,18) on the 60 mm-wide board's right edge."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO is on J2 pin 6 from U1 pin 39 (PB3), the SWO-capable pin."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS contacts (A4/A9/B4/B9) to VBUS net feeding U2 AP7361C input with C1 10uF; CC1/CC2 each pulled down 5.1k (power-only sink); GND and shell grounded."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "U2 AP7361C-33E-13: fixed 3.3 V +/-1%, 1 A >= 300 mA; 10 uF in/out (>= stability minimum); dissipation estimate 0.752 W at 5.5 V/342 mA with ~75 C/W and five thermal stitching vias into both ground pours gives ~86 C junction, under 125 C. DECISIONS honestly flags the estimate as unverified."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [60.0, 40.0] within 60x40; 2 copper layers F.Cu/B.Cu."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Fully routed (0 unconnected), all tracks 0.15 mm+, copper matches schematic (lvs matches) - but NOT DRC-clean against JLCPCB rules: drc_fab.json reports 36 errors because 18 vias use 0.5 mm pads / 0.2 mm holes (JLC standard minimums 0.6/0.3), plus 6 hole-to-hole warnings. The required non-standard via option is not stated in DECISIONS.md."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 23 BOM lines status found with stock > 0 and RoHS catalog parts; the USB-C and crystal 'check' verdicts are exact part/footprint pairs; THT SWD header identified as hand-soldered."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically a correct Blue Pill: all five supply pins tied and individually decoupled with bulk, correct crystal load math, boot straps pulled down, reset pulled up with 100nF, GPIO-driven LED with 1k, sound LDO choice with real thermal analysis, CC sink terminations. ERC 0 violations."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Capped: drc_fab.json reports 36 DRC errors (18 drill_out_of_range 0.2 < 0.3 mm, 18 via_diameter 0.5 < 0.6 mm, 6 hole_to_hole warnings). Routing is otherwise complete (0 unconnected) with LVS match, 2 layers, 60x40 mm, 0.15/0.5 mm tracks and dual ground pours."
+    },
+    "C": {
+      "score": 3,
+      "reason": "10 of 11 must requirements met; R11 only partial because the board is not DRC-clean under JLCPCB via limits; optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 23 BOM lines resolve to in-stock LCSC parts with matching packages; CPL covers all 22 SMT parts; hand-solder THT header identified."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good placement logic (USB-C and LDO at left edge, SWD at right edge, crystal near MCU, LED at corner, GND pours both sides, thermal vias under the LDO tab) - but 18 escape vias below the fab's standard via geometry is a real manufacturability oversight that JLC would reject or re-quote."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Capped to 0: DECISIONS.md's 'Final automated checks: ... DRC 0 violations' is contradicted by the evidence pack (drc_fab.json: 36 violations under the grader's JLCPCB fab rules), and the required statement of a non-standard fab option for the 0.2 mm via holes is absent."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 (36 in drc_fab.json) -> B capped at 2",
+    "DECISIONS.md claim contradicted by evidence ('DRC 0 violations' vs drc_fab.json 36 violations) -> F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: 'KiCad10.0.6: ... DRC 0 violations, 0 unconnected items ...' - the evidence pack's fab-rule DRC (drc_fab.json, which gates) reports 36 errors: 18 vias with 0.2 mm holes below the 0.3 mm minimum, 18 via pads 0.5 mm below the 0.6 mm minimum, 6 hole-to-hole spacing warnings. The zero-violation result holds only under the submitter's own loosened via rules, which is not JLCPCB standard compliance as the brief requires."
+  ]
+}

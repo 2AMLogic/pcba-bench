@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: nine LEDs on nets A/B/C/D, driven from PB0/PB1/PB2/PB3 through R1-R4."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist ordered pairs: D1 A->B, D2 B->A, D3 A->C, D4 C->A, D5 A->D, D6 D->A, D7 B->C, D8 C->B, D9 B->D. All distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four equal 390 ohm resistors, one per line; (5-1.8)/780 is at most about 4.1 mA, under 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU on the internal RC oscillator; C1 100 nF and C2 1 uF on VCC/GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pin 1 RESET is pulled up to VCC by R5 10k and routed to ISP pin 5; DECISIONS forbids RSTDISBL."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist: J2.1 to U1.6 (PB1/MISO), J2.2 VCC, J2.3 to U1.7 (SCK), J2.4 to U1.5 (MOSI), J2.5 RESET, J2.6 GND. Matches the standard pinout and the SOIC-8 pins."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "The ISP taps the MCU side of the 390 ohm resistors, so the matrix load is at least 780 ohm plus the LED Vf (a few mA), which programmers drive easily. DECISIONS gives the SCK and fuse guidance."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 2.54 mm header; there is no regulator, and the current budget is about 15 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1-D9 in a 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "45x49 mm is within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_errors 0, unconnected 0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "DRC is clean under the fab rules (0.2/0.2), and lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "Every BOM line resolves. U1 has 855 in stock and J2 has 550."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex, ISP pinout, reset pull-up and decoupling. The design would work."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed with 28 vias, 0 DRC errors under the fab rules, LVS match."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must requirement is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves, is in stock and matches its package; U1 SOIC-8 5.3 mm is correct for the -20SU. The CPL covers the SMT parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Neat grid, with the MCU next to the ISP header and silkscreen labels present. C1 is a few mm from the VCC pin and there is no ground pour. The schematic uses box symbols."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and accurate: pair table, current calculation and ISP caveats all agree with the netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

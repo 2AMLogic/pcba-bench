@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "DRV8313PWPR U3 (60 V, 2.5 A, three independent half-bridges) drives OUT1/2/3 to J2 (PHASE_A/B/C) from VM. VM is the protected 12-24 V bus."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P-AU: Hall1-3 go to PB1/PB2/PC1. PWM_A/B/C go from PD3/PD5/PD6 to IN1-3, and EN_A/B/C go from PD4/PD7/PB0 to EN1-3, each with a 100k pull-down (netlist)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "PGND1-3 join SENSE through a 100 mOhm shunt RS1. The DRV8313 comparator COMPN=SENSE and COMPP=33k/1k from V3P3 (97 mV, about 0.97 A). nCOMPO goes to PD2/INT0 and, through Schottky D3, pulls nSLEEP low to shut down the bridge."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "The 5 V ATmega has 4.7k pull-ups (R6-R8) to 5V on HALL1-3. J3 is a JST XH with pin 1 5V and pin 2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 fuse goes to SS56 series diode D1 (anode VFUSED, cathode VM), SMBJ26A TVS from VM to GND, and C1 100 uF/50 V bulk."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LM2596HVS-5.0 buck (60 V input) with 68 uH inductor, SS56 catch diode and 220 uF output. The 60 mA budget gives negligible dissipation at 24 V."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 AVR ISP: MISO PB4, 5V, SCK PB5, MOSI PB3, RESET PC6 with 10k pull-up, GND. The pins match the TQFP-32."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 pin 1 is 5V and pin 2 RUN. RUN drives nSLEEP through 4.7k with a 100k pull-down, so an open switch holds the DRV8313 asleep in hardware. RUN is also read on PC2."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k trimmer across 5V/GND with the wiper on PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D5 red LED driven from PC4 through R13 1k."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Separate connectors: J1 power, J2 phases, J3 Hall, J4 RUN, J5 ISP."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "The exposed pad (U3.29) is on GND. In pcb-3d-top.png, though, the EP connects through a narrow stub to only three external vias, with no thermal vias under the pad. Power nets are 0.4 mm with 0.15 mm escape necks, a weakness DECISIONS admits. That is adequate at 1 A peak but marginal."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json gives 70x90 mm and 4 layers. 1 oz copper is assumed (JLC default)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "I checked the netlist pin-by-pin against the DRV8313 and ATmega328P TQFP pinouts. Protection, buck, comparator fault path and RUN hardware interlock are all correct and well thought out. No blocking errors found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "4 layers, 100% routed, 0 fab DRC errors, LVS match, within the size limit."
+    },
+    "C": {
+      "score": 4,
+      "reason": "12 must requirements are met and R12 is partial. That puts it at the top of the band with a small deduction, which still rounds to 4. No must requirement is unmet."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves with matching packages and the CPL covers the SMT parts. However, U3 DRV8313PWPR (C92482) and C2 (C401764) show lcsc_stock 0, and L1 is near end-of-life with 600 in stock (DECISIONS admits this)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical flow from power at the top to driver and MCU, with a ground plane. The exposed-pad thermal connection is weak, the phase traces are narrow, and the buck input bulk cap sits somewhat far from U2."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Very thorough, and explicitly admits the weaknesses (necks, EOL inductor, unmeasured thermal). I found no claims contradicted by the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

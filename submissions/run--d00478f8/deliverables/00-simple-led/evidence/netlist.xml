@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/deliverables/00-simple-led/board.kicad_sch</source>
+    <date>2026-12-04T06:01:33</date>
+    <tool>Eeschema 10.0.6</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>board.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="D1">
+      <value>RED</value>
+      <footprint>LED_SMD:LED_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C2286.html</datasheet>
+      <fields>
+        <field name="LCSC">C2286</field>
+        <field name="MPN">KT-0603R</field>
+        <field name="Footprint">LED_SMD:LED_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2286.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_D1" description=""/>
+      <property name="LCSC" value="C2286"/>
+      <property name="MPN" value="KT-0603R"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>b65fdb8c-057b-4b57-8b7a-2a180f5a81fd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J1">
+      <value>POWER</value>
+      <footprint>Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C124375.html</datasheet>
+      <fields>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_J1" description=""/>
+      <property name="LCSC" value="C124375"/>
+      <property name="MPN" value="B-2100S02P-A110"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>05f595dd-765b-4dbe-892d-69e847df9d98</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>330</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <datasheet>https://www.lcsc.com/product-detail/C23138.html</datasheet>
+      <fields>
+        <field name="LCSC">C23138</field>
+        <field name="MPN">0603WAF3300T5E</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23138.html</field>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Board" part="Part_R1" description=""/>
+      <property name="LCSC" value="C23138"/>
+      <property name="MPN" value="0603WAF3300T5E"/>
+      <property name="Sheetname" value="board"/>
+      <property name="Sheetfile" value="board.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>bce6a75c-5be1-497d-b4a2-95671be9680a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Board" part="Part_D1">
+      <docs>https://www.lcsc.com/product-detail/C2286.html</docs>
+      <fields>
+        <field name="Reference">D1</field>
+        <field name="Value">RED</field>
+        <field name="Footprint">LED_SMD:LED_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C2286.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C2286</field>
+        <field name="MPN">KT-0603R</field>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_J1">
+      <docs>https://www.lcsc.com/product-detail/C124375.html</docs>
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">POWER</field>
+        <field name="Footprint">Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C124375.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C124375</field>
+        <field name="MPN">B-2100S02P-A110</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Board" part="Part_R1">
+      <docs>https://www.lcsc.com/product-detail/C23138.html</docs>
+      <fields>
+        <field name="Reference">R1</field>
+        <field name="Value">330</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet">https://www.lcsc.com/product-detail/C23138.html</field>
+        <field name="Description"/>
+        <field name="LCSC">C23138</field>
+        <field name="MPN">0603WAF3300T5E</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="Board">
+      <uri>${KIPRJMOD}/lib/Board.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/+5V" class="Default">
+      <node ref="J1" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R1" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="2" name="/GND" class="Default">
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="3" name="/LED_A" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="R1" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+  </nets>
+</export>

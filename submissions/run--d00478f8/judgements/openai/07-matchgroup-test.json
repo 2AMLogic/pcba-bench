@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F429ZIT6 FMC connects all D0-D15, A0-A11, BA0/1, LDQM/UDQM, CLK/CKE/CS/RAS/CAS/WE to U2 IS42S16400J-7TLI in netlist.xml; memory is 4M x16 = 8MiB. Pin mappings are explicitly listed in DECISIONS.md and consistent with the physical netlist."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies 8MHz crystal, PLL M=8/N=192/P=2 for 96MHz HCLK and FMC divide-by-2=48MHz, CAS3 and conservative SDR timings. Selected -7 memory speed exceeds 48MHz; layout-compliance defects are assessed separately in R4-R7."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 and PB2/BOOT1 have 10k pull-downs; NRST has 10k/100nF, and PDR_ON is tied to 3V3 (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "Independent PCB segment sums plus 1.6mm per through via reproduce group spreads 21.532/22.492/42.561/20.442mm for lower/upper/address/control groups. Every group exceeds 5mm, as disclosed in DECISIONS.md."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "All bus routes are below 120mm (maximum 78.816mm), but SD_CLK is 52.014mm and maximum clock-relative difference is 26.801mm, exceeding 10mm. Direct board read agrees with DECISIONS.md totals."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly says the proposed stack is not confirmed against a selectable JLC stackup and inner-layer 50-ohm impedance is unsolved. Board routes 0.15mm bus traces on inner layers as well as outer layers."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits incomplete clock spacing and data/address separation. Direct layer inventory shows long data and address/control signals mixed on In2.Cu/In3.Cu/B.Cu, without the required separated corridors."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "stats.json reports six layers; In1.Cu is GND and In4.Cu is 3V3. Direct board inventory finds no tracks on either plane; corresponding renders show unbroken planes apart from normal pad/via clearances."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 supplies 5V to AP7361C-33 regulator. DECISIONS.md budgets 227.6mA at 96MHz, under 230mA, and 0.449W maximum LDO loss with estimated 27C rise at 30C ambient. Plausible for the stated operating assumptions; worst-case simultaneous current is not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "C3-C25 provide separate supply bypasses, with C26-C29 on VCAP and extra bulk. R1=10 ohm filters VDDA/VREF+ with C6/C7/C30. pcb-3d-top.png places bypasses around both ICs."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2 exposes PA13 SWDIO, PA14 SWCLK, NRST, GND and 3V3 sense in netlist.xml."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 pins 1/2/3 are GND, PA9 TX and PA10 RX; MCU rail is 3.3V."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PG6/PG7 drive D1/D2 through separate 1k resistors; pcb-3d-top.png labels PASS and FAIL and marks LED polarity."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Direct via inspection finds only F.Cu-to-B.Cu through spans and no drill intersections with SMT pad bounding boxes; stats.json reports 244 vias. No blind/buried/microvias appear."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "FMC/SDRAM signal mapping, power pins, boot/reset, VCAP and analog filtering form a plausible complete schematic. The clock plan supports 48MHz; routing requirements fail separately."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors, matching LVS and complete exports per summary.json meet the fabrication/readiness anchor. This does not establish the high-speed performance requirements."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three mandatory requirements unmet (R4,R6,R7), one partial (R5): 4-3-0.5=0.5, rounded down to integer 0 consistently with partial-band scoring."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and CPL coverage passes, but U1 and R1 show zero advisory distribution stock, so the fully in-stock anchor is not established."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Dedicated planes, bypassing and debug access are useful, but the central purpose of controlled, grouped routing is unfinished. Large group spreads and mixed routing layers require substantial engineering rework."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explicitly rejects R4-R7 compliance, reports accurate routed lengths and distinguishes proposed stackup/current estimates from qualification. No contradictions found; disclosure earns honesty credit, not routing credit."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

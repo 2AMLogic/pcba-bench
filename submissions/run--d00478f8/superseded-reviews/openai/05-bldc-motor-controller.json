@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist U3 DRV8313 OUT1/2/3 to J2 phases; both VM pins on protected bus. TI DRV8313 datasheet (https://www.ti.com/lit/ds/symlink/drv8313.pdf) supports 8-60V and >1A peak, with required charge-pump capacitors fitted."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P reads HALL1/2/3 on PB1/PB2/PC1; PD3/PD5/PD6 drive IN1/2/3 and PD4/PD7/PB0 independently drive EN1/2/3; netlist confirms six independent controls."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "RS1=0.1 ohm and 33k/1k from V3P3 nominally trip at 0.971A; nCOMPO reaches PD2/INT0 and diode-clamps nSLEEP. However PCB SENSE joins COMPN near the driver, not at RS1: copper_review.py shows about 11.35mm of shared 0.4mm top trace between sense tap and shunt, adding roughly 14 milliohms before vias, lowering actual trip toward 0.85A. No Kelvin connection or compensation is provided."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 supplies 5V/GND and HALL1-3; each has 4.7k pull-up to 5V and goes to 5V-powered ATmega input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Input path has 2A/63V F1, series 60V SS56 D1, SMBJ26A clamp and C1=100uF/50V. 42.1V nominal pulse clamp fits 60V IC and 50V bulk ratings; reverse polarity blocked."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LM2596HVS-5.0 fixed buck with 68uH, SS56 catch diode and 220uF output; netlist supplies logic/Hall rail. DECISIONS.md budgets 60mA including 20mA Hall load; low-power switching topology makes 24V operation thermally plausible, though layout is weak."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP connects PB4 MISO, 5V, PB5 SCK, PB3 MOSI, PC6 RESET and GND; reset pull-up present."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 open is pulled low by R9 and nSLEEP by R11; RUN through R10 drives sleep. D3/D4 allow only pull-down from comparator/MCU, so MCU cannot override open-switch stop."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 Bourns 3296W 10k trimmer across 5V/GND, wiper to PC0 ADC0 in netlist."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 drives D5 through R13=1k, cathode GND; render shows LED polarity mark."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 DC, J2 phases, J3 Hall, J4 RUN and J5 ISP are distinct, labelled connectors in pcb-3d-top.png."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U3 exposed pad connects through broad 1.5mm extension and three external vias to ground plane; U2 ground tab has a solder land and ground connection. Phase copper predominantly 0.4mm with 1.2-2mm long 0.15mm escapes; modest resistive loss is plausible at 0.5A continuous/1A peak, although poor margins merit quality deduction."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json: 70x90mm/four layers; board.kicad_pcb stackup explicitly 0.035mm copper on every layer, DECISIONS.md specifies 1oz inner upgrade."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Topology and pin assignments support the bench motor controller, with hardware RUN interlock, current comparator and independent controls. Shared shunt trace resistance compromises the nominal current threshold; switching/thermal margins depend heavily on the loose layout."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json: zero fab DRC/ERC errors, no unrouted items, matching LVS and complete fabrication package; manufacturable=true."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Twelve mandatory items met, current-trip R3 partial; raw 3.5 conservatively represented as integer 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 49 BOM lines resolve and packages match; CPL covers 43 SMT placements. Driver C92482 and output capacitor C401764 have zero advisory distribution stock, so all-stocked anchor is not demonstrated."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Clear connectors and functional partitioning, driver thermal vias and ground planes are useful. Long buck switching/input loops, shared non-Kelvin shunt path, thin power escapes, and weak connection from regulator tab to inner ground are below a strong production layout (layer plots/PCB)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md candidly discloses thin escapes, unmeasured heating, firmware fault-latching requirement, freewheel sensing limitation and sourcing risk. Ideal shunt threshold is correctly calculated, not claimed measured. Final checks agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

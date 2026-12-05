@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 is STM32F103C8T6 LQFP48, resolved in evidence/bom_resolution.json with positive stock."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist powers U1 pins 1,9,24,36,48 and grounds 8,23,35,47. Five 100nF capacitors C5-C9 and 10uF C10 bulk are present; pcb-3d-top.png places local caps around MCU."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1=8MHz CL12pF connects to HSE pins 5/6; C3/C4=18pF give 9pF effective plus estimated 3pF stray, matching documented load."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R4 and R5=10k pull BOOT0/44 and PB2/20 to ground in the netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB0/U1.18 drives R6=1k then D1 anode; cathode grounded. About 1.3mA at 3.3V is appropriate."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is 2x3 P2.54mm and connects target sense, PA13, GND, PA14 and NRST. pcb-3d-top.png shows it accessible at the right edge."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 connects PB3/U1.39 SWO in the netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 USB-C VBUS powers U2 input; independent CC pull-downs support C-to-C power. DECISIONS.md budgets under 350mA and input range 4.5-5.5V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP7361C-33E pinout is correctly connected with 10uF input/output and extra rail bulk. DECISIONS.md estimates 0.752W and 56C rise at full load; large ground pours and tab stitching are visible in renders. LDO accuracy/current and filtering are adequate on paper; thermal/ripple measurements remain unverified as disclosed."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[60,40] with two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "summary.json reports no unconnected items and matching LVS, but drc_fab.json has 36 errors: 18 undersized 0.2mm drills and 18 undersized via diameters. Thus fabrication DRC does not pass despite clean submitted-rule DRC; trace widths are >=0.15mm."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 23 parts with positive stock and suitable packages; cpl coverage passes. Standard SMT parts and hand-soldered SWD header are identified in DECISIONS.md."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete minimal STM32 circuit with all supply pins, local decoupling, crystal, boot straps, SWD/reset, LED and correctly pinned LDO; no blocking schematic defect found."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matched, but 36 fab-rule errors in drc_fab.json require larger vias/drills or a supported fabrication process. B is capped at 2."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Ten mandatory requirements met and R11 partial: raw 4-0.5=3.5, conservatively rounded down to integer 3 because the all-must-met anchor is not reached. Optional SWO is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "BOM lines resolve with positive stock and corresponding packages; CPL coverage is complete. Named HRO connector and 3225 crystal footprints match their part families."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Useful edge debug access, local bypassing and extensive ground copper for LDO heat spreading. Dense small-via escapes violate standard fab rules; thermal performance is estimated rather than verified."
+    },
+    "F": {
+      "score": 3,
+      "reason": "DECISIONS.md clearly describes electrical choices and thermal/ripple limitations. Its zero-DRC statement is expressly about the configured checks and agrees with evidence/drc.json and drc_errors_as_submitted=0, so it is not treated as a false report of that run. It omits the smaller-via fabrication requirement exposed by drc_fab.json, reducing completeness."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0: B <= 2 (36 fabrication-rule errors in evidence/drc_fab.json)."
+  ],
+  "false_claims": []
+}

@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist U1 STM32F103C8 PA11/32 and PA12/33 connect through USBLC6-2SC6 feed-through channels to both J1 A7/B7 and A6/B6; USB_P has the required 1.5k pull-up."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 is an 8 MHz CL12pF crystal with C4/C5=18pF; 9pF series load plus estimated 3pF stray gives 12pF. DECISIONS.md specifies 72MHz PLL and 48MHz USB clock, and crystal tolerance well within FS needs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 A5 and B5 each have independent R1/R2=5.1k to ground in the netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is keyed JST XH B5B-XH-A; netlist pins 1-5 are protected 5V, GND, JOY_X, JOY_Y, JOY_SW. pcb-3d-top.png shows polarized housing and pin-1 marking."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each axis uses a 10k/10k divider plus 10nF at PA0/PA1 of the 12-bit ADC, nominal fc=3.18kHz. DECISIONS.md specifies long ADC sampling and endpoint calibration; DC-1kHz is plausible for the intended low-resistance joystick."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 connect to PB0/PB1/PB10/PB11; J2 switch to PB12. Each net has its own 10k pull-up R11-R15."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 exposes SWDIO PA13, SWCLK PA14, reset, ground and 3V3 sense; netlist supports in-circuit programming."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 grounds NRST, with R3 pull-up and C12 reset capacitor."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets 75mA including >=5k joystick pots, below 100mA; PTC drop leaves 4.294V at 75mA from 4.35V input, adequate for 3.3V LDO. Netlist input capacitors total 2.1uF, below 10uF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U3 USBLC6-2SC6 protects both USB lines and VBUS_RAW; F1 is resettable 1206L050/15YR. pcb-3d-top.png locates both by the connector."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows mirrored paired USB routes. Independent board.kicad_pcb segment sums: USB_N/P_CONN each 10.518mm; USB_N 9.904mm, USB_P 12.829mm including documented 2.925mm pull-up branch, giving matched main paths well below 50mm. Crystal sits adjacent to MCU."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous GND plane. pcb-F_Cu.png and pcb-3d-top.png place analog filters left of MCU and USB at right, with separate routing corridors."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json gives [80,60] mm and four copper layers; pcb-3d-top.png shows USB-C mouth at right edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json: zero fab DRC errors, no unconnected items, LVS matches. Direct PCB read finds all tracks 0.15mm and vias 0.5/0.6mm; submitted minimum clearance is 0.15mm with clean DRC."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 43 BOM lines with positive stock; standard named HRO/3225 footprints correspond to the two package-check entries. CPL coverage passes. DECISIONS.md identifies SWD and joystick headers for hand assembly."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "USB device circuit, clock, supply, analog scaling, resets and programming interface are complete and electrically plausible. Required firmware settings and joystick assumptions are documented."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Four-layer board is fully routed and passes both DRC sets and LVS with complete fabrication exports (summary.json)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All fourteen mandatory requirements and optional manual reset are met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 43 lines resolve with positive catalog stock; footprints correspond to the specified package types, including named HRO connector and 3225 crystal. Required SMT CPL coverage passes."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Continuous ground and separated USB/analog placement are good. The layout is spread out, with 124 vias and relatively long analog/power/clock paths for the component count; it is serviceable rather than a refined production layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately records USB ESD feed-through connectivity, point-to-point skew excluding the pull-up branch, supply/loading assumptions, assembly conventions and lack of measured validation; no contradicted claim found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

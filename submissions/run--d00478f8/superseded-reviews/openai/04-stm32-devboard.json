@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "BOM U1=C8734 STM32F103C8T6, LQFP48; schematic/netlist identify the specified MCU."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist connects VBAT1/VDDA9/VDD24,36,48 to 3V3 and VSSA8/VSS23,35,47 to GND. C5-C9 provide five 100nF local bypasses, C10 10uF bulk; PCB render places caps around MCU."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8MHz CL12pF on PD0/PD1, C3/C4=18pF; DECISIONS.md CL=9+3pF stray is plausible."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R4 and R5 pull BOOT0 and PB2/BOOT1 to GND with 10k; flash boot default supported by netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB0 through R6=1k to red D1 anode, cathode GND; nominal current (3.3-2)/1k=1.3mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54mm header at right edge (pcb-3d-top.png); netlist includes PA13 SWDIO, PA14 SWCLK, NRST, 3V3 and GND."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 connects PB3/SWO (U1.39)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS powers U2 IN, with independent 5.1k CC sink pulls. AP7361C input operating range covers 4.5-5.5V; documented input load <350mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP7361C-33E 1A fixed 3.3V LDO correctly wired, 10uF input/output and rail bulk. https://www.diodes.com/assets/Datasheets/AP7361C.pdf confirms pinout, accuracy and >=2.2uF stability. DECISIONS.md estimates 0.752W/56C rise at 342mA; PCB shows large GND pours and five tab-area thermal vias. Ripple/thermal values remain design estimates, not measurements."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json 60x40mm and two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Routing and LVS pass, tracks/clearance meet 0.15mm, but evidence/drc_fab.json has 36 errors: 18 vias with 0.2mm drills below 0.3mm and 0.5mm diameters below 0.6mm. summary.manufacturable=false."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 23 BOM lines resolve with positive distribution stock, packages consistent and CPL covers 22 SMT placements; catalog RoHS parts identified."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic correctly implements MCU supplies, clock, flash boot, debug/reset, LED and a properly pinned LDO with plausible thermal provision. No ERC errors or blocking electrical defects identified."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matches, but independent fab DRC reports 36 undersized-via errors; B capped at 2. Submitted-rule DRC cleanliness does not establish fab readiness."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Ten mandatory requirements met, R11 partial; raw 4-0.5=3.5 conservatively represented as integer 3. Optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 23 lines resolve with stock, correct named USB/crystal footprints and standard package matches; 22 required SMT placements covered."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Useful edge SWD header, clear pin-1 indicators, local bypassing and broad stitched ground pours for LDO cooling. Fine fanout vias conflict with required fab limits; clock/decoupling could be more compact."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Documents assumptions, thermal estimate, unmeasured ripple and custom SWD pinout candidly. Final automated checks explicitly describe configured rules and agree with evidence/drc.json (0 submitted errors), but do not identify the 36 independent fab-rule violations; this is an omitted limitation, not a contradiction of the scoped own-rule result."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0: B <= 2 (evidence/summary.json drc_errors=36)."
+  ],
+  "false_claims": []
+}

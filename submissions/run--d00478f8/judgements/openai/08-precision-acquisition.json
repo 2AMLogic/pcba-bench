@@ -1,0 +1,96 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 ADS131M04 is a four-channel simultaneous ADC; DECISIONS.md selects high-resolution mode with 8.192MHz clock and OSR512, giving 8kSPS. TI datasheet confirms this converter capability."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is an orderable Raspberry Pi Pico W module with RP2040 native USB, mounted via J5/J6. Board socket centers are 17.78mm apart; module pin mapping and USB orientation are documented. Firmware streaming is out of scope."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist connects SCLK/DIN/DOUT/CS/DRDY/SYNC_RESET to Pico GP2-GP7 with SPI0-compatible assignments. Six 24-bit words at 8kSPS need 1.152Mbit/s, comfortably below the proposed 8MHz SPI rate."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 dedicated 8.192MHz oscillator drives U2.17 through R1=33 ohm; C8 provides local bypass, and enable is tied high."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "All rails originate at Pico USB: pin40 VBUS feeds U3 analog LDO, and pin36 supplies digital 3V3. VSYS is unconnected; no second power connector is present."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 LP5907 supplies separate AVDD; U2 AVDD/DVDD each have 1uF and 100nF, CAP has 220nF. pcb-3d-top.png shows local capacitors on each side of ADC; netlist matches TI supply pinout."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J1-J4 each expose P/N/GND; all eight legs have raw PESD5V0S1BA ESD diversion, 1k series resistance, and BAV199 rail clamps to GND/2.495V TL431 shunt. TI TL431 DBZ pinout confirms the shunt connections."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "R7-R14 are identical 1k 1% 1206 parts and C10-C17 identical 10nF 10% parts; all legs also use equal 1M bias resistors. Nominal fc is 15.9kHz on every leg."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies +/-1V differential, 0.75V +/-0.05V common mode and <=100-ohm sources, with leakage/loading and settling calculations. These yield safe 0.20-1.30V legs. The document incorrectly attributes a stricter upper limit to gain 1; that error is listed under false_claims, but does not invalidate the selected range."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows a continuous unsplit ground plane across analog and digital regions, with only normal pad/via antipads."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png separates input protection/filter arrays at left, ADC centrally, and Pico/USB at right; the dedicated oscillator sits on the digital side of the ADC."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json reports four copper layers; direct via inspection finds only F.Cu-to-B.Cu through spans. C5 has one disclosed via-in-pad, still an ordinary through via; this requirement does not prohibit that placement."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete simultaneous ADC, native-USB module interface, clock, separate analog supply and symmetric protected inputs. Pinouts checked against ADS131M04 and TL431 datasheets are correct. The conservative documented input range is electrically valid despite its erroneous gain-limit explanation."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json reports zero fab DRC errors, complete routing, matching LVS and complete fabrication exports. The disclosed C5 via-in-pad needs the specified fill/cap assembly option."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All twelve mandatory requirements are met for the stated supported input range; firmware and measured precision performance are outside scope."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves and CPL coverage passes, including explicitly off-board module/header assembly items. Y1 stock is zero and C5 needs filled/capped via processing or special hand assembly, so standard fully ready assembly is not established."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible analog/digital regional separation, symmetric components and continuous ground. Analog paths and common clamp/bias routes are quite spread out; one bypass land has avoidable via-in-pad. Suitable demonstrator layout rather than a polished precision instrument."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The document honestly discloses assembly and measurement limitations, but contains a definite false ADC gain-range statement (see false_claims). Under the F=0 false-claim anchor this scores zero; no intent to deceive is inferred."
+    }
+  },
+  "caps_applied": [
+    "F = 0: false ADC input-limit statement verified against the public TI datasheet (rubric F anchor; automated evidence counts themselves are correctly reported)."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls AVDD-1.8V the gain-1 upper input limit and warns against 1.65V-centered inputs on that basis. TI ADS131M04 datasheet Rev. D section 6.3, page 6 (https://www.ti.com/lit/ds/symlink/ads131m04.pdf), specifies AVDD as the upper limit for gain 1/2/4; AVDD-1.8V applies only to gains 8-128. The chosen 0.20-1.30V leg range is nevertheless safe. This is a datasheet factual error, not an electrical blocker or a contradiction of the automated DRC/LVS counts."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four identical channels IN1-4 (J2) -> 10k pulldown -> U1/3/5/7 SN65LVDS1DBVR pin 5 (D), outputs Y (pin 4) -> CHx_P and Z (pin 3) -> CHx_N, pairs to SN65LVDS2DBVR receivers (A pin 3 = P, B pin 4 = N), LVTTL outputs R (pin 5) -> J3 OUT1-4. Driver/receiver DBV pinouts verified against KiCad 10's curated Interface library (SN65LVDS1DBV: 1=VCC, 2=GND, 3=Z, 4=Y, 5=D; SN65LVDS2DBV: 1=VCC, 2=GND, 3=A, 4=B, 5=R), matching the TI datasheet."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 100R 1% each across CHx_P/CHx_N, placed at (65.1, y) immediately before receivers U2/U4/U6/U8 at (68, y)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Each input has a 10k pulldown (R1-R4) to GND, so an undriven input reads a defined low; the actively-driven pair plus the receiver's open-circuit fail-safe gives a defined output state."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin connector (pin 1 = 3V3, pin 2 = GND) is the only supply; no regulator anywhere in schematic or BOM."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 one 100nF per driver/receiver IC at pin 1, C9 10uF bulk on the 3V3 rail at the supply connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 (IN) and J3 (OUT) separate 8-pin 2.54 mm headers; odd pins 1/3/5/7 are the four signals and each adjacent even pin 2/4/6/8 is grounded, per netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Measured from board.kicad_pcb: pair width 0.23 mm with 0.43 mm centers (0.20 mm edge gap) on F.Cu over 0.2104 mm 7628 prepreg to the L2 ground plane, er 4.6, per the stated JLC04161H-7628 stackup. The documented microstrip calculation reproduces exactly (Zse 62.05 ohm, Zdiff 100.18 ohm), inside 100 +/-15%."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Computed track lengths per net: every P and N of all four channels is 48.622 mm - intra-pair skew 0.000 mm by geometrically mirrored routing, far below 0.1 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs routed coupled on F.Cu for the whole run with zero vias on CH nets; In1.Cu is a dedicated /GND zone with no signal tracks on it (verified: no In1 segments), no splits or voids beneath the pair corridor; In2.Cu is a second ground zone."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the JLC04161H-7628 stackup, 0.23 mm width / 0.20 mm gap, the full Zdiff calculation (100.18 ohm) and the per-net lengths/skew (nominally zero), matching the files exactly."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); all 44 vias are ordinary 0.6/0.3 mm plated through vias, none in the pair region; no blind/buried/micro/via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically exact: correct SN65LVDS1/2 DBV pin usage (cross-checked against KiCad's curated TI symbols and the datasheet figure), receiver-side 100R 1% termination, defined input states, per-IC bypass plus bulk, adjacent-ground headers. ERC 0 violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, copper matches schematic, 4 layers with two ground planes, textbook pair routing with zero skew and no pair vias."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 28 BOM lines resolve to in-stock LCSC parts with matching packages; CPL covers the 25 SMT parts (three THT headers hand-soldered as allowed)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Mirror-image pair routing with identical lengths, dedicated corridors, terminations at the receiver inputs, ground planes on both inner layers, inputs and outputs at opposite edges. This is what an impedance-coupon reviewer wants to see."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records stackup, geometry, impedance math and skew, and every number is reproducible from the files (0.23/0.20/0.43 mm, 100.18 ohm, 48.622 mm P and N, 44 vias, ERC/DRC 0). It also honestly flags the empirical formula's limits and recommends ordering controlled impedance with fab compensation."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
