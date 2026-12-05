@@ -51,6 +51,7 @@ def main() -> int:
     panel = flow.panel()
     suite = sorted(p.name for p in (flow.REPO / "boards").iterdir() if (p / "board.toml").is_file())
     attempted = run.get("attempted", [])
+    snapshot = flow.frozen_catalog()
 
     # Every panel judge must have judged every attempted board with the pinned model.
     judges = {}
@@ -58,13 +59,14 @@ def main() -> int:
         meta = flow.load_json(sub / "judgements" / j["vendor"] / "meta.json")
         if not meta:
             sys.exit(f"missing judgements from {j['vendor']}")
+        flow.check_catalog(j["vendor"], meta, snapshot)
         if meta.get("model") != j["model"] or meta.get("judging_version") != panel["version"]:
             sys.exit(f"{j['vendor']} judged with {meta.get('model')} / panel v{meta.get('judging_version')}; "
                      f"panel pins {j['model']} / v{panel['version']}")
         judges[j["vendor"]] = {k: meta.get(k) for k in ("model", "harness", "elapsed_minutes", "over_deadline")}
 
     with tempfile.TemporaryDirectory(prefix="pcba-finalize-") as tmp:
-        bundles = flow.run_grader(args.run_id, Path(tmp), local=args.local)
+        bundles = flow.run_grader(args.run_id, Path(tmp), local=args.local, snapshot=snapshot)
         summaries = {b: flow.load_json(d / "evidence" / "summary.json") for b, d in bundles.items()}
 
     boards = {}
@@ -104,6 +106,8 @@ def main() -> int:
         "judges": judges,
         "boards": boards,
     }
+    if snapshot:
+        result["lcsc_snapshot_sha256"] = snapshot.sha256
     (sub / "score.json").write_text(json.dumps(result, indent=2) + "\n")
 
     row = {

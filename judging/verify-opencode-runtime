@@ -1,0 +1,621 @@
+#!/usr/bin/env python3
+"""Verify an OpenCode judge's actual assistant messages from its isolated native state."""
+
+import argparse
+from collections import Counter
+from contextlib import closing
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+import flow
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def compact(value):
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def provider_429(error):
+    """Keep the full error for source comparison, but never publish its headers/body."""
+    require(
+        isinstance(error, dict)
+        and set(error) == {"name", "data"}
+        and error["name"] == "APIError",
+        "expected a structured native APIError",
+    )
+    data = error["data"]
+    require(
+        isinstance(data, dict)
+        and set(data)
+        == {
+            "message",
+            "statusCode",
+            "isRetryable",
+            "responseHeaders",
+            "responseBody",
+            "metadata",
+        }
+        and type(data["statusCode"]) is int
+        and data["statusCode"] == 429
+        and isinstance(data["message"], str)
+        and data["message"]
+        and type(data["isRetryable"]) is bool
+        and isinstance(data["responseBody"], str)
+        and isinstance(data["metadata"], dict),
+        "expected a structured provider HTTP 429",
+    )
+    body = json.loads(data["responseBody"])
+    detail = body.get("error") if isinstance(body, dict) else None
+    require(
+        isinstance(detail, dict)
+        and set(body) == {"error"}
+        and set(detail) == {"code", "message"}
+        and type(detail["code"]) in (str, int)
+        and isinstance(detail["message"], str)
+        and set(data["metadata"]) <= {"url"}
+        and all(isinstance(v, str) for v in data["metadata"].values()),
+        "429 diagnostic contains unexpected provider or response output",
+    )
+    headers = data["responseHeaders"]
+    require(
+        isinstance(headers, dict) and all(isinstance(v, str) for v in headers.values()),
+        "invalid 429 headers",
+    )
+    cookies = [v for k, v in headers.items() if k.casefold() == "set-cookie"]
+    require(len(cookies) <= 1, "ambiguous native Set-Cookie header")
+    clean_headers = {k: v for k, v in headers.items() if k.casefold() != "set-cookie"}
+    clean = {**error, "data": {**data, "responseHeaders": clean_headers}}
+    return hashlib.sha256(compact(clean)).hexdigest(), next(iter(cookies), None)
+
+
+def zero_usage(value):
+    if isinstance(value, dict):
+        return bool(value) and all(zero_usage(v) for v in value.values())
+    return type(value) in (int, float) and value == 0
+
+
+def streamed_messages(paths, session):
+    messages, parts, turns = set(), {}, []
+    for path in paths:
+        digest = hashlib.sha256()
+        started, finished, turn_messages = set(), set(), set()
+        terminal = None
+        event_count = 0
+        with path.open("rb") as source:
+            for line in source:
+                digest.update(line)
+                event = json.loads(line)
+                require(
+                    terminal is None,
+                    "provider error must be the single terminal CLI event",
+                )
+                if event["type"] == "error":
+                    require(
+                        set(event) == {"type", "timestamp", "sessionID", "error"}
+                        and event["sessionID"] == session
+                        and type(event["timestamp"]) is int,
+                        "invalid terminal provider error event",
+                    )
+                    signature, cookie = provider_429(event["error"])
+                    terminal = (event["timestamp"], signature, cookie)
+                    continue
+                event_count += 1
+                part = event["part"]
+                require(
+                    event["sessionID"] == part["sessionID"] == session,
+                    "foreign native CLI session",
+                )
+                mid, pid = part["messageID"], part["id"]
+                require(pid not in parts, "duplicate CLI part or turn")
+                parts[pid] = (mid, session, part["type"])
+                turn_messages.add(mid)
+                if event["type"] == "step_start":
+                    require(
+                        part["type"] == "step-start", "wrong native step-start record"
+                    )
+                    started.add(mid)
+                if event["type"] == "step_finish":
+                    require(
+                        part["type"] == "step-finish", "wrong native step-finish record"
+                    )
+                    finished.add(mid)
+        require(
+            (started or terminal is not None)
+            and started == finished == turn_messages
+            and not messages.intersection(turn_messages),
+            "incomplete or repeated native CLI turn",
+        )
+        messages.update(turn_messages)
+        turns.append(
+            {
+                "sha256": digest.hexdigest(),
+                "messages": sorted(turn_messages),
+                "events": event_count,
+                "terminal": terminal,
+            }
+        )
+    return messages, parts, turns
+
+
+def assistant(mid, info, session, failures):
+    require(
+        info["role"] == "assistant" and type(info["time"]["completed"]) is int,
+        "unfinished or invalid native assistant",
+    )
+    if info.get("error") is not None:
+        require(
+            set(info)
+            <= {
+                "id",
+                "sessionID",
+                "role",
+                "parentID",
+                "providerID",
+                "modelID",
+                "path",
+                "agent",
+                "mode",
+                "time",
+                "finish",
+                "error",
+                "cost",
+                "tokens",
+            }
+            and info.get("id", mid) == mid
+            and info.get("sessionID", session) == session
+            and set(info["time"]) == {"created", "completed"}
+            and set(info["path"]) == {"cwd", "root"}
+            and type(info["time"]["created"]) is int
+            and info.get("finish") is None,
+            "provider-only row contains a finish, output or unexpected metadata",
+        )
+        require(
+            (
+                "cost" not in info
+                or type(info["cost"]) in (int, float)
+                and info["cost"] == 0
+            )
+            and (
+                "tokens" not in info
+                or isinstance(info["tokens"], dict)
+                and zero_usage(info["tokens"])
+            ),
+            "provider-only row reports model usage",
+        )
+        provider_429(info["error"])
+        failures[mid] = {k: info[k] for k in ("error", "cost", "tokens") if k in info}
+    else:
+        require(info.get("finish"), "unfinished native assistant")
+    return {
+        "id": mid,
+        "session": session,
+        "role": info["role"],
+        "parent": info["parentID"],
+        "provider": info["providerID"],
+        "model": info["modelID"],
+        "cwd": info["path"]["cwd"],
+        "root": info["path"]["root"],
+        "agent": info.get("agent"),
+        "mode": info.get("mode"),
+        "created": info["time"]["created"],
+        "completed": info["time"]["completed"],
+        "finish": info.get("finish"),
+        "error": bool(info.get("error")),
+    }
+
+
+def projection_digest(sessions, messages, users):
+    projection = {"sessions": sessions, "assistant_messages": messages, "users": users}
+    data = json.dumps(projection, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest(), projection
+
+
+def native_database(directory, failures=None, user_times=None):
+    if failures is None:
+        failures = {}
+    if user_times is None:
+        user_times = {}
+    db_path = directory / "opencode" / "opencode.db"
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN")
+        db.row_factory = sqlite3.Row
+        sessions = [
+            dict(row)
+            for row in db.execute(
+                "SELECT id,parent_id,directory,project_id,version,time_created,time_updated FROM session ORDER BY id"
+            )
+        ]
+        projects = dict(db.execute("SELECT id, worktree FROM project"))
+        messages, users = {}, {}
+        for mid, sid, raw in db.execute("SELECT id, session_id, data FROM message"):
+            info = json.loads(raw)
+            require(
+                mid not in messages and mid not in users, "duplicate SQLite message ID"
+            )
+            if info["role"] == "user":
+                users[mid] = sid
+                user_times[mid] = info.get("time", {}).get("created")
+            else:
+                messages[mid] = assistant(mid, info, sid, failures)
+        parts = {
+            p: (mid, sid, kind)
+            for p, mid, sid, kind in db.execute(
+                "SELECT id, message_id, session_id, json_extract(data,'$.type') FROM part"
+            )
+        }
+    return sessions, projects, messages, users, parts
+
+
+def native_export(executable, session, cwd, data_home):
+    env = dict(
+        os.environ, XDG_DATA_HOME=str(data_home), OPENCODE_DISABLE_AUTOUPDATE="1"
+    )
+    # OpenCode 1.19.6 can exit zero with incomplete JSON when stdout is a pipe.
+    # A regular file drains the full archive and is removed automatically.
+    with tempfile.TemporaryFile() as output:
+        subprocess.run(
+            [executable, "export", "--pure", session],
+            cwd=cwd,
+            env=env,
+            check=True,
+            stdout=output,
+            stderr=subprocess.DEVNULL,
+        )
+        size = output.tell()
+        output.seek(0)
+        digest = hashlib.file_digest(output, "sha256").hexdigest()
+        output.seek(0)
+        return json.load(output), digest, size
+
+
+def process_clock(path):
+    raw = path.with_suffix(".process.json").read_bytes()
+    clock = json.loads(raw)
+    start, end = clock["started_epoch"], clock["ended_epoch"]
+    require(
+        all(type(t) in (float, int) and math.isfinite(t) for t in (start, end))
+        and start <= end,
+        "invalid archived process interval",
+    )
+    return start * 1000, end * 1000, hashlib.sha256(raw).hexdigest(), clock.get("exit")
+
+
+def bind_failures(session, messages, failures, turns, clocks, user_times):
+    pending = {}
+    for mid, fields in failures.items():
+        require(
+            messages[mid]["session"] == session,
+            "unbound provider error in a child or unrelated session",
+        )
+        pending[mid] = provider_429(fields["error"])
+    require(
+        all(clocks[i][1] <= clocks[i + 1][0] for i in range(len(clocks) - 1)),
+        "ambiguous or unordered archived process intervals",
+    )
+    proof, used = {}, set()
+    for i, turn in enumerate(turns):
+        if turn["terminal"] is None:
+            continue
+        timestamp, signature, cli_cookie = turn["terminal"]
+        start, end, _, exit_code = clocks[i]
+        require(
+            type(exit_code) is int and exit_code == 1,
+            "provider-only terminal error lacks native process failure",
+        )
+        require(
+            math.floor(start) <= timestamp <= math.ceil(end),
+            "CLI 429 outside its archived process interval",
+        )
+        matched = []
+        for mid, (native_hash, native_cookie) in pending.items():
+            row = messages[mid]
+            if (
+                signature == native_hash
+                and (
+                    cli_cookie == native_cookie
+                    or native_cookie is not None
+                    and cli_cookie == "[redacted]"
+                )
+                and math.floor(start)
+                <= row["created"]
+                <= row["completed"]
+                <= math.ceil(end)
+                and row["created"] <= timestamp
+                and abs(timestamp - row["completed"]) <= 1000
+            ):
+                matched.append(mid)
+        require(
+            len(matched) == 1 and matched[0] not in used,
+            "CLI 429 lacks a unique matching native error row",
+        )
+        mid = matched[0]
+        parent_time = user_times.get(messages[mid]["parent"])
+        require(
+            type(parent_time) is int
+            and math.floor(start) <= parent_time <= messages[mid]["created"],
+            "provider error has no user request in its original process interval",
+        )
+        used.add(mid)
+        proof[f"{i + 1:03d}"] = [
+            {
+                "native_message_id": mid,
+                "status_code": 429,
+                "error_sha256": signature,
+                "native_created_ms": messages[mid]["created"],
+                "native_completed_ms": messages[mid]["completed"],
+                "cli_timestamp_ms": timestamp,
+            }
+        ]
+    require(used == set(failures), "native provider error row lacks a terminal CLI 429")
+    return proof
+
+
+def verify(data_home, cwd, session, logs, executable, model, bundle=None):
+    require(re.fullmatch(r"ses_[a-zA-Z0-9]+", session), "invalid native session ID")
+    observed, cli_parts, turns = streamed_messages(logs, session)
+    require(observed, "judge session has no completed main assistant response")
+    failures, export_failures = {}, {}
+    user_times, export_user_times = {}, {}
+    rows, projects, messages, users, native_parts = native_database(
+        data_home, failures, user_times
+    )
+    sessions = {
+        r["id"]: (r["parent_id"], r["directory"], r["project_id"], r["version"])
+        for r in rows
+    }
+    require(
+        session in sessions and sessions[session][0] is None,
+        "expected native parent session missing",
+    )
+    require(
+        set(projects) == {sessions[session][2]}
+        and projects[sessions[session][2]] == str(cwd),
+        "unexpected native project or working directory",
+    )
+    exported, exported_users, archives, sizes = {}, {}, {}, {}
+    for sid, (parent, path, project, version) in sessions.items():
+        seen, node = set(), sid
+        while node != session:
+            require(
+                node in sessions and node not in seen,
+                "unrelated session in isolated judge data",
+            )
+            seen.add(node)
+            node = sessions[node][0]
+        require(
+            path == str(cwd) and project == sessions[session][2],
+            "foreign assistant session directory or project",
+        )
+        data, archives[sid], sizes[sid] = native_export(executable, sid, cwd, data_home)
+        info = data["info"]
+        require(
+            (
+                info["id"],
+                info.get("parentID"),
+                info["directory"],
+                info["projectID"],
+                info["version"],
+            )
+            == (sid, parent, path, project, version),
+            "native archive session metadata differs from SQLite",
+        )
+        for row in data["messages"]:
+            msg = row["info"]
+            mid = msg["id"]
+            require(
+                msg["sessionID"] == sid
+                and mid not in exported
+                and mid not in exported_users,
+                "duplicate or foreign native archive message",
+            )
+            if msg["role"] == "user":
+                exported_users[mid] = sid
+                export_user_times[mid] = msg.get("time", {}).get("created")
+            else:
+                exported[mid] = assistant(mid, msg, sid, export_failures)
+                if mid in export_failures:
+                    require(
+                        set(row) == {"info", "parts"} and row["parts"] == [],
+                        "exported provider error has native parts",
+                    )
+    require(
+        messages == exported
+        and users == exported_users
+        and compact(failures) == compact(export_failures)
+        and (not failures or user_times == export_user_times),
+        "full native export and SQLite disagree",
+    )
+    counts = Counter()
+    for m in messages.values():
+        require(
+            (m["provider"], m["model"]) == ("zai-coding-plan", model),
+            "unexpected native assistant provider or model",
+        )
+        require(
+            users.get(m["parent"]) == m["session"]
+            and m["cwd"] == m["root"] == str(cwd)
+            and m["created"] <= m["completed"],
+            "assistant parent, path or timestamps differ",
+        )
+        if m["id"] not in failures:
+            counts[m["provider"] + "/" + m["model"]] += 1
+    require(
+        all(mid not in failures for mid, _, _ in native_parts.values()),
+        "SQLite provider error has native parts",
+    )
+    require(
+        observed
+        == {
+            mid
+            for mid, m in messages.items()
+            if m["session"] == session and mid not in failures
+        },
+        "main native CLI and assistant message sets differ",
+    )
+    require(
+        all(native_parts.get(pid) == record for pid, record in cli_parts.items()),
+        "CLI event is absent from native message parts",
+    )
+    has_errors = bool(failures) or any(t["terminal"] is not None for t in turns)
+    if has_errors:
+        owners = {**users, **{mid: m["session"] for mid, m in messages.items()}}
+        require(
+            all(owners.get(mid) == sid for mid, sid, _ in native_parts.values()),
+            "SQLite part has an unexplained message or session",
+        )
+    clocks = [process_clock(path) for path in logs] if bundle or has_errors else []
+    failure_proof = (
+        bind_failures(session, messages, failures, turns, clocks, user_times)
+        if has_errors
+        else {}
+    )
+    digest, projection = projection_digest(rows, messages, users)
+    expected = "zai-coding-plan/" + model
+    receipt = {
+        "schema": 2 if failure_proof else 1,
+        "vendor": "zhipu",
+        "expected_model": expected,
+        "native_session_id": session,
+        "assistant_message_counts": dict(counts),
+        "assistant_messages": sum(counts.values()),
+        "sqlite_identity_projection_sha256": digest,
+        "native_export_sha256": archives,
+        "cli_trace_sha256": {f"{i:03d}": t["sha256"] for i, t in enumerate(turns, 1)},
+        "cwd_verified": True,
+        "event_ids_verified": True,
+        "all_assistant_models_verified": True,
+    }
+    if failure_proof:
+        receipt["nonresponding_api_errors"] = failure_proof
+    if bundle or failure_proof:
+        # Hash every original process and stream, including failed-only turns.
+        details = {}
+        for i, (t, (start, end, clock_hash, _)) in enumerate(zip(turns, clocks), 1):
+            for mid in t["messages"]:
+                require(
+                    start - 1000
+                    <= messages[mid]["created"]
+                    <= messages[mid]["completed"]
+                    <= end + 1000,
+                    "assistant outside its archived process interval",
+                )
+            details[f"{i:03d}"] = {
+                "message_ids": t["messages"],
+                "events": t["events"],
+                "process_sha256": clock_hash,
+                "model_counts": {expected: len(t["messages"])} if t["messages"] else {},
+            }
+        audit = {
+            "schema": receipt["schema"],
+            "native_session_id": session,
+            "root_derived_from_registered_seat": True,
+            "sqlite_identity_projection": projection,
+            "native_export_sha256": archives,
+            "native_export_bytes": sizes,
+            "turns": details,
+        }
+        if failure_proof:
+            audit["nonresponding_api_errors"] = failure_proof
+        audit_digest = hashlib.sha256(
+            (json.dumps(audit, sort_keys=True, indent=2) + "\n").encode()
+        ).hexdigest()
+        receipt["private_evidence_sha256"] = audit_digest
+    if bundle:
+        heads = subprocess.check_output(
+            ["git", "bundle", "list-heads", bundle.resolve()], cwd=cwd, text=True
+        )
+        head = re.fullmatch(
+            r"([a-f0-9]{40}|[a-f0-9]{64}) refs/heads/judge/(run--[a-f0-9]{8})\n", heads
+        )
+        require(
+            head
+            and subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=cwd, text=True
+            ).strip()
+            == head[1],
+            "verdict bundle does not identify the current judge commit",
+        )
+        with bundle.open("rb") as f:
+            bundle_hash = hashlib.file_digest(f, "sha256").hexdigest()
+        receipt.update(
+            run_id=head[2],
+            verdict_commit=head[1],
+            bundle_sha256=bundle_hash,
+        )
+    return receipt
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--session-id",
+        required=True,
+        help="native session from the judge's OpenCode invocation",
+    )
+    parser.add_argument(
+        "--cwd", required=True, type=Path, help="original neutral judge repository"
+    )
+    parser.add_argument(
+        "--data-home",
+        required=True,
+        type=Path,
+        help="dedicated XDG_DATA_HOME of that judge",
+    )
+    parser.add_argument(
+        "--opencode",
+        default="opencode",
+        help="native OpenCode executable used by the judge",
+    )
+    parser.add_argument(
+        "--verdict-bundle",
+        type=Path,
+        help="also bind the result to this judge bundle and sibling .process.json files",
+    )
+    parser.add_argument(
+        "streams",
+        nargs="+",
+        type=Path,
+        help="complete opencode run --format json output for each turn",
+    )
+    args = parser.parse_args()
+    try:
+        result = verify(
+            args.data_home.resolve(),
+            args.cwd.resolve(),
+            args.session_id,
+            args.streams,
+            args.opencode,
+            flow.judge_entry("zhipu")["model"],
+            args.verdict_bundle,
+        )
+    except (
+        OSError,
+        sqlite3.Error,
+        subprocess.SubprocessError,
+        ValueError,
+        KeyError,
+        TypeError,
+    ) as exc:
+        print(f"OpenCode identity verification failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, sort_keys=True, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,13 +1,13 @@
 # Judge panel, judging version 1: three judges from three different vendors (JUDGING.md).
 # Each judge runs in its own native harness, opened on the submission branch, and is
-# given prompts/judge-session.md. Changing any entry bumps `version` and re-scores
+# given prompts/judge-session.md. Changing a [[judge]] entry bumps `version` and re-scores
 # every submission.
 version = 1
 
 # Every judge's environment provides the same inspection tools: kicad-cli (KiCad 10) and
-# kicad-tools at this exact version on PATH (`uv tool install kicad-tools==0.22.0`).
+# kicad-tools at this exact version on PATH in the judge's environment.
 # judging/prepare refuses to start a judge session with a different version.
-kicad_tools_version = "0.22.0"
+kicad_tools_version = "0.30.0"
 
 [[judge]]
 vendor = "anthropic"

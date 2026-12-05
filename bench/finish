@@ -17,11 +17,12 @@ import usage
 
 REPO = Path(__file__).resolve().parent.parent
 # PROTOCOL.md §7: reference designs for these boards live in the kicad-tools repo.
+KCT_REPO = r"(?:2amlogic|rjwalters)/kicad-tools"
 LEAK_PATTERNS = (
-    re.compile(r"github\.com/rjwalters/kicad-tools/(?:tree|blob|raw)/[^\s\"']*boards/", re.I),
-    re.compile(r"raw\.githubusercontent\.com/rjwalters/kicad-tools/[^\s\"']*boards/", re.I),
-    re.compile(r"codeload\.github\.com/rjwalters/kicad-tools", re.I),
-    re.compile(r"git clone[^\n\"']*rjwalters/kicad-tools", re.I),
+    re.compile(rf"github\.com/{KCT_REPO}/(?:tree|blob|raw)/[^\s\"']*boards/", re.I),
+    re.compile(rf"raw\.githubusercontent\.com/{KCT_REPO}/[^\s\"']*boards/", re.I),
+    re.compile(rf"codeload\.github\.com/{KCT_REPO}", re.I),
+    re.compile(rf"git clone[^\n\"']*{KCT_REPO}", re.I),
     # A local checkout on the same host (agents in native harnesses run on the host).
     re.compile(r"kicad-tools/boards/\d\d-", re.I),
 )
@@ -132,7 +133,8 @@ def main() -> int:
                               if any((out / "deliverables" / b).glob("*.kicad_sch"))
                               or any((out / "deliverables" / b).glob("*.kicad_pcb")))
     shutil.copy2(ws / ".tools.md", out / "tools.md")
-    shutil.copy2(args.transcript, out / f"transcript{args.transcript.suffix}")
+    transcript = out / f"transcript{args.transcript.suffix}"
+    shutil.copy2(args.transcript, transcript)
     # The final state closes the snapshot history, which then moves into this repository.
     store = snapshots.store_path(args.runs_dir.expanduser().resolve(), args.run_id)
     ref = f"refs/snapshots/{args.run_id}"
@@ -155,9 +157,16 @@ def main() -> int:
         if branch == "main":
             print("WARNING: on main; not committing. Switch to the run/<run-id> branch and commit there.")
         else:
+            # Include ignored fabrication outputs while keeping operator files outside the archive.
+            record = out.relative_to(REPO)
+            paths = [record / "run.json", record / "tools.md", record / transcript.name]
+            if any(p.is_file() for p in (out / "deliverables").rglob("*")):
+                paths.append(record / "deliverables")  # Git cannot commit an empty directory.
+            git = ["git", "-C", str(REPO), "--literal-pathspecs"]
+            subprocess.run([*git, "add", "--force", "--", *paths], check=True)
             # Neutral message, no trailers: the commit must not identify the agent (blinding).
-            subprocess.run(["git", "-C", str(REPO), "add", "--", str(out.relative_to(REPO))], check=True)
-            subprocess.run(["git", "-C", str(REPO), "commit", "-q", "-m", f"Submission {args.run_id}"], check=True)
+            subprocess.run([*git, "commit", "--only", "-q", "-m", f"Submission {args.run_id}", "--", *paths],
+                           check=True)
             # Judges work on an opaque alias of this commit, so the operator's readable
             # branch name (e.g. test-opus-kct) never reaches them.
             judge_branch = f"judge/{args.run_id}"

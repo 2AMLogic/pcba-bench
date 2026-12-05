@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-KCT_VERSION = "0.22.0"
+KCT_VERSION = "0.30.0"
 
 
 def harness_of(agent: str) -> str:
@@ -51,6 +51,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     ws = f"{root}/{rid}"
     side = f"{root}/.{rid}"           # operator-side files, outside the workspace
     kct = track == "kicad-tools"
+    path_prefix = f"PATH={side}/{'kct/bin' if kct else 'bin'}:$PATH"
     cont = strip_comment((REPO / "prompts" / "continue.md").read_text())
     model_note = ("" if re.fullmatch(r"[\w.\-]+", model) and model not in ("sol", "<MODEL_ID>") else
                   f"\n> **Model ID to confirm:** `{model}` is a placeholder. Replace it with the exact model ID "
@@ -89,13 +90,13 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     if kct:
         out += ["### A1. Toolkit: kicad-tools " + KCT_VERSION, "",
                 "```bash",
-                f"uv tool install --force kicad-tools=={KCT_VERSION}",
-                "~/.local/bin/kct build-native",
-                f"~/.local/bin/kct --version             # must print: kicad-tools {KCT_VERSION}",
-                "~/.local/bin/kct build-native --check   # must print: C++ backend: available",
-                "```", "",
-                "Put `~/.local/bin` **first** on `PATH` for the run. The old Homebrew `kct` 0.12.0 in "
-                "`/opt/homebrew/bin` must not win.", ""]
+                f"uv venv --allow-existing {side}/kct",
+                f"uv pip install --python {side}/kct 'kicad-tools[mcp,native]=={KCT_VERSION}'",
+                f"source {side}/kct/bin/activate",
+                "kct build-native",
+                f"kct --version             # must print: kicad-tools {KCT_VERSION}",
+                "kct build-native --check   # must print: C++ backend: available",
+                "```", ""]
     else:
         out += ["### A1. Toolkit: bare (hide kicad-tools)", "",
                 "kicad-tools may be installed on this host for other runs and for judges. For a bare run it must be "
@@ -109,8 +110,8 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 "`bench/finish` also flags any kicad-tools use in a bare transcript.", ""]
 
     if harness == "claude-code":
-        mcp = ('{"mcpServers": {"kct": {"command": "' + str(Path.home() / ".local/bin/kct")
-               + '", "args": ["mcp", "serve"]}}}') if kct else '{"mcpServers": {}}'
+        mcp = ('{"mcpServers": {"kct": {"command": "kct", "args": ["mcp", "serve"]}}}'
+               if kct else '{"mcpServers": {}}')
         out += ["### A2. Harness: Claude Code, isolated", "",
                 "Only the declared tools may be visible. That means no claude.ai connectors, plugins, user "
                 "skills, commands, hooks or user CLAUDE.md. The launch flags below enforce it. The MCP config "
@@ -118,7 +119,6 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 "```bash",
                 f"cat > {side}/mcp.json <<'JSON'", mcp, "JSON",
                 "```", ""]
-        path_prefix = f"PATH={'$HOME/.local/bin' if kct else side + '/bin'}:$PATH"
         launch = (f"cd {ws} && {path_prefix} claude --model {model} --dangerously-skip-permissions "
                   f"--strict-mcp-config --mcp-config {side}/mcp.json --disable-slash-commands "
                   f"--setting-sources project")
@@ -127,17 +127,15 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                   + ("only `kct` may be listed." if kct else "no servers may be listed.")]
     elif harness == "codex-cli":
         cfg = [f'model = "{model}"']
-        if kct:
-            cfg += ["", "[mcp_servers.kct]", f'command = "{Path.home() / ".local/bin/kct"}"', 'args = ["mcp", "serve"]']
         out += ["### A2. Harness: Codex CLI, isolated", "",
                 "A clean `CODEX_HOME` holds only your login and this run's config. Your other MCP servers "
                 "(computer-use, node_repl, metta-pr-similarity), skills and AGENTS.md are left out:", "",
                 "```bash",
                 f"mkdir -p {side}/codex-home && cp ~/.codex/auth.json {side}/codex-home/ && chmod 600 {side}/codex-home/auth.json",
                 f"cat > {side}/codex-home/config.toml <<'TOML'", *cfg, "TOML",
+                *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if kct else []),
                 f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if kct else "nothing listed"),
                 "```", ""]
-        path_prefix = f"PATH={'$HOME/.local/bin' if kct else side + '/bin'}:$PATH"
         launch = (f"cd {ws} && {path_prefix} CODEX_HOME={side}/codex-home codex -m {model} "
                   f"--dangerously-bypass-approvals-and-sandbox")
         transcript = f"ls -t {side}/codex-home/sessions/*/*/*/*.jsonl | head -1"

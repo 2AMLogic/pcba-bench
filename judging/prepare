@@ -39,12 +39,13 @@ def main() -> int:
     args = ap.parse_args()
 
     judge = flow.judge_entry(args.judge)
-    want = flow.panel().get("kicad_tools_version")
+    panel = flow.panel()
+    want = panel.get("kicad_tools_version")
     if want:
         have = flow.kct_version()
         if have != want:
             sys.exit(f"judges need kicad-tools {want} on PATH (found {have or 'none'}): "
-                     f"`uv tool install --force kicad-tools=={want}`")
+                     f"activate the judge's virtual environment and run `uv pip install 'kicad-tools[mcp]=={want}'`")
     sub = flow.submission_dir(args.run_id)
     if (sub / "judgements" / args.judge).is_dir():
         sys.exit(f"{args.judge} has already judged {args.run_id}")
@@ -52,10 +53,15 @@ def main() -> int:
     if not boards:
         sys.exit(f"{args.run_id} attempted no boards; nothing to judge (judging/finalize scores it 0)")
 
+    snapshot = flow.frozen_catalog()
+    for seat in panel["judge"]:
+        vendor = seat["vendor"]
+        flow.check_catalog(vendor, flow.load_json(sub / "judgements" / vendor / "meta.json"), snapshot)
+
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     ws_id = f"{args.run_id}--{args.judge}--{stamp}"
     root = flow.JUDGE_RUNS / ws_id
-    bundles = flow.run_grader(args.run_id, root / "_grader", local=args.local)
+    bundles = flow.run_grader(args.run_id, root / "_grader", local=args.local, snapshot=snapshot)
     ws = root / "workspace"
     for b, bundle in bundles.items():
         bd = ws / "boards" / b
@@ -80,7 +86,7 @@ def main() -> int:
         "vendor": judge["vendor"],
         "model": judge["model"],
         "harness": judge["harness"],
-        "judging_version": flow.panel()["version"],
+        "judging_version": panel["version"],
         "minutes": args.minutes,
         "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
         "evidence_sha256": {b: hashlib.sha256((ws / "boards" / b / "evidence" / "summary.json").read_bytes())
@@ -90,6 +96,8 @@ def main() -> int:
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "finished_at": None,
     }
+    if snapshot:
+        meta["lcsc_snapshot_sha256"] = snapshot.sha256
     # Kept beside the workspace, not in it, so the judge never reads it.
     (root / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 

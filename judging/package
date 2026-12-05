@@ -32,35 +32,33 @@ import tempfile
 import tomllib
 import urllib.request
 import zipfile
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blinding import Blinder, PRESENTATION_VERSION, safe_path  # noqa: E402
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 1
+PACKAGE_VERSION = 5
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
+STOCK_FOOTPRINT_VERSION = "10.0.6"  # The stock footprint library in the pinned Linux image.
+STOCK_FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
 CLI_TIMEOUT = 600
 KICAD_CLI_CANDIDATES = (
     "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
     "/usr/bin/kicad-cli",
     "/usr/local/bin/kicad-cli",
 )
-GERBER_EXT = {".gbr", ".gtl", ".gbl", ".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp",
-              ".gko", ".gm1", ".gml", ".gg1", ".gg2", ".g1", ".g2", ".g3", ".g4"}
+GENERIC_GERBER_EXT = {".gbr", ".ger", ".gerber", ".art", ".pho"}
+GERBER_EXT = GENERIC_GERBER_EXT | {".gto", ".gbo", ".gts", ".gbs", ".gtp", ".gbp",
+                                  ".gko", ".gm1", ".gml", ".gg1", ".gg2"}
 DRILL_EXT = {".drl", ".xln", ".exc", ".txt"}
-
-# Blinding: identity markers an agent or its tools may leave in files.
-REDACTIONS = [
-    (re.compile(r"(?im)^.*(generated|created|written|produced) (with|by) .*$"), "[redacted]"),
-    (re.compile(r"(?im)^co-authored-by:.*$"), "[redacted]"),
-    (re.compile(r"\((generator|generator_version)\s+\"?[^)]*\)"), r'(\1 "redacted")'),
-    (re.compile(r"(?i)\b(claude(?:[- ]code)?|anthropic|openai|chatgpt|gpt-?\d[\w.-]*|codex|gemini|"
-                r"google deepmind|kicad-tools|kicad_tools|circuit-skills|kicad-happy)\b"), "[tool]"),
-    (re.compile(r"(?<![\w-])kct(?![\w-])"), "[tool]"),
-]
-
+COPPER_EXT = re.compile(r"\.g(?:tl|bl|p?[1-9]\d*)$", re.I)
+FILE_FUNCTION = re.compile(rb"(?:%|G04\s+#@!\s*)TF\.FileFunction\s*,\s*([^,*\r\n]+)", re.I)
+COPPER_NAME = re.compile(
+    r"(?:^|[-_. ])(?:(?:[fb]|in\d+)[-_. ]cu|(?:top|bottom)[-_. ]*(?:copper|layer)"
+    r"|copper[-_. ]*(?:top|bottom)|mid[-_. ]*layer[-_. ]*\d+|copper)$", re.I)
 
 # --------------------------------------------------------------------- utils
 
@@ -95,12 +93,6 @@ def load_json(path: Path) -> dict | None:
 def write_json(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-
-
-def blind(text: str) -> str:
-    for pattern, repl in REDACTIONS:
-        text = pattern.sub(repl, text)
-    return text
 
 
 def locate(deliv: Path, name: str, pattern: str, notes: list[str]) -> Path | None:
@@ -235,17 +227,26 @@ def parse_netlist(path: Path) -> dict:
             if ref and len(ref) > 1:
                 comps[ref[1]] = fp[1] if fp and len(fp) > 1 else ""
     nets = {}
+    no_connect_nets = set()
     for net in sexpr.walk(root):
         if sexpr.head(net) != "net" or sexpr.child(net, "node") is None:
             continue
         name = sexpr.child(net, "name")
+        sname = name[1] if name else f"?{len(nets)}"
         nodes = set()
+        all_no_connect = True
         for node in sexpr.children(net, "node"):
             ref, pin = sexpr.child(node, "ref"), sexpr.child(node, "pin")
             if ref and pin:
                 nodes.add((ref[1], pin[1]))
-        nets[name[1] if name else f"?{len(nets)}"] = nodes
-    return {"components": comps, "nets": nets}
+                pintype = sexpr.child(node, "pintype")
+                # KiCad adds +no_connect to every pin in an explicitly marked stack.
+                if not pintype or len(pintype) < 2 or "no_connect" not in pintype[1].split("+"):
+                    all_no_connect = False
+        nets[sname] = nodes
+        if nodes and all_no_connect:
+            no_connect_nets.add(sname)
+    return {"components": comps, "nets": nets, "no_connect_nets": no_connect_nets}
 
 
 def lvs(net: dict, pcb: dict) -> dict:
@@ -254,7 +255,8 @@ def lvs(net: dict, pcb: dict) -> dict:
     pcb_refs = {f["ref"] for f in pcb["footprints"] if f["ref"]}
     pad_to_net = {(ref, pad): n for ref, pads in pcb["pad_nets"].items() for pad, n in pads.items()}
 
-    split, missing_pads, merged = [], [], []
+    split, missing_pads, merged, unassigned = [], [], [], []
+    no_connect_nets = net.get("no_connect_nets", ())
     owner = {}  # pcb net -> schematic net that claimed it
     for sname, nodes in sorted(net["nets"].items()):
         on_board = {nd for nd in nodes if nd[0] in pcb_refs}
@@ -263,14 +265,16 @@ def lvs(net: dict, pcb: dict) -> dict:
         if absent:
             missing_pads.append({"net": sname, "pads": absent})
         real = {n for n in pcb_nets if n}
-        if len(nodes) >= 2 and (len(real) > 1 or (None in pcb_nets and real)):
+        if len(on_board) >= 2 and not real and sname not in no_connect_nets:
+            unassigned.append({"net": sname, "pads": sorted(f"{r}.{p}" for r, p in on_board)})
+        elif len(nodes) >= 2 and (len(real) > 1 or (None in pcb_nets and real)):
             split.append({"net": sname, "pcb_nets": sorted(n or "<no net>" for n in pcb_nets)})
         for n in real:
             if n in owner and owner[n] != sname and len(nodes) >= 1:
                 merged.append({"pcb_net": n, "schematic_nets": sorted({owner[n], sname})})
             owner.setdefault(n, sname)
 
-    mismatches = len(split) + len(merged)
+    mismatches = len(split) + len(merged) + len(unassigned)
     return {
         "schematic_components": len(sch_refs),
         "pcb_footprints": len(pcb_refs),
@@ -278,6 +282,7 @@ def lvs(net: dict, pcb: dict) -> dict:
         "extra_on_pcb": sorted(pcb_refs - sch_refs),
         "split_nets": split,
         "merged_nets": merged,
+        "unassigned_nets": unassigned,
         "pads_missing_on_pcb": missing_pads,
         "net_mismatches": mismatches,
         "matches": mismatches == 0 and not (sch_refs - pcb_refs),
@@ -321,19 +326,22 @@ def grader_project(pro_src: Path | None, dst: Path, rules: dict) -> dict:
 
 # ----------------------------------------------------------------- BOM / CPL
 
-def read_csv(path: Path) -> list[dict]:
+def read_csv(path: Path) -> tuple[list[str], list[dict]]:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
     sample = text[:4096]
     try:
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
     except csv.Error:
         dialect = csv.excel
-    return [{(k or "").strip(): (v or "").strip() for k, v in row.items()}
-            for row in csv.DictReader(io.StringIO(text), dialect=dialect)]
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+    reader.fieldnames = [(key or "").strip() for key in reader.fieldnames or []]
+    rows = [{key: (value or "").strip() for key, value in row.items() if key is not None}
+            for row in reader]
+    return reader.fieldnames, rows
 
 
-def pick(row: dict, *needles: str) -> str | None:
-    for key in row:
+def pick(columns: list[str], *needles: str) -> str | None:
+    for key in columns:
         low = key.lower()
         if any(n in low for n in needles):
             return key
@@ -381,11 +389,11 @@ def bom_evidence(bom_path: Path | None, net: dict | None, pcb: dict | None,
                  cache: dict, network: bool) -> dict:
     if not bom_path:
         return {"present": False}
-    rows = read_csv(bom_path)
+    columns, rows = read_csv(bom_path)
     if not rows:
         return {"present": True, "lines": 0, "resolved": False, "error": "empty or unparseable"}
-    k_code = pick(rows[0], "lcsc", "jlc", "part #", "supplier")
-    k_refs = pick(rows[0], "designator", "reference", "refs")
+    k_code = pick(columns, "lcsc", "jlc", "part #", "supplier")
+    k_refs = pick(columns, "designator", "reference", "refs")
     fp_by_ref = {f["ref"]: f["footprint"] for f in (pcb or {}).get("footprints", [])}
     lines, bom_refs = [], set()
     for row in rows:
@@ -414,43 +422,78 @@ def bom_evidence(bom_path: Path | None, net: dict | None, pcb: dict | None,
 
 
 def cpl_evidence(cpl_path: Path | None, pcb: dict | None) -> dict:
-    if not cpl_path:
-        return {"present": False}
-    rows = read_csv(cpl_path)
-    k_ref = pick(rows[0], "designator", "ref") if rows else None
+    columns, rows = read_csv(cpl_path) if cpl_path else ([], [])
+    k_ref = pick(columns, "designator", "ref")
     refs = {row.get(k_ref, "") for row in rows} - {""} if k_ref else set()
-    smt = {f["ref"] for f in (pcb or {}).get("footprints", [])
-           if f["ref"] and "smd" in f["attrs"]}
-    return {"present": True, "rows": len(rows), "ref_column": k_ref,
-            "smd_footprints_not_in_cpl": sorted(smt - refs),
-            "cpl_refs_not_on_pcb": sorted(refs - {f["ref"] for f in (pcb or {}).get("footprints", [])})}
+    report = {"present": cpl_path is not None, "rows": len(rows), "ref_column": k_ref,
+              "smd_footprints_not_in_cpl": None, "cpl_refs_not_on_pcb": None, "covers_required_smd": None}
+    if pcb is not None:
+        footprints = pcb["footprints"]
+        excluded = {"dnp", "board_only", "exclude_from_pos_files"}
+        required = {f["ref"] for f in footprints if f["ref"] and "smd" in f["attrs"]
+                    and excluded.isdisjoint(f["attrs"])}
+        report["smd_footprints_not_in_cpl"] = sorted(required - refs)
+        report["cpl_refs_not_on_pcb"] = sorted(refs - {f["ref"] for f in footprints})
+        report["covers_required_smd"] = cpl_path is not None and required <= refs
+    return report
+
+
+def gerber_role(path: Path, header: bytes) -> str:
+    """Prefer the Gerber file function (X2 or its legacy comment spelling)."""
+    function = FILE_FUNCTION.search(header)
+    if function:
+        return {b"copper": "copper", b"profile": "outline"}.get(function[1].strip().lower(), "other")
+    ext = path.suffix.lower()
+    if COPPER_EXT.fullmatch(ext):
+        return "copper"
+    if ext in {".gko", ".gm1", ".gml"}:
+        return "outline"
+    if ext not in GENERIC_GERBER_EXT:
+        return "other"
+    if COPPER_NAME.search(path.stem):
+        return "copper"
+    if re.search(r"edge[-_. ]?cuts?|outline|profile|(?:^|[-_. ])edge$", path.stem, re.I):
+        return "outline"
+    return "unclassified"
 
 
 def fab_evidence(deliv: Path) -> dict:
+    files, empty, gerbers, drills = [], [], [], []
+    roles = defaultdict(list)
+
+    def record(name, path, size, opener):
+        files.append(name)
+        if size == 0:
+            empty.append(name)
+            return
+        ext = path.suffix.lower()
+        if ext in GERBER_EXT or COPPER_EXT.fullmatch(ext):
+            with opener() as stream:
+                role = gerber_role(path, stream.read(65536))
+            gerbers.append(name)
+            roles[role].append(name)
+        elif ext in DRILL_EXT and (ext != ".txt" or re.search(r"drl|drill", str(path), re.I)):
+            drills.append(name)
+
     fab = deliv / "fab"
-    files = sorted(p for p in fab.rglob("*") if p.is_file()) if fab.is_dir() else []
-    # Fab houses accept a zip of Gerbers, so look inside archives too.
-    names = [str(p.relative_to(deliv)) for p in files]
-    for z in (p for p in files if p.suffix.lower() == ".zip"):
+    paths = sorted(p for p in fab.rglob("*") if p.is_file())
+    for path in paths:
+        relative = path.relative_to(deliv)
+        record(str(relative), relative, path.stat().st_size, lambda: path.open("rb"))
+    for archive in (p for p in paths if p.suffix.lower() == ".zip"):
+        name = str(archive.relative_to(deliv))
         try:
-            with zipfile.ZipFile(z) as zf:
-                names += [f"{z.relative_to(deliv)}!{m}" for m in zf.namelist() if not m.endswith("/")]
+            with zipfile.ZipFile(archive) as zf:
+                for member in zf.infolist():
+                    if not member.is_dir():
+                        record(f"{name}!{member.filename}", Path(member.filename), member.file_size,
+                               lambda: zf.open(member))
         except zipfile.BadZipFile:
-            names.append(f"{z.relative_to(deliv)}!<corrupt zip>")
-
-    def suffix(name: str) -> str:
-        return Path(name.split("!")[-1]).suffix.lower()
-
-    def is_drill(name: str) -> bool:
-        ext = suffix(name)
-        return ext in DRILL_EXT and (ext != ".txt" or re.search(r"drl|drill", name, re.I) is not None)
-
-    gerbers = [n for n in names if suffix(n) in GERBER_EXT]
-    drills = [n for n in names if is_drill(n)]
-    edge = [n for n in gerbers if re.search(r"edge|gko|gm1|outline", n.split("!")[-1], re.I)]
-    return {"files": names, "gerbers": gerbers, "drills": drills,
-            "has_outline_gerber": bool(edge),
-            "complete": bool(gerbers) and bool(drills) and bool(edge)}
+            files.append(f"{name}!<corrupt zip>")
+    return {"files": files, "empty_files": empty, "gerbers": gerbers, "drills": drills,
+            "copper_gerbers": roles["copper"], "outline_gerbers": roles["outline"],
+            "unclassified_gerbers": roles["unclassified"], "has_outline_gerber": bool(roles["outline"]),
+            "complete": bool(roles["copper"] and drills and roles["outline"])}
 
 
 # ------------------------------------------------------------------- renders
@@ -494,6 +537,70 @@ def count_violations(report: dict | None, key: str, severity: str = "error") -> 
     return sum(1 for v in report.get(key, []) if v.get("severity") == severity)
 
 
+def verified_footprint_nicknames(report: dict | None, board_path: Path, net: dict | None,
+                                 version: str, notes: list[str]) -> list[dict]:
+    """Identify only nickname omissions confirmed by the pinned stock library and KiCad."""
+    warnings = [v for v in (report or {}).get("schematic_parity", [])
+                if v.get("type") == "footprint_symbol_mismatch" and v.get("severity") == "warning"]
+    if not warnings or not net:
+        return []
+    if version != STOCK_FOOTPRINT_VERSION or not STOCK_FOOTPRINT_DIR.is_dir():
+        notes.append("Footprint nickname comparison requires the pinned KiCad stock library.")
+        return []
+    try:
+        import pcbnew
+        if pcbnew.Version() != STOCK_FOOTPRINT_VERSION:
+            notes.append("Footprint nickname comparison requires matching pinned pcbnew bindings.")
+            return []
+        board = pcbnew.LoadBoard(str(board_path))
+    except (ImportError, OSError, RuntimeError) as exc:
+        notes.append(f"Footprint nickname comparison unavailable: {exc}")
+        return []
+
+    footprints = defaultdict(list)
+    ref_counts = Counter()
+    for fp in board.GetFootprints():
+        footprints[fp.m_Uuid.AsString()].append(fp)
+        ref_counts[fp.GetReference()] += 1
+    stock, verified = {}, []
+    for warning in warnings:
+        items = warning.get("items", [])
+        if len(items) != 1:
+            continue
+        uuid = items[0].get("uuid")
+        candidates = footprints.get(uuid, [])
+        if len(candidates) != 1:
+            continue
+        fp = candidates[0]
+        ref, fpid = fp.GetReference(), fp.GetFPID()
+        item = str(fpid.GetLibItemName())
+        expected = net["components"].get(ref, "")
+        nickname, _, sch_item = expected.partition(":")
+        if ref_counts[ref] != 1 or str(fpid.GetLibNickname()) or not nickname or item != sch_item:
+            continue
+        if any(part in ("", ".", "..") or re.search(r"[/\\:\x00]", part) for part in (nickname, item)):
+            continue
+        # KiCad uses this same violation type and footprint UUID for value/DNP/BOM differences.
+        if warning.get("description") != f"{item} doesn't match footprint given by symbol ({expected})":
+            continue
+        try:
+            if expected not in stock:
+                lib_dir = STOCK_FOOTPRINT_DIR / f"{nickname}.pretty"
+                stock[expected] = (pcbnew.FootprintLoad(str(lib_dir), item)
+                                   if (lib_dir / f"{item}.kicad_mod").is_file() else None)
+            library_fp = stock[expected]
+            if library_fp is None:
+                notes.append(f"Stock footprint {expected} is unavailable for {ref}.")
+            elif fp.FootprintNeedsUpdate(library_fp):
+                notes.append(f"KiCad found differences between {ref} and stock footprint {expected}.")
+            else:
+                verified.append({"uuid": uuid, "reference": ref, "pcb_footprint": item,
+                                 "schematic_footprint": expected})
+        except (OSError, RuntimeError, ValueError) as exc:
+            notes.append(f"Could not compare footprint {ref} to {expected}: {exc}")
+    return verified
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("deliverable", type=Path, help="one board's deliverable directory")
@@ -506,12 +613,23 @@ def main() -> int:
 
     deliv = args.deliverable.resolve()
     board_id = args.board
+    name = args.name or board_id
+    try:
+        if any(len(safe_path(label)) != 1 for label in (board_id, name)):
+            raise ValueError("board and bundle names must be single path components")
+    except ValueError as exc:
+        ap.error(str(exc))
     if not deliv.is_dir():
         sys.exit(f"{deliv}: not a directory")
     if not (REPO / "boards" / board_id / "board.toml").is_file():
         sys.exit(f"unknown board: {board_id}")
-    name = args.name or board_id
     out = args.out.resolve() / name
+    if out.is_symlink() or out.is_relative_to(deliv) or deliv.is_relative_to(out):
+        ap.error("output bundle must be separate from the submission")
+    try:
+        blinder = Blinder(deliv, board_id)
+    except (ValueError, zipfile.BadZipFile) as exc:
+        ap.error(str(exc))
     if out.exists():
         shutil.rmtree(out)
     ev = out / "evidence"
@@ -540,6 +658,7 @@ def main() -> int:
         w_pcb = work / pcb_file.relative_to(deliv) if pcb_file else None
 
         erc = drc = drc_fab = net = pcb = None
+        nickname_matches = []
         if w_sch:
             commands.append(run([cli, "sch", "erc", "--format", "json", "--severity-all",
                                  "-o", str(ev / "erc.json"), str(w_sch)]))
@@ -575,6 +694,8 @@ def main() -> int:
                                  "--refill-zones", "--schematic-parity", "--units", "mm",
                                  "-o", str(ev / "drc_fab.json"), str(fab_dir / "board.kicad_pcb")]))
             drc_fab = load_json(ev / "drc_fab.json")
+            nickname_matches = verified_footprint_nicknames(drc_fab, fab_dir / "board.kicad_pcb", net,
+                                                           version, notes)
 
         lvs_report = lvs(net, pcb) if net and pcb else {"matches": False, "error": "schematic or PCB missing/unparseable"}
         write_json(ev / "lvs.json", lvs_report)
@@ -582,9 +703,11 @@ def main() -> int:
         cache_path = args.out.resolve() / ".parts-cache.json"
         cache = load_json(cache_path) or {}
         bom_report = bom_evidence(bom, net, pcb, cache, not args.no_network)
-        write_json(cache_path, cache)
+        if not args.no_network or not cache_path.exists():
+            write_json(cache_path, cache)
         write_json(ev / "bom_resolution.json", bom_report)
-        write_json(ev / "cpl.json", cpl_evidence(cpl, pcb))
+        cpl_report = cpl_evidence(cpl, pcb)
+        write_json(ev / "cpl.json", cpl_report)
         fab = fab_evidence(deliv)
         write_json(ev / "fab.json", fab)
 
@@ -601,32 +724,16 @@ def main() -> int:
                 stats["within_max_board_mm"] = dims[0] <= lim[0] + 0.01 and dims[1] <= lim[1] + 0.01
         write_json(ev / "stats.json", stats)
 
+        blinded = out / "deliverable"
+        blinder.copy_deliverable(blinded)
         if not args.no_renders:
-            commands += renders(cli, w_sch, w_pcb, pcb["copper_layers"] if pcb else [], out / "renders")
-
-    # Blinded copy of the whole deliverable: judges in a native harness can open
-    # it with kicad-cli themselves. Text files are scrubbed, binaries copied as-is.
-    blinded = out / "deliverable"
-    for src in sorted(deliv.rglob("*")):
-        if not src.is_file():
-            continue
-        dst = blinded / src.relative_to(deliv)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if src.suffix.lower() == ".zip":
-            with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
-                for item in zin.infolist():
-                    data = zin.read(item)
-                    try:
-                        data = blind(data.decode("utf-8")).encode("utf-8")
-                    except UnicodeDecodeError:
-                        pass
-                    zout.writestr(item.filename, data)
-            continue
-        raw = src.read_bytes()
-        try:
-            dst.write_text(blind(raw.decode("utf-8")))
-        except UnicodeDecodeError:
-            dst.write_bytes(raw)
+            # Render from blinded filenames, titles and labels. KiCad may write
+            # caches, so open a temporary copy of the judge's deliverable.
+            visual = Path(tmp) / "render"
+            shutil.copytree(blinded, visual)
+            visual_sch = visual / blinder.name(sch.relative_to(deliv).as_posix()) if sch else None
+            visual_pcb = visual / blinder.name(pcb_file.relative_to(deliv).as_posix()) if pcb_file else None
+            commands += renders(cli, visual_sch, visual_pcb, pcb["copper_layers"] if pcb else [], out / "renders")
 
     erc_errors = count_violations(erc, "violations") if erc else None
     if erc and "sheets" in erc:
@@ -634,14 +741,11 @@ def main() -> int:
     drc_errors_as_submitted = count_violations(drc, "violations")
     drc_errors = count_violations(drc_fab, "violations")
     unconnected = len(drc_fab.get("unconnected_items", [])) if drc_fab else None
-    # Parity findings default to warning severity in KiCad, but any of them means
-    # the board disagrees with the schematic, so all severities count.
-    # `net_conflict` is excluded here: it also fires on name-only differences
-    # (`LED_ANODE` vs `/LED_ANODE`), and wrong-net pads are caught by lvs.json,
-    # which compares connectivity by partition, not by name.
+    # LVS compares net partitions independently of net names. Verified stock
+    # footprint nickname omissions remain visible alongside the raw parity report.
     parity_items = drc_fab.get("schematic_parity", []) if drc_fab else None
-    parity = sum(1 for v in parity_items if v.get("type") != "net_conflict") if drc_fab else None
     net_name_conflicts = sum(1 for v in parity_items if v.get("type") == "net_conflict") if drc_fab else None
+    parity = len(parity_items) - net_name_conflicts - len(nickname_matches) if drc_fab else None
     gates = {
         "schematic_present": sch is not None,
         "pcb_present": pcb_file is not None,
@@ -651,10 +755,12 @@ def main() -> int:
         "unconnected_items": unconnected,
         "schematic_parity_errors": parity,
         "net_name_conflicts_info": net_name_conflicts,
+        "footprint_nickname_matches_info": len(nickname_matches) if drc_fab else None,
         "lvs_matches": lvs_report.get("matches", False),
         "bom_resolved": bom_report.get("resolved", False),
         "fab_outputs_complete": fab["complete"],
-        "cpl_present": cpl is not None,
+        "cpl_present": cpl_report["present"],
+        "cpl_covers_required_smd": cpl_report["covers_required_smd"],
         "within_max_layers": stats.get("within_max_layers"),
         "within_max_board_mm": stats.get("within_max_board_mm", True),
     }
@@ -662,16 +768,26 @@ def main() -> int:
         gates["schematic_present"] and gates["pcb_present"]
         and erc_errors == 0 and drc_errors == 0 and unconnected == 0 and parity == 0
         and gates["lvs_matches"] and gates["bom_resolved"] and gates["fab_outputs_complete"]
-        and gates["cpl_present"] and gates["within_max_layers"] is True and gates["within_max_board_mm"] is not False
+        and gates["cpl_covers_required_smd"] is True
+        and gates["within_max_layers"] is True and gates["within_max_board_mm"] is not False
     )
     write_json(ev / "summary.json", {
         "package_version": PACKAGE_VERSION,
+        "presentation_version": PRESENTATION_VERSION,
         "kicad_cli_version": version,
         "board": board_id,
         "gates": gates,
+        "verified_footprint_nicknames": nickname_matches,
         "manufacturable": manufacturable,
         "notes": notes,
     })
+    # The evidence describes the original design. Translate the displayed
+    # references with the same aliases as the files a judge can inspect.
+    for report in ev.glob("*.json"):
+        original = report.read_bytes()
+        masked = blinder.data(report.name, original)
+        if masked != original:
+            report.write_bytes(masked)
     # Command log is for maintainers; it can reveal file names, so keep it out of the judge bundle.
     write_json(out.parent / f"{name}.commands.json", commands)
 
