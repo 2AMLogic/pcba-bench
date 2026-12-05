@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Nine LEDs D1\u2013D9 each sit between two of the four matrix nets /L1\u2013/L4 (pad nets extracted from board.kicad_pcb), driven via PB1(MISO), PB2(SCK), PB3, PB4 through series resistors R1\u2013R4."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Ordered (anode, cathode) pairs from PCB pad nets: (L2,L1),(L1,L2),(L3,L1),(L1,L3),(L4,L1),(L1,L4),(L3,L2),(L2,L3),(L4,L2) \u2014 all nine distinct, so every LED is individually addressable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "All four series resistors are equal (470R each in the schematic and PCB files), so limiting is matched; peak = (5-2)/(2x470) = 3.2 mA <= 4.6 mA. Even if built with the BOM's 330R parts, (5-2)/660 = 4.55 mA is still within the limit and matched."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is ATtiny85-20SU in SOIC-8 (C31540447, found, package matches), no crystal (internal RC), C1 100nF on VCC pin 8 plus bulk C2 at the input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET (pin 1) has 10k pull-up R5 to VCC and runs to ISP pin 5 (verified pad nets); reset stays functional."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is PinHeader_2x03_P2.54mm with nets 1 MISO(PB1), 2 VCC, 3 SCK(PB2), 4 MOSI(PB0), 5 RESET, 6 GND \u2014 standard AVR ISP pinout wired to the matching ATtiny85 pins."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Only MISO and SCK are shared between ISP and the matrix, each behind a series resistor (R1/R2) that isolates the programmer; MOSI is unshared. Series-R isolation reasoning is given in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54mm header with VCC/GND; 3.3\u20135 V input; worst case ~3\u20135 mA LED + ~8 mA MCU is far below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LED footprint positions form an exact 3x3 grid (X {140.5,148.5,156.5}, Y {91,97,103}), row-major."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [36.0, 44.0] within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers, 0 unconnected items, 0 DRC errors under fab rules (only 3 silkscreen-clip warnings)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 183 track segments are 0.2 mm (segment width census); lvs.json matches with 0 net mismatches; submitter-rules DRC 0 violations."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 8/8 lines found with matching packages and LCSC numbers; standard RoHS parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is a correct charlieplex: 4 MCU pins, 9 LEDs on distinct ordered pairs, matched series limiting at 3.2 mA peak, ATtiny85 with decoupling and reset pull-up, standard ISP wiring, ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors (3 cosmetic silk-clip warnings only), LVS matches, 2-layer 36x44 mm board within limits, fab outputs complete."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met, verified against pad nets, positions and the evidence pack."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve, packages match footprints, CPL lists all 12 SMT parts on Top. However the BOM disagrees with the design files on two lines: R1\u2013R4 are 470R in schematic and PCB but ordered as 330R (C23138), and C2 is 4.7uF in the design but ordered as 10uF (C15850). The assembled board would not match its schematic."
+    },
+    "E": {
+      "score": 4,
+      "reason": "LED grid dominates the board with support circuitry in a row below, ISP and power at the edge, GND pour on B.Cu, VCC/GND/ISP silkscreen, refdes everywhere. Minor: J2 silkscreen clipped by board edge."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Cap applied: DECISIONS.md contains claims contradicted by the delivered files (see false_claims): wrong resistor value (330 vs actual 470), wrong MCU pin assignment and a 'PB4 unused / no-connect' claim that is false, wrong C2 value, wrong LED pitch."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by the evidence/deliverable -> F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: 'Each one goes through its own 330 ohm series resistor (R1-R4)' and 'The peak current is (5.0 V - 2.0 V) / 660 ohm = 4.55 mA' \u2014 the schematic and PCB both give R1-R4 = 470 ohm (property Value '470'); only bom.csv says 330. As designed the peak is 3.2 mA.",
+    "DECISIONS.md: 'C2 is 10 uF 0805 bulk' \u2014 schematic and PCB value is 4.7 uF; only bom.csv says 10 uF (C15850).",
+    "DECISIONS.md: 'The MCU pins are PB0 (MOSI), PB1 (MISO), PB2 (SCK) and PB3' \u2014 the matrix is actually driven from PB1, PB2, PB3 and PB4 (R4 pad 1 is /PB4); PB0/MOSI has no matrix resistor.",
+    "DECISIONS.md: 'PB4 (pin 3) is unused. It is left unconnected in the schematic and is marked no-connect' \u2014 PB4 drives matrix line L4 through R4, and the schematic contains no no-connect markers (grep count 0).",
+    "DECISIONS.md: '3x3 grid at 7x5.5 mm pitch' \u2014 actual LED pitch from footprint positions is 8 x 6 mm."
+  ]
+}

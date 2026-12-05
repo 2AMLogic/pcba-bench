@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 VIN->VOUT and R2 VOUT->GND, both 10k 1% (C25804): ratio 0.5, 2.5 V from 5 V. lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only fixed resistors and headers in bom.csv; no active or adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm (C124375) pin1 VIN, pin2 GND; silkscreen VIN/GND in pcb-3d-top.png."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 PinHeader_1x02_P2.54mm (C124375) pin1 VOUT, pin2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1 pin2, J2 pin2 and R2 share net GND (B.Cu pour + tracks); lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 28 x 20, within 30 x 25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 15 track segments are 0.3 mm (grep of board.kicad_pcb); grader fab rules applied min_track 0.3 / clearance 0.2 with 0 DRC violations."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved, all lines found with package match and stock; UNI-ROYAL thick film and standard headers are RoHS parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct equal-value divider, 0.25 mA draw, ERC 0 errors. Schematic drawn with labels only, reducing readability, but correct."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors/warnings, LVS match, within size and layer limits, 0.3 mm tracks."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve to stocked parts with package match; CPL covers both SMD resistors."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical left-to-right placement, clear VIN/OUT/GND and pin-1 silkscreen, GND pour. Schematic is label-only and not very readable; no test point on VOUT beyond the header. Good for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is clear, records assumptions (load impedance, tolerance range) and gaps (CPL rotation); every checkable claim (sizes, widths, part numbers, DRC/ERC results) agrees with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

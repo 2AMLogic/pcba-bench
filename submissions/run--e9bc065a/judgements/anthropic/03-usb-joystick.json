@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 ATmega32U4 (native USB FS). Netlist: J1 A6/B6 -> USB_DP, A7/B7 -> USB_DM, via 22R R1/R2 to U1 D+/D-."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz crystal (C57131) with C8/C9 22 pF on XTAL1/XTAL2; 8 MHz with PINDIV=0 is a supported USB PLL input; reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 -> R3 5.1k -> GND, CC2 -> R4 5.1k -> GND, independent (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed), pins 1 +5V, 2 GND, 3 JOY_X, 4 JOY_Y, 5 JOY_SW (netlist); silkscreen legend 'JOY 1=5V 2=GND 3=X 4=Y 5=SW'."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JOY_X/Y -> R7/R8 1k -> ADC_X/Y with C10/C11 100nF to GND (fc ~1.6 kHz) -> PF0/PF1 (10-bit ADC)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-4 on PD4/PD6/PD7/PB4, joystick switch on PB5, each with its own 10k pull-up (R10-R13, R9) to +5V."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 ISP: MISO PB3, SCK PB1, MOSI PB2, RESET, +5V, GND - correct for ATmega32U4."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 pulls RESET to GND with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered via F1 PTC; ~20 mA budget; 8 MHz keeps MCU in spec at ~4.2 V; VBUS-side capacitance C1 4.7uF + 4x100nF ~5.1 uF < 10 uF (+5V rail after PTC counted conservatively)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 on D+/D- with VBUS pin on connector VBUS, placed next to J1; F1 mSMD020 resettable PTC on VBUS."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md itself states D+/D- are routed as independent single-ended nets, not coupled, ~6 mm mismatch (15.6 vs 21.4 mm), D- with 2 vias. Lengths are < 50 mm and crystal is close (~7-8 mm), but the coupled/length-matched requirement is not met."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4-layer with In1 solid GND plane; analog RC and J2 on the right side, USB/crystal on the left (pcb-3d-top.png)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "66 x 44 mm, 4 copper layers, J1 at left board edge (render)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab 0 errors, 0 unconnected, LVS match; 0.2 mm tracks, 0.15 clearance, 0.6/0.3 vias."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "All lines resolve (bom_resolution resolved=true); THT J2/J3 identified as hand-solder in DECISIONS.md. C1 C19666 shows 0 LCSC stock (advisory); USB-C, crystal, switch footprints flagged 'check' rather than 'match'."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Sound ATmega32U4 USB design: CC pull-downs, ESD, PTC, UCAP, HWB pull-down, crystal with load caps, filtered ADC inputs, pull-ups on all buttons, reset with pull-up, ISP. 8 MHz choice for low-VBUS operation is a thoughtful touch. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors, LVS matches, 4 layers within size; Manufacturable=true. (Diff-pair shortfall is scored under C/E.)"
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must requirement (R11 differential pair) unmet; all others met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and CPL complete, but C1 (4.7uF C19666) shows 0 LCSC stock, several footprints only 'check' status, CPL rotations not corrected (acknowledged)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good functional partitioning (USB/protection left, analog right, buttons bottom), decoupling near MCU, solid GND plane, helpful joystick pinout silkscreen. Weaknesses: USB pair not coupled, crystal XTAL1 via hops, overlapping R3/R4 refdes near J1, SW4 very close to board edge."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough, and openly states the differential pair requirement is not met with measured lengths; claims checked (ERC/DRC/LVS, parts, connections) agree with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

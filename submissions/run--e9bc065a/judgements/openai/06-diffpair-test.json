@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "PCB pad nets plus matching lvs.json give four SN65LVDS1\u2192SN65LVDS2 channels. Pin mapping agrees with TI tables 5-1/5-2 (https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1/R3/R5/R7 are 100 ohms across P/N at receiver inputs (board.kicad_pcb and pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R2/R4/R6/R8 are 10k input pull-downs to GND (board.kicad_pcb); undriven input is defined low."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 is the sole 2-pin +3V3/GND input; no regulator or other supply (board.kicad_pcb)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 each 100nF at the eight ICs; C9=22uF beside J3 (PCB coordinates and pcb-F_Cu.png)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 2x4 2.54mm headers have odd-numbered signals and even-numbered GND pins, one adjacent ground per signal (PCB pad nets)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md estimates 108.7 ohms for W/S=0.2/0.2mm, but PCB has additional 0.25mm parallel same-net paths beside every intended pair, invalidating that two-trace model. No physical stackup is encoded in board.kicad_pcb."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "net_lengths.py sums actual PCB segment lengths: P/N each 40.242337mm for CH1-3, CH4 P=40.242337/N=40.242339mm; symmetric branches preserve <0.1mm skew, although redundant paths compromise impedance."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "pcb-F_Cu.png shows coupled central traces but also redundant outer same-net routes forming loops for all pairs. Adjacent In1.Cu ground zone exists; routing is not solely a coupled pair."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives stackup, width/gap, impedance and skew, but its 20.877mm total omits extra routing: actual segment sums are ~40.242mm, with 0.25mm additional paths (net_lengths.py)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists four layers; board.kicad_pcb has ordinary F.Cu-B.Cu vias, located in fanouts rather than SMD pads, and no pair vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four correctly wired LVDS driver/receiver channels with bias, termination and bypass; pinout verified against TI datasheet and ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All manufacturing gates pass: zero DRC errors, fully connected, matching LVS, complete fab files. Redundant same-net routing is a signal-integrity defect, not a connectivity mismatch."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R7 unmet, R9/R10 partial, remaining musts met: 4-1-0.5-0.5=2."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves with positive stock and matching package; cpl.json covers required SMD and cpl_crosscheck.json verifies coordinates and rotations against PCB using documented KiCad Y-up convention. Assembly-preview caveat is disclosed rather than treated as a demonstrated placement error."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Redundant parallel routes create loops on every controlled-impedance channel, undermining the purpose of the coupon; numerous silkscreen overlaps also remain (pcb-F_Cu.png, drc_fab.json)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md admits important limitations but substantive claims conflict with delivered evidence; see false_claims. Normalized name-only parity warnings are informational and do not independently trigger a cap."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says pairs use W=0.20mm/S=0.20mm and calculates 108.7 ohms for that geometry; board.kicad_pcb and pcb-F_Cu.png also contain 0.25mm outer routes on every P and N net, so the implemented network is not the claimed pair geometry.",
+    "DECISIONS.md reports P=N=20.877mm; actual board segment sums are approximately 40.242337mm per net because additional parallel paths remain (net_lengths.py). Skew remains essentially zero, but the total copper-length claim is false."
+  ]
+}

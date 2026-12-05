@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C (HRO TYPE-C-31-M-12); STUSB4500 sink-only controller, CC1/CC2 tied to CC1DB/CC2DB (netlist)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 standalone with factory NVM PDOs 5/15/20 V, no MCU; I2C only for observation."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 AO3401A P-FET VBUS_F (S) -> VIN_SW (D); gate pulled to source by R1 100k, pulled down via R2 100k by VBUS_EN_SNK; converter VIN only on VIN_SW."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Second interlock: TPS54302 EN from 100k/12k divider on VIN_SW -> 0.54 V at 5 V (below 1.21 V threshold), 1.53 V at 14.25 V. Converter off on 5 V-only contract."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous buck, 4.5-28 V in, 3 A; FB 22k/3k -> 4.97 V; L1 10 uH SRP7028A; Cin 2x10uF 25 V (DC-bias derating acknowledged)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R7 10 mOhm 2512 between V5_BUCK and VOUT; separate SENSE_P/N nets via R8/R9 10R from the shunt pads with C10 into INA226 (I2C). Kelvin pad-edge takeoff not hand-checked (acknowledged)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 +3V3, 5 PD_ALERT (STUSB4500 ALERT), 6 MON_ALERT (INA226); SCL/SDA reach both U1 and U2 with 4.7k pull-ups to on-board 3V3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 L78L33 from VBUS_F powers INA226 and pull-ups only; header pin is observation only. Dropout margin at 5 V VBUS is thin (acknowledged)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 1.5 A hold PTC on VBUS ahead of everything."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 KF128 5.08 mm 2-pin terminal block (rated well above 3 A)."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Render: U3, C4/C5, L1 grouped and SW node short, FB divider R5/R6 below U3 away from L1. But C4 sits ~5 mm from U3 VIN with no tight Cin-VIN-GND loop; DECISIONS admits the loop was not minimised."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Power tracks 1.0-1.5 mm with GND pour/planes, but DECISIONS admits no via arrays (single vias at layer changes) and 0.25-0.3 mm necks at pads on SW/VBUS/VIN_SW/V5_BUCK."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 layers (stats.json), ordinary through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D1 with R10 1k from VOUT."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Well-engineered: standalone PD sink, PFET load switch with safe Vgs, clever EN divider so 5 V contracts give no output, correct FB, Kelvin shunt into INA226, separate 3V3 telemetry rail. Minor: 25 V input caps at 21 V, PTC margin. ERC 0."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS match, 4 layers. Manufacturable=false only from a schematic_parity flag that U1 differs from the stock QFN-24 footprint (pad geometry I checked looks standard). Deducted for thin necks and single vias on 3 A paths."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Two must requirements partial (R11, R12): 4 - 1 = 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package matches; CPL complete. R8/R9 (C22859) show 0 LCSC stock, F1 only 1380; duplicate BOM lines for the same 1 uF part (C1/C12 and C2/C3/C13)."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sensible left-to-right power flow and labelled telemetry header, but un-minimised input loop, no via arrays, power necks, and many overlapping refdes silkscreens (R3/R4, R5/R6, R11-R14, J2 label)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed and candid: admits missing via arrays, unoptimised loop, narrow necks, unverified inductor Isat, Kelvin caveat, clearance change. Claims checked against evidence agree (0 DRC errors, 0 unconnected)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

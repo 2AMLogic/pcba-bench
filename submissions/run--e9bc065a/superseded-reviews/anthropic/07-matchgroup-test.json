@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "unmet",
+      "reason": "Schematic maps all FMC signals correctly (STM32F429 PF0-5/PF12-15/PG0-1, PG4/5, D0-15, NBL0/1, SDCLK PG8, etc.), but the SDRAM U2 ground pins 28/41/54 (VSS) and 6/12/46/52 (VSSQ) have no net in schematic export or board.kicad_pcb, and drc_fab.json lists 40 unconnected items covering almost all address, data and command nets. The delivered board does not connect the SDRAM."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Clock plan (8 MHz HSE -> 96 MHz HCLK -> 48 MHz SDCLK) documented and IS42S16400J-7 supports it, but no layout or timing design supports 48 MHz operation (no impedance, no matching)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 R1 10k pull-down to GND, NRST 100 nF with internal pull-up, PDR_ON to 3V3 (netlist). BOOT0 is itself among unconnected items in drc_fab.json, though, so on copper the pull-down is not yet attached - borderline."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no length matching; most bus nets are unrouted (drc_fab.json)."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "No matching to SDCLK; SDCLK itself is unrouted."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "No 50 ohm calculation; 0.15 mm tracks admitted not to be 50 ohm."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "Admitted: no clock spacing rule and no data/address separation."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "4 copper layers; In1.Cu GND zone and In2.Cu +3V3 zone, no tracks found on inner layers in board.kicad_pcb."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5 V input, AMS1117-3.3 regulator; 0.45 W at 230 mA is within SOT-223 limits at <=30 C ambient (estimate)."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic has a 100 nF per MCU VDD and per SDRAM VDD/VDDQ pin plus ferrite-filtered VDDA, but caps are placed in a rough ring, not at pins (admitted), and SDRAM ground pins are unconnected so its decoupling has no return."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "J2 SWD header is in schematic, but SWCLK, SWDIO and SWO are unconnected on the PCB per drc_fab.json."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "J3 UART header in schematic, but UART_TX and UART_RX are unconnected on the PCB per drc_fab.json."
+    },
+    {
+      "id": "R13",
+      "verdict": "unmet",
+      "reason": "PASS/FAIL LEDs on PG13/PG14 in schematic, but LED_PASS and LED_FAIL unrouted per drc_fab.json."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Only through vias in board file; no blind/buried/micro vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "FMC mapping, clocking, boot, decoupling and debug are correct in the schematic, ERC 0. But all SDRAM VSS/VSSQ pins are unconnected (no net) - the memory would have no ground; a blocking defect needing a schematic fix."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab.json: 0 DRC errors but 40 unconnected items, including most of the SDRAM bus, SWD, UART and LEDs. Cap B<=2 applied; bus mostly unrouted, so 1."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Eight musts unmet and two partial -> floor 0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages; CPL covers SMD. Low stock on SDRAM (139) noted."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Incomplete placement/routing; no impedance, matching or decoupling placement work; admitted draft."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Very candid about the unrouted state and missing SI work, but it states 'The schematic is complete', while the SDRAM's seven ground pins have no net in both the schematic netlist and board.kicad_pcb. Contradicted claim -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "B <= 2: unrouted connections > 0 (40 unconnected items)",
+    "F = 0: DECISIONS.md claim contradicted by the delivered design (schematic 'complete')"
+  ],
+  "false_claims": [
+    "'The schematic is complete' / 'Schematic (complete)' - U2 (IS42S16400J) pins 6, 12, 28, 41, 46, 52, 54 (VSS/VSSQ) are unconnected in the schematic netlist and have no net in board.kicad_pcb."
+  ]
+}

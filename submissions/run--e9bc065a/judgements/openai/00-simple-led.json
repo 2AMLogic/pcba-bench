@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png connects J1 +5V through R1 to D1 anode, cathode to GND."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "deliverable/board.kicad_sch specifies 330 ohms and red KT-0603R; (5-2)/330 = 9.09 mA and resistor dissipation 27.3 mW, consistent with DECISIONS.md ratings."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves J1 C124375 as a 2-position 2.54 mm through-hole header; schematic labels +5V/GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly labels +5V and GND at J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png has the direct resistor/LED circuit and no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm is [22,17], within [25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: drc_errors=0, unconnected_items=0; stats.json lists two copper layers."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true and net_mismatches=0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers_required_smd=true. R1 distribution stock is zero but explicitly advisory, not assembly stock."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; renders/pcb-3d-top.png shows all three components."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Simple series indicator is electrically correct at 9.09 mA; ERC is clean (evidence/summary.json)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All routing, fab DRC and LVS gates pass; fab.json reports complete outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory requirements and both preferences are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM packages resolve and CPL covers SMD. Full in-stock readiness is not established: R1 lcsc_stock=0 (advisory), and DECISIONS.md admits unverified assembly rotation offsets."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear power/polarity labels and uncomplicated routing in pcb-3d-top.png; spacious and serviceable. Assembly orientation still needs confirmation."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains choices, assumptions and limitations. The evidence pack normalizes footprint-nickname and net-name warnings as informational, with schematic_parity_errors=0 and matching LVS; these are not treated as contradicted design claims. Historical stock claims are not disproved by a later stock snapshot."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

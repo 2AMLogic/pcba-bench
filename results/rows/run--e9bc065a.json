@@ -1,0 +1,74 @@
+{
+  "run_id": "run--e9bc065a",
+  "agent": "claude-code / claude-opus-5-5",
+  "track": "bare",
+  "minutes": 60,
+  "suite_score": 80.8,
+  "manufacturable_count": 6,
+  "boards_attempted": 10,
+  "boards": {
+    "00-simple-led": {
+      "score": 93.8,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "01-voltage-divider": {
+      "score": 100.0,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "02-charlieplex-led": {
+      "score": 92.5,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "03-usb-joystick": {
+      "score": 88.8,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "04-stm32-devboard": {
+      "score": 95.0,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "05-bldc-motor-controller": {
+      "score": 57.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "06-diffpair-test": {
+      "score": 82.5,
+      "manufacturable": true,
+      "attempted": true
+    },
+    "07-matchgroup-test": {
+      "score": 45.0,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "08-precision-acquisition": {
+      "score": 77.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "09-usbc-pd-power": {
+      "score": 75.0,
+      "manufacturable": false,
+      "attempted": true
+    }
+  },
+  "needs_human_review": [
+    "02-charlieplex-led",
+    "03-usb-joystick",
+    "04-stm32-devboard",
+    "05-bldc-motor-controller",
+    "06-diffpair-test",
+    "07-matchgroup-test",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ],
+  "cost_usd": 16.02,
+  "judging_version": 1,
+  "judged_at": "2026-12-04"
+}

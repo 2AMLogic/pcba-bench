@@ -1,0 +1,103 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic: DRV8313 OUT1-3 to J2 (pinout as drawn matches the TI PWP pin table as I recall it), rated for 12-24 V and 1 A. But drc_fab.json shows CPH (C4 to U1 pin 2) unrouted, so the charge pump and high-side FETs cannot work on the delivered copper."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist gives ATmega328P independent IN1-3/EN1-3 and Hall inputs on PC0-PC2, but EN1 and EN2 are among the 5 unconnected items in drc_fab.json, so two half-bridges cannot be enabled on the delivered PCB."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "0.1 ohm shunt, RC to COMPP, COMPN 97 mV -> ~0.97 A trip, nCOMPO to PD2/INT0, firmware shutdown via EN/nRESET. But ISENSE_F (R2 to COMPP) is unrouted per drc_fab.json, leaving the comparator input floating on the delivered board; shutdown path is firmware-only."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 pin1 +5V, pin2 GND, pins 3-5 HALL_A/B/C with 4.7k pull-ups R8-R10 to +5V into 5 V ATmega inputs."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "SS34 series Schottky (reverse polarity), SMBJ26A TVS, 100 uF 50 V electrolytic are present. But the fuse F1 C702823 SMD1812P150TF is rated 8 V (bom_resolution.json 'PTC RESET FUSE 8V 1.5A'), unsuitable for a 24 V bus; TVS clamp (~42 V) also exceeds the L78M05 35 V max (admitted)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "L78M05 DPAK (C55509) 500 mA from VM supplies +5V to MCU and J3; ~0.85 W at 24 V on DPAK pad is within limits."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 ISP wired MISO/MOSI/SCK/RESET/+5V/GND to ATmega328P (netlist), all routed (not in unconnected list)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN to +5V switch, R7 10k pull-down, RUN drives DRV8313 nSLEEP so driver is asleep when switch open; also read on PC3."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k Bourns 3296W wiper to ADC6 with 100 nF filter."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 -> R12 1k -> D3 red LED -> GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 power terminal, J2 phases, J3 Hall, J4 RUN, J5 ISP - separate connectors."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "DRV8313 PowerPAD (pin 29) on GND with thermal-via footprint into In1 GND plane and B.Cu GND pour; phase/shunt/VIN tracks >=0.3-0.8 mm, VM on In2 plane."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 68 x 86 mm, 4 copper layers; JLC04161H-7628 stackup with 1 oz outer copper per DECISIONS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic architecture is sound (DRV8313 with per-phase IN/EN, comparator trip, RUN->nSLEEP interlock, Hall pull-ups, ISP). ERC 0. Defects: 8 V-rated PTC on a 24 V bus, TVS clamp above regulator abs max, 3.3 V open-drain pull-ups into 5 V AVR with thin margin, custom DRV symbol unverified."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab.json: 0 DRC errors but 5 unconnected items (CPH, EN1, EN2, nFAULT, ISENSE_F) - critical nets; cap B<=2 applied, and since not fully routed the anchor below 2 applies. LVS of routed copper matches."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Four musts partial (R1, R2, R3, R5) -> -2; no musts fully unmet."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package matches and CPL covers SMD. But F1 is an 8 V PTC that does not fit the 24 V application, and U1 DRV8313 shows 0 LCSC stock (advisory)."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Delivered as an admitted draft with key driver nets unrouted; power copper and thermal pad handled reasonably, but the board cannot function as fabricated. Phase copper 0.3-0.5 mm is adequate for 1 A peak."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is commendably candid about unrouted nets and the unverified pinout, but it claims F1 is a '1.5 A-hold PTC (1812, 33 V)', while bom_resolution.json shows C702823 rated 8 V. Contradicted claim -> F = 0. Also claims phase nets are 0.6 mm wide, while the board file shows 0.3-0.5 mm."
+    }
+  },
+  "caps_applied": [
+    "B <= 2: unrouted connections > 0 (5 unconnected items in drc_fab.json)",
+    "F = 0: DECISIONS.md claim contradicted by evidence (PTC voltage rating)"
+  ],
+  "false_claims": [
+    "'F1, a 1.5 A-hold PTC (1812, 33 V)' - bom_resolution.json lists C702823 RUILON SMD1812P150TF as 'PTC RESET FUSE 8V 1.5A'.",
+    "'Phase nets are routed 0.6 mm wide' - PHASE_A/B/C segments in board.kicad_pcb are 0.3-0.5 mm wide; none is 0.6 mm."
+  ]
+}

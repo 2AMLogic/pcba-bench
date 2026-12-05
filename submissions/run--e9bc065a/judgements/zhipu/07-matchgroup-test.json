@@ -1,0 +1,110 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic is complete: U1 STM32F429 FMC to U2 IS42S16400J-7TLI (8 MiB x16, TSOP-II-54) with all address/bank/data/mask/clock/command signals; lvs.json confirms schematic-PCB pad agreement. Spot-checked the FMC map against the standard ST assignments (SDCLK PG8, SDNRAS PF11, SDNCAS PG15, SDNWE PC0, SDNE0/SDCKE0 PC2/PC3, D0-D15 and A0-A11 sets) \u2014 correct."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Clock plan: 8 MHz HSE crystal (Y1 with 33pF load caps) -> PLL -> HCLK 96 MHz -> SDCLK = HCLK/2 = 48 MHz, as recorded in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 has a 10k pull-down (schematic) and NRST has 100 nF plus the internal pull-up, so the MCU boots from internal flash unattended."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "No length matching was performed for any group (DECISIONS.md: 'No length matching was performed'), and most of the FMC bus is unrouted (40 unconnected items, including all MEM_A* lines)."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "Bus electrical lengths were neither controlled nor measured; the bus is mostly unrouted, so the 10 mm / 120 mm constraints are unmet (admitted in DECISIONS.md)."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "No 50 ohm calculation or trace-width setting: tracks are 0.15 mm (DECISIONS.md admits this is not 50 ohm on the stated stackup)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "No data/address separation and no clock spacing rule were applied (admitted: 'There is no clock-spacing rule and no data/address separation')."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "The PCB actually has 6 copper layers (F/In1/In2/In3/In4/B per the layers block) with a dedicated In1 GND zone and a dedicated In4 3V3 zone, and no signal segments on either (segments: F 1143, B 402, In2 391, In3 365). Note DECISIONS.md describes this as a 4-layer board with the 3V3 plane on In2, which does not match the file."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5 V input, U3 3.3 V LDO (TLV1117LV33 in the schematic; the BOM orders an AMS1117-3.3), 230 mA budget with a ~0.45 W dissipation analysis that is within SOT-223 thermal limits at 0-30 C."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "23 x 100nF caps plus 2 x 2.2uF VCAP caps exist in the design, one per supply pin. However the claimed VDDA ferrite bead (FB1) does not exist in the schematic or PCB \u2014 it appears only in the BOM \u2014 so the analog supply is RC-filtered but not bead-isolated, and the BOM assigns 100nF to the VCAP positions (C25/C26) which would starve the F429's internal regulator."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 1x6 SWD header is present with 3V3 sense/SWCLK/GND/SWDIO/NRST/SWO, but SWCLK, SWDIO and SWO are among the 40 unconnected items, so the debug port is not wired to the MCU as routed."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "J3 UART header with GND/TX/RX exists, but UART_TX and UART_RX are unconnected items in the DRC report."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "PASS/FAIL LEDs D1/D2 with 1k resistors exist on PG13/PG14, but LED_PASS and LED_FAIL are unconnected items, and the LED resistors (R5/R6) are missing from the BOM."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "All vias are ordinary 0.6/0.3 plated through vias (via census); no blind/buried/micro/via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic itself is complete and correct: standard FMC-to-SDRAM mapping (spot-verified against ST's assignments), correct boot/reset/power structure, per-pin decoupling, VCAP caps, crystal with load caps, SWD/UART/LEDs. ERC 0 errors."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Cap applied: 40 unconnected items -> B <= 2. Scored 1 because in addition the fab package is inconsistent with the PCB: the board file has 6 copper layers with 365 segments on In3 and the 3V3 plane on In4, but the exported Gerbers contain only F/In1/In2/B \u2014 the In3 routing and In4 plane are dropped, so the fabricated copper would not match the design."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Four must requirements (R4 length matching, R5 length-to-clock, R6 50 ohm impedance, R7 separation) are unmet \u2014 none was even attempted, and the bus is mostly unrouted. 4 - 4 = 0 (floor). R11-R13 are additionally partial."
+    },
+    "D": {
+      "score": 1,
+      "reason": "BOM lines all resolve with LCSC numbers, but the BOM badly contradicts the design: the crystal load caps (C28/C29, 33pF in the design) are ordered as 100nF while 20pF is ordered for C3/C4 (MCU VDD bypasses); the 2.2uF VCAP positions get 100nF; C1/C2 values disagree; R4/R5/R6 are missing from the BOM entirely; FB1 is a phantom line with no footprint; and U1 is ordered as ZGT6 while the design says ZIT6. As ordered the crystal would not start and the MCU VCAP would be wrong."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Placement-only draft: decoupling in a rough ring rather than at pins (admitted), no impedance, matching, or spacing care, and the router left the LQFP-144 fan-out area unresolved. DECISIONS.md itself says a manual layout pass is needed."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Cap applied: while the 'NOT FAB-READY' framing and gap list are honest and match the evidence (40 unconnected, 0 DRC errors), several specific claims are contradicted by the delivered files \u2014 see false_claims (stackup/layer description, VDDA ferrite bead, regulator and MCU part numbers)."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 (40 items) -> B <= 2 (scored 1 for the additional fab-output inconsistency)",
+    "DECISIONS.md claims contradicted by the deliverable -> F = 0"
+  ],
+  "false_claims": [
+    "'generated as 4 layers: In1 = dedicated unbroken GND plane, In2 = dedicated 3V3 plane... Signals are on F.Cu/B.Cu only' \u2014 the board file has six copper layers; 391 signal segments are on In2 and 365 on In3, and the 3V3 plane is on In4 (zone census). The exported Gerbers drop the In3/In4 copper entirely.",
+    "'VDDA/VREF+ are fed through a ferrite bead with 1 uF + 100 nF' \u2014 no ferrite bead exists in the schematic or PCB (FB1 appears only in bom.csv).",
+    "'U3, an AMS1117-3.3' \u2014 the schematic/PCB value for U3 is TLV1117LV33DCYR (the BOM orders the AMS1117; the design files disagree).",
+    "'U1 is an STM32F429ZGT6' \u2014 the design value is STM32F429ZIT6 (2 MB vs 1 MB flash); the BOM orders the ZGT6."
+  ]
+}

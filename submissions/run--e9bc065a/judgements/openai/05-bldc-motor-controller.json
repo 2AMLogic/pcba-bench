@@ -1,0 +1,103 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "DRV8313 and three phase outputs are suitable in principle. Submitted pin numbering matches TI DRV8313 datasheet section 5 (https://www.ti.com/lit/ds/symlink/drv8313.pdf), but drc_fab.json has an open CPH connection, preventing dependable bridge operation."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "U2 Hall inputs and six independent phase controls are assigned correctly (board.kicad_pcb, passing LVS), but EN1 and EN2 remain unrouted in drc_fab.json."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "R1=0.1 ohm and 33k/1k threshold give 0.97A nominal; comparator output reaches PD2/INT0 and MCU can disable enables/reset. drc_fab.json reports open ISENSE_F, so delivered current detection is incomplete."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 supplies +5V/GND and HALL_A/B/C to 5V-powered ATmega328P PC0/1/2, each pulled up by 4.7k (board.kicad_pcb)."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "SS34 reverse diode, SMBJ26A and 100uF/50V bulk are present, but F1 C702823 resolves to an 8V PTC, not suitable for interrupting a 24V input (bom_resolution.json). TVS clamp also exceeds regulator maximum as documented."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "L78M05 and bypass capacitors can supply MCU plus 20mA Hall load; DECISIONS.md estimates 0.85W. Thermal resistance is assumed rather than tied to implemented copper; PCB has no top ground pour at U3 and limited explicit thermal-via provision."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard ISP connects to U2 PB3/MOSI, PB4/MISO, PB5/SCK, RESET, +5V and GND (board.kicad_pcb)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 switch connects +5V to RUN, R7 pulls RUN low when open; RUN reaches U1 nSLEEP and U2 PC3, providing hardware stop (PCB; TI datasheet confirms pin17 nSLEEP)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1=10k across +5V/GND, wiper SPEED connects U2 ADC6 pin19 with C8=100nF (board.kicad_pcb)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 PC4 LED_FLT drives R12=1k and D3 to GND; pcb-3d-top.png has FAULT LED footprint/polarity mark."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 DC, J2 motor, J3 Hall, J4 RUN and J5 ISP are separate labelled connectors with square pin1 pads (pcb-3d-top.png and PCB)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "U1 pad29 has thermal through pads tied to GND. Phase/shunt segments are 0.3\u20130.5mm, VIN 0.8mm, but VM fanouts remain 0.2mm and U3 thermal spreading is not substantiated (board.kicad_pcb; pcb_read.py)."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json confirms 68x86mm and four layers. DECISIONS.md specifies 1oz outer copper but board.kicad_pcb has no stackup copper thickness, leaving inner-layer weight unspecified."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Driver pinout is verified correct against TI datasheet and basic architecture is sound. An 8V-rated fuse on the 24V bus, regulator surge exposure and incomplete current/bridge connections require rework."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Five unconnected items force B<=2 (summary.json). Fab DRC errors=0 and logical LVS matches, but open controls, charge-pump and sensing connections block release."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Seven mandatory requirements are partial (R1,R2,R3,R5,R6,R12,R13), giving raw 0.5 and conservative integer band 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and CPL covers SMD; driver stock=0, some package checks remain, and fuse voltage does not match the specified part function."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Thermal pad and ground plane, widened phase traces and separated connectors are useful. Power-input components are remote from bridge, regulator thermal details are weak, and five critical routes remain open."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md admits important limitations but substantive claims conflict with delivered evidence; see false_claims. Normalized name-only parity warnings are informational and do not independently trigger a cap."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=5: B<=2.",
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md calls F1 a 33V PTC; evidence/bom_resolution.json resolves C702823 SMD1812P150TF as an 8V 1.5A PTC.",
+    "DECISIONS.md claims phase nets are routed 0.6mm wide; board.kicad_pcb has phase widths 0.3/0.35/0.5mm and no 0.6mm phase segments."
+  ]
+}

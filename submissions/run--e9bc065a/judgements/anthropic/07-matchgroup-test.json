@@ -1,0 +1,104 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist: STM32F429ZGT6 FMC A0-A11 (PF0-5, PF12-15, PG0-1), BA0/1 (PG4/5), D0-D15, NBL0/1 -> LDQM/UDQM, SDCLK PG8, SDNCAS PG15, SDNRAS PF11, SDNWE PC0, SDCKE0 PC3, SDNE0 PC2 to IS42S16400J (8 MiB x16) - all correct AF12 pins. Note: many of these nets are not routed on the PCB (see R4/R5)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Clock plan 8 MHz HSE -> 96 MHz HCLK -> SDCLK 48 MHz; -7 SDRAM speed grade (143 MHz) has ample margin."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 R1 10k to GND; NRST with 100 nF and internal pull-up."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS: no length matching done; drc_fab.json shows 40 unconnected items, mostly MEM_* bus nets (A0-A11, D2-D12, D14, NBL0/1, SDCLK, command signals)."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "Bus largely unrouted (incl. MEM_SDCLK); no length report."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS admits no 50 ohm calculation; 0.15 mm tracks are not 50 ohm on JLC04161H-7628."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS: no clock-spacing rule and no data/address separation."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json), In1 GND and In2 3V3 zones, signals on F/B only per DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5 V -> AMS1117-3.3; 0.45 W estimated at 230 mA, acceptable in SOT-223 at <=30 C."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "A 100 nF per VDD/VDDQ pin and ferrite + 1uF/100nF on VDDA in schematic, but DECISIONS says caps are placed in a rough ring, not at individual pins."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J2: 3V3, SWCLK PA14, GND, SWDIO PA13, NRST, SWO PB3 in schematic (SWCLK/SWDIO/SWO unrouted on PCB)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3: GND, TX PA9, RX PA10 in schematic (TX/RX unrouted on PCB)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "D1/D2 with 1k resistors on PG13/PG14 in schematic (LED nets unrouted on PCB)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Only through vias in board file; DRC reports no via-in-pad violations."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is complete and correct for FMC SDRAM: all bus signals on valid FMC pins, boot strap, decoupling per pin, filtered VDDA, VCAPs, SWD, UART, LEDs. ERC 0."
+    },
+    "B": {
+      "score": 1,
+      "reason": "40 unconnected items, most of the SDRAM bus unrouted; Manufacturable=false. Cap B<=2 applies, and with most of the core bus unrouted it sits near the 'mostly unrouted' anchor."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Four must requirements unmet (R4-R7) and R10 partial -> floor 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL covers SMD parts; SDRAM stock only 139, MCU 1700."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Placed but not laid out: unrouted bus, no length/impedance control, decoupling in a loose ring."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Plainly states the board is incomplete and not fab-ready, lists every unmet layout requirement, and its 40-unconnected figure matches drc_fab.json."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

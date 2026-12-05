@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic: J1 +5V -> R1 -> LED_A -> D1 anode, D1 cathode -> GND. lvs.json matches=true with 0 net mismatches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330 ohm (bom C23138, 0603 1%): (5-2)/330 = 9.1 mA, slightly below 10 mA as allowed; KT-0603R (C2286) red 0603 is rated 20 mA continuous."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C124375 (2-pos 2.54 mm TH header, package_vs_footprint=match). Pin1 +5V, pin2 GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows '+5V' and 'GND' silkscreen beside J1 pins plus square pin-1 pad."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in schematic or BOM; input goes directly to R1/D1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = 22 x 17, within 25 x 20; within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (stats.json); drc_fab.json has 0 violations and 0 unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, no missing/extra/merged/split nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all 3 lines found with package match; cpl.json covers_required_smd=true. (R1 LCSC distribution stock reads 0, but that is advisory per stock_note; C23138 is a JLC basic part.)"
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; cpl.csv all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct, minimal circuit with sensible values; ERC 0 errors. Schematic is drawn with labels only (no wires) and is hard to read, but electrically correct."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, DRC (fab rules) 0 errors 0 warnings, LVS match, 2 layers, within size."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met, both optional requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All three lines resolve with matching packages; CPL covers all parts, all top side. CPL rotations not corrected for JLC offsets (admitted), minor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, compact single-sided layout with polarity labels and GND pour; schematic readability is poor (label-only, crammed in a corner of A3 sheet) and no test points, otherwise fine for this simple board."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is clear and admits gaps (CPL rotation, Y sign), and calculations agree. However it names the LED as 'Hongmei KT-0603R' while bom_resolution.json lists manufacturer Hubei KENTO Elec for C2286; mechanical cap applied for a contradicted claim, though the error is minor."
+    }
+  },
+  "caps_applied": [
+    "F = 0: DECISIONS.md claim (LED manufacturer 'Hongmei') contradicted by bom_resolution.json (Hubei KENTO Elec)"
+  ],
+  "false_claims": [
+    "'red 0603 LED, Hongmei KT-0603R' - bom_resolution.json shows C2286 KT-0603R manufactured by Hubei KENTO Elec, not Hongmei."
+  ]
+}

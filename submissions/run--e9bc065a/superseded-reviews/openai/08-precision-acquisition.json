@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 ADS131M04 provides four simultaneous channels; DECISIONS.md specifies 8.192MHz CLKIN and OSR512 for 8kSPS. TI datasheet supports this architecture (https://www.ti.com/lit/ds/symlink/ads131m04.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U3 Pico footprint and pin mapping provide an RP2040 module with native USB through its own micro-USB connector. BOM sourcing is unresolved, but the real module/socket architecture is explicitly allowed by the brief."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "PCB connects DOUT/CS/SCLK/DIN/DRDY/SYNC_RST to Pico GPIO16-21. 8MHz SPI readily exceeds the 768kbit/s payload plus frame overhead at 8kSPS; native full-speed USB can carry it (DECISIONS.md, PCB pad nets)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "X1 resolves in bom_resolution.json as an 8.192MHz CMOS oscillator; it has bypass C8 and drives CLKIN through R17=33 ohms. Exact vendor pinout remains a documented assembly-verification caveat."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Pico VBUS pin40 feeds analog LDO; Pico pin36 supplies 3V3D. No second supply connector or rail source is connected (PCB/schematic)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Separate LP5907 analog LDO, AVDD/DVDD 100nF+1uF bypasses and CAP 220nF exist. Top render places bypasses several millimetres above the ADC rather than tightly at the pins, leaving longer loops than local precision-converter practice warrants."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J1-J4 each have P/N/GND and every leg has 1k plus BAV99 rail clamps. Positive-fault protection is not justified: silicon-diode clamping can exceed the ADC AVDD+0.3V absolute limit and inject into an LDO rail with no shown sink/clamp path. BAV99 ESD performance is not specified. See TI ADS131M04 datasheet section 6.1 and schematic."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs use identical 1k 1% resistors and 1nF C0G common-mode capacitors; all four differential capacitors are 10nF X7R. BOM/PCB values match across channels."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states +/-1.2V differential, 0.6-1.8V common mode and calculates filter corners, but omits source-impedance/loading error, clamp leakage and settling justification. A defined external common-mode source is implicitly needed; the ADC has finite input impedance."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous ground beneath analog and digital routes; the local module keepout does not split the board plane or cross the interconnect return paths."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Top render separates connectors/protection/filters at left and ADC centrally from Pico/USB at right; oscillator is on the ADC digital side. The closest channel-3 filter is near the oscillator, so finer placement would still help."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json lists four layers; PCB uses ordinary through vias, no blind or microvia construction."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "ADC/MCU, clock, SPI and split analog/digital power architecture are coherent. Protection under the documented external faults and precision-input error/settling need further work; ERC is clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json shows zero DRC errors/unconnected items, matching LVS and complete fabrication outputs. BOM resolution failure is assessed under D."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R6,R7,R9 partial, remaining musts met: raw C=2.5 assigned integer 2."
+    },
+    "D": {
+      "score": 2,
+      "reason": "bom_resolution.json finds 15 of 16 lines but U3 C7203002 is not_found; oscillator package is check. CPL covers SMT, but the machine-assembly/source package is incomplete."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Good broad placement separation and unsplit reference plane, but long analog/bypass connections, close oscillator-to-channel-3 proximity, and under-justified clamps fall short of strong precision-acquisition practice."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Documentation acknowledges oscillator pinout, Pico sourcing and tolerance gaps and avoids claiming 24-bit accuracy. Source-impedance, leakage and fault behavior are under-justified. The unresolved Pico number is a sourcing uncertainty rather than proof that the named module does not exist."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

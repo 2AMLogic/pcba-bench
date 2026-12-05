@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "unmet",
+      "reason": "U1 FMC signals are assigned to 8MiB x16 U2, but drc_fab.json reports most bus connections open. More fundamentally U2 GND/GNDQ pins 6,12,28,41,46,52,54 have no nets (board.kicad_pcb versus pin names in board.kicad_sch)."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "DECISIONS.md proposes 8MHz HSE\u219296MHz HCLK\u219248MHz SDCLK and compatible -7 SDRAM, but the SDCLK and most bus nets are unrouted (drc_fab.json), so the delivered interface cannot run."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic has BOOT0 10k pulldown, NRST capacitor and PDR_ON high; BOOT0 trace remains open in drc_fab.json, so unattended flash boot is not secured on the PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no matching; net_lengths.py finds only six routed memory nets, while drc_fab.json lists opens across all four groups."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SDCLK is completely unrouted (drc_fab.json); no complete bus lengths exist to satisfy clock-relative length bounds."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits no impedance calculation and 0.15mm traces not 50 ohms on the named stack; board.kicad_pcb has only 0.15mm bus traces and no stackup definition."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly states no clock-spacing rule or data/address separation; most routes including clock absent (PCB and drc_fab.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "stats.json has four layers; PCB zones on In1.Cu=GND and In2.Cu=+3V3, with all 557 signal segments on F.Cu/B.Cu only."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "J1 +5V/GND and AMS1117-3.3 present. DECISIONS.md calculates 0.45W from asserted 230mA, but provides no component-by-component current budget or established thermal/stability margin for implemented regulator copper."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "C10-C30 supply capacitors and ferrite-filtered VDDA are present, but caps form a remote ring/row (pcb-3d-top.png), and all memory grounds are unconnected; VCAP routes are also ~14/18mm long."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 correct SWD pin assignment including NRST/VTref exists in schematic, but SWCLK and SWDIO are open on PCB (drc_fab.json)."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "J3 GND/TX/RX header uses PA9/PA10 at 3.3V, but both TX and RX are unrouted (drc_fab.json)."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "D1/D2 and R2/R3=1k connect logically to PG13/PG14; both MCU-to-LED paths are unrouted (drc_fab.json)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "board.kicad_pcb vias use ordinary F.Cu-B.Cu through construction; fanout via locations are outside SMT lands. No blind/buried/microvia construction."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "FMC signal assignment and support architecture are largely plausible, but all SDRAM grounds are missing from the schematic/PCB and require rework; ERC clean does not establish physical correctness."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Most essential bus routing is absent: 40 opens including clock, address, data, masks, SWD, UART and boot. Anchor for mostly unrouted gives B=0 despite zero reported DRC errors."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Five musts unmet and seven partial; computed C floors to zero."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with positive stock; package descriptions agree with the named PCB footprints, including the generic check-status crystal package. cpl.json covers all required SMT; review command cpl_check.py confirms every placement coordinate and rotation matches the PCB in KiCad Y-up convention. Electrical/layout shortcomings are scored separately."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Dedicated planes are useful, but absent bus routing, remote decoupling and VCAP capacitors, weak regulator thermal layout and very close drilled holes (drc_fab.json warning) prevent release."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md admits important limitations but substantive claims conflict with delivered evidence; see false_claims. Normalized name-only parity warnings are informational and do not independently trigger a cap."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=40: B<=2 (mostly-unrouted anchor gives B=0).",
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md repeatedly calls the schematic complete; board.kicad_sch names U2 pins 6/12/46/52 GNDQ and 28/41/54 GND, but these are left without ground connections in both schematic and PCB. The SDRAM has no ground return."
+  ]
+}

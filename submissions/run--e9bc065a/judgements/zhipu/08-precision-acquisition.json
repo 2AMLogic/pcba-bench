@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U5 is an ADS131M04IPWR (TSSOP-20, 4 simultaneous 24-bit delta-sigma channels, pad nets verified) with a dedicated 8.192 MHz oscillator (X1 -> ADC_CLK), giving 8 kSPS at OSR 512."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is an ATmega32U4-AU with native USB full-speed, wired to a USB-C receptacle (J1) through a USBLC6-2SC6 ESD array. NOTE: DECISIONS.md instead describes a Raspberry Pi Pico module \u2014 the delivered board uses the ATmega32U4, which equally satisfies this requirement."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "U5 pads 11-16 carry ADC_SYNC, ADC_CS, ADC_DRDY, SCK, MISO, MOSI to the matching ATmega32U4 pins (ADC_CS pin 8, SCK/MOSI/MISO pins 9-11, ADC_DRDY pin 18, ADC_SYNC pin 19); hardware SPI plus 4x24bit x 8 kSPS = 768 kbit/s is far below SPI/USB capacity. Fully routed (0 unconnected)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "X1 is a dedicated 8.192 MHz CMOS oscillator (pads: 1/4 +3V3D, 2 GND, 3 ADC_CLK) feeding the converter CLKIN."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Power comes only from the USB-C connector through F1 (500 mA PTC) to +5V; U3 AMS1117-3.3 makes the digital 3V3D and U4 LP5907 makes the analog 3V3A. No second supply exists."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "The analog supply (LP5907 -> +3V3A, U5 pin 1) is separate from the digital supply (AMS1117 -> +3V3D, U5 pin 20); local bypassing includes 100nF/1uF pairs on both rails and the 220nF CAP cap (C14 on ADC_CAP)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Each channel has its own 2-pin header (J3-J6, IN0P/IN0N ... IN3P/IN3N), a 1k 0.1% series resistor per leg, and a PESD5V0S2BT dual TVS clamping both legs to GND (D1-D4 pad nets verified)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "The filter network is matched: eight 1k 0.1% resistors (R7-R14, better than the doc's 1% caveat), eight 1nF C0G per-leg common-mode caps and four 10nF C0G differential caps, identical between P and N and across all four channels."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "DECISIONS.md does state the supported range (+/-1.2 V differential full scale, legs 0-2.4 V, CM 0.6-1.8 V) and justifies protection, bias and filter values at length (leakage, source impedance, settling vs the 4.096 MHz modulator). However the justification is written for a different front end (BAV99 rail clamps, R1-R8 references) than the delivered PESD5V0S2BT-to-GND circuit, so the analysis does not fully correspond to this board."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu is a single continuous GND zone (zone census) serving the whole board; both AGND and DGND return to it; In2.Cu is the 3V3D pour."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Inputs, protection, filters and the ADC occupy the left half (x ~106-156) with the MCU, USB-C and ESD array on the right (x ~155-183); the oscillator sits next to the ADC's CLKIN."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers, 82 x 56 mm; all vias are ordinary plated through vias 0.6/0.3 mm."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The delivered schematic is a correct USB acquisition board: ADS131M04 with proper SPI/DRDY/SYNC wiring, dedicated oscillator, separate LP5907 analog and AMS1117 digital supplies, PTC+ESD-protected USB-C power, matched 0.1%/C0G front end with per-leg TVS clamps, ATmega32U4 decoupling and reset/ISP. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors (15 cosmetic silk warnings), LVS matches with 0 net mismatches, 4-layer with In1 GND plane, fab outputs complete."
+    },
+    "C": {
+      "score": 3,
+      "reason": "11 of 12 must requirements met; R9 is partial because the input-range/protection justification in DECISIONS.md describes a different front end than the one delivered."
+    },
+    "D": {
+      "score": 1,
+      "reason": "The BOM and CPL describe a different board: bom.csv lines map to the DECISIONS architecture (Pico module C7203002 \u2014 unresolvable, not found; BAV99 diodes; 1k on R1-R8; J1 as a 1x3 header) while the delivered PCB has an ATmega32U4 as U1, a USB-C as J1, PESD5V0S2BT diodes, 5.1k/22R/10k on R1-R6 and a crystal/PTC/USBLC6 with no BOM lines at all. The CPL coordinates (e.g. C1 at 131,-122.5 vs 106.5,73 in the PCB) do not match the board either. The board cannot be assembled from this package."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean partitioning (analog left, digital/USB right), single GND plane, matched filter layout with 0.1% resistors and C0G caps, oscillator adjacent to CLKIN, USB at the board edge. Only cosmetic silk warnings."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Cap applied: DECISIONS.md describes a fundamentally different design than the one delivered (Pico module vs ATmega32U4, Pico micro-USB vs USB-C receptacle, different power architecture, different protection parts, different connector references) \u2014 see false_claims."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claims contradicted by the deliverable -> F = 0"
+  ],
+  "false_claims": [
+    "'U3 is a Raspberry Pi Pico module (RP2040, native USB...)' and the whole Pico-based architecture/wiring section \u2014 the delivered board has no Pico anywhere; U1 is an ATmega32U4-AU on a USB-C receptacle (J1), with an AMS1117-3.3 digital regulator and a USBLC6 ESD array that DECISIONS.md never mentions.",
+    "'The Pico takes power from USB. Its VBUS pin (40) feeds U2, a LP5907MFX-3.3' and 'DVDD (3V3D) comes from the Pico's own 3V3 regulator (pin 36)' \u2014 in the delivered design the LP5907 (U4) and the AMS1117 (U3) both run from the USB-C +5V rail behind F1; there is no Pico VBUS.",
+    "'A BAV99 dual diode per leg (D1-D8)' \u2014 the delivered protection is a PESD5V0S2BT dual TVS per channel (D1-D4) clamping to GND, not eight BAV99s to the rails.",
+    "'Each channel has a 1x3 2.54 mm header with pins P, N, GND (J1-J4)' \u2014 the channel headers are 2-pin (P/N only) and are J3-J6; J1 is the USB-C receptacle and J2 the ISP header.",
+    "'kicad-cli DRC with schematic parity: 0 errors, 0 unconnected items' \u2014 this part is accurate, but the DECISIONS section 'PCB / verification: 82 x 56 mm, 4 layers... L3 3V3D pour' mixes correct stackup facts with the wrong architecture above; the BOM/CPL attached to this board do not correspond to its PCB."
+  ]
+}

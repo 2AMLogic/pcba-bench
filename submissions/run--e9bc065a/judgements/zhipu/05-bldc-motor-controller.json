@@ -1,0 +1,101 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "U1 DRV8313 (3 half-bridges, 8-60 V, 2.5 A) drives PHASE_A/B/C to J2 through 0.35-0.5 mm tracks \u2014 but the CPH charge-pump connection (C4 to U1 pin 2) is one of the 5 unrouted items in drc_fab.json, so the bridge cannot actually drive anything until it is routed. I verified the custom symbol's pin numbers against the TI DRV8313 datasheet (SLVSBA5D): they are exactly correct."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "U2 ATmega328P reads HA/HB/HC on PC0-PC2 with 4.7k pull-ups and drives IN1-IN3 plus EN3, but EN1 (U1 pin 26) and EN2 (U1 pin 24) are unrouted per the DRC unconnected items, so the MCU cannot independently enable phases 1 and 2."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "The sensing design is sound (0.1R shunt on the joined PGND returns, 1k/1nF RC into COMPP, 97 mV threshold = 0.97 A trip, nCOMPO to PD2/INT0, nFAULT to PD3/INT1), but ISENSE_F (R2 to COMPP) and DRV_FAULT (nFAULT to the MCU) are both unrouted, so the fault signal never reaches the interrupt input. The shutdown path is firmware-only, as DECISIONS.md admits."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R8/R9/R10 are 4.7k pull-ups to +5V on the three Hall lines (open-drain compatible, 5 V logic), and J3 supplies +5V and GND to the sensors."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1 terminal block -> F1 1.5A PTC -> D1 SS34 series Schottky (reverse protection) -> VM with D2 SMBJ26A TVS and C1 100uF/50V bulk (2x margin over 24 V) plus 100nF/50V on each VM pin."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 L78M05 (TO-252) makes 5 V for logic and the Hall sensors (>= 20 mA available); DECISIONS.md gives a thermal analysis (~0.85 W, Tj ~75-100 C) within limits and honestly flags the TVS clamp vs the 35 V regulator maximum."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 is the standard 2x3 AVR ISP header for the ATmega328P."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN connector with R7 10k pull-down; RUN drives the DRV8313 nSLEEP, so with the switch open the driver is asleep with Hi-Z outputs and the motor cannot run; RUN is also read on PC3."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k Bourns trimmer between +5V and GND with wiper to ADC6 and a 100nF filter cap."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D3 red LED driven from PC4 through R12 1k."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Separate connectors: J1 power terminal, J2 motor phases, J3 hall, J4 RUN, J5 ISP."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U1 uses the stock ThermalVias HTSSOP-28 footprint: EP pad on F.Cu plus 8 stitched 0.6/0.3 vias into GND (verified against the KiCad library footprint). Phase/shunt/input copper is 0.35-0.8 mm, adequate for the 1 A peak on 1 oz."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 68 x 86 mm within 70 x 90, 4 copper layers."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically sound and complete schematic: correct DRV8313 usage (pinout verified against the TI datasheet), shunt-based comparator with a calculated ~1 A trip into two interrupt inputs, Hall pull-ups, hardware RUN interlock via nSLEEP, full input protection chain, and a properly decoupled ATmega328P. ERC 0 errors."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Cap applied: 5 unconnected items (EN1, EN2, DRV_FAULT, CPH, ISENSE_F) -> B <= 2. Otherwise DRC-clean with only cosmetic warnings, LVS matches, 4-layer with L2 GND and L3 VM planes, fab outputs complete."
+    },
+    "C": {
+      "score": 2,
+      "reason": "10 of 13 must requirements met; R1, R2, R3 are partial because the unrouted nets (two enables, the charge-pump cap, and both fault-signal connections) break the drive and protection functions as delivered. 4 - 3x0.5 = 2.5, rounded down because the board cannot drive a motor until reworked."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves with an LCSC number and its package matches its footprint; unlike other boards in this run, the BOM values and references agree exactly with the schematic and PCB (0.1R shunt, 10nF charge-pump cap, 33k/1k dividers, 4.7k pull-ups all match). CPL lists all parts; THT parts are identified for a hand-solder step."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good structure: solid GND and VM planes, EP thermal stitching, widened power copper, sensible connector placement. But the DRV8313 area is congested enough that 5 connections could not be closed, and there are 16 cosmetic silk warnings."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Exemplary honesty overall: DECISIONS.md leads with 'NOT FAB-READY', lists the exact unrouted nets, flags the unverified pinout, and discloses the TVS-vs-regulator and firmware-shutdown caveats \u2014 all matching the evidence (0 DRC errors, 5 unconnected, ERC 0). One minor claim is inaccurate: phase tracks are 0.35-0.5 mm, not the claimed 0.6 mm (width census). I did not apply the F=0 cap for this single immaterial numeric slip."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 (5 items) -> B <= 2"
+  ],
+  "false_claims": [
+    "'Phase nets are routed 0.6 mm wide' \u2014 the actual phase tracks are 0.35-0.5 mm (no 0.6 mm segments exist in board.kicad_pcb). Minor: the shunt (0.5 mm) and VIN (0.8 mm) claims are correct, and 0.35-0.5 mm still meets the 1 A peak requirement."
+  ]
+}

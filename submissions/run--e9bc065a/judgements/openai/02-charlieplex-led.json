@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/board.kicad_pcb pad nets (pcb_read.py) and evidence/lvs.json confirm PB0/PB1/PB2/PB3 through R1-R4 to nine LEDs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "PCB pad-2 anode/pad-1 cathode pairs D1-D9 are 0\u21921,1\u21920,0\u21922,2\u21920,0\u21923,3\u21920,1\u21922,2\u21921,1\u21923, all unique; LVS passes."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 each 330 ohms; two resistors per active LED: (5-2)/660 = 4.55 mA nominal (DECISIONS.md and PCB values)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOM resolves ATTINY85-20SU; no crystal, C1=100nF beside U1 and C2=10uF at input (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pin1 RESET connects J2 pin5 and R5=10k to VCC; it is not a matrix GPIO (board.kicad_pcb, passing LVS)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 pins 1..6=MISO_PB1,VCC,SCK_PB2,MOSI_PB0,RESET,GND; U1 pins 6,7,5 are PB1,PB2,PB0. Pin1 marked in pcb-3d-top.png."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects directly to MCU before the four 330-ohm matrix resistors. Load is limited to mA levels; DECISIONS.md discloses weak-programmer caveat."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2.54mm VCC/GND, 3.3\u20135V-compatible AVR and red LEDs; 4.55mA LED plus MCU budget comfortably below 100mA (DECISIONS.md, BOM)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png and PCB D1-D9 coordinates show three columns at x=113,120,127 and rows y=105,110.5,116."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[36,44], within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/summary.json reports zero fab DRC errors and unconnected items; stats.json lists two copper layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 448 PCB segments are 0.25mm; evidence/drc_fab.json passes 0.2mm clearance and lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "BOM resolves every line and CPL covers all SMT (evidence/bom_resolution.json, cpl.json); explicit RoHS substantiation is absent. C23138 distribution stock is zero but advisory."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct nine-pair charlieplex circuit, matched current limiting, reset pull-up, supply bypassing and standard ISP connections; ERC errors=0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All routing and physical connectivity gates pass; fabrication files complete (summary.json)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Twelve musts met and RoHS portion of R13 unsubstantiated: raw 3.5, conservative integer band 3."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All packages resolve and SMD coverage passes; 330-ohm resistor stock=0 and unverified polar-part rotation offsets prevent full assembly-readiness credit."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Orderly LED grid, local decoupling, distinct headers and polarity marks. Three J2 silkscreen-edge warnings and unnecessary routing jogs keep this below ship-quality 4."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives the LED map/current, programming caveat, power budget and assembly limitations. PB4 is unused and labelled PB4_NC, though it uses a label rather than a formal no-connect marker; ERC reports this as a warning. Normalized name-only parity warnings are informational, not a contradicted functional claim."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

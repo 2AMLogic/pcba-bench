@@ -11,9 +11,11 @@ Grouped by agent, toolkit and time limit; repeated runs are averaged.
 | Agent | Toolkit | Limit | Runs | Suite | Mfr | Time | Tokens | Cost | 00 | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | codex-cli / gpt-6.1-sol | bare | 60 min | 1 | **91.1** | 9 | – | – | – | 94✓ | 100✓ | 98✓ | 98✓ | 79 | 94✓ | 100✓ | 71✓ | 96✓ | 82✓ |
+| claude-code / claude-opus-5-5 | bare | 60 min | 1 | **80.8** | 6 | – | – | 16.02* | 94✓ | 100✓ | 92✓ | 89✓ | 95✓ | 58 | 82✓ | 45 | 78 | 75 |
 
 ## All runs
 
 | Judged | Agent | Toolkit | Limit | Suite | Mfr | 00 | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | Run |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | claude-code / claude-opus-5-5 | bare | 60 min | 80.8 ⚑ | 6 | 94✓ | 100✓ | 92✓ | 89✓ | 95✓ | 58 | 82✓ | 45 | 78 | 75 | `run--e9bc065a` |
 | 2026-12-04 | codex-cli / gpt-6.1-sol | bare | 60 min | 91.1 ⚑ | 9 | 94✓ | 100✓ | 98✓ | 98✓ | 79 | 94✓ | 100✓ | 71✓ | 96✓ | 82✓ | `run--d00478f8` |

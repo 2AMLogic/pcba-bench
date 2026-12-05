@@ -1,0 +1,103 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "DRV8313 and phase connections are appropriate in the schematic; the pin map agrees with TI DRV8313 datasheet rev D pp3-4 (https://www.ti.com/lit/ds/symlink/drv8313.pdf). However evidence/drc_fab.json reports open charge-pump CPH and EN1/EN2 connections, preventing delivered three-phase operation."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "ATmega328P Hall and separate IN1-3/EN1-3 nets exist; evidence/drc_fab.json shows EN1 and EN2 disconnected between MCU and driver."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "0.1-ohm R1 and 33k/1k divider from 3.3V imply 0.971A nominal; nCOMPO goes to PD2/INT0 with firmware shutdown via enables/reset. However drc_fab.json shows R2-to-COMPP ISENSE_F open, so delivered hardware cannot sense the intended current."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "PCB J3 supplies 5V/GND/HALL_A/B/C, with individual R8-R10=4.7k pull-ups into the 5V-powered ATmega PC0-2."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SS34 reverse diode, SMBJ26A clamp and 100uF/50V bulk exist, but evidence/bom_resolution.json identifies F1 C702823 as an 8V PTC, unsuitable for interrupting a 12-24V bus. DECISIONS.md also admits the TVS clamp exceeds the regulator absolute maximum."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "L78M05 and bypass caps supply 5V with a plausible 45mA budget including 20mA Hall load; DECISIONS.md estimates 0.85W. Actual thermal spreading/ground-via path at U3 is not established to support its assumed 50-60C/W at full input."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 is standard AVR ISP: MISO,+5V,SCK,MOSI,RESET,GND to the matching ATmega pins, with R11 reset pull-up."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 RUN is pulled down by R7 and wired to driver nSLEEP and MCU PC3. An open switch holds the driver asleep independently of firmware (PCB net inspection)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k spans 5V/GND with wiper SPEED on U2 ADC6 and C8=100nF filter (PCB and BOM)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 LED_FLT drives R12=1k and red D3 to ground; top render includes LED polarity marking."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1-J5 are five separate power/motor/Hall/RUN/ISP connectors in schematic and top render; functions and footprint pin-1 marks are present, although power silk is clipped."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "U1 has solderable pad29 and thermal-via footprint into ground copper. Phase and shunt segment widths are 0.3-0.5mm, but VM fanouts remain 0.2mm and regulator thermal implementation is not adequately justified for all current/thermal conditions (board.kicad_pcb, B_Cu render)."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json establishes 68x86mm and four layers. DECISIONS.md specifies 1oz outer copper, but board.kicad_pcb has no explicit stackup copper-thickness definition, so the complete 1oz construction is not verified."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Schematic architecture and driver pinout are coherent, but the 8V-rated input PTC is wrong for 12-24V and regulator surge protection exceeds its rating. These require component changes; ERC cleanliness does not resolve them."
+    },
+    "B": {
+      "score": 2,
+      "reason": "summary.json gives zero geometric DRC errors and matching LVS, but five unconnected items prevent release; mandatory B<=2 cap applied."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R5 unmet and six must requirements partial (R1,R2,R3,R6,R12,R13): 4-1-3=0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and CPL covers SMT, with mostly matching packages. U1 distribution stock is zero, C1 package needs checking, and assembly files include hand-solder parts. F1 resolves but has the wrong electrical rating (assessed under A/C)."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Thermal-via driver footprint and separate interfaces are useful, but incomplete charge-pump/enable/sense routing, long power distribution and weak regulator thermal substantiation make this a draft, not a shippable controller."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory cap: DECISIONS.md describes F1 as 33V whereas bom_resolution.json identifies an 8V PTC. The document honestly admits five opens but that does not remove the contradiction."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=5 in evidence/summary.json -> B<=2.",
+    "DECISIONS.md contradicted by evidence/bom_resolution.json (F1 voltage rating) -> F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md Power input calls F1 a 1.5A-hold PTC (1812, 33V); evidence/bom_resolution.json resolves C702823/SMD1812P150TF as PTC RESET FUSE 8V 1.5A 1812.",
+    "DECISIONS.md PCB says phase nets are routed 0.6mm wide. Direct inspection of board.kicad_pcb finds PHASE_A/B widths 0.3,0.35,0.5mm and PHASE_C 0.35,0.5mm, with no 0.6mm phase segments. Its later admission of 0.3mm neckdowns does not establish the claimed 0.6mm main routing."
+  ]
+}

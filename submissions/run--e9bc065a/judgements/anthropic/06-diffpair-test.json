@@ -1,0 +1,91 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic/DECISIONS: four chains J1 INn -> SN65LVDS1 (U1/3/5/7) -> CHn_P/N -> SN65LVDS2 (U2/4/6/8) -> J2 OUTn; LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "100 ohm 0805 (R1/3/5/7) across each pair; board file: R1 at (133.8,107) next to U2 at (137,107), i.e. at the receiver."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-down on each driver input (R2/4/6/8) -> defined LOW."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1x2 2.54 mm +3V3/GND, no regulator or other supply input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 100 nF, one per IC, adjacent in render; C9 22 uF bulk at J3."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 2x4 2.54 mm; odd pins signals, even pins GND (each signal has adjacent ground)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "DECISIONS states JLC04161H-7628, W=S=0.2 mm, IPC-2141A ~108.7 ohm (I reproduced the arithmetic). But the delivered copper does not match that geometry: every CHn_P/N net also carries a second, uncoupled 0.25 mm trace from driver pin to termination pad (e.g. CH1_P segment (133.4,106)->(116.2,106) 0.25 mm alongside the 0.2 mm coupled run at y=106.8; same on N at y=108), plus a GND pour on F.Cu 0.25 mm from the pairs. The as-built pair is not a single 100 ohm line."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Board file per-net copper: all eight nets 40.242 mm, P = N exactly (skew 0)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Intended pairs are coupled on L1 over solid In1 GND, no vias on pairs. However each net has a parallel uncoupled duplicate route forming a loop (visible as four lines per channel in pcb-F_Cu.png), so the signal is not carried solely as a coupled pair."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Stackup, W/S, impedance and skew are recorded, but the reported length (20.877 mm per net, pair_lengths.txt) does not match the board copper (40.242 mm per net) because of the duplicate traces."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 layers; only through vias (no blind/micro in board file), 0.6/0.3 mm; none in SMT pads per DRC."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Circuit correct: driver/receiver chains, terminations at receiver, input pull-downs, per-IC bypass and bulk. ERC 0. (Pinout taken from KiCad symbols, not re-verified; matches my recollection of the DBV pinout.)"
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors, LVS match, Manufacturable=true. Deducted because the routing contains duplicate parallel 0.25 mm traces on every differential net, defeating the controlled-impedance purpose of the coupon."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R7, R9, R10 partial (3 x 0.5 = 1.5 off 4); rounded down to 2 because the defects strike the coupon's core purpose."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 9 lines resolve to in-stock parts with matching packages; CPL complete."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Clean symmetrical placement and plane stack, but leftover duplicate traces on all pairs and an F.Cu GND pour only 0.25 mm from the pairs (unaccounted coplanar loading) are mistakes a careful engineer would not ship on an impedance coupon."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory cap: DECISIONS claims the pairs are 0.2/0.2 coupled microstrip with P = N = 20.877 mm; the board copper is 40.242 mm per net including uncoupled 0.25 mm parallel traces."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'The computed lengths are P = N = 20.877 mm' / pairs are W=0.20 S=0.20 edge-coupled microstrip: the board file has 40.242 mm of copper on every CHn_P/N net, including an extra uncoupled 0.25 mm trace per net running in parallel from driver to termination (visible in renders/pcb-F_Cu.png)."
+  ]
+}

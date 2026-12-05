@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 (C2862562) 4-ch simultaneous delta-sigma; 8.192 MHz CLKIN -> fMOD 4.096 MHz, OSR 512 -> 8 kSPS per channel (firmware setting, documented)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Raspberry Pi Pico (RP2040, native USB FS) module U3 on Module:RaspberryPi_Pico_Common_THT; its micro-USB is at the bottom board edge (render, footprint at 180 deg with pin 1 at bottom)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: DOUT-GPIO16, CS-GPIO17, SCLK-GPIO18, DIN-GPIO19, DRDY-GPIO20, SYNC/RESET-GPIO21. 768 kbit/s payload fits SPI and USB FS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "X1 OT2JI-111-8.192M, bom_resolution.json 'XTAL OSC 8.192MHz CMOS' (an oscillator), OUT via R17 33R to CLKIN, EN tied to 3V3D."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only power source is Pico VBUS (USB); AVDD from LP5907 off VBUS, DVDD from Pico 3V3. No other supply connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD from dedicated LP5907MFX-3.3 low-noise LDO; DVDD from Pico 3V3. AVDD C1/C2, DVDD C3/C4, CAP C5 bypassed at U1 (render)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J1-J4 separate 1x3 headers per channel; each leg has 1k series + BAV99 clamp to AVDD/GND (overvoltage handled). No dedicated ESD/TVS device at the connectors and no rail clamp on AVDD, so ESD protection relies on BAV99 behind 1k dumping into the LDO rail - weak."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Each leg 1k + 1 nF C0G to GND, 10 nF differential per channel, identical across P/N and channels (netlist). X7R diff cap and 1% R admitted as limits on matching."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states +/-1.2 V diff, 0-2.4 V per leg, CM 0.6-1.8 V, and justifies clamp current and filter corners; but does not address diode leakage error, allowed source impedance, or settling of the input network as the requirement asks."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "renders/pcb-In1_Cu.png: continuous GND plane over whole board with only via clearances (one keepout under the Pico antenna end)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs, clamps, filters and ADC on the left/centre with 'ANALOG' silkscreen; Pico/USB on the far right; oscillator next to CLKIN below the ADC."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json); 0.6/0.3 through vias only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Sound converter design: correct SPI/DRDY/SYNC wiring, dedicated oscillator, separate low-noise AVDD, bypassing, BAV99 clamps wired correctly on SOT-23 (pin1 GND, pin2 AVDD, pin3 input), matched RC filters. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors (silk warnings), LVS match, 4 layers."
+    },
+    "C": {
+      "score": 3,
+      "reason": "No unmet musts; two partial (R7, R9) -> -1."
+    },
+    "D": {
+      "score": 2,
+      "reason": "bom_resolution.json resolved=false: U3 Pico C7203002 not_found. Other 15 lines resolve with package match. Admitted as possibly user-supplied."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good analog/digital partitioning, short ADC-to-Pico digital runs, solid GND plane, channel labelling. Minor: oscillator near CH3 filter, label-only schematic, decoupling slightly spread."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and candid: notes unverified oscillator pinout, X7R matching limits, Pico sourcing risk, AGND handling. No claim contradicted by evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

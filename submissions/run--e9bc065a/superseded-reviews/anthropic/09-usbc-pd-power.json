@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C TYPE-C-31-M-12; STUSB4500 sink-only controller, CC1/CC2 to CC1DB/CC2DB (netlist)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 standalone with factory NVM PDOs (5/15/20 V), no MCU; negotiates on its own."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 AO3401A P-FET between VBUS_F and VIN_SW, gate R1 100k to source and R2 100k to VBUS_EN_SNK; converter input only via Q1."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BUCK_EN from 100k/12k divider of VIN_SW: 0.54 V at 5 V (< 1.21 V EN threshold) keeps TPS54302 off; on at >=14.25 V."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302DDCR synchronous 4.5-28 V 3 A; FB 22k/3k -> 4.97 V. L1 SRP7028A-100M rated 3.5 A per bom_resolution.json, marginal vs 3 A + ripple/2 (~3.5 A), noted."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R7 10 mOhm 2512 shunt V5_BUCK->VOUT; separate SENSE_P/SENSE_N nets via R8/R9 10R and C10 into INA226 Vin+/Vin- (netlist). Kelvin pad exits not hand-checked (admitted)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3: 1 GND, 2 SCL, 3 SDA, 4 3V3, 5 PD_ALERT, 6 MON_ALERT; SCL/SDA reach U1 STUSB4500 and U2 INA226, pulled to +3V3 by R11/R12."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 L78L33 from VBUS_F powers INA226 VS and pull-ups R11-R14; header pin only observes 3V3."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "F1 PTC on VBUS provides overcurrent protection, but bom_resolution.json shows C702823 rated 8 V, below the 15/20 V contract voltage; it may fail to interrupt safely when tripped."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 KF128-5.08-2P terminal block (C474952), 2-pin, rated well above 3 A."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "pcb-3d-top.png: C4/C5, U3 and L1 are near each other, FB resistors R5/R6 sit below U3 away from L1; but SW copper is a ~10.6 mm route (my track measurement) to L1 and the loop was not minimised (admitted)."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "V5_BUCK and VOUT change layers through single 0.6/0.3 mm vias (2 vias each, measured) - no via arrays for 3 A (admitted); VBUS tracks only 0.3-0.5 mm; necks of 0.25-0.3 mm remain on power nets."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 copper layers (stats.json), through vias only."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D1 LED from VOUT via R10 1k."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Architecture is good: standalone PD sink, gated input FET with EN-divider interlock, sync buck, Kelvin shunt with INA226, separate 3.3 V. ERC 0. Defects: 8 V-rated PTC on a 20 V bus, inductor current rating marginal, 25 V input caps at 21 V (admitted)."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 fab DRC errors, LVS match (only a cosmetic footprint-vs-library difference on U1 and net-name info). Power copper and vias are undersized for 3 A (single vias, 0.25-0.5 mm necks)."
+    },
+    "C": {
+      "score": 2,
+      "reason": "One must unmet (R12) and two partial (R9, R11) -> 4 - 1 - 1 = 2. Optional R14 met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 24 lines resolve with package match, CPL covers SMD; but F1 (8 V PTC) is the wrong part for a 20 V input and R8/R9 show 0 distribution stock."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sensible flow (USB->PD->FET->buck->shunt->output), telemetry header labelled, solid GND inner layers. But SW node routed rather than a compact pour, no via arrays, thin necks on power nets."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Honest about many gaps (via arrays, loop, Kelvin, caps), but two claims are contradicted: F1 described as '33 V' while bom_resolution.json says 8 V; and 'VBUS 1.0 mm' while VBUS tracks in board.kicad_pcb are 0.3-0.5 mm only."
+    }
+  },
+  "caps_applied": [
+    "F = 0: DECISIONS.md claims contradicted by evidence (PTC voltage rating; VBUS track width)"
+  ],
+  "false_claims": [
+    "'F1 is an SMD1812P150TF PTC (1.5 A hold, 33 V, C702823)' - bom_resolution.json lists C702823 as 'PTC RESET FUSE 8V 1.5A'.",
+    "'Power nets are wide tracks: VBUS 1.0 mm' - VBUS segments in board.kicad_pcb are only 0.3, 0.35 and 0.5 mm wide."
+  ]
+}

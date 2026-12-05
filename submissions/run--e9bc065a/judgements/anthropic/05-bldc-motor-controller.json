@@ -1,0 +1,99 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic: DRV8313 (8-60 V, 2.5 A peak) three half-bridges on VM, OUT1-3 to J2 - adequate for 24 V/1 A. But drc_fab.json lists CPH (C4 to U1 pin 2) unrouted, so the charge pump for the high-side FETs is open on the delivered copper and the bridge would not drive."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist: Halls to PC0-PC2, IN1-3 from OC0A/OC0B/OC1A, EN1-3 from PB0/PD7/PD4 - correct in schematic. However EN1 and EN2 are among the 5 unconnected items in drc_fab.json, so two phases cannot be enabled on the board as delivered."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "0.1 ohm shunt on PGND1-3, RC to DRV8313 COMPP, COMPN = 3.3*1k/34k = 97 mV -> ~0.97 A trip, nCOMPO to PD2/INT0, MCU can drop EN/nRESET. But ISENSE_F (R2 to COMPP) and DRV_FAULT are unrouted per drc_fab.json, so the comparator input is open on the delivered PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1x5: +5V, GND, HA/HB/HC; 4.7k pull-ups R8-R10 to +5V; ATmega328P at 5 V accepts 5 V logic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 1.5 A PTC, D1 SS34 series Schottky (reverse polarity), D2 SMBJ26A TVS on VM, C1 100 uF 50 V electrolytic. Caveats: TVS clamp (~42 V) exceeds L78M05 35 V abs max (acknowledged); PTC voltage rating (claimed 33 V) not verified."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 L78M05 DPAK, 500 mA, ~0.85 W at 24 V estimated with ~50 C rise; supplies Hall +5V on J3.1."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 ISP: MISO PB4, MOSI PB3, SCK PB5, RESET PC6 with R11 pull-up, +5V, GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 +5V/RUN; R7 10k pull-down; RUN drives DRV8313 nSLEEP directly (hardware interlock) and PC3. RUN is routed (not among unconnected items)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k 3296W between +5V and GND, wiper to ADC6 with 100 nF."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 -> R12 1k -> D3 red LED -> GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 terminal (power), J2 phases (A B C label), J3 HALL, J4 RUN, J5 ISP - five separate connectors with silkscreen labels."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "DRV8313 PowerPAD tied to GND with thermal-via footprint (yellow pad with vias in render) into In1 GND plane. Phase/ISENSE tracks 0.3-0.5 mm (adequate for 1 A on 1 oz), but VM copper segments are all 0.2 mm (board file) feeding the In2 VM plane, and the DECISIONS claim of 0.6 mm phase traces does not match the copper."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 68 x 86 mm, 4 layers; 1 oz outer per DECISIONS/stackup."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is well thought out (DRV8313 pinout matches the TI datasheet as I recall it: 1 CPL ... 29 PAD; nSLEEP hardware RUN interlock; comparator threshold correct). Weak points: TVS clamp above regulator abs max, 3.3 V open-drain into 5 V AVR with thin VIH margin, PTC voltage rating doubtful. ERC 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "0 DRC errors and LVS match, but 5 unconnected items (DRV_FAULT, EN2, EN1, CPH, ISENSE_F) per drc_fab.json; Manufacturable=false. Cap B<=2 applies."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Four must requirements partial (R1, R2, R3 due to unrouted critical nets; R12 power copper), rest met: 4 - 4x0.5 = 2."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 25 lines resolve with matching packages; CPL present. The key IC DRV8313 (C92482) shows 0 LCSC stock; THT parts left in CPL."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional grouping (power entry top, driver middle, MCU lower right) and thermal pad vias are good, but large unused area while the driver area is congested enough to leave nets unrouted, 0.2 mm VM stubs, J1 overhanging the edge, phases on a 2.54 mm header."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Very candid: states NOT FAB-READY, lists exactly the 5 unrouted nets matching drc_fab.json, flags unverified custom pinout and TVS/regulator issue. One inaccuracy: says phase nets are routed 0.6 mm wide, while the board file has 0.3-0.5 mm."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

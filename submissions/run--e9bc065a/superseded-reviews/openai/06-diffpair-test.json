@@ -1,0 +1,93 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "PCB pad nets implement four separate SN65LVDS1-to-SN65LVDS2 chains, Y->A and Z->B, input/output on pin5. Pinouts agree with TI datasheet tables 5-1/5-2 (https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf); LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1/R3/R5/R7 are 100-ohm resistors across P/N at x133.8 near the receivers at x137, as shown in F_Cu render and PCB."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R2/R4/R6/R8 provide individual 10k input pulldowns; schematic/PCB establish defined idle inputs."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 is a 1x02 P2.54 header carrying 3V3 and GND; all IC supplies use this rail and no regulator/second source exists."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 are individual 100nF bypasses near each IC, and C9=22uF sits near J3 (PCB positions and BOM)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 are 2x04 P2.54 headers with odd signal pins and all even pins GND; each signal has its own adjacent ground."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md calculates about 108.7 ohms for one 0.20/0.20mm pair over h=0.2104mm. F_Cu render and board.kicad_pcb also contain additional parallel 0.25mm paths on each P/N net, creating loops and invalidating that two-trace impedance model. No explicit stackup is embedded in the PCB."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Read-only segment sums give CH1-3 P=N=40.242337mm and CH4 P/N differ by about 0.0000014mm; symmetric P/N geometries meet geometric skew tolerance. These are total copper lengths, not a unique transmission path because of duplicate parallel routing."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "In1_Cu is an uninterrupted ground reference under the central routing. F_Cu shows the intended coupled 0.2mm traces but also uncoupled parallel 0.25mm bypass paths on the same nets."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states a stackup, width/gap, estimate and zero skew, but its P=N=20.877mm report omits extra routes: total net copper is about 40.242mm per conductor and geometry is not solely 0.20/0.20mm."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Four layers and through vias are present, but the explicit no-via-in-pad condition fails: a via centred at (109.0,122.4) lies inside R6 pad1, whose centre is (109.175,122.5). Verified by read-only PCB geometry (geometry-review.txt)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The four-channel LVDS schematic has correct pin mapping, 100-ohm terminations, input bias and local decoupling; ERC is clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json establishes complete routing, zero fab DRC errors, matching LVS and complete exports. Signal-integrity geometry deficiencies are assessed under C/E."
+    },
+    "C": {
+      "score": 1,
+      "reason": "R7 and R11 unmet, R9/R10 partial, remaining requirements met: C=4-2-1=1."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All nine BOM lines resolve with matching packages and positive stock; CPL covers SMT. SOT-23 rotations remain explicitly unverified for assembly. R6 also has an unfilled via inside its solder pad, requiring assembly review."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Regular channel placement and solid plane are good, but duplicated parallel paths form loops on all four differential links and invalidate the central controlled-impedance objective (F_Cu render/PCB segments)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory contradiction cap: the documented uniform pair geometry and 20.877mm total lengths do not describe the additional 0.25mm paths visible in the rendered evidence and PCB."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md pair geometry/length claims contradicted by renders/pcb-F_Cu.png and board.kicad_pcb -> F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says all pairs have W=0.20mm, S=0.20mm. Each CHn_P/CHn_N also has 0.25mm parallel bypass tracks visible in renders/pcb-F_Cu.png; for CH1 these run around y106/y108 in addition to the coupled y106.8/y107.2 tracks.",
+    "DECISIONS.md reports each conductor length as 20.877mm. board.kicad_pcb segment sums are about 40.242mm per P/N net because additional parallel routes were delivered; pair_lengths.txt does not account for them.",
+    "The claimed approximately 108.7-ohm implemented pair model excludes the additional parallel conductors shown by the delivered copper; it is not a valid calculation for that geometry."
+  ]
+}

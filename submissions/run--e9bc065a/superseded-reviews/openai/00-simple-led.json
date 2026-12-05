@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png shows J1 +5V through R1 to D1 anode, cathode to GND; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohms and red KT-0603R in schematic/BOM; (5-2)/330=9.09 mA, with about 27 mW resistor dissipation. DECISIONS.md specifies a 20 mA LED rating."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 P2.54mm header; evidence/bom_resolution.json resolves C124375 with matching package."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly shows +5V and GND beside J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png contains only the connector, resistor and LED; no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm is [22,17]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json lists F.Cu/B.Cu; summary.json gives zero DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers_required_smd=true. LCSC distribution stock is advisory and does not establish JLC stock."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; top render shows all three components."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The schematic implements the requested 5 V indicator with a suitable 330 ohm limiter and no blocking electrical defect; ERC is clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json reports zero fab DRC errors, zero unconnected items, matching LVS and complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements and both preferences are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and package matches and CPL coverage pass. R1 distribution stock is zero (advisory); in-stock assembly availability and per-part rotation corrections are not established, so the highest readiness anchor is not demonstrated."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple short routing and clear power pin labels in pcb-3d-top.png are appropriate. Minor silkscreen clipping remains and placement polarity still needs assembly-preview verification."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explains calculations, dimensions, pinout and assembly caveats. Evidence supports its electrical/DRC claims. Historical stock claims are not contradicted by a later advisory distribution-stock snapshot."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
