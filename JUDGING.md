@@ -58,7 +58,7 @@ Set `PCBA_BENCH_LCSC_SHA256` to the original file's SHA-256 to check its identit
 
 Each judge runs much like a benchmark run: a fresh session of its own native harness, a fixed prompt, a fixed time, and committed files as its output.
 
-1. **Open the run branch** (`run/<run-id>`) in the judge's harness, as listed in `panel.toml`, with the repository root as the working directory.
+1. **Open the judge branch** (`judge/<run-id>`) in the judge's harness, as listed in `panel.toml`, with the repository root as the working directory.
 2. **Send `prompts/judge-session.md`** verbatim, with `{RUN_ID}` and `{VENDOR}` filled in. The only follow-up allowed is `prompts/judge-continue.md`, sent verbatim or set as the harness's goal or loop input. The session prompt has the judge:
    1. run `judging/prepare <run-id> --judge <vendor>`, which regenerates the evidence for every attempted board in the grader container and builds the blinded workspace in `~/pcba-bench-judging/`;
    2. follow that workspace's `JUDGE_PROMPT.md`, writing `boards/<id>/judgement.json` for each board and checking the results with `./check-judgement`. The judge has a 60-minute timer for all boards and writes a first judgement for every board before refining any.

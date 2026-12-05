@@ -76,12 +76,28 @@ bench/finish <run-id> --mark-start
 # 3. Submit: at the deadline, snapshot and commit to the run branch
 bench/finish <run-id> --transcript path/to/session.jsonl --continues N
 
-# 4. Judge: open the SAME branch in each judge's native harness (JUDGING.md) and send
+# 4. Judge: open judge/<run-id> in each judge's native harness (JUDGING.md) and send
 #    prompts/judge-session.md. Each judge adds one commit; the last one to finish scores
 #    the run, adds its row to results/ and opens the PR to main.
 ```
 
 All commits on the run branch are made by the scripts, with neutral messages and no tool trailers, so a judge can't learn the agent from the history.
+
+### Using a prepared run on another machine
+
+The preparation commit records the run ID, board order, allotment, input hashes and exact tools supplement. On a fresh clone, use a checkout containing `bench/restore` to rebuild the workspace from the operator branch.
+
+```bash
+git fetch origin
+bench/restore <run-id> --ref origin/<operator-branch>
+git switch <operator-branch>
+```
+
+The command reads the manifest, boards and prompts from the selected commit and rebuilds `~/pcba-bench-runs/<run-id>/` with empty deliverable directories. It verifies every board input, the rendered initial prompt, the continue prompt and the supplement against the recorded SHA-256 hashes before creating the workspace. An existing destination or a manifest with a recorded start or finish time causes it to stop.
+
+On a prepared branch that contains `bench/restore`, the revision defaults to `HEAD`. For an older branch, the command looks up the reference supplement by track. Supply `--tools FILE` if that run used a custom supplement.
+
+Follow `submissions/<run-id>/TEST_INSTRUCTIONS.md` for setup. If the preparation host used different paths, regenerate the instructions on the run host with `bench/instructions <run-id>`. For a custom workspace location, pass the same `--runs-dir DIR` to `bench/restore` and `bench/finish`. New versions of `bench/instructions` accept this option too. Mark the start when you send `PROMPT.md`, as in step 2.
 
 ## 6. What a submission contains
 

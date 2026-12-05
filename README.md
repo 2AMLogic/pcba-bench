@@ -36,12 +36,12 @@ The boards are not a ladder. The hints come from each board's `board.toml`; meas
 
 ## How a run works
 
-Everything happens on one git branch, and no API tokens are needed. Agents and judges use their own logged-in native harnesses, and the grader is a local container. Details are in [PROTOCOL.md](PROTOCOL.md) and [JUDGING.md](JUDGING.md).
+Agents and judges use their own logged-in native harnesses, and the grader is a local container. Details are in [PROTOCOL.md](PROTOCOL.md) and [JUDGING.md](JUDGING.md).
 
-1. **Start.** `bench/start` creates branch `run/<run-id>` and an isolated workspace, outside the repo, with the ten briefs.
+1. **Prepare.** `bench/start` creates an operator branch and a workspace outside the repo with the ten briefs. On a fresh clone, `bench/restore <run-id> --ref origin/<operator-branch>` recreates a prepared workspace and checks its contents against the hashes recorded on that branch. Switch to the operator branch before running the evaluation.
 2. **Run.** Open the agent's harness in that workspace and send `PROMPT.md`. That's the [initial prompt](prompts/initial.md) plus your tools supplement. If the agent stops early, send only the [continue prompt](prompts/continue.md), or set it as the agent's goal or loop input. Stop at 60 minutes.
-3. **Submit.** `bench/finish` snapshots the deliverables and transcript and **commits** them to the branch.
-4. **Judge.** Open the same branch in each judge's harness (Claude Code, Codex CLI, opencode) and send the [judge session prompt](prompts/judge-session.md). Each judge commits its judgements. The last one to finish scores the run, adds its row to [results/RESULTS.md](results/RESULTS.md), and **opens the PR** to main.
+3. **Submit.** `bench/finish` snapshots the deliverables and transcript, commits them to the operator branch and creates `judge/<run-id>` at that commit.
+4. **Judge.** Open `judge/<run-id>` in each judge's harness (Claude Code, Codex CLI, opencode) and send the [judge session prompt](prompts/judge-session.md). Each judge commits its judgements. The last one to finish scores the run, adds its row to [results/RESULTS.md](results/RESULTS.md), and **opens the PR** to main.
 
 ## First evaluation matrix
 
