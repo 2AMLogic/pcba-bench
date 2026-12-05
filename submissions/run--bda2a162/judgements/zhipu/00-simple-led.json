@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: J1.1 (+5V) -> R1 (330R) -> D1 anode, D1 cathode -> J1.2 (GND); a single LED lights whenever 5 V is applied. lvs.json: matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 0603 (C23138, BOM line 2) with red 0805 LED C84256 (Vf ~2.0 V, 20 mA rating): (5-2)/330 = 9.1 mA, a standard value slightly below 10 mA and well within the LED rating; calculation recorded in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 uses Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (BOM: C124375, 2-pos 2.54 mm TH header); pin 1 = +5V, pin 2 = GND per netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "board.kicad_pcb contains gr_text \"+5V\" and \"GND\" on F.Silkscreen near J1 (also visible in drc_fab.json items); pin functions identifiable."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only 3 footprints (J1, R1, D1, stats.json); netlist shows the input feeds the LED branch directly, no regulator present."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [20.0, 15.0], within_max_board_mm = true (limit 25x20)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (within_max_layers true), unconnected_items = 0, drc_errors = 0 in summary.json; drc_fab.json has only 2 warning-severity silkscreen-clearance entries and no errors."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json: matches = true, net_mismatches = 0, no split/merged/extra nets; schematic_parity_errors = 0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines status 'found' with stock (C124375, C23138, C84256), package_vs_footprint = match; cpl.json shows cpl_covers_required_smd = true and lists D1/R1/J1 on Top."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom = 0 and all CPL entries are 'Top'; all parts on the front side."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct one-transistor-free LED branch: +5V -> 330R -> LED -> GND with correct anode/cathode orientation (netlist pinfunctions A_2/K_1); 9.1 mA within the 20 mA rating; no regulator as briefed; ERC 0 errors (only off-grid cosmetic warnings). Would work as designed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items 0, 7 track segments, no vias needed), 0 DRC errors under the grader's fab rules (2 silkscreen-clearance warnings only), copper matches the schematic (lvs matches, 0 parity errors), 20x15 mm 2-layer board within fab limits; fab outputs complete (Gerbers, PTH/NPTH drill, bom, cpl)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 8 must requirements met and both must=false items (R4, R10) also met; no partials or unmets."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to an in-stock LCSC part (C124375 header, C23138 330R 0603, C84256 LED 0805) with package matching its footprint; CPL covers all SMD placements and matches PCB positions (cpl_covers_required_smd true)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Tidy minimal layout: single-side routing with no vias, all parts on top, labelled +5V/GND pins, LED function text on silk, 0.4 mm tracks well above fab minimums. Only blemish is two warning-level silkscreen-clearance overlaps near J1 and R1; nothing a reviewer would hold the board for."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is otherwise clear and honest (assumptions, current calculation, admitted net-label style and unverified part numbers), but it states the power connector is 'LCSC C2337', while the delivered BOM and bom_resolution.json give C124375 (Ckmtw B-2100S02P-A110). A claim contradicted by the evidence pack mechanically caps F at 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence (connector LCSC C2337 vs BOM/evidence C124375) -> F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: 'Power connector: 1x2 2.54 mm vertical through-hole pin header (LCSC C2337)' - the delivered BOM (fab/bom.csv) and evidence bom_resolution.json list the connector as LCSC C124375 / Ckmtw B-2100S02P-A110, not C2337."
+  ]
+}

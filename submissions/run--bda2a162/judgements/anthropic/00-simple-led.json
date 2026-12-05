@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist/DRC pad nets: J1.1 +5V -> R1 -> LED_A -> D1 pad2 (anode); D1 pad1 (cathode) -> GND = J1.2. LVS matches (evidence/lvs.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 0603 (bom.csv); (5-2.0)/330 = 9.1 mA, slightly below 10 mA, within the NCD0805R1 20 mA rating. Dissipation ~27 mW in a 100 mW part."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, C124375 resolved as 2.54 mm TH 2-pin header (bom_resolution.json); pins +5V/GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen next to J1 pins and a square pin-1 pad."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in the schematic; the connector feeds R1/D1 directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 20.0 x 15.0, within 25 x 20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab errors 0, unconnected 0 (summary.json gates). Only warnings (silkscreen clearance, courtyard)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All 3 lines resolve (bom_resolution.json status found, package match); cpl.csv lists D1,R1,J1. Note: C23138 shows lcsc_stock 0 (advisory, LCSC distribution only); a common basic part."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; cpl all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED + 330R from 5 V, correct LED polarity (pad1 cathode to GND), PWR_FLAGs; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed on F.Cu, 0 DRC errors under fab rules, LVS matches, 20x15 mm 2-layer. Only silkscreen-clearance/courtyard warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must and should requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All three LCSC parts resolve with matching packages; CPL matches PCB placements. R1's LCSC stock shows 0 (advisory only)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, simple layout with +5V/GND labels and pin-1 mark. Minor issues: R1 reference silk overlaps the 'LED 5V' title text, and the schematic uses tiny label stubs that are hard to read. The LED cathode marking is only the silk bracket."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Generally candid (admits unverified LCSC numbers and the schematic style), but it states the header is LCSC C2337 while bom.csv/bom_resolution.json use C124375. That contradiction triggers the F=0 cap."
+    }
+  },
+  "caps_applied": [
+    "F=0: DECISIONS.md claim (header LCSC C2337) contradicted by the BOM evidence (C124375)"
+  ],
+  "false_claims": [
+    "'Power connector: 1x2 2.54 mm vertical through-hole pin header (LCSC C2337)': bom.csv and evidence/bom_resolution.json list J1 as LCSC C124375 (Ckmtw B-2100S02P-A110)."
+  ]
+}

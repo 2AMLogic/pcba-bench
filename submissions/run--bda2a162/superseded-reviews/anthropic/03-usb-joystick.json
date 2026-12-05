@@ -1,0 +1,117 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic: STM32F103C8T6 PA11/PA12 via USBLC6 U3 to both J1 A6/B6 and A7/B7 contacts (netlist.net), 1.5k D+ pull-up. But USB_DP_C/USB_DM_C/USB_DP/USB_DM are unrouted on the PCB (drc_fab.json 13 unconnected; DECISIONS admits)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz crystal Y1 (C115962) on OSC_IN/OSC_OUT with 22 pF C7/C8 to GND; crystal-accurate USB clock. 22 pF is slightly low for a 20 pF-CL crystal but workable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: CC1 -> R1 5.1k -> GND, CC2 -> R2 5.1k -> GND, independent terminations."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "J3 JST-XH 5-pin keyed footprint, pins 2..5 = GND/X/Y/SW, but pin 1 is wired to 3V3 instead of the required 5 V (deliberate deviation documented in DECISIONS.md). Also bom_resolution.json resolves J3's LCSC C144397 to B6B-XH-A, a 6-pin part."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Schematic: JOY_X/Y -> 1k + 100 nF (fc ~1.6 kHz) -> PA0/PA1 (12-bit ADC). But the ADC_X/ADC_Y nets are unrouted on the PCB (drc_fab.json unconnected items)."
+    },
+    {
+      "id": "R6",
+      "verdict": "unmet",
+      "reason": "In the schematic netlist the net named /BTN2 is actually the ground net: it contains SW3.1, SW4.1, SW5.1 and MCU PB5/PB6/PB7 together with every GND pin. Three of the four buttons are therefore shorted (both pins on GND) and their GPIOs are tied to ground. Only SW2/BTN1 and JOY_SW work. lvs.json also flags the /BTN2 split, and the button nets are unrouted."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 1x6 SWD header: 3V3, SWCLK(PA14), SWO(PB3), SWDIO(PA13), NRST, GND (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW1 between NRST and GND with C9 100 nF on NRST."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Bus powered with a ~35 mA budget (DECISIONS.md). But the AMS1117-3.3 (~1.1 V dropout) at 4.35 V minus the PTC drop gives <=~3.2 V, which is out of regulation (DECISIONS admits). C6 10 uF on 5V after the PTC puts ~10 uF on VBUS, at the limit rather than below it."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic has USBLC6-2SC6 on D+/D- with VBUS pin 5 and a PTC F1 (resolves to nSMD025, 0.25 A) on VBUS. But the ESD data path is unrouted on the PCB, so there is no protection in copper."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "USB D+/D- are not routed at all (DECISIONS.md, drc_fab.json unconnected items)."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "Analog traces to PA0/PA1 are unrouted. The board is 2-layer with a B.Cu GND pour only (stats.json), and the PCB has no confirmed continuous reference under the analog runs."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 78 x 58 mm, 2 copper layers; J1 at the left board edge (pcb-3d-top.png)."
+    },
+    {
+      "id": "R14",
+      "verdict": "unmet",
+      "reason": "summary.json: drc_errors 16 (courtyards_overlap etc.), unconnected_items 13, lvs_matches false."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "All lines resolve in stock, but J3 C144397 resolves to the 6-pin B6B-XH-A on a 5-pin footprint, and F1 C70069 is nSMD025 (0.25 A), not the 500 mA claimed. Through-hole J2/J3 hand-soldering is not explicitly called out."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 1,
+      "reason": "Core MCU/USB/CC/crystal/SWD are right, but the schematic net /BTN2 is merged with ground, which shorts SW3-SW5 and ties PB5-PB7 to GND (3 of 4 buttons dead). Joystick pin 1 is 3V3 not 5 V, and the AMS1117 is out of regulation at 4.35 V VBUS. It would need multiple reworks to meet the brief."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Not fully routed (13 unconnected, USB and ADC nets missing), 16 fab DRC errors including button courtyards overlapping (pads touching in pcb-3d-top.png), LVS mismatch. Mechanical caps limit B to 1."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Musts: 4 unmet (R6, R11, R12, R14) and 6 partial (R1, R4, R5, R9, R10, R15) -> 4 - 4 - 3 < 0, floor 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM and CPL present and all lines resolve, but J3's LCSC number is a 6-pin connector on a 5-pin footprint, and the PTC rating differs from the design intent."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Buttons placed so close that courtyards/pads overlap, overlapping silk refdes (C8/Y1, C1x/R1x), USB and analog unrouted, no clean reference plane strategy. Careless in places."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Admirably upfront that the board is incomplete, but claims that SW2-SW5 sit on PB4-PB7, each with its own pull-up, and that the four button groups are routed. The netlist and lvs.json contradict this, so the F = 0 cap applies."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2",
+    "Copper vs schematic mismatch > 0 -> B <= 1",
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'Four tactile buttons SW2-SW5 ... on PB4-PB7, each with a 10 k\u03a9 pull-up to 3V3 so no input floats' \u2014 netlist.net shows PB5/PB6/PB7 and SW3-SW5 on the ground net (named /BTN2), and lvs.json reports the /BTN2 split.",
+    "'the four button/pull-up groups are routed' \u2014 lvs.json matches=false with /BTN2 split across BTN2/BTN3/BTN4/GND, and the button nets are listed among the unconnected items.",
+    "'F1 500 mA PTC resettable fuse' \u2014 bom_resolution.json resolves C70069 to nSMD025 (0.25 A hold).",
+    "'Joystick connector J3: JST XH 2.5 mm 5-pin keyed (B5B-XH-A)' \u2014 bom_resolution.json resolves its LCSC C144397 to B6B-XH-A(LF)(SN), a 6-pin part."
+  ]
+}

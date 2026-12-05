@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net nets connect J1.1 through R1 to D1 anode, with D1 cathode returning to J1.2; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 is 330 ohms; (5-2)/330 = 9.09 mA and 27.3 mW. DECISIONS.md specifies a 20 mA red LED; bom_resolution.json confirms NCD0805R1 red 0805 and 100 mW resistor."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 uses PinHeader_1x02_P2.54mm_Vertical, with +5V/GND nets; bom_resolution.json resolves C124375 to a 2.54 mm 2-pin header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows +5V and GND adjacent to the respective header pins, plus pin-1 marking."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net has only header, resistor and LED; no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm is [20,15], within [25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: within_max_layers true, drc_errors 0, unconnected_items 0; stats.json lists F.Cu and B.Cu."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches true; no merged, split, missing or extra connections."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers_required_smd true. Distribution stock of R1 is zero but explicitly advisory, not evidence that JLCPCB cannot source it."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom 0 and deliverable/fab/cpl.csv all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct direct 5 V resistor/LED circuit, appropriate current and resistor power; evidence/summary.json ERC errors 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json has zero fab DRC errors and unrouted items, matching LVS, complete fabrication outputs and legal size/layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight must requirements and both optional requirements are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve with matching footprints and CPL coverage. Full in-stock anchor is not demonstrated: bom_resolution.json R1 lcsc_stock is 0 (advisory distribution stock, not JLCPCB stock)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple accessible placement, adequate 0.4 mm traces and clear polarity. Top render and drc_fab.json show R1/title and GND/header silkscreen overlaps that need cleanup."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation contains contradicted header selection and parity claims; mandatory F=0 applies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md identifies the power header as LCSC C2337; evidence/bom_resolution.json and delivered BOM identify J1 as C124375.",
+    "DECISIONS.md claims 0 parity issues; evidence/drc_fab.json schematic_parity contains six net_conflict warnings. These are naming-only warnings and do not invalidate the matching LVS."
+  ]
+}

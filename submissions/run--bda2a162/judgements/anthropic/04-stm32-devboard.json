@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6, LCSC C8734 resolved (bom_resolution.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist: VDD pins 24/36/48, VDDA 9, VBAT 1 on 3V3; VSS 23/35/47, VSSA 8 on GND. C1-C4 100nF placed hugging U1 (pcb-3d-top.png; courtyard overlaps confirm proximity), plus C5 10uF bulk on 3V3. VBAT has no dedicated cap but sits next to VDD_3 pin 48 and its cap."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "8 MHz crystal on OSC_IN/OSC_OUT (pins 5/6). But the 22 pF caps give \u224814 pF effective against the crystal's CL = 20 pF; DECISIONS.md itself admits that ~33 pF would be correct. Not sized for the crystal, though it will oscillate."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) via R4 10k and BOOT1/PB2 (pin 20) via R3 10k to GND (netlist), so it boots from flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 -> R5 1k -> D1 anode, cathode to GND; \u22481.3 mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 3V3, 2 SWCLK (PA14, pin 37), 4 SWDIO (PA13, pin 34), 5 NRST, 6 GND. Placed at the right board edge with a legend (pcb-3d-top.png)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 3 = PB3 (U1 pin 39) SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS pins A4/A9/B4/B9 -> 5V -> U2 input; CC1/CC2 5.1k pull-downs so C-C sources provide VBUS."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 (1 A, \u00b11-1.5%) with a sensible dissipation estimate (0.66 W at 300 mA). But the output cap is a single 10 \u00b5F X5R ceramic, while the AMS1117 datasheet specifies \u226522 \u00b5F (tantalum) for stability. The 1.1 V dropout at 4.5 V input leaves little margin."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 55 x 38 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Fully routed (0 unconnected) and lvs.json matches, but drc_fab.json has 10 courtyard-overlap errors (U1 vs C1-C4/R3/R4, Y1 vs C7/C8, U2 vs C7, D1 vs R5); summary drc_errors = 10."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 13 lines resolve with healthy LCSC stock; packages match (J1, Y1 'check'); CPL covers required SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Complete, plausible Blue-Pill-style schematic: all power pins, decoupling, boot straps, reset, SWD+SWO, LED, CC pull-downs. Weaknesses: crystal load caps undersized (22 pF for a 20 pF-CL crystal), AMS1117 output cap below the datasheet's 22 \u00b5F recommendation, and no dedicated VBAT cap. These are not blocking. ERC 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "100% routed, LVS match, within 2 layers and 55x38 mm, GND pour on B.Cu. But 10 courtyard-overlap DRC errors under the grader's fab rules (the submitter downgraded these to warnings), so capped at 2."
+    },
+    "C": {
+      "score": 2,
+      "reason": "One unmet must (R11) and two partial (R3, R9): 4 - 1 - 0.5 - 0.5 = 2."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve to in-stock parts with matching packages; CPL consistent with the PCB."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Reasonable floorplan: USB/regulator left, crystal next to OSC pins, decoupling at the MCU, SWD at the edge with a pin legend, GND plane. But parts are crammed into U1/Y1 courtyards, there are many silk overlaps (C8/Y1, C9/C4, R3/C labels), and the USB-C appears slightly inset from the edge."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Clear and largely accurate: it openly admits the crystal-cap mismatch, the courtyard-check downgrade and the unverified switch footprint. It overstates readiness somewhat ('0 violations' only because the courtyard checks were lowered), and says nothing about the AMS1117 output-cap requirement. No claim is contradicted by the evidence."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

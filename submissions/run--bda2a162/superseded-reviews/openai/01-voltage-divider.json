@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net VIN connects J1.1/R1.1, VOUT connects R1.2/R2.1/J2.1, and GND connects R2.2/J1.2/J2.2. R1=R2=10k in BOM, giving 0.5 nominal ratio."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "deliverable/fab/bom.csv and netlist contain only two fixed 10k resistors and two headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 in netlist is VIN/GND; bom_resolution.json confirms 2-position 2.54 mm header matching PCB footprint."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a distinct 2.54 mm header with pin 1 at VOUT midpoint and pin 2 at GND; netlist and bom_resolution.json."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net /GND contains J1.2, J2.2 and R2.2."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm [25,15] is within [30,25]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json reports within_max_layers true, drc_errors 0 and unconnected_items 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "deliverable/board.kicad_pcb routes with 0.4 mm segments; board.kicad_pro min_clearance 0.2 mm, and evidence/drc.json has no clearance errors. Project min_track_width is only 0.2 mm, but actual traces satisfy 0.3 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches true with no connectivity differences."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves C124375 and C25804 with matching packages and positive stock; cpl.json covers all required SMD. DECISIONS.md declares RoHS; no contrary materials evidence is present, although separate compliance certificates are not included."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct equal-resistor divider with common ground, fixed values and no active parts; 0.25 mA input draw, 5k output impedance appropriate to the unloaded brief."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors/unconnected items, matching LVS and complete fabrication outputs in evidence/summary.json."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten must requirements met; actual trace geometry meets R8 despite a looser project width setting."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to a positive-stock matching package; CPL includes all four placements with top-side coordinates matching the board."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical input/output edge placement and readable pin labels in pcb-3d-top.png. Minor text-height warnings (0.7 versus 0.8 mm) and weaker-than-requested project width constraint keep this below exemplary release quality."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory cap for contradicted parity and project-rule claims."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence/design: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims 0 parity issues; evidence/drc_fab.json has eight schematic_parity net_conflict warnings (naming only; LVS still matches).",
+    "DECISIONS.md says project min track 0.3 mm; deliverable/board.kicad_pro board.design_settings.rules.min_track_width is 0.2 mm. Actual tracks are 0.4 mm."
+  ]
+}

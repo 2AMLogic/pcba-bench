@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net: nets L0..L3 via R1..R4 to U1 PB0/PB1/PB2/PB3 (pins 5,6,7,2); nine LEDs D1..D9 each between two L nets."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "From netlist (anode,cathode): D1(L0,L1) D2(L1,L0) D3(L0,L2) D4(L2,L0) D5(L1,L2) D6(L2,L1) D7(L0,L3) D8(L3,L0) D9(L1,L3) \u2014 nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Identical 330R in each of the four lines -> every LED path sees 660R; (5-2.0)/660 = 4.5 mA <= 4.6 mA (DECISIONS.md, bom.csv)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU, no crystal (PB3 used as GPIO, PB4 NC); C1 100nF VCC-GND placed next to U1 (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: U1.1, R5 10k to VCC, J2.5. Not repurposed."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3: pin1 PB1(MISO), pin2 VCC, pin3 PB2(SCK), pin4 PB0(MOSI), pin5 RESET, pin6 GND \u2014 matches ATtiny85 SPI pins; '1' silk marking on J2."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP lines connect directly at MCU pins; LEDs sit behind 330R line resistors so each LED path loads an ISP line with <=~4.5 mA through 660R; reasoning in DECISIONS.md. Acceptable isolation."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54 mm VCC/GND; ATtiny85 and red LEDs operate 3.3-5 V; budget <10 mA in DECISIONS.md."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows D1..D9 in a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm 44 x 53 (limit 50 x 55)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json drc_errors 0, unconnected_items 0, 2 copper layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Fab DRC (min clearance 0.2) passes with 0 errors; tracks 0.2 mm per DECISIONS; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all packages match. Caveat: U1 C89852 and R1-R4 C23138 report lcsc_stock 0."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct charlieplex topology, correct ATtiny85 pin mapping for ISP, reset pull-up, decoupling, matched current limiting. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, within limits; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL covers SMD, but U1 (C89852) and R1-R4 (C23138) show lcsc_stock 0 \u2014 not in stock, so the 4 anchor is not reached."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Acceptable: logical grid and short decoupling, but silkscreen is sloppy (R1..R4 refdes overlap each other, R5 refdes clipped at board edge, 'ISP'/'J2' overlap, J1 hard against the board edge, VCC label clipped) and no ground pour, long point-to-point ground run (pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Thorough and consistent with the evidence (map, current calc, ISP reasoning). Slightly self-contradictory note about LCSC numbers being 'from memory ... not live-verified' and then 'spot-checked'; does not mention zero stock on U1/R1-R4."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

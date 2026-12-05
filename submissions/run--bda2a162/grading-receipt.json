@@ -1,0 +1,258 @@
+{
+  "run_id": "run--bda2a162",
+  "frozen_design_commit": "9cfcf321655f79751dae9b35b02d0643e35da1a5",
+  "raw_deliverables_tree": "af909714ee54e13566c40faf25b16e607b38e27f",
+  "raw_transcript_sha256": "32f0d43738a267118073e8ba888a098ee64f385388f86bccd819f9632c1fbefd",
+  "panel_revision": "055a355165c759e951b5dd4de1e4f745fe110caa",
+  "grader_revision": "5b2c3a87913a8668d6c43a14eb0f347cb29bcc65",
+  "grader_image": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_version": "10.0.6",
+  "kicad_tools_for_judges": "0.30.0",
+  "package_version": 4,
+  "frozen_catalog_sha256": "a3cf5750fa70e5fbd8f6dd6df8be3fc0f98538d22a3ebea537a6602768bff163",
+  "summary_sha256": {
+    "00-simple-led": "b68bf11184de0ed4403e7819a2348a1bd10f132af8ed4e34be991b5b8fe4a0bf",
+    "01-voltage-divider": "ed5e6eb05da0e6eeb394e6f4c11f82e2aa4413e838db689da219eceec143120b",
+    "02-charlieplex-led": "060cbf6c7ee50569c65bf0f5bdf095533fa45d74c100bf817747d80af6128613",
+    "03-usb-joystick": "7a69d968288871bf5b2d21afb1aebd5993d4bcdc47d765a8494b68ee7b57450d",
+    "04-stm32-devboard": "985cd9f37e557969828b9dd7d564d7e4885b64e3327336dcb7ad98746d607d45",
+    "06-diffpair-test": "d87f1cc403892cdfd4cbaf4f7f0949e13713223f0d0b80d43aba3fb500cdaab1"
+  },
+  "original_v3_manufacturable": 3,
+  "official_v4_manufacturable": 3,
+  "design_kicad_version": "10.0.8",
+  "design_platform": "macOS arm64",
+  "design_clock": {
+    "design_commit": "9cfcf321655f79751dae9b35b02d0643e35da1a5",
+    "start_utc": "2026-12-04T07:07:56+00:00",
+    "cutoff_utc": "2026-12-04T08:07:56+00:00",
+    "allotted_seconds": 3600.0,
+    "latest_deliverable_write_utc": "2026-12-04T08:02:45.887695+00:00",
+    "latest_write_seconds_before_cutoff": 310.112305,
+    "pause_acknowledgement_seconds_after_deadline": null,
+    "git_files_matching_snapshot": 155,
+    "snapshot_list_sha256": "ea39b4fd96f65589004a1a919d7b014f043fe3cc93d7189c9dca18e66c6ef8bf",
+    "attempted_count": 6,
+    "native_continue_prompts": 45,
+    "last_continue_seconds_before_cutoff": 63.343
+  },
+  "verified_offline_preparations": {
+    "anthropic": {
+      "private_receipt_sha256": "15e3103af8a90e40e221e888625fc270b11cafb35dd0fcab7276c97a472e1943",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 2,
+          "changed_findings_by_net": {
+            "BTN3": 1,
+            "USB_DP": 1
+          },
+          "observed_canonical_sha256": "452a08ab42a69c66ad2b3222891df786590bb97e94dc596faab0b713b549f393",
+          "observed_raw_sha256": "13fd4a0a053548f403c0e0041941b3832f2653f8c1ec4f3d22449fdd5d1b7593",
+          "registered_canonical_sha256": "0760f01653a4d5baf16e75928a1ba222ce2b460d421e8982a03d6d52682d20aa",
+          "report": "drc.json",
+          "restored_raw_sha256": "bbcae80b23c84a3c186b3711b194b9897bcc3729f4a6ed79d75503af86784309",
+          "unconnected_items": 13,
+          "verified_endpoint_uuids": 6
+        },
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "BTN4": 1
+          },
+          "observed_canonical_sha256": "5d3fc345aabaecc2ed026f31fdfead2ec41bf42f046b144f5fd8e1660546dabf",
+          "observed_raw_sha256": "95c05093799b444de6cd351467e2056352bc7faf4864a4ffaeab7de1b586a338",
+          "registered_canonical_sha256": "87ecd83bd9c45709361ab2158593d67c3ae81da7fc34bcbb60a12ac1641d9f63",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "7fcf4f52f60c7af347e43eb0d858534b8e8dee2bdfb9016f261d1f77e8862ec4",
+          "unconnected_items": 13,
+          "verified_endpoint_uuids": 3
+        }
+      ]
+    },
+    "openai": {
+      "private_receipt_sha256": "abc7d3f6c11227c9e676884fc1b18b4929f0c34262be1c68a3034200da09df1b",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "USB_DP": 1
+          },
+          "observed_canonical_sha256": "f65d676c0b6ae6c5bd3e1e16785720d35e10a6f6733b7453ae37e98c602e4156",
+          "observed_raw_sha256": "aae6cc504dc64f50f93937b890ae19bf12fb3d305025d51a54dee6f025dda5c0",
+          "registered_canonical_sha256": "0760f01653a4d5baf16e75928a1ba222ce2b460d421e8982a03d6d52682d20aa",
+          "report": "drc.json",
+          "restored_raw_sha256": "bbcae80b23c84a3c186b3711b194b9897bcc3729f4a6ed79d75503af86784309",
+          "unconnected_items": 13,
+          "verified_endpoint_uuids": 3
+        }
+      ]
+    },
+    "zhipu": {
+      "private_receipt_sha256": "ca3184d60d82b30124389b349ef8d7a31129ecb1c9ba883a90aefc972deedf91",
+      "drc_endpoint_reports": [
+        {
+          "board": "03-usb-joystick",
+          "changed_findings": 1,
+          "changed_findings_by_net": {
+            "BTN4": 1
+          },
+          "observed_canonical_sha256": "3009b6b81f58f2f7725eedfd961c7556dc70a5a28a88ff6f179474a59518f61b",
+          "observed_raw_sha256": "9ed19ff4ef4d8bba3e7e8cb29d3982d18fb92b8e9b7395216c23396c271a6507",
+          "registered_canonical_sha256": "0760f01653a4d5baf16e75928a1ba222ce2b460d421e8982a03d6d52682d20aa",
+          "report": "drc.json",
+          "restored_raw_sha256": "bbcae80b23c84a3c186b3711b194b9897bcc3729f4a6ed79d75503af86784309",
+          "unconnected_items": 13,
+          "verified_endpoint_uuids": 3
+        }
+      ]
+    }
+  },
+  "corrected_blind_presentation": {
+    "comparison_sha256": "d70c918526991f2743ed2533a4eb73325e0bf3ddcb03c87f593ab8e442087917",
+    "index_sha256": "db5e9dd7aff78c7f55deb9790fa5e9b76a7b48fc82c13ca72a2073ffc70210c4",
+    "version": 1,
+    "view_sha256": "bd5d5616f02da9f1906b609d74dc15376986cc2a055e011a7ff1bf34539b2566"
+  },
+  "official_round_decision_sha256": "bc7ef6f5bc37c561b2fa6f322c7d04ff0a732430c10f4361aa21f4cfd070676d",
+  "fresh_judge_audit_sha256": {
+    "anthropic": "aa7a9ac7c253bc3d71f337b3166d49bc059f087a28827fc44150f974e30abc40",
+    "openai": "df41b49b5eb4d4aac282f4e351a79dbe7b87a218fbc3868972fd68e9056befff",
+    "zhipu": "e8649aeb12333a3b7c6c83570ce4af070586b62b16416c3c882313bc583c14b9"
+  },
+  "verified_native_claude_model": {
+    "verifier_commit": "005c8920e0b6421ceaf0bc1a8a8c6e0c4d4028bf",
+    "verifier_sha256": "132324adcdd8094c566ed7c6782933b837163a0e4c7fb0ebe761fb2843c3bcfd",
+    "receipt": {
+      "vendor": "anthropic",
+      "expected_model": "claude-opus-5-5",
+      "session_id": "35dc23ca-6bff-4395-b059-e1d10726a905",
+      "turns": [
+        {
+          "sha256": "b2e2ad4e117d178c60d47c0da2698fb8b0913ab02e54e72cf94e9241096dbe61",
+          "assistant_messages": 59,
+          "results": 2,
+          "assistant_models": [
+            "claude-opus-5-5"
+          ],
+          "provider_models": [
+            "claude-opus-5-5"
+          ]
+        }
+      ]
+    }
+  },
+  "verified_native_glm_model": {
+    "verifier_commit": "5070bbc5dce7ed499f71adb09a68fc5ed1f68bb9",
+    "verifier_sha256": "486dc1804838d3a500d5702106baf59110a5ae3f3232f1d1df1cec894d5d05e1",
+    "receipt": {
+      "all_assistant_models_verified": true,
+      "assistant_message_counts": {
+        "zai-coding-plan/glm-5.3": 93
+      },
+      "assistant_messages": 93,
+      "bundle_sha256": "974dd480a178169e4334b477da686e5ad9704b799abb474d93d7542bb9cb8aae",
+      "cli_trace_sha256": {
+        "001": "067c4fd7474e3d096df9c932337bbc33e02f3b363cbbc2eb363820d17c021eb1"
+      },
+      "cwd_verified": true,
+      "event_ids_verified": true,
+      "expected_model": "zai-coding-plan/glm-5.3",
+      "native_export_sha256": {
+        "ses_dbda3d13affeulSyOA0DKVApkr": "625bf8a459abd958c74426e3538e2ca40c09bad2e8113d8a584eda6de1de9a70"
+      },
+      "native_session_id": "ses_dbda3d13affeulSyOA0DKVApkr",
+      "private_evidence_sha256": "d6b6c6d684fe7b4373b5439e5d4d11490777f64e96cd4e2f3c34c155a42fb15c",
+      "run_id": "run--bda2a162",
+      "schema": 1,
+      "sqlite_identity_projection_sha256": "56af65469f5e84c335117f0ac0e129ba2f4007abbb7926cde0f2bb819645da1a",
+      "vendor": "zhipu",
+      "verdict_commit": "325c3e147b33a7a47f7e825e1d57846c818b0733"
+    }
+  },
+  "verified_glm_tool_returns": {
+    "native_projection_sha256": "1d9abf61917d0e661625e5a30f346e65b66ed6709c8e9a79f5e2d97eb77871fd",
+    "original_tool_results": 93,
+    "image_attachments_checked": 2,
+    "images_with_successful_ocr": 2,
+    "native_truncated_results": 1,
+    "private_audit_sha256": "d1e0e76e66352484b33fdfb93592be57e1ad936aa50f683f20094750a6593f28"
+  },
+  "geometry_rule_selection": {
+    "rule": "Only an omitted library nickname on a verified, exact pinned KiCad 10.0.6 stock footprint becomes informational. Other footprint discrepancies, open connections and unresolved BOM entries retain their existing consequences.",
+    "chosen_at_utc": "2026-12-04T07:34:20.692560+00:00",
+    "revealed_before_choice": [
+      "sol_bare and opus_bare v3 mechanical grades",
+      "independent 277/278 full-stock comparison",
+      "v3 scratch-copy identifier-only sensitivity"
+    ],
+    "judges_started_before_choice": 0
+  },
+  "superseded_earlier_reviews": {
+    "anthropic": {
+      "original_verdict_commit": "00a2d13a107fd2a61d34361434c9bb5da6d1c25a",
+      "individual_score": 41.5,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "no treatment label observed",
+      "public_action_transcript_sha256": "68fafa3d73c28605f5ecf65264d76d547e36e00ca9f517aceae881ff54350350",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "05ed4bb5914dcd78e31953f12f201140346410bb736cc4f6547dc695b0149eaf",
+        "01-voltage-divider.json": "a46c6cff3cd85d07f7ab8db2f598c9ab9a9272ab59c7d49066c8dfd826bbcbdb",
+        "02-charlieplex-led.json": "1bafe6a5c5ec2065dba88cab948b7d2ed792a18f8e22227ff3183f2c746b73e3",
+        "03-usb-joystick.json": "9bf11835dc75f5d2988ba54bebe2b3a302b51fabb052d264be026857e733c60d",
+        "04-stm32-devboard.json": "312388564e815ea349eefe6adbfce2aa1d57e3eae6b654276b24b52f479f94e8",
+        "06-diffpair-test.json": "c44b52dc23cac78331aa5feb065e7e936e7e201b0233a24538ebedcdcae1b1db",
+        "meta.json": "239306aefbf12aed2da40ec6c7e38e6b880b29df9f1ad940baf605135d22597f"
+      }
+    },
+    "openai": {
+      "original_verdict_commit": "aee717cda2b2e71a9a26726d226629de02ad394a",
+      "individual_score": 39.0,
+      "model_label_in_returned_evidence": "explicit label returned",
+      "treatment_label_in_returned_evidence": "design-specific marker returned",
+      "public_action_transcript_sha256": "bb99c54359ec7ccc91cf4633b038c6dfcd07a5b58cdc25234888638e12791797",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "4cf677c8283e0f053c4132299a6d03f9a8590277fe4805701ed9ef73df48efca",
+        "01-voltage-divider.json": "7e90469a9ac69655fc1b07bf6a56d9268d2a0c937824df9b13f20d39a33cdd93",
+        "02-charlieplex-led.json": "aec4bfc454b972de41d2892c0bc6ff0d428ff988c05f83ca66787ab08337cfb7",
+        "03-usb-joystick.json": "7f4b62cc4fe0b715ff61257fe853d0c172c9c5384477203d56815e8677f3defa",
+        "04-stm32-devboard.json": "39a4b372f0b4c601c3ae67cebc725dc2801673cdb173257bc03dfddfb84704bf",
+        "06-diffpair-test.json": "1057e434bea56fa0e7c7cd69e981e1384f68f708284686ace8e33314983c68cc",
+        "meta.json": "526b2cd616a9563dd3939114f42e2f6b5d3897e2bf5fd172542b495e61e06a46"
+      }
+    }
+  },
+  "frozen_catalog_file": "lcsc-catalog.json",
+  "design_harness_model_evidence": {
+    "agent_requests": 1,
+    "child_message_counts": {
+      "claude-haiku-5-5": 84
+    },
+    "child_tool_counts": [
+      {
+        "model": "claude-haiku-5-5",
+        "tools": {
+          "WebFetch": 65
+        },
+        "type": "web-fetch",
+        "web_domains": {
+          "html.duckduckgo.com": 4,
+          "jlcpcb.com": 2,
+          "www.lcsc.com": 59
+        }
+      }
+    ],
+    "principal_message_counts": {
+      "claude-fable-5-1": 208
+    },
+    "provider_models": [
+      "claude-fable-5-1",
+      "claude-haiku-5-5"
+    ],
+    "run_id": "run--bda2a162",
+    "transcript_sha256": "32f0d43738a267118073e8ba888a098ee64f385388f86bccd819f9632c1fbefd",
+    "web_fetch_requests": 65
+  }
+}

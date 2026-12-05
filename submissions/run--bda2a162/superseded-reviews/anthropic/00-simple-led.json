@@ -1,0 +1,86 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net: J1.1(+5V)->R1->LED_A->D1 anode (pin 2 A), D1 cathode (pin 1 K)->GND->J1.2. LED lit whenever 5 V applied."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R; (5-2.0)/330 = 9.1 mA, slightly below 10 mA, within NCD0805R1 20 mA rating (DECISIONS.md, bom.csv)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 Conn_01x02 on PinHeader_1x02_P2.54mm_Vertical; bom_resolution C124375 'CONN HEADER 2POS 2.54mm', package match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '+5V' and 'GND' silkscreen next to J1 pins plus pin-1 outline."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in schematic; J1 feeds R1/D1 directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 20.0 x 15.0, within 25 x 20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json: drc_errors 0, unconnected_items 0, 2 copper layers (stats.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches 0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true; all 3 lines found with package match; cpl_covers_required_smd true. Note R1 C23138 shows lcsc_stock 0 at resolution time (sourcing risk, but part is a valid JLCPCB part number)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; cpl.csv all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series resistor + LED, correct polarity (cathode to GND per netlist), 9.1 mA. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, LVS match, within size and layer limits; manufacturable=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; both optional met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with package match and CPL consistent, but R1 C23138 reports lcsc_stock 0 in bom_resolution.json (not in stock); the rubric's 4 anchor requires in-stock parts."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean compact placement, polarity silk on LED, +5V/GND labels. Minor: R1 refdes overlaps 'LED 5V' title silk (pcb-3d-top.png); no test points (not needed)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is otherwise clear and admits gaps, but states the power connector is LCSC C2337 while bom.csv/bom_resolution.json use C124375 \u2014 a claim contradicted by the evidence, so the mandatory cap F=0 applies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: 'Power connector: 1x2 2.54 mm vertical through-hole pin header (LCSC C2337)' \u2014 bom.csv and evidence/bom_resolution.json list J1 as LCSC C124375 (Ckmtw B-2100S02P-A110)."
+  ]
+}

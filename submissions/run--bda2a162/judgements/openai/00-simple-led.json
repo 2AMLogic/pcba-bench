@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net connects J1.1 through R1 to D1 anode and D1 cathode to J1.2; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 is 330 ohms and D1 is the resolved NCD0805R1 red LED (bom_resolution.json); (5-2)/330 = 9.1 mA and 27 mW, consistent with the documented 20 mA LED and 100 mW resistor ratings."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "netlist.net assigns J1 pins 1/2 to +5V/GND; bom_resolution.json resolves the 2-position 2.54 mm header with matching footprint."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows +5V and GND beside the header and a pin-1 marking, despite minor silk overlap."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "netlist.net contains only J1, R1 and D1; the 5 V input directly supplies the resistor/LED chain."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports 20 x 15 mm, within the limit."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json shows two copper layers; summary.json reports zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json: matches=true, net_mismatches=0, no missing pads or components."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all three lines with matching packages; cpl.json covers all required SMD placements. R1 distribution stock is zero, explicitly advisory rather than an assembly availability failure."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json reports footprints_bottom=0; fab/cpl.csv lists all placements on Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple LED series circuit and plausible current/power values; evidence/summary.json has zero ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All routing and fabrication gates pass: zero fab DRC errors, no unconnected items, LVS match, complete fabrication exports and compliant dimensions/layers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All mandatory and optional requirements are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and match footprints, and CPL covers placements. The strict in-stock anchor for 4 is not established: R1 has zero reported distribution stock (advisory, not proof of absent JLC assembly stock)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple accessible arrangement, wide tracks, polarity and connector labels. pcb-3d-top.png and drc_fab.json show overlapping R1/title silk and GND/header outline; these detract from finished quality."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md contains contradicted header and parity claims, requiring F=0 despite useful calculations and an honest catalog-verification caveat."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md identifies the power header as LCSC C2337; deliverable/fab/bom.csv, netlist.net and evidence/bom_resolution.json identify J1 as C124375.",
+    "DECISIONS.md claims '0 parity issues'; evidence/drc_fab.json contains six net_conflict schematic-parity warnings (summary.json net_name_conflicts_info=6). These are naming-only warnings; LVS still matches."
+  ]
+}

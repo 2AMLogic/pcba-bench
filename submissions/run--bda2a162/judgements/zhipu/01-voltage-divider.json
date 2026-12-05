@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: VIN -> R1 -> VOUT -> R2 -> GND with R1 = R2 = 10k 1% 0603 (C25804, bom_resolution.json); ratio R2/(R1+R2) = 0.5 exactly, giving 2.5 V from 5 V."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM/netlist contain only two fixed resistors and two pin headers; no active or adjustable parts (lvs.json: 4 footprints = J1, J2, R1, R2)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (C124375); net /VIN on J1 pin 1, /GND on pin 2."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate 1x02 2.54 mm header; net /VOUT is on the divider midpoint (R1 pin 2 + R2 pin 1 + J2 pin 1 per netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist net /GND joins J1 pin 2, J2 pin 2 and R2 pin 2 - one common ground."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [25.0, 15.0], within_max_board_mm = true (limit 30x25)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers, unconnected_items = 0 and drc_errors = 0 in summary.json; drc_fab.json shows 0 error-severity violations (4 silk text-height warnings only)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 10 copper segments in board.kicad_pcb are width 0.4 mm (>= 0.3 mm); the grader's fab rules (min_clearance 0.2, min_track 0.2) produced 0 violations, so no copper clearance is below 0.2 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json: matches = true, net_mismatches = 0, no split/merged nets; schematic_parity_errors = 0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: every line (C124375 x2, C25804) resolves to an in-stock LCSC part with package matching its footprint; these are standard RoHS catalog parts (RoHS itself not separately evidenced, no contradiction found)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct passive divider: 10k/10k gives exactly 0.5 ratio, 0.25 mA draw, output taken at the true midpoint, common ground, no active parts, ERC 0 errors (16 warnings are off-grid pin cosmetics). Would work as designed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (10 segments, no vias, unconnected_items 0), 0 DRC errors under fab rules, copper matches schematic (lvs true, 0 parity errors), 25x15 mm 2-layer board, complete fab outputs (Gerbers, drill, bom, cpl)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 requirements (all must) met, none partial or unmet."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to an in-stock LCSC part (C124375 headers, C25804 10k 0603) with package_vs_footprint = match; CPL covers the SMD placements and matches the PCB."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Sensible minimal layout: connectors at opposite edges, all parts on one side, 0.4 mm tracks, pin functions silkscreened (5V/GND/2V5). Only blemish: silk text height 0.7 mm vs the 0.8 mm board-setup minimum (4 warnings) - minor legibility nit, not fab-blocking."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records assumptions (values, connectors, outline), the design, and known gaps; every checkable claim matches the evidence: 10k/C25804 and C124375 in bom_resolution.json, 25x15 mm in stats.json, 0.4 mm tracks, 0 ERC/DRC errors per summary.json. No contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

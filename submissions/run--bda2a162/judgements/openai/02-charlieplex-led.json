@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "netlist.net connects U1 PB0/PB1/PB2/PB3 through R1-R4 to L0-L3; nine LEDs connect only between those lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist.net confirms anode/cathode pairs D1=(L0,L1), D2=(L1,L0), D3=(L0,L2), D4=(L2,L0), D5=(L1,L2), D6=(L2,L1), D7=(L0,L3), D8=(L3,L0), D9=(L1,L3); all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "netlist.net and BOM specify four equal 330-ohm series resistors; each selected LED path has 660 ohms, giving nominal (5-2)/660=4.55 mA. Actual current depends on LED Vf, tolerance and GPIO drop; the requested approximate limit is reasonable."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is the resolved ATtiny85-20SU; no external oscillator uses PB3/PB4. C1=100 nF connects VCC/GND near U1 in board.kicad_pcb, although the roughly 6 mm VCC separation and trace return could be improved."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "netlist.net /RESET joins U1.1, R5.2 and J2.5; R5=10k pulls to VCC and reset is not a matrix line."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "netlist.net J2 pins 1..6 are PB1,VCC,PB2,PB0,RESET,GND, matching the ATtiny85 ISP functions; footprint is 2x3 2.54 mm and pcb-3d-top.png shows pin 1 marking."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects directly to PB0/PB1/PB2 before the line resistors (netlist.net). Matrix paths include 660 ohms plus LEDs, limiting loading to a few mA; no hard clamp or reset repurposing prevents programming."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is the resolved 2-pin 2.54 mm header on VCC/GND; ATtiny internal-clock operation and red LED currents support 3.3-5 V. DECISIONS.md budgets under 10 mA for normal scanning, comfortably below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "board.kicad_pcb and pcb-3d-top.png put D1-D9 at x=12/20/28 and y=16/26/36 mm, a regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports 44 x 53 mm, within the limit."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json has two layers; summary.json has zero fab DRC errors and zero unconnected items (warnings remain)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "board.kicad_pcb has 78 segments all 0.2 mm wide; drc_fab.json has no clearance errors under the 0.2 mm fab rule, and lvs.json matches with zero mismatches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all seven lines with matching packages; cpl.json covers SMD placements. Specified commercial parts are consistent with RoHS intent; no separate certification is supplied. Zero distribution stock for U1/R1-R4 is advisory, not an assembly gate failure."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct four-line matrix, unique LED pairs, matched limiting, reset pull-up and standard ISP; zero ERC errors. Decoupling placement is serviceable but deserves refinement."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Evidence gates all pass: complete routing, zero fab DRC errors, matching copper and complete exports. Warning cleanup is reflected under quality."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All parts resolve with matching packages and CPL coverage, but U1 and 330-ohm resistors have zero advisory distribution stock, so the all-in-stock anchor is unproven."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Regular LED grid and accessible headers, but 1.09 m of routing, 49 vias, no plane, remote decoupling return and unused bus stubs are unnecessarily elaborate. drc_fab.json has 16 dangling tracks, three co-located-hole warnings and multiple silk overlaps/edge violations; render shows crowded resistor labels."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Claim of zero violations and zero parity issues contradicts evidence/drc_fab.json, requiring F=0."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims '0 violations'; evidence/drc_fab.json has 35 warning violations, including dangling tracks, silkscreen and co-located holes.",
+    "DECISIONS.md claims '0 parity issues'; drc_fab.json has 46 net_conflict parity warnings (summary.json net_name_conflicts_info=46). LVS nevertheless matches."
+  ]
+}

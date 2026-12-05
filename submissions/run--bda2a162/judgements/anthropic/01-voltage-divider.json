@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 = R2 = 10k (bom.csv, C25804), VIN->R1->VOUT->R2->GND per DRC pad nets; ratio 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed resistors and two headers."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54 mm header, pad1 VIN, pad2 GND (drc_fab.json pad nets; bom_resolution match)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 1x2 2.54 mm header, pad1 VOUT (divider midpoint), pad2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1.2 and J2.2 both on the GND net; LVS matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board 25 x 15 mm, within 30 x 25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab errors 0, unconnected 0 (summary.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All copper tracks are 0.4 mm (grep of segment widths in board.kicad_pcb); 0 clearance errors in drc_fab."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All lines resolve with package match (bom_resolution.json); CPL lists J1,J2,R1,R2. Standard UNI-ROYAL/Ckmtw parts are RoHS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider with a sensible 0.25 mA quiescent current and shared ground; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors, LVS match, within size and layer limits. Warnings only (silk text height 0.7 mm vs 0.8 mm, no courtyard)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages; CPL consistent."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear IN/OUT, 5V/2V5/GND silkscreen, logical left-to-right flow. Small issues: silk text 0.7 mm is below the 0.8 mm guideline, '2V5' silk crowds J2. The schematic uses label stubs rather than wires."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise and consistent with the evidence: values, part numbers, outline size, track widths and gaps all agree."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

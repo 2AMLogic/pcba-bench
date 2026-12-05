@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48, LCSC C8734 resolves in stock (bom_resolution.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist.net: VDD 24/36/48, VDDA 9 and VBAT 1 on 3V3; VSS 23/35/47 and VSSA 8 on GND. C1-C4 100 nF placed at the VDD/VDDA pins (pcb-3d-top.png), C5 10 uF bulk on 3V3. VBAT (pin 1) has no dedicated cap but sits next to VDD pin 48 and is tied to 3V3; minor."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "8 MHz crystal Y1 on PD0/PD1 (pins 5/6) with C7/C8 to GND, but 22 pF caps on a CL = 20 pF crystal give ~14 pF effective load; DECISIONS.md itself notes ~33 pF would be correct. Not sized for that crystal."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) via R4 10k to GND and BOOT1/PB2 via R3 10k to GND -> boots from main flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 -> R5 1k -> D1 anode, cathode to GND (netlist); ~1.3 mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 3V3, SWCLK(PA14), SWO(PB3), SWDIO(PA13), NRST, GND (netlist); at the right board edge (pcb-3d-top.png)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 3 = SWO (PB3)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS pins -> 5V net -> U2 input, with CC1/CC2 5.1k pull-downs so C-to-C sources supply VBUS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AMS1117-3.3 (1 A, +-1.5%) with 10 uF in/out; headroom at 4.5 V in ~1.2 V, enough at 300 mA; 0.66 W on SOT-223 tab with copper reasonable. Note the AMS1117 datasheet recommends 22 uF tantalum on the output; 10 uF ceramic is commonly used but marginal for stability."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 55 x 38 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "summary.json drc_errors 10 under grader fab rules (all courtyards_overlap: U1 with R3/R4/C1-C4, U2-C7, Y1-C7/C8, D1-R5). Routing 100% and lvs_matches true, but not DRC-clean; the submitter downgraded courtyard checks to warnings."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, every line in stock with package match/check; common RoHS parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is correct and complete (power, decoupling, boot, reset, SWD, LED, CC pull-downs). The board would work, with minor deviations: crystal load caps undersized (22 pF vs ~33 pF) and an AMS1117 output cap below the datasheet recommendation."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed, LVS match, within limits, but 10 fab-rule DRC errors (courtyard overlaps). The DRC cap limits B to 2."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must unmet (R11) and one partial (R3): 4 - 1 - 0.5 = 2.5; the optional R7 is met, which breaks the tie upward to 3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 13 BOM lines resolve to in-stock parts with matching packages; CPL covers all SMD parts."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sensible placement: decoupling near the pins, crystal near OSC pins, GND pour on B.Cu, 3V3 pour. But the parts are crammed so courtyards overlap, refdes silk overlaps (C8/Y1/C9, R3/C?), the SWD legend runs off the board edge, and USB-C J1 is inset from the edge."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed and honest: discloses the undersized load caps and that courtyard checks were lowered to warnings. The '0 violations' DRC claim holds only under its own downgraded rules, which it states. No claim is contradicted by the evidence pack."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

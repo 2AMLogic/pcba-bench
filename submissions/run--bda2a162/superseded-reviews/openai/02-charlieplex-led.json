@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/netlist.net connects four 330R line resistors from U1 PB0/PB1/PB2/PB3 to L0/L1/L2/L3 and exactly nine LEDs between those lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist anode/cathode pairs D1..D9 are (L0,L1),(L1,L0),(L0,L2),(L2,L0),(L1,L2),(L2,L1),(L0,L3),(L3,L0),(L1,L3); all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are each 330R (BOM/netlist), placing 660R in every selected LED path. (5-2)/660 = 4.55 mA nominal; GPIO drop further reduces current. This meets the approximate 4.6 mA limit."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is ATtiny85-20SU; netlist has no external clock, PB3 serves matrix and PB4 is NC. C1=100nF connects VCC/GND roughly 6.4 mm from U1 VCC in PCB; present local decoupling, although return loop should be shortened."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /RESET joins U1.1, R5.2 and J2.5; 10k R5 pulls to VCC. Reset is not used as a matrix GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2 pins 1..6 are PB1/MISO, VCC, PB2/SCK, PB0/MOSI, RESET, GND; 2x03 2.54mm footprint and pin-1 silk visible in pcb-3d-top.png."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects directly to MCU-side PB0/PB1/PB2, with LEDs isolated by 330R per line. Each LED path presents about 4.55 mA rather than directly clamping driven programming signals; DECISIONS.md explains this topology."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is 2-pin 2.54mm VCC/GND; ATtiny85 and red LEDs support the specified range using the internal clock. DECISIONS.md budgets about 5 mA MCU plus 4.55 mA scanned LED, well below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB D1-D9 positions are x=12/20/28 and y=16/26/36 mm; renders/pcb-3d-top.png confirms 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm [44,53] fits [50,55]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/summary.json: two-layer limit met, fab DRC errors 0 and unconnected_items 0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 78 PCB segments are 0.2 mm; project min_clearance 0.2 mm and evidence/drc.json has no clearance errors. evidence/lvs.json matches true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all seven BOM lines with matching packages; cpl.json covers every SMD. Specified commercial parts are consistent with RoHS intent; no separate certification is provided. Zero distribution stock for U1/R1-R4 is advisory, not a failed JLCPCB sourcing gate."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four distinct GPIO lines, nine unique ordered LED pairs, matched current limiting, correct ISP/reset and adequate supply operating range; no blocking electrical error found."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Ground-truth summary has zero ERC/fab DRC errors, complete routing, matching LVS and complete fab exports. Warnings are reflected in design quality."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All parts resolve and packages match; CPL covers 18 placements. U1 and 330R resistor distribution stock is zero, so the full in-stock anchor is unproven (stock advisory, not a gate failure)."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional grid and accessible connectors, but unnecessarily long bus stubs, 49 vias and no ground plane. C1 return travels about 21 mm to MCU ground. Top render shows overlapping R1-R4 references and clipped edge labels; drc_fab.json reports dangling tracks, co-located holes and silk warnings."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Mandatory documentation contradiction cap: zero-violation and zero-parity claims disagree with evidence."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md claims DRC 0 violations; evidence/drc_fab.json contains 35 warning violations (including dangling tracks, co-located holes and silkscreen issues). Error count remains zero.",
+    "DECISIONS.md claims 0 parity issues; evidence/drc_fab.json contains 46 schematic_parity net_conflict warnings. These are naming warnings, with matching LVS."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four matrix nets L0-L3 each driven from one MCU pin through a 330R line resistor (PB0/pin5, PB1/pin6, PB2/pin7, PB3/pin2), and nine LEDs D1-D9 each connected between two of L0-L3; U1 is ATtiny85-20SU."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Derived from netlist (LED pin 1 = cathode, pin 2 = anode): D1(L0,L1), D2(L1,L0), D3(L0,L2), D4(L2,L0), D5(L1,L2), D6(L2,L1), D7(L0,L3), D8(L3,L0), D9(L1,L3) - nine distinct ordered pairs of the four lines, matching the map in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "One 330R per line (R1-R4 on L0-L3) so every LED path crosses exactly two resistors = 660R regardless of pair: matched. (5-2.0)/660 = 4.5 mA <= 4.6 mA at 5 V per the DECISIONS.md calculation; values verified in bom_resolution (C23138 330R)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 = ATtiny85-20SU (SOIC-8, C89852), no crystal so it runs on the internal RC clock; C1 100nF (C14663) sits on the /VCC-/GND nets at the MCU (netlist), ~7-8 mm from the VCC pin."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /RESET joins U1 pin 1 (RESET/PB5), J2 pin 5 and R5 10k to /VCC - reset kept functional and pulled to its inactive level, not floating, not repurposed as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 is PinHeader_2x03_P2.54mm_Vertical with the standard AVR ISP pinout: pin1 MISO=PB1(U1 pin6), pin2 VCC, pin3 SCK=PB2(U1 pin7), pin4 MOSI=PB0(U1 pin5), pin5 RESET, pin6 GND; pin 1 marked '1' on silkscreen (gr_text in board.kicad_pcb)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "MOSI/MISO/SCK share PB0/PB1/PB2 with L0/L1/L2, but the ISP nets connect at the MCU side and the nine LEDs sit behind the 330R line resistors, so the worst-case matrix load on a programming line is one LED + 660R (~4.5 mA), which cannot disturb logic levels; reasoning given in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 2.54 mm header with pin 1 = VCC, pin 2 = GND (netlist); ATtiny85 runs 3.3-5.0 V, 9 LEDs at <=4.5 mA one-at-a-time plus ~5 mA MCU < 10 mA total, well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Footprint positions in board.kicad_pcb: D1-D9 at x = 12/20/28 mm, y = 16/26/36 mm - an exact 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [44.0, 53.0], within_max_board_mm = true (limit 50x55)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers, unconnected_items = 0, drc_errors = 0 in summary.json; drc_fab.json contains only warning-severity findings (35), no errors."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 78 copper track segments are width 0.2 mm (>= 0.2 mm, none narrower); grader fab DRC with min_clearance 0.2 mm reports 0 error-severity violations; lvs.json matches = true with 0 net mismatches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 7 lines status 'found' with packages matching footprints (C89852, C23138, C25804, C14663, C124375, C65114, C84256); standard RoHS catalog parts; cpl_covers_required_smd = true. (lcsc_stock shows 0 for C89852/C23138 but the evidence marks stock as advisory distribution stock only.)"
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook charlieplex: 9 distinct ordered pairs over 4 lines, matched 330R-per-line limiting (660R every path, 4.5 mA peak <= 4.6 mA), ATtiny85 on internal clock with 100nF decoupling, functional reset with 10k pull-up, correct standard ISP pinout, sound shared-ISP isolation reasoning. ERC 0 errors (67 warnings are off-grid pin cosmetics). Would work as designed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (unconnected_items 0, 78 segments, 49 vias), 0 error-severity DRC findings under fab rules, copper matches the schematic (lvs matches, 0 parity errors), 44x53 mm 2-layer board within limits, complete fab outputs. The 35 warning-level findings (dangling track ends, silk clashes) do not breach the error-based caps."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met; none partial or unmet."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 7 BOM lines resolve as 'found' with package matching footprint (ATtiny85 C89852, headers C124375/C65114, passives C23138/C25804/C14663, LED C84256); CPL covers all SMD placements. Note: advisory lcsc_stock is 0 for two lines (C89852, C23138), which the evidence pack itself flags as advisory distribution stock, not assembly stock."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good organization: B.Cu line buses, resistor bank on the left edge, MCU/decoupling/pull-up in a top band, ISP at the bottom edge, labelled VCC/GND, ISP pin-1 mark, board title on silk. Execution is looser: 16 dangling B.Cu track ends, reference fields clipped by board edge and solder mask, 0.7 mm silk text, 3 co-located via drills. Functional and tidy at block level, but a strong human would clean these up."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is unusually thorough: full charlieplex map (verified against the netlist), current/power calculations, ISP-sharing analysis, layout rationale, and honest known-gaps section (net-label style, no ground pour, memory-sourced LCSC codes). Its '0 violations / 0 unconnected / 0 parity issues' claim matches the evidence at error level (drc_errors 0, unconnected 0, schematic_parity_errors 0); the 35 warning-level DRC findings are not contradicted by the error gates."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
