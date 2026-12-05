@@ -49,6 +49,10 @@ For each attempted board, `judging/package` (in the pinned grader container) bui
 
 `judging/prepare` and `judging/finalize` use the local Docker image `pcba-bench/base` by default. Set `PCBA_BENCH_GRADER_IMAGE` to the same immutable image reference in each judge and finalization process to pin the grader for a run.
 
+To reproduce LCSC lookup evidence, including advisory stock quantities, set `PCBA_BENCH_LCSC_SNAPSHOT` to an operator-owned copy of the grader's `.parts-cache.json` when running `judging/prepare` and `judging/finalize`. `judging/submit` inherits this setting when it triggers finalization. The file must contain a cached `found` or `not_found` response for each valid LCSC code in the submitted BOMs. The grader copies it into its private output directory and packages the boards offline.
+
+Set `PCBA_BENCH_LCSC_SHA256` to the original file's SHA-256 to check its identity before any seat begins. Each board's `summary.json`, judge metadata, and the final `score.json` record the exact file digest as `lcsc_snapshot_sha256`. Finalization requires all judges to have used the same snapshot. Panels that use live lookups leave both variables unset.
+
 Each judge runs much like a benchmark run: a fresh session of its own native harness, a fixed prompt, a fixed time, and committed files as its output.
 
 1. **Open the run branch** (`run/<run-id>`) in the judge's harness, as listed in `panel.toml`, with the repository root as the working directory.
