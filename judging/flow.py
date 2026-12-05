@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-BASE_IMAGE = "pcba-bench/base"
+BASE_IMAGE = os.environ.get("PCBA_BENCH_GRADER_IMAGE") or "pcba-bench/base"
 JUDGE_RUNS = Path(os.environ.get("PCBA_BENCH_JUDGE_RUNS", Path.home() / "pcba-bench-judging"))
 
 
