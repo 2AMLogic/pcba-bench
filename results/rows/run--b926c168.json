@@ -1,0 +1,67 @@
+{
+  "run_id": "run--b926c168",
+  "agent": "claude-code / claude-fable-5-1",
+  "track": "kicad-tools",
+  "minutes": 60,
+  "suite_score": 36.9,
+  "manufacturable_count": 0,
+  "boards_attempted": 5,
+  "boards": {
+    "00-simple-led": {
+      "score": 92.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "01-voltage-divider": {
+      "score": 85.0,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "02-charlieplex-led": {
+      "score": 88.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "03-usb-joystick": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    },
+    "04-stm32-devboard": {
+      "score": 38.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "05-bldc-motor-controller": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    },
+    "06-diffpair-test": {
+      "score": 63.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "07-matchgroup-test": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    },
+    "08-precision-acquisition": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    },
+    "09-usbc-pd-power": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    }
+  },
+  "needs_human_review": [
+    "06-diffpair-test"
+  ],
+  "cost_usd": 17.22,
+  "judging_version": 1,
+  "judged_at": "2026-12-04"
+}

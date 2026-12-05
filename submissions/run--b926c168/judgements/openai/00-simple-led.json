@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png shows +5V through R1 to D1 anode and D1 cathode to GND; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohms in schematic and BOM; (5-2)/330=9.09 mA and resistor dissipation 27.3 mW versus 100 mW in evidence/bom_resolution.json. DECISIONS.md specifies a 20 mA red KT-0603R."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is a two-pin 2.54 mm header; evidence/bom_resolution.json resolves C124375 with matching through-hole package."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows pin-1 marking and +5V/GND text, though text is poorly aligned with the horizontal pin arrangement."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png shows direct 5 V resistor/LED circuit and no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[20,15], within limit."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json lists F.Cu/B.Cu; drc_fab.json has no violations or unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no merged or split nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages and positive stock; evidence/cpl.json covers_required_smd=true. Stock is distribution stock, not independently confirmed assembly inventory."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; fab/cpl.csv lists Top for every part."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple indicator topology and conservative resistor power/current; evidence/erc.json has no violations."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC violations and matching LVS. Three field-parity warnings make summary.manufacturable=false but are not copper mismatches or a rubric B cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with stock and matching packages; CPL covers the PCB components. J1 is hand soldered as documented."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Short LED path, ground pours and polarity markings are appropriate. Header labels lie above/below a horizontal connector, making identification less immediate; schematic annotations overlap."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Zero schematic-parity and 0.3 mm signal-width claims are contradicted by drc_fab.json and the PCB."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md Verification claims \"0 schematic parity issues\"; evidence/drc_fab.json lists missing LCSC symbol fields for D1, J1 and R1, and summary.json gates.schematic_parity_errors=3.",
+    "DECISIONS.md claims a 0.3 mm signal trace for the LED path; board.kicad_pcb actually contains two 0.2 mm signal segments and two 0.5 mm power segments (read with inspect_pcb.py)."
+  ]
+}

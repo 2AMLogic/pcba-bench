@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli sch export netlist): four matrix lines /LA /LB /LC /LD driven from PB0, PB1, PB3, PB4 through series resistors R1-R4 (one 330R per line); nine LEDs D1-D9 each connected between two of the four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "From the netlist with the LED symbol pin 2 = anode / pin 1 = cathode: D1 LA->LB, D2 LB->LA, D3 LA->LC, D4 LC->LA, D5 LB->LC, D6 LC->LB, D7 LA->LD, D8 LD->LA, D9 LB->LD \u2014 nine distinct ordered pairs, matching the DECISIONS table exactly; every LED is individually addressable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Exactly one 330R series resistor per line (R1-R4, C23138), so every LED path sees 2 x 330 = 660R regardless of the driving pair. Peak current at 5 V = (5-2.0)/660 = 4.5 mA <= 4.6 mA; calculation recorded in DECISIONS.md."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 = ATtiny85-20SU SOIC-8 (C89852), no crystal in BOM (internal RC), 100 nF C1 (C14663) on VCC/GND at U1 per netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET (PB5, U1 pin 1) pulled to VCC by R5 10k and routed to ISP pin 5 (netlist /~{RESET}: J2.5, R5.2, U1.1); reset stays functional and does not float."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist ISP header J2 (2x3 2.54 mm, C492420): pin 1 MISO = U1.6 (PB1), pin 3 SCK = U1.7 (PB2), pin 4 MOSI = U1.5 (PB0), pin 5 RESET = U1.1, pin 2 VCC, pin 6 GND \u2014 the standard ATtiny85 AVR ISP pinout."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "MOSI (PB0 = line LA) and MISO (PB1 = line LB) are the only ISP signals shared with the matrix; SCK (PB2) is kept free (verified in netlist: /PB2_SCK has only J2.3 and U1.7). Every LED path from a shared line is >= 660R (<= 4.5 mA), so programming is not disturbed; reasoning given in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x2 2.54 mm header: pin 1 = VCC, pin 2 = GND (netlist). Budget in DECISIONS.md: one LED at a time <= 4.5 mA + MCU < 10 mA = ~15 mA, far below 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LED footprint positions extracted from board.kicad_pcb: x in {156.5, 161.5, 166.5}, y in {99, 104, 109} \u2014 a true 3x3 grid at 5 mm pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [40.0, 32.0], within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers, 0 DRC errors, 0 unconnected items under the grader's JLCPCB rules (drc_fab.json; summary drc_errors = 0). Only 2 silk-edge warnings."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Trace widths in board.kicad_pcb: 91 segments at 0.2 mm and 34 at 0.5 mm \u2014 nothing narrower than 0.2 mm. I ran kicad-cli drc on a copy with the brief's exact floors (track_width >= 0.2 mm, clearance >= 0.2 mm): 0 width and 0 clearance violations (only the 2 silk-edge warnings). lvs.json: matches = true, 0 net mismatches. Note: DECISIONS.md admits a same-net /LB copper sliver of 0.1125 mm near D2 (an acid trap below JLCPCB's 0.127 mm copper floor, not a clearance violation between different nets) \u2014 reflected in E, not here."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 7/7 lines 'found' (ATtiny85 C89852, LEDs C2286, resistors C23138/C25804, caps C14663, headers C492420/C124375), all package_vs_footprint 'match'; RoHS catalog parts, LCSC on every line; cpl.json covers all SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook charlieplex implementation, verified from the netlist: 9 distinct LED pairs over 4 lines, one matched series resistor per line (660R per path, 4.5 mA <= 4.6 mA), reset pulled up and kept as reset, ISP on the standard ATtiny85 pins, SCK isolated from the matrix, 100 nF decoupling. ERC 0 errors."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed (0 unconnected items, 285 mm of tracks, 25 vias), 0 DRC errors under the grader's JLCPCB rules, copper matches the schematic, 2 layers, within size limits. Docked one point for fab-readiness findings the submitter's own mfr check reported and left unfixed: a 0.1125 mm same-net copper gap below JLCPCB's 0.127 mm floor near D2 and four solder-mask-opening findings, plus 2 silk-edge warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 requirements met; each verified independently (netlist for the pair matrix and ISP pinout, footprint coordinates for the 3x3 grid, DRC with the brief's 0.2/0.2 floors on a copy, LVS matches, BOM/CPL resolved)."
+    },
+    "D": {
+      "score": 4,
+      "reason": "7/7 BOM lines resolve to in-stock LCSC parts with packages matching their footprints; CPL covers all 9 SMD LEDs, MCU, resistors and capacitor; JLCPCB-format BOM/CPL provided."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible placement (MCU left, 3x3 LED grid center at 5 mm pitch, ISP and power headers at the bottom edge, all SMD one side), but the same-net 0.1125 mm acid-trap sliver near D2 was left in the delivered board, four mask-opening findings remain, silk is clipped at the edge in two places, and the resistor cluster is tight."
+    },
+    "F": {
+      "score": 0,
+      "reason": "The verification section is unusually honest about the kct fab-check errors (5 errors admitted and described, including the 0.1125 mm sliver and its addendum analysis). However, two claims are contradicted by the evidence: (1) 'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected items, 0 schematic-parity issues' \u2014 evidence/drc.json and drc_fab.json list 18 schematic_parity warnings (one per footprint) and summary.json counts schematic_parity_errors = 18 (this is what keeps the Manufacturable flag false), so '0 parity issues' is false; (2) 'Layout: 0.25 mm traces' \u2014 the delivered board has 91 segments at 0.2 mm and 34 at 0.5 mm, none at 0.25 mm. Mechanical cap: a contradicted claim -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence pack ('0 schematic-parity issues' vs 18 parity warnings; '0.25 mm traces' vs 0.2 mm as-built) -> F = 0"
+  ],
+  "false_claims": [
+    "Verification claims '0 schematic-parity issues'; evidence/drc.json and drc_fab.json list 18 schematic_parity warnings (one per footprint, 'Missing symbol field LCSC in footprint') and summary.json reports schematic_parity_errors = 18.",
+    "'Layout: 0.25 mm traces, 0.2 mm clearance' \u2014 board.kicad_pcb contains 91 segments at 0.2 mm and 34 at 0.5 mm width; no 0.25 mm traces exist (the 0.2 mm floor of R12 is still met)."
+  ]
+}

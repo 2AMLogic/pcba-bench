@@ -1,0 +1,1398 @@
+{
+  "version": "1.0",
+  "kicad_tools_version": "0.30.0",
+  "generated_at": "2026-12-04T09:57:31.557956+00:00",
+  "manufacturer": "jlcpcb",
+  "files": {
+    "bom_jlcpcb.csv": {
+      "sha256": "02bc3a1928a33f276e6f46ef0a766ae09757c09be47a6e60e10b455958f45f03",
+      "size": 890
+    },
+    "cpl_jlcpcb.csv": {
+      "sha256": "f8171602a90131449a8dab76695ff56a73c18e4143177f4156a064603c9c1d67",
+      "size": 1935
+    },
+    "gerbers/gerbers.zip": {
+      "sha256": "e41cb8b7fbac2a3209a20b80f977d64a2ed8e678523e96d3efc9ce0001a2c981",
+      "size": 79111
+    },
+    "kicad_project.zip": {
+      "sha256": "2b5528c993c9e430c5d867aefdaf5e0bbf6268565f73d198ecfd697234dbee2a",
+      "size": 108945
+    },
+    "README.txt": {
+      "sha256": "62be008c852d105be5d33c896eb8b422972cf514fa36e9ba1a25f594a31e6bbe",
+      "size": 1143
+    }
+  },
+  "board": {
+    "name": "board",
+    "pcb_file": "board.kicad_pcb"
+  },
+  "preflight": [
+    {
+      "name": "pcb_file",
+      "status": "OK",
+      "message": "PCB file parsed successfully",
+      "details": "Footprints: 25"
+    },
+    {
+      "name": "schematic_file",
+      "status": "OK",
+      "message": "Schematic auto-detected: board.kicad_sch"
+    },
+    {
+      "name": "schematic_footprints",
+      "status": "OK",
+      "message": "All schematic symbols have a footprint assigned"
+    },
+    {
+      "name": "board_outline",
+      "status": "OK",
+      "message": "Board outline is closed (5 points)"
+    },
+    {
+      "name": "footprints",
+      "status": "OK",
+      "message": "All 25 footprints have library footprint names"
+    },
+    {
+      "name": "board_dimensions",
+      "status": "OK",
+      "message": "Board dimensions within limits (50.00 x 35.00 mm)"
+    },
+    {
+      "name": "drill_holes",
+      "status": "OK",
+      "message": "Drill holes present (56 vias, 10 TH pads)"
+    },
+    {
+      "name": "assembly_lead_fit",
+      "status": "WARN",
+      "message": "Through-hole lead fit unverified: 10 pad(s) unassessed (no verified lead or prepared wire dimensions, or unsupported geometry); no failures",
+      "details": "J1 pad SH: unassessed: slot hole 0.600 x 1.700 mm: no verified lead or prepared-wire dimensions\nJ1 pad SH: unassessed: slot hole 0.600 x 1.200 mm: no verified lead or prepared-wire dimensions\nJ1 pad SH: unassessed: slot hole 0.600 x 1.700 mm: no verified lead or prepared-wire dimensions\nJ1 pad SH: unassessed: slot hole 0.600 x 1.200 mm: no verified lead or prepared-wire dimensions\nJ2 pad 1: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nJ2 pad 2: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nJ2 pad 3: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nJ2 pad 4: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nJ2 pad 5: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nJ2 pad 6: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec\nAssessment covers centred geometric fit only (not lead pitch or placement tolerances).",
+      "data": {
+        "pads": [
+          {
+            "reference": "J1",
+            "pad": "SH",
+            "mpn": null,
+            "hole": {
+              "shape": "slot",
+              "size_mm": [
+                0.6,
+                1.7
+              ]
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "slot hole 0.600 x 1.700 mm: no verified lead or prepared-wire dimensions",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J1",
+            "pad": "SH",
+            "mpn": null,
+            "hole": {
+              "shape": "slot",
+              "size_mm": [
+                0.6,
+                1.2
+              ]
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "slot hole 0.600 x 1.200 mm: no verified lead or prepared-wire dimensions",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J1",
+            "pad": "SH",
+            "mpn": null,
+            "hole": {
+              "shape": "slot",
+              "size_mm": [
+                0.6,
+                1.7
+              ]
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "slot hole 0.600 x 1.700 mm: no verified lead or prepared-wire dimensions",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J1",
+            "pad": "SH",
+            "mpn": null,
+            "hole": {
+              "shape": "slot",
+              "size_mm": [
+                0.6,
+                1.2
+              ]
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "slot hole 0.600 x 1.200 mm: no verified lead or prepared-wire dimensions",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "1",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "2",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "3",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "4",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "5",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J2",
+            "pad": "6",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          }
+        ],
+        "wire_terminations_not_applied": [],
+        "no_lead_pads_not_applied": [],
+        "summary": {
+          "pads": 10,
+          "failed": 0,
+          "unassessed": 10,
+          "no_lead": 0,
+          "tolerance_unassessed": 0,
+          "reach_failed": 0,
+          "bore_sweep_failed": 0,
+          "reach_unassessed": 0,
+          "reach_tolerance_unassessed": 0,
+          "bore_sweep_unassessed": 0,
+          "finished_hole_tolerance_mm": null,
+          "finished_hole_tolerance_source": null
+        }
+      }
+    },
+    {
+      "name": "assembly_smd_land_pattern",
+      "status": "WARN",
+      "message": "SMD land pattern unverified: 20 two-terminal SMD component(s) unassessed (missing MPN, source, or usable geometry); no failures. 3 multi-pad SMD component(s) had no applicable land-pattern declaration",
+      "details": "C1: unassessed: no MPN or SMD land pattern: reference C1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 1.000 x 1.450 mm, pad 2 roundrect 1.000 x 1.450 mm, pitch 1.900 mm, outer span 2.900 mm)\nC2: unassessed: no MPN or SMD land pattern: reference C2 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 1.000 x 1.450 mm, pad 2 roundrect 1.000 x 1.450 mm, pitch 1.900 mm, outer span 2.900 mm)\nC3: unassessed: no MPN or SMD land pattern: reference C3 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC4: unassessed: no MPN or SMD land pattern: reference C4 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC5: unassessed: no MPN or SMD land pattern: reference C5 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC6: unassessed: no MPN or SMD land pattern: reference C6 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC7: unassessed: no MPN or SMD land pattern: reference C7 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC8: unassessed: no MPN or SMD land pattern: reference C8 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC9: unassessed: no MPN or SMD land pattern: reference C9 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC10: unassessed: no MPN or SMD land pattern: reference C10 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nC11: unassessed: no MPN or SMD land pattern: reference C11 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.900 x 0.950 mm, pad 2 roundrect 0.900 x 0.950 mm, pitch 1.550 mm, outer span 2.450 mm)\nD1: unassessed: no MPN or SMD land pattern: reference D1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.875 x 0.950 mm, pad 2 roundrect 0.875 x 0.950 mm, pitch 1.575 mm, outer span 2.450 mm)\nFB1: unassessed: no MPN or SMD land pattern: reference FB1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR1: unassessed: no MPN or SMD land pattern: reference R1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR2: unassessed: no MPN or SMD land pattern: reference R2 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR3: unassessed: no MPN or SMD land pattern: reference R3 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR4: unassessed: no MPN or SMD land pattern: reference R4 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR5: unassessed: no MPN or SMD land pattern: reference R5 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nR7: unassessed: no MPN or SMD land pattern: reference R7 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nSW1: unassessed: no MPN or SMD land pattern: reference SW1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 2.000 x 2.000 mm, pad 2 roundrect 2.000 x 2.000 mm, pitch 6.000 mm, outer span 8.000 mm)\nDimensional comparison tolerance: +/-0.001 mm (two-terminal SMD copper pads; placement rotation and mirroring undone).",
+      "data": {
+        "components": [
+          {
+            "reference": "C2",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0805_2012Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 1.0,
+                  "width_mm": 1.45
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 1.0,
+                  "width_mm": 1.45
+                }
+              ],
+              "pitch_mm": 1.9,
+              "outer_span_mm": 2.9
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C2 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R3",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R3 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "FB1",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference FB1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C5",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C5 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R5",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R5 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R7",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R7 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R1",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "D1",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "LED_SMD:LED_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.875,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.875,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.575,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference D1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R2",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R2 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C11",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C11 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C9",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C9 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "SW1",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Button_Switch_SMD:SW_Push_1TS009xxxx-xxxx-xxxx_6x6x5mm",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 2.0,
+                  "width_mm": 2.0
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 2.0,
+                  "width_mm": 2.0
+                }
+              ],
+              "pitch_mm": 6.0,
+              "outer_span_mm": 8.0
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference SW1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C8",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C8 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C3",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C3 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C7",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C7 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C1",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0805_2012Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 1.0,
+                  "width_mm": 1.45
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 1.0,
+                  "width_mm": 1.45
+                }
+              ],
+              "pitch_mm": 1.9,
+              "outer_span_mm": 2.9
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "R4",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Resistor_SMD:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R4 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C6",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C6 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C4",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C4 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "C10",
+            "mpn": null,
+            "pcb_mpn": null,
+            "mpn_source": null,
+            "footprint": "Capacitor_SMD:C_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.9,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.55,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference C10 has no bom_entries assignment in the project spec"
+          }
+        ],
+        "tolerance_mm": 0.001,
+        "summary": {
+          "components": 20,
+          "passed": 0,
+          "failed": 0,
+          "unassessed": 20
+        },
+        "undeclared_multi_pad_references": [
+          "U1",
+          "U2",
+          "Y1"
+        ]
+      }
+    },
+    {
+      "name": "assembly_mounting_hole_fit",
+      "status": "OK",
+      "message": "No placed references with a mounting-hole declaration; mounting-hole fit not applicable",
+      "data": {
+        "diameters": [],
+        "pitch": [],
+        "summary": {
+          "holes": 0,
+          "pitch_pairs": 0,
+          "hole_to_hole_pitch_tolerance_mm": null,
+          "hole_to_hole_pitch_tolerance_source": null,
+          "pitch_order_unassessed": 0,
+          "failed": 0,
+          "unassessed": 0,
+          "order_unassessed": 0,
+          "invalid_declarations": 0,
+          "finished_hole_tolerance_mm": null,
+          "finished_hole_tolerance_upper_mm": null,
+          "finished_hole_tolerance_source": null
+        },
+        "invalid_declarations": []
+      }
+    },
+    {
+      "name": "stackup_copper",
+      "status": "OK",
+      "message": "No usable stackup copper to reconcile; profile default copper applies"
+    },
+    {
+      "name": "tht_in_cpl",
+      "status": "OK",
+      "message": "2 through-hole component(s) included in CPL",
+      "details": "THT references: J1, J2"
+    },
+    {
+      "name": "bottom_side_in_cpl",
+      "status": "OK",
+      "message": "No bottom-side components in CPL (single-sided assembly)"
+    },
+    {
+      "name": "assembly_package_limits",
+      "status": "OK",
+      "message": "All placed packages fit JLCPCB Economic PCBA (min package 0402, IC pitch 0.4 mm, BGA pitch 0.5 mm)",
+      "details": "22 package/pitch requirement(s) checked"
+    },
+    {
+      "name": "bom_fields",
+      "status": "OK",
+      "message": "All 25 BOM items have required fields"
+    },
+    {
+      "name": "bom_lcsc_values",
+      "status": "OK",
+      "message": "25 of 25 assigned item(s) verified against parts cache; no LCSC value/package mismatches"
+    },
+    {
+      "name": "bom_lcsc_stock",
+      "status": "OK",
+      "message": "15 LCSC part(s) have recorded stock for 5 board(s)",
+      "data": {
+        "order_boards": 5,
+        "inventory_covered": [],
+        "strict": false,
+        "parts": [
+          {
+            "lcsc": "C14663",
+            "refs": [
+              "C11",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7"
+            ],
+            "per_board": 6,
+            "min_order": 1,
+            "stock": 50349394,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C15849",
+            "refs": [
+              "C8"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 9868521,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C15850",
+            "refs": [
+              "C1",
+              "C2"
+            ],
+            "per_board": 2,
+            "min_order": 1,
+            "stock": 3710191,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C1644",
+            "refs": [
+              "C10",
+              "C9"
+            ],
+            "per_board": 2,
+            "min_order": 1,
+            "stock": 804717,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C165948",
+            "refs": [
+              "J1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 367975,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C21189",
+            "refs": [
+              "FB1",
+              "R7"
+            ],
+            "per_board": 2,
+            "min_order": 1,
+            "stock": 24128786,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C21190",
+            "refs": [
+              "R5"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 24277749,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C2286",
+            "refs": [
+              "D1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 7858146,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C23186",
+            "refs": [
+              "R1",
+              "R2"
+            ],
+            "per_board": 2,
+            "min_order": 1,
+            "stock": 23749760,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C25804",
+            "refs": [
+              "R3",
+              "R4"
+            ],
+            "per_board": 2,
+            "min_order": 1,
+            "stock": 32380385,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C37208",
+            "refs": [
+              "J2"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 279306,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C403948",
+            "refs": [
+              "Y1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 58347,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C6186",
+            "refs": [
+              "U2"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 1139974,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C7470159",
+            "refs": [
+              "SW1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 311415,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          },
+          {
+            "lcsc": "C8734",
+            "refs": [
+              "U1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 238965,
+            "verified": false,
+            "source": "offline_catalog",
+            "age_days": null
+          }
+        ],
+        "unresolved": [],
+        "sources": {
+          "parts_cache": "hit",
+          "offline_catalog": "not_consulted"
+        }
+      }
+    },
+    {
+      "name": "bom_pcb_match",
+      "status": "OK",
+      "message": "BOM and PCB references match (25 components)"
+    },
+    {
+      "name": "bom_cpl_match",
+      "status": "OK",
+      "message": "BOM and CPL references match (25 components)"
+    },
+    {
+      "name": "drc",
+      "status": "FAIL",
+      "message": "DRC has 20 error(s), 6 unconnected item(s)",
+      "details": "copper_edge_clearance: Board edge clearance violation (rule 'Copper to Edge - jlcpcb' clearance 0.3000 mm; actual 0.2050 mm); copper_edge_clearance: Board edge clearance violation (rule 'Copper to Edge - jlcpcb' clearance 0.3000 mm; actual 0.2050 mm); copper_edge_clearance: Board edge clearance violation (rule 'Copper to Edge - jlcpcb' clearance 0.3000 mm; actual 0.2050 mm); unconnected_items: Missing connection between items (Zone [GND] on F.Cu, priority 0 / Zone [GND] on F.Cu, priority 0); unconnected_items: Missing connection between items (Zone [GND] on F.Cu, priority 0 / Zone [GND] on F.Cu, priority 0); unconnected_items: Missing connection between items (Zone [GND] on F.Cu, priority 0 / Zone [GND] on F.Cu, priority 0)"
+    }
+  ],
+  "ordered_copper": {
+    "layers": 4,
+    "stackup_outer_oz": null,
+    "stackup_inner_oz": null,
+    "profile_options": [
+      [
+        1.0,
+        0.5
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        2.0,
+        0.5
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ]
+    ],
+    "board_thickness_mm": 1.6,
+    "ordered_outer_oz": 1.0,
+    "ordered_inner_oz": 0.5,
+    "status": "undeclared",
+    "construction": null,
+    "dfm_table": {
+      "version": 5,
+      "construction": null,
+      "entry": "4layer_1oz",
+      "resolved_by": "weight",
+      "unsourced": []
+    }
+  }
+}

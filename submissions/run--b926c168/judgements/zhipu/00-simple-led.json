@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli sch export netlist): +5V = J1.1/R1.1, /LED_A = R1.2/D1.2(anode), GND = D1.1(cathode)/J1.2 \u2014 a complete LED path across the 5 V input. ERC 0 errors (evidence/erc.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R (0603, BOM C23138); red LED KT-0603R Vf~2.0V, 20mA rating. I = (5-2)/330 = 9.1mA, slightly below 10mA with an E24 value and well inside the rating; calculation recorded in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = PinHeader_1x02_P2.54mm_Vertical (BOM C124375, package_vs_footprint 'match'); pin 1 = +5V, pin 2 = GND per netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "board.kicad_pcb contains gr_text \"+5V\" and \"GND\" on F.SilkS next to the header pins (J1 at 142.5,105; texts in the PCB file); pin functions identifiable from the board."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Input net +5V feeds R1/D1 directly; no regulator component in BOM (3 lines: R, LED, header)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [20.0, 15.0], within 25x20; within_max_board_mm = true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "copper_layers = [F.Cu, B.Cu]; drc_fab.json: 0 violations, 0 unconnected items; summary drc_errors = 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json: matches = true, net_mismatches = 0, 3 footprints = 3 schematic components."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines 'found' with LCSC numbers and package_vs_footprint 'match'; cpl.json: present, 3 rows, covers_required_smd = true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom = 0 (all parts on top side); CPL rows all top layer."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements the brief exactly: 5V -> 330R -> red LED -> GND, correct LED orientation (pin 2 = anode on the LED symbol), standard-value current limit (9.1mA within the 20mA rating), no regulator, no protection (out of scope). ERC 0 errors (evidence/erc.json)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items = 0), 0 DRC errors and 0 warnings under the grader's JLCPCB fab rules (drc_fab.json violations = []), copper matches the schematic (lvs matches), 2 layers, 20x15mm within limits, fab outputs complete (fab.json complete = true, outline and drills present)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 requirements met, including both non-must items (R4 silkscreen polarity labels, R10 one-side placement)."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to an in-stock LCSC part (R1 C23138, D1 C2286, J1 C124375) whose package matches its footprint; CPL covers all SMD placements; both bom.csv and bom_jlcpcb.csv provided."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean small board: GND pours on both layers, silkscreen +5V/GND labels at the connector, all parts on one side, generous margins vs board size limit, zero DRC warnings of any kind in drc_fab.json (the only board of the five with none)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is structured and records assumptions, but two claims are contradicted by the evidence: (1) 'kicad-cli pcb drc --refill-zones: ... 0 schematic parity issues' \u2014 evidence/drc.json and drc_fab.json list 3 schematic_parity warnings (Missing symbol field 'LCSC' in footprints D1/J1/R1) and summary.json counts schematic_parity_errors = 3 (this also keeps the Manufacturable flag false); (2) '0.3 mm signal trace for the LED path' \u2014 the /LED_A segments in board.kicad_pcb are 0.2 mm wide (2 segments; only GND stubs are 0.5 mm). Mechanical cap: a contradicted DECISIONS.md claim forces F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence pack ('0 schematic parity issues' vs 3 parity warnings in drc.json/drc_fab.json; '0.3 mm signal trace' vs 0.2 mm as-built) -> F = 0"
+  ],
+  "false_claims": [
+    "Verification section claims '0 schematic parity issues' from kicad-cli drc; evidence/drc.json and drc_fab.json list 3 schematic_parity items ('Missing symbol field LCSC in footprint' on D1, J1, R1) and summary.json reports schematic_parity_errors = 3.",
+    "'Layout: ... 0.3 mm signal trace for the LED path' \u2014 the delivered /LED_A net segments in board.kicad_pcb are 0.2 mm wide (0.5 mm only on GND stubs)."
+  ]
+}

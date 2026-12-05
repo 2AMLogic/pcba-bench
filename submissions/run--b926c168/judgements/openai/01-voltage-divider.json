@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png and fab/bom.csv show R1=R2=10k, giving R2/(R1+R2)=0.5 unloaded."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic and evidence/bom_resolution.json contain only two fixed resistors and two connectors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is a two-pin 2.54 mm header on +5V/GND in schematic; C124375 package matches in bom_resolution.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 header is on VOUT/GND in renders/schematic-1.png and uses the matching 2.54 mm footprint."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic GND labels join both connector returns and R2; evidence/lvs.json confirms connectivity."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[22,14]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has two copper layers; summary.json has zero DRC errors/unconnected items. drc_fab.json warnings are silk/field metadata only."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "deliverable/board.kicad_pcb lines 891-970 contain eight track segments of width 0.2 mm, below the required 0.3 mm. A fab-floor DRC pass does not establish the stricter brief constraint."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true with zero net mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves both BOM lines, matching packages and positive stock; cpl.json covers SMT parts. DECISIONS.md reports catalog RoHS compliance; no independent certificate is supplied and stock is advisory distribution stock."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct passive equal-value divider and common return; ERC has zero errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, copper matches schematic, zero fab DRC errors. Brief-specific width shortfall is scored in C; field-parity warnings do not trigger the copper mismatch cap."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One unmet must, R8; all other must requirements met: 4-1=3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Resolved, stocked matching resistor/header packages; CPL covers all components."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional compact layout and ground pours, but clipped GND/J2 silkscreen and labels poorly aligned with horizontal connector pins need improvement (drc_fab.json and pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Zero parity and 0.3 mm routing claims are contradicted by delivered evidence."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md claims \"0 parity issues\"; drc_fab.json lists missing LCSC fields for J1, J2, R1, R2; summary.json schematic_parity_errors=4.",
+    "DECISIONS.md claims \"Routing: 0.3 mm traces\" and \"meets R8\"; board.kicad_pcb contains eight 0.2 mm track segments."
+  ]
+}

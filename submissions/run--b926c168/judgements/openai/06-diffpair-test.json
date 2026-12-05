@@ -1,0 +1,93 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic and PCB nets implement four independent SN65LVDS31 driver to SN65LVDS32 receiver channels; corresponding Y/P to A and Z/N to B, enables active, IN1-4 and OUT1-4 on separate headers. LVS matches. Pin functions verified against TI datasheets https://www.ti.com/lit/ds/symlink/sn65lvds31.pdf and https://www.ti.com/lit/ds/symlink/sn65lvds32.pdf (Pin Functions tables)."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "R1-R4=100 ohms bridge each receiver pair, but footprints at x150.5,y99/104/109/114 are not directly at receiver inputs (U2 center158.5,105). Long routed connections/stubs, especially for far-side channels, undermine receiver-end termination; see pcb-F_Cu.png."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8=10k connect IN1-4 to GND in schematic and PCB pad nets, defining undriven inputs LOW."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 is a dedicated two-pin 2.54mm +3V3/GND header; schematic has no other supply or regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "C1-C4=100nF and C5=10uF are present on 3.3V/GND, but bypass parts are at y93 while IC centers are y105 and supply pads near y102. Bulk is near J1; IC bypass connections are not close to their supply pins (PCB and pcb-3d-top.png)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 use 1x8 2.54mm headers; pins1/3/5/7 are IN1-4 or OUT1-4, each adjacent even pin is GND. Schematic, PCB and BOM agree."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits as-built 0.35mm/0.15mm geometry gives 81.9 ohms, outside 85-115 ohms. PCB confirms wide segments, neck-downs and layer changes. Its setup also differs from stated stackup (0.2mm/epsilon4.5 vs 0.21mm/4.4)."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "inspect_diffpair.py sums delivered PCB segments: CH1 skew0.1358mm, CH2 0.4491mm, CH3 12.2607mm, CH4 23.7146mm; all exceed0.1mm. CH3/4 also have unequal via counts, adding further skew."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "PCB and DECISIONS.md show CH1/3/4 routed across F.Cu and B.Cu with many vias and uncoupled detours. B.Cu references In2.Cu 3.3V rather than adjacent GND; requirement fails regardless of top-plane continuity."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives intended geometry, impedance and accurate measured skews, and admits deviations. However stated 0.21mm prepreg/epsilon4.4, 1.065mm core, half-ounce inner copper do not match board setup: 0.2mm/epsilon4.5, 1.0mm core, 0.035mm inner copper."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/stats.json has four copper layers. All 112 vias in board.kicad_pcb are ordinary through vias. Coordinate inspection (inspect_diffpair.py and checks/inspect_via_overlap.py) finds no via centers or drills inside SMT pad bodies; nearby mask-opening overlaps are not by themselves via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct four-channel schematic topology, polarity, enable strapping, termination values, input bias and supply bypass components; ERC has no errors. Physical signal-integrity defects are scored under C/E."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Ground-truth evidence has zero fab DRC errors, zero unrouted items and matching copper LVS, with complete fab exports. Critical differential-routing failures are scored under requirements and quality, not converted into nonexistent DRC errors."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three unmet musts (R7-R9), three partials (R2,R5,R10): max(0,4-3-1.5)=0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All eight BOM lines resolve to stocked parts with matching footprints; CPL covers all18 components. Stock is distribution stock per evidence, not a live JLC inventory guarantee. CPL positions agree for SMT parts; angular offsets are explicitly documented in fab/README.txt as catalog/footprint rotation corrections."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Layout defeats the coupon purpose: uncoupled detours, 112vias, large skew, wrong reference plane on bottom, remote termination/bypass components and clipped power labels (renders, stats, PCB)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Routing shortcomings are candidly disclosed, but zero parity and stated stackup are contradicted by evidence/design."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md claims \"0 parity issues\"; evidence/summary.json has schematic_parity_errors=18 and drc_fab.json lists LCSC field mismatches.",
+    "DECISIONS.md states JLC04161H-7628 stackup with 0.21mm prepreg, epsilon4.4, 1.065mm core and half-ounce inner copper; PCB setup instead stores 0.2mm prepreg, epsilon4.5, 1.0mm core and 0.035mm inner copper.",
+    "DECISIONS.md calls terminations directly at receiver pins and bypass capacitors at each IC; PCB positions/routing show remote terminations and bypass capacitors about9mm from the IC supply-pad row."
+  ]
+}

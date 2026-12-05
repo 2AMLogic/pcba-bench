@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported netlist (kicad-cli on a copy): nets /LA, /LB, /LC and /LD come from U1 PB0, PB1, PB3 and PB4 through R1-R4; all nine LEDs sit between those lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist (anode -> cathode): D1 LA->LB, D2 LB->LA, D3 LA->LC, D4 LC->LA, D5 LB->LC, D6 LC->LB, D7 LA->LD, D8 LD->LA, D9 LB->LD. All nine ordered pairs are distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "One 330R resistor on every line (R1-R4), so each LED path has 660R: (5-2.0)/660 = 4.5 mA, which is at most 4.6 mA. Limiting is matched."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 is an ATtiny85-20SU (SOIC-8) with no crystal; PB3 and PB4 are used as GPIO. C1 100nF X7R sits between VCC (pin 8) and GND (pin 4), placed beside U1 (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Net /~{RESET}: U1 pin 1, R5 10k to VCC and J2 pin 5. It is not used in the matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 pins: 1 = PB1 (MISO), 2 = VCC, 3 = PB2 (SCK), 4 = PB0 (MOSI), 5 = RESET, 6 = GND, matching the ATtiny85 serial-programming pins. Pin-1 marking is weak: there is a notched corner in the J2 outline, and a stray '1' label sits nearer J1 than J2."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SCK is kept off the matrix. MOSI and MISO reach the LEDs only through 330R series resistors (at least 660R plus an LED per path, 4.5 mA or less), which is reasonable isolation. The reasoning is in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is a 1x02 2.54 mm header on VCC/GND; there is no regulator. The ATtiny85 and red LEDs work at 3.3-5 V. Budget is about 15 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: D1-D9 form a 3x3 grid on a regular pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [40.0, 32.0]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json shows 0 errors (2 silk_edge warnings only) and unconnected_items=0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Tracks are 0.2 mm (91 segments) and 0.5 mm (34), so the 0.2 mm minimum is met. On a copy I re-ran kicad-cli DRC with clearance raised to 0.2 mm: no clearance violations. lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "bom_resolution.json resolves every line, but U1 ATtiny85-20SU C89852 shows lcsc_stock = 0, so JLCPCB cannot currently source the MCU. R1-R4 (C23138) show only 100 in stock. Other lines are well stocked."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The charlieplex matrix, current limiting, reset pull-up, decoupling and ISP mapping are all correct; ERC is clean. Keeping SCK off the matrix is a sensible choice."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under the fab rules, LVS matches, 2 layers and within size. Minor issues: 2 silkscreen-clipped-by-edge warnings, and a same-net 0.11 mm sliver near D2 that DECISIONS.md admits."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Every must requirement is met except R13, which is partial because the MCU has zero stock: 4 - 0.5, rounded down."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves and packages match footprints, and the CPL is complete. The key part (U1, C89852) is out of stock and the 330R line has low stock."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean grid and sensible MCU/resistor/LED flow, with decoupling close to U1 and GND pours on both layers. The VCC/GND silkscreen labels are clipped by the board edge, the ISP pin-1 '1' label is ambiguous, and there are no test points."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is thorough and frankly discloses the remaining manufacturer-check errors. However, it states '0.25 mm traces' (the actual tracks are 0.2 mm) and '0 schematic-parity issues' (the evidence shows 18), so the cap applies."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'0.25 mm traces ... set on the autorouter', but board.kicad_pcb signal tracks are 0.2 mm (91 segments at 0.2 mm, none at 0.25 mm).",
+    "'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected items, 0 schematic-parity issues', but drc_fab.json and drc.json report schematic_parity = 18 (summary.json schematic_parity_errors = 18)."
+  ]
+}

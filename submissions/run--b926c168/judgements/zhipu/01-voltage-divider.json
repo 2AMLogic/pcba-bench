@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli sch export netlist): +5V = J1.1/R1.1, /VOUT = R1.2/R2.1/J2.1, GND = J1.2/J2.2/R2.2. R1 = R2 = 10k (BOM C25804), so VOUT = 5 x 10/(10+10) = 2.5 V, ratio 0.5 exactly."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only fixed 10k resistors and pin headers in BOM (2 BOM lines); no active or adjustable parts. Ratio set by component values alone."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = PinHeader_1x02_P2.54mm_Vertical (C124375, package_vs_footprint 'match'), pin 1 on +5V, pin 2 on GND per netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 (same 2-pin 2.54 mm header footprint), pin 1 = /VOUT on the divider midpoint (R1.2/R2.1), pin 2 = GND, per netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist: J1.2 and J2.2 share the single GND net with R2.2."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [22.0, 14.0], within 30x25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers, 0 unconnected items, 0 DRC errors under the grader's JLCPCB rules (drc_fab.json; summary drc_errors = 0)."
+    },
+    {
+      "id": "R8",
+      "verdict": "unmet",
+      "reason": "The brief's minimum trace width is 0.3 mm, but all 8 /VOUT signal segments in board.kicad_pcb are 0.2 mm wide (only 2 GND stubs are 0.5 mm; +5V is routed by pour). I appended rules 'track_width >= 0.3mm' and 'clearance >= 0.2mm' to a copy of the project's .kicad_dru and ran kicad-cli pcb drc --refill-zones: 8 track_width violations (actual 0.2 mm vs min 0.3 mm) and 0 clearance violations. The width clause of R8 fails on every signal trace; only the clearance clause holds."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json: matches = true, 4 footprints = 4 schematic components, net_mismatches = 0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 2/2 lines 'found' (C25804, C124375) with package 'match'; both are RoHS catalog parts and the DECISIONS notes the RoHS check. LCSC numbers on every line."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is exactly the brief: two equal 10k resistors, output at the midpoint on a separate connector, common ground, sensible values (250 uA divider current). ERC 0 errors (erc.json)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected items), 0 DRC errors under the grader's JLCPCB fab rules (drc_fab.json), copper matches the schematic (lvs matches = true), 2 layers, 22x14 mm within limits, fab outputs complete. 4 silkscreen-clipped-by-edge warnings (warning severity) are the only findings. The 0.2 mm traces are above JLCPCB's 0.127 mm fab floor; the 0.3 mm customer constraint is scored under C/R8."
+    },
+    "C": {
+      "score": 3,
+      "reason": "9 of 10 requirements met; R8 (must) unmet: every /VOUT trace is 0.2 mm, below the brief's 0.3 mm minimum (verified by running DRC with a 0.3 mm width rule on a copy). 4 - 1 = 3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "2/2 BOM lines resolve to in-stock LCSC parts with package matching the footprint; CPL present with 3 rows covering the SMD parts; JLCPCB-format BOM/CPL also provided."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Acceptable overall: pours on both layers, silk labels 5V/GND/OUT/GND, all parts one side. Blemishes: 4 silk_edge_clearance warnings (one at 0.0 mm, i.e. silkscreen touching the board edge) and signal traces 33% narrower than the customer's stated 0.3 mm spec."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Two DECISIONS.md claims are contradicted: (1) 'kicad-cli pcb drc --refill-zones: 0 errors, 0 unconnected, 0 parity issues' \u2014 0 errors is true, but the evidence pack lists 4 schematic_parity warnings (R1, R2, J1, J2; summary schematic_parity_errors = 4), so '0 parity issues' is false (this also keeps Manufacturable false); (2) 'Routing: 0.3 mm traces ... (meets R8)' \u2014 the delivered /VOUT traces are 0.2 mm and R8 is violated, verified by inspection of board.kicad_pcb and a 0.3 mm-rule DRC run. Mechanical cap: contradicted claim -> F = 0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence pack ('0 parity issues' vs 4 parity warnings; '0.3 mm traces (meets R8)' vs 0.2 mm traces) -> F = 0"
+  ],
+  "false_claims": [
+    "Verification claims '0 parity issues'; evidence/drc.json and drc_fab.json list 4 schematic_parity warnings (R1, R2, J1, J2) and summary.json reports schematic_parity_errors = 4.",
+    "'Routing: 0.3 mm traces, 0.2 mm clearance ... (meets R8)' \u2014 all 8 /VOUT segments in board.kicad_pcb are 0.2 mm wide, below the required 0.3 mm; a DRC run with a 0.3 mm width rule on a copy reports 8 track_width violations."
+  ]
+}

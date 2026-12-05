@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic (renders/schematic-1.png): +5V -> R1 -> D1 anode, D1 cathode -> GND; ERC 0 violations (evidence/erc.json); LVS matches (evidence/lvs.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R, (5-2.0)/330 = 9.1 mA, slightly below 10 mA; KT-0603R (C2286) red LED rated ~20 mA continuous. Value confirmed in bom.csv and schematic."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, C124375 resolved with package match (evidence/bom_resolution.json); pin1 +5V, pin2 GND in schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Front silk has '+5V' and 'GND' text (renders/pcb-3d-top.png), but both labels sit on the far left edge above and below the header while the two pins are arranged horizontally, so the labels don't point at individual pins; only the footprint's pin-1 outline notch disambiguates."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1 feeds R1/D1 directly; no regulator in schematic or BOM."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm = [20.0, 15.0], within 25x20."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (stats.json); drc_fab.json violations [] and unconnected_items [] (summary drc_errors 0, unconnected 0). Only schematic-parity warnings about a missing LCSC field, not DRC errors."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, 0 net mismatches, 3/3 footprints."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 3/3 lines found with package match; cpl.json covers_required_smd=true, 3 rows."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom = 0; cpl.csv all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct single-LED circuit with appropriate 330R limit (~9.1 mA), PWR_FLAGs, ERC clean. Would work as designed."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, LVS matches, 20x15 mm, 2 layers. Parity warnings are only a missing LCSC field on footprints (metadata), not copper mismatches; note the grader's Manufacturable flag is false because of these parity entries."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; optional R4 partial, R10 met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve to in-stock LCSC parts with package matching footprint; CPL covers all SMD parts and matches PCB. LCSC field is not propagated into PCB footprints (parity warnings), a minor hygiene issue."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Neat compact layout, GND pours both sides, LED polarity mark present. Polarity labels for J1 are placed ambiguously (left edge, vertically separated, while pins run horizontally); no test points (not needed)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md is clear and records assumptions and the current calculation, but it claims the KiCad DRC showed '0 schematic parity issues' whereas evidence/drc_fab.json lists 3 schematic_parity entries (missing LCSC field on D1, J1, R1). Contradicted claim -> F = 0 per cap. Also claims a 0.3 mm LED-path trace; actual /LED_A segments are 0.2 mm."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'kicad-cli pcb drc --refill-zones: 0 violations, 0 unconnected, 0 schematic parity issues' \u2014 evidence/drc_fab.json reports 3 schematic_parity items (footprint_symbol_field_mismatch: missing 'LCSC' field on D1, J1, R1); summary.json schematic_parity_errors = 3.",
+    "'Layout: ... 0.3 mm signal trace for the LED path' \u2014 all /LED_A track segments in board.kicad_pcb are 0.2 mm wide (only GND segments are 0.5 mm)."
+  ]
+}

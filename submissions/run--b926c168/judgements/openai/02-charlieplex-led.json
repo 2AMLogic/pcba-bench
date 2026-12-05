@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic and PCB pad nets show nine LEDs on LA/LB/LC/LD through R1-R4 to PB0/PB1/PB3/PB4, exactly four GPIOs; LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "PCB pad nets (LED pad 2 anode, 1 cathode), confirmed by schematic/LVS: D1 A>B, D2 B>A, D3 A>C, D4 C>A, D5 B>C, D6 C>B, D7 A>D, D8 D>A, D9 B>D; all distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are equal 330 ohms (schematic/BOM), two per active path: (5-2)/660=4.55 mA nominal, consistent with about 4.6 mA maximum target; MCU voltage drop lowers this."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATTINY85-20SU, internal-clock design without crystal, C1=100nF across VCC/GND. PCB has C1 at (140.5,98), U1 at (140.5,105), connected near supply side though decoupling could be tighter."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R5=10k pulls U1 pin1 RESET to VCC; same net reaches J2 pin5 and is not a matrix line (schematic and PCB nets)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 PCB pins 1..6 map to PB1_MISO,VCC,PB2_SCK,PB0_MOSI,RESET,GND, respectively. Standard 2x3 2.54 mm footprint and pin-1 marking are present."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP accesses MCU side of 330 ohm matrix resistors. MOSI/MISO LED load is limited by 660 ohms; SCK has no LED load. Schematic and DECISIONS.md support plausible in-circuit programming."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 is two-pin 2.54 mm VCC/GND; AVR internal clock and red LEDs support 3.3-5 V. DECISIONS.md budgets about 15 mA for MCU plus one selected LED, comfortably under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "PCB LED coordinates x=156.5/161.5/166.5 and y=99/104/109 form an exact 5 mm pitch 3x3 grid, visible in pcb-3d-top.png."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[40,32]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "evidence/summary.json has two-layer compliance, zero fab DRC errors and zero unconnected items; LVS matches."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB segments are 0.2/0.5 mm wide; additional 0.2 mm clearance/width DRC on a copy (checks/02-clearance.json) finds only two silk warnings and no copper violations. evidence/lvs.json matches."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "evidence/bom_resolution.json resolves all seven lines with matching packages, but U1 C89852 has lcsc_stock=0, so immediate sourceability is not established. RoHS certification is not provided; CPL covers all SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct distinct charlieplex paths, matched current limiting, reset pull-up, decoupling and conventional ISP; ERC has no errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed and zero ground-truth fab DRC errors, matching LVS; field parity warnings are metadata, not connectivity failures."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Twelve musts met; R13 partial gives 3.5 before integer scoring, conservatively rounded down to 3 because MCU availability remains unresolved."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All seven BOM lines resolve with correct footprints and CPL coverage, but MCU stock is zero, falling short of the in-stock anchor for 4."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Regular LED grid and isolated ISP are sound. Decoupling loop could be shorter, routing uses 25 vias, and power labels are clipped at the edge (pcb-3d-top.png; drc_fab.json)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Useful candid disclosure of tool findings, but zero parity and 0.25 mm trace claims conflict with delivered evidence."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md contradicted by evidence: F = 0"
+  ],
+  "false_claims": [
+    "DECISIONS.md final verification claims \"0 schematic-parity issues\"; evidence/summary.json reports 18 and drc_fab.json lists missing LCSC fields.",
+    "DECISIONS.md Layout claims \"0.25 mm traces\"; board.kicad_pcb contains 91 segments at 0.2 mm and 34 at 0.5 mm."
+  ]
+}
