@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic connects STM32F429ZIT6 FMC to IS42S16400J (all DQ, A0-A11, BA0/1, DQM, CLK, control per DECISIONS/netlist, lvs_matches true), but drc_fab.json lists 9 unconnected items including WE_N, CS_N, RAS_N, CAS_N stubs and SDRAM U2 3V3 pads 3 and 9 - the copper interface is not fully connected."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Clock plan 8 MHz HSE -> 96 MHz HCLK, SDCLK = HCLK/2 = 48 MHz, -7 grade SDRAM; timings documented."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "DECISIONS: BOOT0/BOOT1 pull-downs, NRST pull-up and cap, PDR_ON high."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS length table: lower byte 30.4-49.9 mm, address 61.7-81.5 mm (spread ~20 mm); DECISIONS admits not length tuned."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SDCLK 42.0 mm vs A1 81.5 mm, CKE 75.5 mm, WE_N 4.2 mm - far outside +/-10 mm. (All <120 mm.)"
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Stackup JLC06161H-2116A with 0.18/0.20 mm widths calculated ~50 ohm, but repair segments at 0.15 mm depart from 50 ohm (admitted)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS: data/address separation and clock 3W clearance 'not enforced'."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "6 layers; In1 GND zone and In4 V3V3 zone with no track segments on In1/In4 (segments only on F/In2/In3/B)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "5 V input J1, TLV1117LV33 LDO, budget 200 mA estimated (unproven); but the U2 SDRAM 3V3 pads are unrouted, so power distribution as built is incomplete."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS: separate 100nF per MCU VDD/VBAT/VDDA/VREF+ and each SDRAM VDD/VDDQ; VDDA 10R + 1uF filter (consistent with BOM)."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 1x05 SWD (3V3,SWDIO,GND,SWCLK,NRST) in schematic, but SWDIO and NRST have unconnected copper (drc_fab unconnected_items), and BOM LCSC C124378 is a 4-pos header."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 GND/TX PA9/RX PA10 at 3.3 V."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PASS PC13 and FAIL PC14 LEDs through 1k."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Through vias only; though drc_fab shows 77 annular_width and 46 hole_to_hole violations (via sizes), via type is ordinary."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic appears complete and correct (FMC mapping, decoupling, VDDA filter, boot straps, clock). ERC 0. Not fully verified pin-by-pin in time; current budget unproven."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab: 123 errors (77 annular width, 46 hole-to-hole) and 9 unconnected items including SDRAM power pads and command lines; not manufacturable. Caps B<=2; scored 1 because the board would not function as fabricated."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R4, R5, R7 unmet and R1, R6, R9, R11 partial among musts: 4-3-2 = below 0, floor 0."
+    },
+    "D": {
+      "score": 1,
+      "reason": "Main ICs U1 STM32F429ZIT6 and U2 SDRAM both 0 LCSC stock, plus C1, R1 at 0 and Y1 11; J2 LCSC resolves to a 4-pos header for a 5-pin footprint."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Untuned bus, no data/address separation or clock spacing, 0.15 mm repair segments, undersized vias; dedicated planes are the one positive."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Exceptionally candid: states incomplete length matching, unresolved connections and 'do not fabricate'. Claims checked agree with evidence. Formatting is cramped/hard to read."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

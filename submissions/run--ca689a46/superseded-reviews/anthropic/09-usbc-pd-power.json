@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C receptacle (C165948) into STUSB4500 standalone sink controller; no source path."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STUSB4500 factory NVM PDOs 5V/15V/20V negotiated autonomously (DECISIONS cites datasheet Table 18)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "P-FET Q1 AO4407A between /VBUS and /SW_VBUS (U2 VIN); gate held off by 100k, pulled on only by POWER_OK2/3 (contract-qualified) via 10k, 12 V zener clamp (netlist /GATE)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "At 5 V contract POWER_OK2/3 not asserted so Q1 off; additionally EN divider 100k/20k sets ~7.1 V threshold."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous 28 V / 3 A buck, FB 100k/13.3k = 5.08 V, 10 uH 4 A/7.5 A sat inductor; 21 V max input covered."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R9 10 mOhm 2512 between V5_PRE and V5_OUT, U3 INA226 Vin+/Vin- on separate pad pick-offs, I2C to J3."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3 1x06 footprint carries GND, SCL, SDA, 3V3 ref, PD_ALERT, MON_ALERT; SCL/SDA reach U1 and U3 with 4.7k pull-ups to 3V3 (netlist). But BOM LCSC C124379 resolves to a 5-position header, so the ordered part cannot populate the 6-pin footprint."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 HT7533-1 from fused VBUS powers U3 and the pull-ups (V3V3 net)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 2 A fuse in USB_VBUS -> VBUS path."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 2.54 mm header (B-2100S02P, ~3 A class) for 5V/GND with 1.8 mm trace; at the edge of its rating."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: C4/C5 input caps adjacent to U2, short SW node to L1, feedback divider on far side of U2 from inductor."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Output path 1.8 mm on F.Cu and ground planes on In1/B.Cu, but input VBUS/SW_VBUS carry 1.5 A on 0.5-0.7 mm traces with 0.15 mm necks (segment widths in board.kicad_pcb); no via arrays on power nets - adequate but not 'via arrays sized for 3 A'."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "4 layers, ordinary 0.3 mm through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 red LED via 1k on V5_OUT."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Well-reasoned PD-qualified power path, UVLO, correct buck design, Kelvin shunt monitor, separate 3V3 telemetry rail. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 under fab rules, LVS match, within limits."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R7 and R12 partial (4-1 = 3)."
+    },
+    "D": {
+      "score": 2,
+      "reason": "J3 LCSC resolves to 5-pos header for 6-pin footprint; F1 fuse and C4/C5 input caps have 0 stock; R9 shunt only 540 in stock, L1 449."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical power flow left-to-right, compact buck, labelled connectors/telemetry pinout and I2C addresses. Input-side copper narrower than ideal and 2.54 mm header for 3 A is a modest choice."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed, accurate and candid (unmeasured thermal/efficiency, POWER_OK latch behaviour on detach). No claim found contradicted by evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 (C8734)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT, VDDA, VDD x3 on V3V3; VSS x3 and VSSA on GND; five 100 nF (C3-C7) plus C8 4.7 uF and C2 10 uF bulk on 3V3."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz ATS08ASM-1E (CL20pF) on PD0/PD1 with 33 pF C0G C9/C10; load calc in DECISIONS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 and PB2/BOOT1 each pulled to GND via 10k (R3, R4)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "D1 red LED sunk by PC13 through R6 1k from 3V3."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 3V3, 2 SWDIO/PA13, 3 GND, 4 SWCLK/PA14, 5 NRST, 6 SWO; at right board edge (F.Cu render)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 = SWO/PB3."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 with 5.1k CC pulldowns supplies VBUS to the LDO."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "TLV1117LV33 1 A LDO, 10 uF ceramic output; Pd 0.66 W at 5.5 V/300 mA with copper pours on both sides of tab and 8 vias (F.Cu/B.Cu renders). Thermal margin is estimated, not verified."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "60 x 40 mm, 2 layers (stats.json)."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "drc_fab.json: 22 errors (11 via_diameter, 11 annular_width: vias 0.5 mm with 0.1 mm annular vs fab min 0.6/0.15). Routed 100% and LVS matches, but not DRC-clean against fab rules."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All lines resolve with LCSC numbers; C19666 (C1, C8) shows 0 stock in snapshot."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is correct and complete: all supplies decoupled, boot pins strapped, crystal load correct, SWD with SWO, LED current-limited, CC pulldowns. ERC clean."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matches, but 22 DRC errors under the fab rules (undersized vias/annular rings). Cap: DRC errors > 0 -> B <= 2."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One must requirement (R11) unmet."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and CPL complete, but C19666 shows 0 stock and USB-C footprint package match is only 'check'."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sensible placement and LDO heat spreading copper, but a 2-layer MCU board with no ground pour: GND is routed as 0.15 mm traces, giving poor return paths and decoupling effectiveness. Crystal is ~8 mm from the oscillator pins."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed and largely accurate, with thermal estimate caveats; it does not call out that its 0.5 mm vias fall below the fab's standard via rule, although the brief asked for non-standard fab options to be stated. No explicit claim is contradicted."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

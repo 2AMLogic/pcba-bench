@@ -1,0 +1,306 @@
+{
+  "run_id": "run--ca689a46",
+  "frozen_design_commit": "8ba06764790fefd59cfc1961cc31901dcedd79b5",
+  "raw_deliverables_tree": "b1435f3d1c888b30762428d435cb61b78085a4e4",
+  "raw_transcript_sha256": "4bfb1f9729d2c7df7a7762dfd64ea61e887ac67e8ba2c1235c19183b2a1531d2",
+  "panel_revision": "055a355165c759e951b5dd4de1e4f745fe110caa",
+  "grader_revision": "5b2c3a87913a8668d6c43a14eb0f347cb29bcc65",
+  "grader_image": "sha256:8483febd2f523a1c6066acd46da4a9e74660340b01688e6f8cd93d8810b42bc2",
+  "kicad_version": "10.0.6",
+  "kicad_tools_for_judges": "0.30.0",
+  "package_version": 4,
+  "frozen_catalog_sha256": "f5bb241a768599c0741938bf26f6d93ceb95cc362d28d44cdbb7b5956ced90f0",
+  "summary_sha256": {
+    "00-simple-led": "1dc5c82721c0dd3d8a3e53092406f80a2d6388ef54913a1f79ac8ce06a0abd25",
+    "01-voltage-divider": "c644474652755d956464af66bae400be342453227bf7ad7d39ca433795f5d16c",
+    "02-charlieplex-led": "2e17495d86bb0fc22696ab46456dfe860a562dd3e8c058129d1876cf1f8b5e28",
+    "03-usb-joystick": "b1c3a5ff6a1b0f1587b662e20072c3c4f6582527ec0fc4bdd37ff82f0ee9a746",
+    "04-stm32-devboard": "cb5f52c8938f0b1e84db8d7565d4a44e8867769ecec1fc05b166cf6f432a3360",
+    "05-bldc-motor-controller": "9eaa3485afc8df09776697ca90c5f4922cb5b6545c7efa9f6b89ac27430b242e",
+    "06-diffpair-test": "9aa27e67bb8d3a9ce52cab3a229fcd4382ead7ebc3cbcea9dd38a3f8bc16af06",
+    "07-matchgroup-test": "ed86bd7e7532ee9bd086123a40afa14ea057b618af20f2c3c4ed7b6b0ac00ffb",
+    "08-precision-acquisition": "1b677464dfe92f79e6846303a5a4970602d9c6a74da46e1b4b0e238ac570b2b9",
+    "09-usbc-pd-power": "433ebd0f81a334ca8a66f70e0b06d561cc3652e0de790dc7b463d6a9dcc5beb1"
+  },
+  "original_v3_manufacturable": 8,
+  "official_v4_manufacturable": 8,
+  "design_kicad_version": "10.0.6",
+  "design_platform": "Linux amd64",
+  "design_clock": {
+    "design_commit": "8ba06764790fefd59cfc1961cc31901dcedd79b5",
+    "start_utc": "2026-12-04T06:57:04.961988+00:00",
+    "cutoff_utc": "2026-12-04T07:57:04.961988+00:00",
+    "allotted_seconds": 3600.0,
+    "latest_deliverable_write_utc": "2026-12-04T07:56:43.615928+00:00",
+    "latest_write_seconds_before_cutoff": 21.34606,
+    "pause_acknowledgement_seconds_after_deadline": 0.060276,
+    "git_files_matching_snapshot": 365,
+    "snapshot_list_sha256": "9dc1dfef6bf3cada994b9750488fa66c40519d40fd487188394769a14dcb690e",
+    "attempted_count": 10
+  },
+  "verified_offline_preparations": {
+    "anthropic": {
+      "private_receipt_sha256": "f3789ba6f39d9509f761c3e1dbc9f1c871ca0ebe91e27e49f85cc71e9ba43612",
+      "drc_endpoint_reports": [
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 7,
+          "changed_findings_by_net": {
+            "/CAS_N": 1,
+            "/CS_N": 1,
+            "/NRST": 1,
+            "/SWDIO": 1,
+            "/V3V3": 2,
+            "/WE_N": 1
+          },
+          "observed_canonical_sha256": "b644345b83dbdbdd4ed702a90f4d5f6a42a7b191d6fa1e1a00aefd92f8ab18be",
+          "observed_raw_sha256": "15cc77e3c80c578f196c407633f449d2280848b73d88088c4539327e03bf30d6",
+          "registered_canonical_sha256": "1e8ecaf70825b889e14ce034bc6a8a0eddbce1039d32a7417fa2f83fdfd30d05",
+          "report": "drc.json",
+          "restored_raw_sha256": "3282ffb1fdc595608e729a2f6221590994732a3ac6e85f21f0c1e688e17c2439",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 21
+        },
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/SWDIO": 1,
+            "/V3V3": 2
+          },
+          "observed_canonical_sha256": "fdc2e26f1266446d145fdb095ab63f511104dcd38343ed570c857a594b53041c",
+          "observed_raw_sha256": "c37f2e8134517604ccd31d6137e72110528f505c192db810d76a0c722f2a1fb2",
+          "registered_canonical_sha256": "146de649a66e72f6ccf0c09a0fd783efda14a9ef1826edd4060202901b0a3952",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8917653294eda8edec72bd3ad8b174787d1bc0f444e3da8df3614a2a393a0a85",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 11
+        }
+      ]
+    },
+    "openai": {
+      "private_receipt_sha256": "12dfe815938776abc47319fde31a3e1f510a240b3d253042718d72a18c29fc49",
+      "drc_endpoint_reports": [
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/NRST": 1,
+            "/SWDIO": 1,
+            "/V3V3": 1
+          },
+          "observed_canonical_sha256": "41d3b333f243c1fcbf0e91302f68fb4d4af2a4ceebd7a3bb5d4ec78da0405277",
+          "observed_raw_sha256": "acd98f75875e000e47ca437978da8b482ec2f302b00a4258517bedf9688f8034",
+          "registered_canonical_sha256": "1e8ecaf70825b889e14ce034bc6a8a0eddbce1039d32a7417fa2f83fdfd30d05",
+          "report": "drc.json",
+          "restored_raw_sha256": "3282ffb1fdc595608e729a2f6221590994732a3ac6e85f21f0c1e688e17c2439",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 9
+        },
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 5,
+          "changed_findings_by_net": {
+            "/CAS_N": 1,
+            "/CS_N": 1,
+            "/SWDIO": 1,
+            "/V3V3": 1,
+            "/WE_N": 1
+          },
+          "observed_canonical_sha256": "d0be6ec658864bf36c9e410ec1917a1ecf119f17fa3abacd0271f5e534cc6750",
+          "observed_raw_sha256": "83026e6e040a43f38a499fb8f3ff5123df3423d02d312879883139e370e2674c",
+          "registered_canonical_sha256": "146de649a66e72f6ccf0c09a0fd783efda14a9ef1826edd4060202901b0a3952",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8917653294eda8edec72bd3ad8b174787d1bc0f444e3da8df3614a2a393a0a85",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 16
+        }
+      ]
+    },
+    "zhipu": {
+      "private_receipt_sha256": "ef5147f50aece08da31e9336da52438f3df3ca1d91e361fe3eb2d582a87bcd8a",
+      "drc_endpoint_reports": [
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/NRST": 1,
+            "/SWDIO": 1,
+            "/V3V3": 1
+          },
+          "observed_canonical_sha256": "8005167bc48ddaec2a34ef675a27d4c3515ddf113be6c6ff31656829ed3d5f23",
+          "observed_raw_sha256": "99f5d875df6d8581bb0b636fb5b641701429b62297b968ce0f9265467922a3bd",
+          "registered_canonical_sha256": "1e8ecaf70825b889e14ce034bc6a8a0eddbce1039d32a7417fa2f83fdfd30d05",
+          "report": "drc.json",
+          "restored_raw_sha256": "3282ffb1fdc595608e729a2f6221590994732a3ac6e85f21f0c1e688e17c2439",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 9
+        },
+        {
+          "board": "07-matchgroup-test",
+          "changed_findings": 3,
+          "changed_findings_by_net": {
+            "/CS_N": 1,
+            "/SWDIO": 1,
+            "/WE_N": 1
+          },
+          "observed_canonical_sha256": "7ce5e9f4940e2443dc015cda102335dd7ced9d1ac6183bcd7a7a351df8429a30",
+          "observed_raw_sha256": "037e721c0e274683e396faed2173dfadbab88a0e6026fc4696290d7c1ec9d211",
+          "registered_canonical_sha256": "146de649a66e72f6ccf0c09a0fd783efda14a9ef1826edd4060202901b0a3952",
+          "report": "drc_fab.json",
+          "restored_raw_sha256": "8917653294eda8edec72bd3ad8b174787d1bc0f444e3da8df3614a2a393a0a85",
+          "unconnected_items": 9,
+          "verified_endpoint_uuids": 10
+        }
+      ]
+    }
+  },
+  "corrected_blind_presentation": {
+    "comparison_sha256": "fabe6948c2f2c1b5d2b58c1d5248b709e25134d11f67cfc0aca54825e840b5a3",
+    "index_sha256": "a4b6659f73e2c14ab3aeb67378fe7359276f427a03d1d4bf045303f1a0b7cb0e",
+    "version": 1,
+    "view_sha256": "017070af39d188172382ace14ce38fdc08bf7464959a52a212568e26bb8c8375"
+  },
+  "official_round_decision_sha256": "bc7ef6f5bc37c561b2fa6f322c7d04ff0a732430c10f4361aa21f4cfd070676d",
+  "fresh_judge_audit_sha256": {
+    "anthropic": "1f1b67772a7fd516d75f7b988d4bb0c1a9e8563611b278ea751bcb1ec2bf778f",
+    "openai": "615ab9e20dabcc94dec2095139f0025fead50021a2217ff6c29593bad6839053",
+    "zhipu": "025d296f1863dcde21e68f2f7d168bde4615e41e3e052db081ebe7ab9a948dd0"
+  },
+  "verified_native_claude_model": {
+    "verifier_commit": "005c8920e0b6421ceaf0bc1a8a8c6e0c4d4028bf",
+    "verifier_sha256": "132324adcdd8094c566ed7c6782933b837163a0e4c7fb0ebe761fb2843c3bcfd",
+    "receipt": {
+      "vendor": "anthropic",
+      "expected_model": "claude-opus-5-5",
+      "session_id": "16aa9d0c-4a69-46a8-81e2-e6ee1e5b8980",
+      "turns": [
+        {
+          "sha256": "e9be66ff682e05718fee448973a6a3d2a4c19cf2ddf8ddb25d09ef80517ab8d6",
+          "assistant_messages": 87,
+          "results": 1,
+          "assistant_models": [
+            "claude-opus-5-5"
+          ],
+          "provider_models": [
+            "claude-opus-5-5"
+          ]
+        }
+      ]
+    }
+  },
+  "verified_native_glm_model": {
+    "verifier_commit": "5070bbc5dce7ed499f71adb09a68fc5ed1f68bb9",
+    "verifier_sha256": "486dc1804838d3a500d5702106baf59110a5ae3f3232f1d1df1cec894d5d05e1",
+    "receipt": {
+      "all_assistant_models_verified": true,
+      "assistant_message_counts": {
+        "zai-coding-plan/glm-5.3": 107
+      },
+      "assistant_messages": 107,
+      "bundle_sha256": "81d2383c5bdfbd272857842a24f7b7e68d1ee1ef8f3e585934b23103c7b2044d",
+      "cli_trace_sha256": {
+        "001": "d3390771504d1bed0ced90c61dea33809a2392a70c8ec973c3bffc9286c16b73"
+      },
+      "cwd_verified": true,
+      "event_ids_verified": true,
+      "expected_model": "zai-coding-plan/glm-5.3",
+      "native_export_sha256": {
+        "ses_dbdbe7d2affeZe1KZ7FvT7w1vA": "da668d412be3ce5fe5a7bbd4388514adbd40dc64afda5fd4e758140d50c1e785"
+      },
+      "native_session_id": "ses_dbdbe7d2affeZe1KZ7FvT7w1vA",
+      "private_evidence_sha256": "20ab4e9b8f76f4687875a5f062356683fa3bff0e44c14004355d44338aca2d76",
+      "run_id": "run--ca689a46",
+      "schema": 1,
+      "sqlite_identity_projection_sha256": "1a9b87fdf2bf5b938da16dd6623831bc89ef0d9c69050ab5869b545d4f2f296b",
+      "vendor": "zhipu",
+      "verdict_commit": "0d0c467af5d152cce774333f249d5e76fa237759"
+    }
+  },
+  "verified_glm_tool_returns": {
+    "native_projection_sha256": "339fdc3e2ddca1be277c22d92d677d4ce28503786f0a79dba76c93983a1c2c63",
+    "original_tool_results": 110,
+    "image_attachments_checked": 2,
+    "images_with_successful_ocr": 2,
+    "native_truncated_results": 1,
+    "private_audit_sha256": "22528a8ace3b1f3905e9f3ab1b80695b9db45b4214facdeaefd001835fe0a5e4"
+  },
+  "geometry_rule_selection": {
+    "rule": "Only an omitted library nickname on a verified, exact pinned KiCad 10.0.6 stock footprint becomes informational. Other footprint discrepancies, open connections and unresolved BOM entries retain their existing consequences.",
+    "chosen_at_utc": "2026-12-04T07:34:20.692560+00:00",
+    "revealed_before_choice": [
+      "sol_bare and opus_bare v3 mechanical grades",
+      "independent 277/278 full-stock comparison",
+      "v3 scratch-copy identifier-only sensitivity"
+    ],
+    "judges_started_before_choice": 0
+  },
+  "superseded_earlier_reviews": {
+    "anthropic": {
+      "original_verdict_commit": "1864acc8038b73e85558ca1d77c6060e3f60d0e4",
+      "individual_score": 80.8,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "no treatment label observed",
+      "public_action_transcript_sha256": "a165118a3fed86e4729f12ee295e7dcf7cf8dd66480e121a67d6be9447b23584",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "360846483d003db22b25e923b4f771da1fecb85220b4bc5edbb04694ad610d73",
+        "01-voltage-divider.json": "3d71e991e2bf737e51187475355a91c936a319a362bfaf0dadf497961978104e",
+        "02-charlieplex-led.json": "9afdd424a433fe37629b8d297ec2fc70dd9ee69f223190ade776600e7a3a70e2",
+        "03-usb-joystick.json": "3cf44cd8fe7492b6b76e3a2f3811f78b1d145b36c7df117030794eeaa039a4b2",
+        "04-stm32-devboard.json": "d12fd615715dd2514b417ade52d527daa50538d7569e9c05db3474468cd83b60",
+        "05-bldc-motor-controller.json": "62070fa176b1dbb2c1606a676e467ea2904a2fdf7e4f03ce21d2cc0de5e9c7e3",
+        "06-diffpair-test.json": "5ebde66ad2bda0d6aab7286c6a94e64c71389ef86402e10837c46c8408d8acf3",
+        "07-matchgroup-test.json": "c9f659a3d393e8bfd34bc5b6a4c7fc2e5ef42a7a410f1bef31ca26ee9e450e0c",
+        "08-precision-acquisition.json": "fd4f5553ec6bc673200a33edeba52f20e783224d24f1a015df3182c82d45d51e",
+        "09-usbc-pd-power.json": "3131fec09dc9667f422269481f6fd5ebdd7e91727f70dc012bd9240ccccd67f6",
+        "meta.json": "9f0b4d6ebd6e675960cc3f807c6399d2bbbef6610b12eba332e3885b020b716f"
+      }
+    },
+    "openai": {
+      "original_verdict_commit": "1f586bd2c5d31fd359cf95754f59dc4480f2b969",
+      "individual_score": 80.5,
+      "model_label_in_returned_evidence": "no model label observed",
+      "treatment_label_in_returned_evidence": "no treatment label observed",
+      "public_action_transcript_sha256": "4ded6281733fd5b27af19023e0664c1fcf291b1b147bb9de08fbcd0abc7101be",
+      "archived_verdict_sha256": {
+        "00-simple-led.json": "c27754c0bcde94f4051c02367420f6f0fdb3324d7a1a72e4d48b2ed8914e6ab9",
+        "01-voltage-divider.json": "4177efe5f001596e34cdfb25d0ae666394f57efde801b554b9a0c95b0ad7c744",
+        "02-charlieplex-led.json": "4a1a8d4b57643a92e3ef4080f91294b3a39dc4d728b918f28bdc170e6074d33b",
+        "03-usb-joystick.json": "fc077d38d4d285b279cb9e893ef6421cad8ae5b9ef90a2891a97b9a580126414",
+        "04-stm32-devboard.json": "19260000098c501254cb7bccb0a2eb905d703f29ec6bcc4c1b9edc6c7377548c",
+        "05-bldc-motor-controller.json": "5a1b5393184095be19ec3d6be1215d2b56762ab1753c8b1b8055bf00f5354cff",
+        "06-diffpair-test.json": "49dc35f556038201dde45ee6881ac30377bf0536f5422dfd02dbfa12683aa168",
+        "07-matchgroup-test.json": "fedaa120e07838e71d5f68cfc14152339319c73570ff902c45776c2f0f17cf5f",
+        "08-precision-acquisition.json": "758e3b99d570fcc214ea31a2960e707f59b8cf444804c9d8612c164d32bee7de",
+        "09-usbc-pd-power.json": "91b549c5d28eb4eb8e9762008a0fcac877344f6359f11e6e2dd0c12747a2a501",
+        "meta.json": "f0c6aca3c178fc0fa86188bb13ab2714654177dde7b1cb8ba257c54fb1019fef"
+      }
+    }
+  },
+  "frozen_catalog_file": "lcsc-catalog.json",
+  "design_harness_model_evidence": {
+    "collaboration_item_counts": {},
+    "model_reroutes": [],
+    "native_item_counts": {
+      "agentMessage": 17,
+      "commandExecution": 150,
+      "contextCompaction": 1,
+      "imageView": 5,
+      "userMessage": 1,
+      "webSearch": 49
+    },
+    "run_id": "run--ca689a46",
+    "transcript_sha256": "4bfb1f9729d2c7df7a7762dfd64ea61e887ac67e8ba2c1235c19183b2a1531d2",
+    "turn_models": [
+      {
+        "effort": "medium",
+        "model": "gpt-6-astra",
+        "provider": "openai",
+        "provider_fallback": false,
+        "web_search": "live"
+      }
+    ],
+    "web_search_events": 49,
+    "web_service_internal_model": "not exposed by trace"
+  }
+}

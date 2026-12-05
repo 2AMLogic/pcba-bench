@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic has four SN65LVDS1/SN65LVDS2 chains U1/U2,U3/U4,U5/U6,U7/U8; each links distinct INn to OUTn using CHn_P/N, with correct driver/receiver polarity."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 are 100ohm across each P/N at receiver end; board positions x=54.5mm beside receivers x=58mm, directly in pair path."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 each pull a driver input to GND with 10k; undriven input is low."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1.1 VCC and J1.2 GND feed all ICs; DECISIONS.md specifies externally regulated 3.3V with no regulator or other supply."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 provide one 100nF adjacent to each IC; C9 10uF at power input. Visible in board file and renders."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic and PCB have separate 2x4 2.54mm headers, signals on odd pins and ground on adjacent even pins. BOM C124385 resolves to 80-position B-2100S80P-B110, not an eight-position part; cutting to size could solve this but is not documented."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md specifies JLC04161H-7628, h=0.2104mm, Er=4.4, t=0.035mm and w/g=0.25/0.20mm. PCB stackup and central pair geometry match; stated first-order formula evaluates to about 97.8ohm within 85-115ohm."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent board segment sums via inspect_pcb.py give 34.476015mm for each of all eight CHn_P/N nets, all F.Cu without vias; skew effectively zero."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows four coupled central runs and symmetric fanouts; pcb-In1_Cu.png shows continuous adjacent ground with no voids under pair routes."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records named stackup, dimensions, 97.78ohm analytical estimate and eight measured lengths; these match direct board inspection."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists four layers; PCB vias are ordinary F.Cu-to-B.Cu 0.65/0.3mm and are outside SMT pads; no signal-pair vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four correctly terminated and biased independent 3.3V LVDS channels, appropriate decoupling and input bulk; clean ERC."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json reports zero fab DRC errors/unconnected items, matching LVS and complete fabrication exports. Pair geometry and plane continuity independently checked."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Only R6 is partial for the ordered header pin-count mismatch; raw 3.5 conservatively placed in band 3 without optional tie-breakers."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All SMT lines have matching packages and positive stock; CPL covers all 25 SMT parts. J2/J3 ordering ID resolves to 80 positions for 2x4 footprints; undocumented cutting or corrected part selection is needed despite coarse package match flag. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean symmetric differential paths with nearby termination, continuous planes and local bypassing. Bench headers are functional; long LVTTL wiring and sparse reference markings leave room for improvement."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Stackup, impedance approximation, fanout caveat and reported lengths agree with board data; manual assembly and unmeasured status are clear. No definite false documentation claim found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png and deliverable/evidence/netlist.xml show +5V through R1 to D1 anode, cathode to GND."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm and red KT-0603R in schematic/BOM; DECISIONS.md calculation gives 9.09 mA at Vf=2 V and 31 mW worst stated resistor dissipation; stated LED rating is 20 mA."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is 1x02 P2.54mm header; evidence/bom_resolution.json resolves C124375 with matching through-hole 2.54 mm package."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly labels +5V and GND adjacent to J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png has only J1, R1 and D1 and a direct 5 V series LED circuit."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: drc_errors=0, unconnected_items=0, within_max_layers=true; stats lists F.Cu/B.Cu."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, no splits, merges, missing pads or mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three matching packages; cpl.json covers_required_smd=true (2 rows). R1 distribution stock=0 is advisory and assembly stock is not established."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0; renders/pcb-3d-top.png shows all three components."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct simple series LED circuit, plausible current and dissipation, correct cathode polarity; evidence/erc.json has no errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "evidence/summary.json passes all manufacturing gates; 25x20 mm two-layer board, no DRC/unconnected/LVS defects."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight must requirements met; both preferences also met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and packages match; CPL covers both SMD parts. D=4 in-stock anchor is not demonstrated: C23138 has lcsc_stock=0, explicitly advisory rather than assembly stock."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear power and cathode markings, uncomplicated routing, accessible header, adequate spacing for a simple indicator (renders/pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records current and power calculations, assembly convention, hand assembly and stock caveat; no contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

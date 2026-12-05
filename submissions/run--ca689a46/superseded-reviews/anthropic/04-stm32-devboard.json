@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 (C8734, resolved)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "netlist: VBAT, VDDA, VDD24/36/48 on V3V3; VSS23/35/47, VSSA on GND; C3-C7 100nF + C8 4.7uF + C2 10uF."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 ATS08ASM-1E 8 MHz 20 pF on PD0/PD1 with 2x33 pF C0G (16.5+3.5=20 pF)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (R3) and PB2/BOOT1 (R4) 10k to GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 sinks D1 through R6 1k from 3V3 (~1.3 mA)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "J2 1x06 footprint wired 3V3/SWDIO/GND/SWCLK/NRST/SWO correctly near the right edge, but its BOM LCSC C124379 resolves to a 5-position header (bom_resolution.json), so the ordered part has only 5 pins."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 = PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS to LDO input; CC1/CC2 5.1k each so C-to-C hosts supply 5 V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "TLV1117LV33 1 A LDO, 10uF ceramic output (stable >=1uF); 0.66 W worst case with copper area and vias - plausible but marginal; ripple/thermal unmeasured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "60x40 mm, 2 layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "drc_fab.json: 22 errors (11 annular_width 0.10 < 0.15 mm, 11 via_diameter 0.5 mm vias, 1 hole_to_hole 0.48 mm, 1 lib footprint) - not DRC-clean against JLCPCB rules. Routed and LVS match."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Resolves, but C1/C8 (C19666) 0 stock, Y1 only 11 in stock, J2 LCSC is wrong (5-pin) header."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic correct: all supplies, decoupling, boot pull-downs, reset RC, crystal loads, LED, CC pull-downs. ERC 0."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS match, but 22 DRC errors under fab rules (undersized vias/annular rings, hole spacing). Cap B<=2."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R11 unmet, R6 and R12 partial: 4-1-0.5-0.5 = 2."
+    },
+    "D": {
+      "score": 2,
+      "reason": "J2 LCSC resolves to a 5-pos header for a 6-pin footprint; two 4.7uF caps out of stock; crystal nearly out of stock."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Compact logical placement, LDO thermal copper, labelled SWD pinout. No ground pour on 2-layer board; some decoupling caps a few mm from pins; via sizes below fab minimum."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Generally thorough, but claims J2 is a six-pin header while the BOM LCSC part resolves to a 5-pos header; contradicted claim forces F=0."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "DECISIONS claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'J2 is a hand-soldered 2.54 mm six-pin header' - bom_resolution.json shows J2 LCSC C124379 is B-2100S05P-A110, a 5-position header."
+  ]
+}

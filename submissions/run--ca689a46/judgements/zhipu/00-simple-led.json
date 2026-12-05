@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic has D1 (KT-0603R LED) in series with R1 330R between the +5V input and GND (lvs.json matches, net_mismatches 0; silkscreen +5V/GND; 3 footprints = J1, R1, D1)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 = 330R 1% 0603 (schematic Value '330', bom C23138); I = (5-2)/330 = 9.09 mA at Vf 2 V, 7.88-9.70 mA over Vf 1.8-2.4 V, well under the 20 mA continuous rating of KT-0603R; DECISIONS.md shows this calculation."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is Conn_01x02 on PinHeader_1x02_P2.54mm_Vertical (2.54 mm pitch), LCSC C124375, package_vs_footprint 'match' in bom_resolution.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "PCB silkscreen contains gr_text '+5V' and 'GND' (plus '5V LED', '330R / 9mA') identifying the connector pin functions."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only 3 components (J1, R1, D1); no regulator; input connected directly to the LED/resistor path per lvs match."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [25.0, 20.0], within_max_board_mm true (fits the 25x20 mm limit exactly)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (F.Cu, B.Cu), drc_fab.json violations [] and unconnected_items [] under grader fab rules; summary drc_errors 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches true, net_mismatches 0, no extra/missing pads or nets; schematic_parity_errors 0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved true, 3/3 lines 'found' with LCSC numbers and package_vs_footprint 'match'; cpl.json covers_required_smd true (R1, D1 rows present, Top layer)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; cpl.csv lists both SMD parts on Top; DECISIONS.md confirms all components on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct minimal circuit: 5 V -> 330R -> red LED (Vf ~2 V) -> GND, ~9.1 mA within the LED rating, resistor dissipation ~31 mW on a 100 mW part. ERC 0 errors. Nothing missing for the stated function."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items 0), 0 DRC errors under fab rules, copper matches the schematic (lvs true), 2 layers, within 25x20 mm and fab limits; complete Gerber/drill outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must (R1,R2,R3,R5,R6,R7,R8,R9) met and both non-must items (R4,R10) also met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 BOM lines resolve with LCSC numbers, packages match footprints, connector MPN listed; CPL covers all SMD placements with correct origin/side per DECISIONS. LCSC distribution stock for C23138 is 0 but the evidence marks this advisory and resolution 'found'."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean placement on one side, labeled +5V/GND pins, cathode mark 'K' and value silk ('330R / 9mA'), sensible 0.30 mm tracks on a trivial 2-layer board; nothing a reviewer would change for this class of board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md records stackup, connector pinout, current calculation with Vf tolerance, power dissipation, sources, CPL origin convention and the deliberate J1 exclusion from CPL; every claim cross-checks against the evidence (ERC/DRC 0, 25x20 mm, single-side, deliverable/evidence/erc.rpt and drc.rpt exist)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

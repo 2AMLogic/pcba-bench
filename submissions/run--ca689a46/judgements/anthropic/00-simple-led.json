@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic (renders/schematic-1.png): +5V -> R1 -> LED_A -> D1 anode, D1 cathode -> GND; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R; (5-2)/330=9.1 mA, slightly below 10 mA, within KT-0603R 20 mA rating; calculation in DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pins +5V/GND; BOM C124375 resolves (bom_resolution.json)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Front silkscreen shows +5V and GND labels at J1 and square pin-1 pad (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Input wired directly to R1/D1, no regulator in schematic."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 25.0 x 20.0, within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers, drc_fab errors 0, unconnected 0 (summary.json)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches true, no mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "All 3 lines resolve with LCSC numbers; CPL covers R1/D1 (cpl.json covers_required_smd). Note C23138 shows lcsc_stock 0 in the snapshot."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "footprints_bottom 0; CPL all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED + resistor, sensible values, correct LED polarity (cathode to GND, K silk). ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS match, within size and layer limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve with matching packages and CPL is consistent, but the 330R resistor C23138 shows 0 stock in the resolution snapshot."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, readable layout with polarity K mark and pin labels; schematic is label-only and terse with an empty title block, but acceptable for this trivial circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise, accurate; claims (values, current, CPL exclusion of J1, one-side placement) agree with evidence; admits unbuilt."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

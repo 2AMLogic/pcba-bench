@@ -1,0 +1,74 @@
+[
+  {
+    "ref": "J1",
+    "value": "Power",
+    "lib": "Connector_Generic:Conn_01x02",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "nets": {
+      "1": "+5V",
+      "2": "GND"
+    },
+    "x": 4,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C124375",
+    "mpn": "B-2100S02P-A110",
+    "uuid": "16a77435-8932-4c9a-a13f-ec5329dbd434",
+    "sch": null,
+    "smt": false
+  },
+  {
+    "ref": "J2",
+    "value": "Output",
+    "lib": "Connector_Generic:Conn_01x02",
+    "fp": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "nets": {
+      "1": "VOUT",
+      "2": "GND"
+    },
+    "x": 26,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C124375",
+    "mpn": "B-2100S02P-A110",
+    "uuid": "69a97e79-bd77-4567-b9b4-36de92b0f8e2",
+    "sch": null,
+    "smt": false
+  },
+  {
+    "ref": "R1",
+    "value": "10k 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "+5V",
+      "2": "VOUT"
+    },
+    "x": 12,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "a6763128-3aac-414d-804f-150504d3dfcc",
+    "sch": null,
+    "smt": true
+  },
+  {
+    "ref": "R2",
+    "value": "10k 1%",
+    "lib": "Device:R",
+    "fp": "Resistor_SMD:R_0603_1608Metric",
+    "nets": {
+      "1": "VOUT",
+      "2": "GND"
+    },
+    "x": 19,
+    "y": 9,
+    "rot": 0,
+    "lcsc": "C25804",
+    "mpn": "",
+    "uuid": "252fed3c-0405-4ce8-b2bc-dfa87405b0b5",
+    "sch": null,
+    "smt": true
+  }
+]

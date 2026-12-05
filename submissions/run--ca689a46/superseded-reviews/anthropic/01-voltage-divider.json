@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% (bom_resolution C25804), Vout=0.5*Vin; render shows J1.1-R1-R2-GND with midpoint to J2.1."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only two fixed resistors; no active/adjustable parts in BOM."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pin1 5V, pin2 GND (silk '5V IN'/'GND')."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 1x02 2.54 mm header, pin1 VOUT, pin2 GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Single /GND net connects J1.2, J2.2 and R2 (PCB nets, lvs match)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats board 30x25 mm, within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab errors 0, unconnected 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 10 segments width 0.3 mm (board.kicad_pcb); fab rules min_clearance 0.2 applied with 0 DRC errors."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs_matches true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "All BOM lines resolved and in stock; standard RoHS catalog parts; CPL covers both SMD resistors."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, sensible current draw (250 uA), common ground. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 under fab rules, LVS match, within outline and layer limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages; CPL covers SMT parts, headers hand-soldered as stated."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Tidy, labelled connectors and values on silk; simple routing. Nothing to criticise beyond no ground pour/test points, which aren't needed here."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Accurate tolerance/loading analysis and honest about unmeasured hardware; no contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

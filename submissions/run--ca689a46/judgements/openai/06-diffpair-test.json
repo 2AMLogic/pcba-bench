@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four SN65LVDS1-to-SN65LVDS2 chains; input pin5 drives Y4/Z3 into receiver A3/B4 and output5. Pin mapping verified against TI tables 5-1/5-2: https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf"
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4=100ohm across CH1-CH4 P/N; top render places each directly on receiver-end pair near U2/U4/U6/U8."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8=10k pull each input net to GND in deliverable/evidence/netlist.xml."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1.1 supplies VCC (3.3V), J1.2 GND; all eight ICs share this rail and no regulator/alternate input exists."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8=100nF individually at IC supplies; C9=10uF beside power input. Verified netlist and pcb-3d-top.png placement."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 are separate 2x4 P2.54mm footprints, odd pins signals and even pins GND; render labels mapping and pin1."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md states JLC04161H-7628, h=0.2104mm, Er=4.4, t=0.035mm, w=0.25mm, gap=0.20mm and analytical Zdiff=97.78ohm. PCB stackup and geometry match; symmetric short fanouts are explicitly excluded from uniform-line approximation. final_checks.py independently recalculates Zdiff=97.777ohm."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent geometry.py segment summation on delivered board gives 34.476015mm for each of all eight CH traces: zero P/N skew within numerical precision, below 0.1mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Top render shows coupled central runs, all F.Cu; pcb-In1_Cu.png shows uninterrupted adjacent ground beneath these runs and fanouts."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records complete stackup, 0.25/0.20mm width/gap, 97.78ohm approximate impedance and eight 34.476015mm lengths; independently checked against board file."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists four layers and 17 vias; board vias are ordinary F.Cu-B.Cu transitions, with pair nets using none. Rendered supporting vias are outside SMT lands."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four correctly polarized, biased and terminated LVDS channels with suitable 3.3V supplies and bypasses; TI pin tables agree with netlist and ERC is clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All evidence/summary.json gates pass, with zero fab DRC errors/unconnected/LVS mismatches and complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All 28 BOM lines resolve with positive stock and CPL covers 25 SMD components. Signal-header ordering remains ambiguous: report describes 80-position C124385 stock for 2x4 footprints, without a cut-to-length instruction, despite package_vs_footprint=match."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Symmetric coupled pairs with no signal vias, continuous reference, local termination/bypass and useful bench header legends; well suited to the stated coupon purpose."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately records measured geometry, stackup and analytical limitations, hand assembly and high-impedance output load; no contradictions found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

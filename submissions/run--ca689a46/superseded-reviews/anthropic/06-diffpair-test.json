@@ -1,0 +1,91 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Four SN65LVDS1 drivers (U1,U3,U5,U7) and four SN65LVDS2 receivers; e.g. CH1: U1 Y/Z -> CH1_P/N -> U2 A/B (netlist.xml); inputs from J2, outputs to J3."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R 1% across each pair at receiver (CH1_P/N on R1 pins)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-down on each driver input (R5-R8) gives defined low."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin: pin1 3V3, pin2 GND; no regulator."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "100nF per IC (C1-C8) and 10uF bulk C9."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "J2/J3 2x04 footprints with odd pins signal and even pins GND (netlist) - correct electrically, but the BOM LCSC C124385 resolves to an 80-position dual-row header, not 2x4."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS states JLC04161H-7628 stackup, w=0.25 s=0.20 on F.Cu over In1 GND, 97.8 ohm (IPC approximation, arithmetic checked; solder mask would lower it a few ohms, still within +/-15%)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Segment sums from board.kicad_pcb: all 8 nets 34.476 mm, zero skew."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs only on F.Cu, In1.Cu solid GND zone, In2 GND zone; no pair vias."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md lists stackup, width/gap, impedance, per-net lengths; deliverable/evidence/lengths.json present."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 layers; vias are ordinary through vias (17), none in pads per DRC/DECISIONS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct driver/receiver topology and polarity, termination, pull-downs, decoupling. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 at fab rules, LVS match, within limits."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R6 partial (wrong header part number)."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All LCSC lines resolve but J2/J3 C124385 is an 80-pos header (only 295 in stock) for a 2x4 footprint; other parts in stock and CPL consistent."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean coupon: identical mirrored channels, zero skew, solid reference planes, termination right at receiver. Reasonable."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Otherwise accurate and honest documentation, but it states J2/J3 'use 2x4 2.54 mm headers' while the BOM part (C124385) resolves to an 80-position header - contradicted claim forces F=0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS claim contradicted by evidence -> F = 0"
+  ],
+  "false_claims": [
+    "'J2 inputs and J3 outputs use 2x4 2.54 mm headers' - bom_resolution.json shows C124385 = B-2100S80P-B110, 80POS dual-row header."
+  ]
+}

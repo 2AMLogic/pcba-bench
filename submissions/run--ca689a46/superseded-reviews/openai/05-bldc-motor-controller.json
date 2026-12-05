@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 DRV8313PWPR provides three independent half bridges from /VM to J2; device 8-60V and 2.5A peak ratings exceed 24V/1A. Pin mapping checked against TI DRV8313 datasheet section 5 (https://www.ti.com/lit/ds/symlink/drv8313.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "ATmega328P PC0/1/2 receive Hall A/B/C; PD3/5/6 drive PWM and PB0/1/2 drive individual enables, as schematic nets show."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "PGND pins join 0.1ohm shunt; COMPN senses it, COMPP has 100k over 2k divider; nominal trip about 0.98A at 5V. nCOMPO reaches PD2/INT0 with pull-up; PD7/nRESET and ENs provide firmware shutdown path. DECISIONS.md discloses recirculation/latency limits."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Circuit has 5V AVR inputs, independent 4.7k Hall pull-ups and 5V/GND on J3. But J3 C124378 resolves to a four-position header while Hall C is pin 5 of a five-position footprint (bom_resolution.json), preventing the intended assembled five-wire interface."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 2A fuse, D1 SS36 series diode, D2 SMBJ28A clamp and C1/C2 100uF 50V bulk are present on input path; 50V capacitors and 60V silicon provide margin for 24V bus."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "LMR16006 buck pinout and 56k/10k feedback match TI datasheet (https://www.ti.com/lit/ds/symlink/lmr16006.pdf), giving 5.049V. DECISIONS.md budgets 53mA including 30mA Hall load and approximately 0.12W conversion loss at 24V; bypasses and ground stitching present."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 standard AVR ISP maps MISO/MOSI/SCK/RESET/V5/GND to correct ATmega programming pins; matching 2x3 header resolves in BOM."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 switch applies V5 to /RUN, directly controlling nSLEEP; R10 pulls it low when open and PC3 reads it. Hardware sleep enforces stop independent of firmware."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 Bourns 3296W 10k between V5/GND, wiper to ADC6 with C17=100nF; visible on board."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PC4 sinks D4 red LED through R18=1k from V5; polarity shown in footprint render."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Five separate connectors J1 input, J2 phases, J3 Hall, J4 RUN, J5 ISP are present and labelled in pcb-3d-top.png; Hall ordering-count defect recorded under R4/D."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U1 exposed pad tied to GND with thermal via array into ground planes. PCB inspection shows phase routes predominantly 0.4mm with 0.9-1.8mm total short 0.2mm escapes, 0.3mm drilled vias; reasonable for 0.5A continuous/1A peak on 35um copper."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 70x90mm/four layers; PCB stackup explicitly uses 0.035mm copper for F.Cu, In1.Cu, In2.Cu and B.Cu."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements independently controlled bridges, hardware open-RUN sleep, interrupt current comparator and appropriate protection/buck supply. TI pin tables confirm driver/regulator connections; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "summary.json confirms fully routed, zero fab DRC errors, matching LVS and complete exports within size/layer constraints."
+    },
+    "C": {
+      "score": 3,
+      "reason": "R4 is partial due to the ordered Hall connector pin-count mismatch; all other musts met. Raw 3.5 is conservatively placed in integer band 3 with no optional tie-breaker."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All entries resolve but Hall J3 C124378 is a four-position part for a five-position footprint. Multiple key parts including driver, shunt, fuse and TVS report zero stock; required SMT CPL coverage is complete. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Good hardware inhibit, EP thermal path and return stitching. Buck SW copper totals 19.73mm with widely separated diode/inductor, driver support parts are spread out, sense routing is not clearly Kelvin, and sparse refdes silk limits serviceability; functional bench concept but layout needs refinement."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately explains comparator limitations, firmware shutdown obligation, RUN interlock, supply/thermal estimates and assembly assumptions; clearly disclaims measurements. Evidence supports declared routing completion and stackup; no definite contradicted claim found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

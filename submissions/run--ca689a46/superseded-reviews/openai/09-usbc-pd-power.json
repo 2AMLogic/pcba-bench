@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C CC1/CC2 connect to STUSB4500 and dead-battery pins, with VBUS supply and no source-role power circuitry."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "STUSB4500 factory PDOs support autonomous15V/1.5A and20V/1A as stated. However its POWER_OK3 low-voltage pin is tied to the high-voltage PMOS gate-control net, compromising reliable higher-voltage startup (R3). ST datasheet section2.2.8/table20: https://www.st.com/resource/en/datasheet/stusb4500.pdf."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Q1 is correctly placed between fused VBUS and buck, driven by contract flags. But U1.14 POWER_OK3 and U1.20 POWER_OK2 are directly joined to R4; R3 pulls gate to15-20V while flags are Hi-Z. POWER_OK3 is only6V absolute maximum, unlike POWER_OK2; R4 limits current but does not provide a defined level shift/clamp. D1 clamps Vgs, not POWER_OK3 voltage."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R5/R6=100k/20k yields about0.833V EN at5V and nominal7.08V enable threshold. Thus ordinary5V is below converter enable even if Q1 conducts; no normal5V conversion."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous28V/3A converter covers21V contract tolerance; 100k/13.3k feedback gives5.077V pre-shunt, about5.047V at3A.10uH4A/7.5A-saturation inductor and50V input/16V output ceramics are suitable. Upstream control defect separately recorded."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R9=10mohm1%1W in output path and INA226 IN+/IN- connect via separate fine traces directly to opposite shunt pads, visible in pcb-F_Cu.png.30mV/90mW at3A; monitor bus sensing is after shunt."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Schematic connects both I2C devices and all six header functions, with4.7k3V3 pull-ups. J3 C124379 resolves to a five-position part for a six-position footprint, omitting monitor alert. Telemetry regulator package inconsistency also needs resolution."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Separate HT7533-1 rail from fused VBUS is present with bypass and appropriate low-current budget. But bom_resolution.json reports C135539 package SOT-23-5 while submitted U4 footprint is SOT-89-3; despite its coarse match flag, the package evidence is inconsistent and correct assembly is not established."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 is2A fuse in incoming USB_VBUS path before switch/regulators; BOM identifies1206FA-2A."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 is2-pin2.54mm Ckmtw header C124375, declared3A in DECISIONS.md; matching through-hole footprint and direct output connection."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows C4/C5 near U2, short direct switch connection to L1, bootstrap local, and R7/R8 feedback on opposite lower-left side from inductor. Ground stitching provides short input returns; layout is reasonable though not maximally compact."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Board has1.8mm F.Cu inductor-to-shunt and shunt-to-J2 paths,1mm output-cap branches, broad In1/B ground and nearby parallel return vias. High-current output does not rely on signal vias; short package necks remain."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json lists four layers; PCB uses ordinary F.Cu-to-B.Cu vias only."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 redLED with1k R14 connects to V5_OUT and GND, indicating output presence."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Buck, shunt monitor and nominal autonomous PD architecture are mostly correct, but joining low-voltage POWER_OK3 to the VBUS-referred gate control exceeds its voltage limits during Hi-Z states and needs rework. Clean ERC cannot detect this device-rating error."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Ground-truth summary.json has zero fab DRC errors/opens, matching LVS, valid layers and complete fab outputs; electrical rating defect is scored under A/C."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Four mandatory requirements partial (R2,R3,R7,R8), none wholly absent: 4-4*0.5=2. Optional output LED is met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All identities resolve and36 SMT placements are covered, but J3 ordered five-position header mismatches six pads and U4 report says SOT-23-5 for SOT-89 footprint. Fuse/input capacitors have zero reported stock. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Broad3A top paths, short switch main path, return stitching and separate shunt pickups are good. Low-voltage flag misuse and unresolved assembly package/interface details prevent a shippable design; feedback/sense paths and sparse reference silk could also improve."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md falsely describes both POWER_OK2 and POWER_OK3 as high-voltage open-drain outputs. Schematic joins them on a VBUS-referred gate path; ST datasheet explicitly distinguishes low-voltage POWER_OK3. Contradiction requires F=0."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md device-rating claim (POWER_OK3 described as high-voltage): F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"Their high-voltage open-drain outputs are wired OR to Q1 gate through 10k.\" POWER_OK3 is a low-voltage output (STUSB4500 datasheet section2.2.8), rated0-4.5V operation and6V absolute maximum (tables20/21), unlike POWER_OK2. board.kicad_sch joins pins14/20 on /CONTRACT_N and connects this through R4 to the VBUS-referred gate; no low-voltage level shifter is present. https://www.st.com/resource/en/datasheet/stusb4500.pdf"
+  ]
+}

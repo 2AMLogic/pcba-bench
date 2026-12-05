@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% divider from 5V to GND with midpoint to J2 pin1; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Only fixed resistors and headers in BOM."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header, 5V/GND, labelled '5V IN'."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 separate 2-pin 2.54 mm header, VOUT/GND, labelled OUT."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Single GND net shared by J1 pin2, J2 pin2 and R2 (copper render shows common trace)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats/board size 30 x 25 mm, within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers, drc_errors 0, unconnected 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All track segments are 0.3 mm (board.kicad_pcb); DRC under fab rules clean with 0.2 mm clearance."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches true."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "C25804 and C124375 resolve, in stock; RoHS catalogued parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, 250 uA draw, sensible; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors, LVS match, within limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages; CPL covers both SMD resistors."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Neat placement, clear silkscreen labels for both connectors; simple and appropriate. Schematic terse."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and accurate; ratio tolerance and loading analysis correct; no contradicted claims."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

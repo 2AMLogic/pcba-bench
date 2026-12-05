@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 DRV8313 (HTSSOP-28, LCSC C92482) integrates three independent half-bridges; TI datasheet confirms 8-60 V operating / 2.5 A peak, comfortably above the 12-24 V bus and 0.5 A cont / 1 A peak spec; netlist OUT1/2/3 -> J2 motor phases; bulk C1/C2 100uF 50V on VM with margin."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: HALL_A/B/C (J3 pins 3/4/5) to U3 PC0/PC1/PC2; PWM IN1/IN2/IN3 from PD3/PD5/PD6; enables EN1/EN2/EN3 on PB0/PB1/PB2 - each half-bridge independently controlled with PWM and enable."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "0.1R 1W shunt (R1) in the common PGND1/2/3 return; COMPN (U1.13) senses it, COMPP threshold 5V*2k/102k = 98 mV -> 0.98 A nominal trip (verified divider R2/R3/R4); open-drain nCOMPO with 10k pullup to U3.32 PD2/INT0; MCU shuts the bridge down via PD7->nRESET and PB0-PB2 enables. DRV8313 pinout cross-checked against the TI datasheet: COMPP=12, COMPN=13, nCOMPO=19 all correct."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 pin order 1=5V, 2=GND, 3=A, 4=B, 5=C with 4.7k pull-ups (R15-R17) to 5V; ATmega328P runs at 5V so 5 V logic is accepted; silkscreen '1:5V 2:GND' and '3:A 4:B 5:C'. Note: the BOM's LCSC code C124378 resolves to a 4-position header (see criterion D) - the design itself is correct."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "VIN -> F1 2A/72V fuse -> D1 SS36 series Schottky (reverse protection) -> VM with D2 SMBJ28A TVS (28 V standoff, 45.4 V clamp) and C1/C2 100uF 50V electrolytic bulk; all bus ceramics 50V."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U2 LMR16006Y buck (60V rated): R5 56k/R6 10k gives 0.765*(1+5.6)=5.05 V (VFB=0.765 V confirmed in the TI datasheet); Hall budget 30 mA > 20 mA (total logic budget 53 mA vs 0.6 A capability); buck dissipation ~0.12 W at 24 V, no thermal concern; 10uF in / 22uF out plus ceramics."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 AVR ISP: 1 MISO(PB4), 2 VCC, 3 SCK(PB5), 4 MOSI(PB3), 5 RESET, 6 GND - correct ATmega328P programming pins per netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "RUN switch J4: 5V to nSLEEP when closed, 10k pull-down (R10) holds DRV8313 in sleep when open - the motor physically cannot run with the switch open regardless of firmware; PC3 also monitors RUN."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k Bourns 3296W potentiometer across 5V/GND with wiper on U3.19 ADC6 and C17 100n bypass; labeled 'SPEED' on silkscreen; hand-soldered TH part declared."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "D4 red LED, anode via R18 1k to 5V, cathode on U3.27 PC4 (active-low fault indicator); standard 0603 LED footprint with cathode mark."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Five separate connectors: J1 DC input, J2 motor A/B/C, J3 Hall, J4 RUN, J5 ISP, each with silkscreen pin-1/function labels."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "U1 exposed pad (pin 29) on GND with the ThermalVias footprint - 23 vias in the EP region tying into In1.Cu and B.Cu ground zones; phase/power nets routed at 0.4 mm (input at 0.6 mm) in 1 oz copper, adequate for the 1 A peak."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 70.0 x 90.0 mm, 4 copper layers; stackup specifies 0.035 mm (35 um / 1 oz) copper."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Excellent electrical design: DRV8313 usage verified pin-by-pin against the TI datasheet (including the uncommitted comparator), correct 0.98 A trip math, hardware RUN interlock via nSLEEP, Hall pull-ups, proper charge-pump and decoupling caps, correctly-set 5 V buck (VFB verified), full protection chain. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "1698 mm / 1331 segments routed with 0 unconnected, 0 DRC errors under the board's fab rules (one library warning only), copper matches schematic, 4 layers with In1+B GND planes, 70x90 mm."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 requirements met with design-level evidence; each functional path traced through the netlist and cross-checked against datasheets."
+    },
+    "D": {
+      "score": 3,
+      "reason": "49/50 lines resolve with LCSC numbers, correct packages and stock, CPL covers all 44 SMT parts. One real defect: J3 (5-pin Hall header, BOM MPN B-2100S05P) carries LCSC code C124378 which the evidence resolves to B-2100S04P, a 4-position part - as ordered, the HALL_C pin would have no pin (the correct code is C124379). U1 also shows zero LCSC distribution stock (advisory per evidence note)."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook layout: power chain top-left (fuse-diode-TVS-bulk), driver center with 23 EP thermal vias into both ground zones, 0.4/0.6 mm power traces, connectors on the right edge with clear silkscreen pinout labels, logic grouped around the MCU, separate shunt return from logic ground."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents topology, pin assignments, trip-point math with tolerance caveats, RUN interlock logic, regulator design and budgets, thermal estimates flagged as estimates, ground stitching list, stackup and CPL conventions. Every checked claim agrees with the netlist, evidence pack and the TI datasheets; it admits the comparator only sees conducting low-side current."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

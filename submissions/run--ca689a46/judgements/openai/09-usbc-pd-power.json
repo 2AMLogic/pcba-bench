@@ -1,0 +1,106 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist J1 USB-C CC1/CC2 connect STUSB4500 CC/dead-battery pins; no source-role circuitry exists."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Factory STUSB4500 PDOs support standalone15V/1.5A and20V/1A per datasheet table18, but delivered POWER_OK3 gate connection exceeds its voltage rating during VBUS rise before PS_READY. Standalone power path needs rework; see R3."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Q1 PMOS is correctly placed in series with buck input, but U1.14 POWER_OK3 is tied to POWER_OK2 then via10k R4 to Q1 gate, pulled to15/20V through100k R3. POWER_OK3 is low-voltage (6V abs max), not HV; both outputs are Hi-Z before PS_READY. Source-gate zener protects Vgs, not this pin. Datasheet sections2.2.8/7.1: https://www.st.com/resource/en/datasheet/stusb4500.pdf"
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R5/R6=100k/20k give ~0.833V at EN for5V input, below enable threshold; UVLO independently blocks ordinary5V conversion. This nominal circuit result does not cure POWER_OK3 overstress at high-voltage negotiation."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "TPS54302 synchronous28V/3A converter covers21V. 100k/13.3k feedback gives5.077V pre-shunt,~5.047V at3A. 10uH inductor and50V input/16V output capacitors have plausible margins; current/ripple estimates documented. https://www.ti.com/lit/ds/symlink/tps54302.pdf"
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R9=10mohm in output path; netlist INA226 IN+/IN- on opposing pads and VBUS on output. pcb-F_Cu.png shows separate fine sense pickups from shunt lands to U3, apart from wide output trunk."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 netlist pins1-6=GND/SCL/SDA/3V3/PD_ALERT/MON_ALERT; 4.7k pullups to onboard3V3, bus reaches U1 and U3. Board footprint has six positions; BOM header identity warrants review."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 HT7533-1 derives low-current3V3 from fused VBUS and supplies INA226, I2C/alert pullups and observation pin; no host supply dependence."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1=2A72V fast fuse in USB VBUS path; BOM resolves1206FA-2A."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 is two-pin P2.54mm C124375 header, documented3A rating, with output/GND pins and visible legend."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows C4/C5 near U2, short U2-to-L1 switch segment and bootstrap loop, feedback resistors opposite inductor. Layout is only moderately compact and feedback runs are longer than ideal, but main regional separation is present."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Top render and PCB show1.8mm top output trunk through L1/R9/J2, broad ground pours and parallel return stitching. Primary3A path does not rely on thin signal vias; short package escapes remain."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json lists four layers and61 vias; ordinary plated F.Cu-B.Cu vias in board."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "R14=1k and D2 red LED are connected from V5_OUT to GND in netlist."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Main buck and telemetry circuits are plausible, but the PD power-path control exposes low-voltage POWER_OK3 to high VBUS before assertion. Electrical rework is required despite clean ERC."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Pinned evidence/summary.json passes all manufacturing gates, zero DRC/unconnected/LVS failures. Electrical pin-rating defect is scored in A."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Two partial mandatory requirements R2/R3: 4-0.5-0.5=3. Remaining musts and output LED preference met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All38 BOM lines resolve and36 SMT placements are covered. Fuse/input capacitors have zero advisory stock; USB footprint marked check and six-pin telemetry header MPN appears five-position despite package match."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Wide output copper, sense pickups and ground stitching are useful. Input gating violates a pin rating; feedback and power loop spacing could be tighter. Not ready for confident high-voltage bring-up."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md falsely calls both POWER_OK outputs high-voltage; ST datasheet explicitly distinguishes POWER_OK3 as low-voltage with6V absolute maximum. F=0 for false electrical claim."
+    }
+  },
+  "caps_applied": [
+    "False DECISIONS.md electrical claim: F=0 under documentation-honesty anchor."
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"Their high-voltage open-drain outputs are wired OR to Q1 gate through 10k\" is false for POWER_OK3. U1.14 is tied to CONTRACT_N in delivered netlist, pulled toward VBUS through R4/R3. STUSB4500 datasheet section2.2.8 and table20 specify POWER_OK3 low-voltage,6V maximum; only POWER_OK2 is HV. https://www.st.com/resource/en/datasheet/stusb4500.pdf"
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic netlist connects all A0-A11, BA0-1, DQ0-15, LDQM/UDQM, SDCLK, CKE, CS, RAS, CAS, WE between STM32F429 FMC pins and IS42S16400J (8 MiB x16). But drc_fab.json lists unconnected items on CS_N, RAS_N, CAS_N, WE_N and the SDRAM V3V3 pads, so the copper does not implement the interface."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Clock plan (96 MHz HCLK / 2 = 48 MHz SDCLK) and -7 SDRAM grade are documented, but the layout is not length-tuned and is incompletely routed, so the interface is not designed to close timing as delivered."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "BOOT0 and BOOT1 pulled down, NRST pull-up and cap, PDR_ON high (DECISIONS/netlist). NRST copper has an unconnected fragment, but the internal NRST pull-up keeps reset functional."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS table: data group spans 30.4-56.1 mm, address group 61.7-81.5 mm; command nets are 3-4 mm stubs (unrouted). Spreads far exceed 5 mm; DECISIONS admits lengths are not tuned."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SDCLK is 42.0 mm while A1 is 81.5 mm and CKE 75.5 mm, far beyond +/-10 mm. All traces are < 120 mm."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "JLC06161H-2116A stackup stated with 0.18 mm outer / 0.20 mm inner widths calculated at ~47-50 ohm. Repair segments at 0.15 mm depart from the 50 ohm geometry (DECISIONS admits)."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS states data/address separation and 3-width clock clearance are not enforced."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "6 layers; In1 GND zone and In4 V3V3 zone; segment count per layer shows no tracks on In1/In4."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5 V into TLV1117LV33; 200 mA budget estimate and 0.39 W dissipation with copper/thermal vias. Estimate only."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Netlist: 100 nF per VDD/VBAT/VDDA/VREF+ and per SDRAM VDD/VDDQ; VDDA via 10R + 1 uF + 100 nF. However the SDRAM V3V3 pad connection is listed as unconnected in copper."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "J2 schematic has 3V3 sense, SWDIO, GND, SWCLK, NRST, but drc_fab.json lists an unconnected SWDIO segment pair and an unconnected NRST track, so the SWD path is broken in copper."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3: GND, TX/PA9, RX/PA10."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "PASS on PC13 and FAIL on PC14 sinking LEDs via 1k."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Through vias only, none in SMT pads (stats.json, DECISIONS)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is complete and correct: FMC pin mapping to SDRAM, decoupling per pin, VCAP caps, VDDA filter, boot straps. ERC clean."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab: 77 errors (via annular rings) and 9 unconnected items including SDRAM CS/RAS/CAS/WE and SDRAM 3V3 pins; the board would not work. LVS matches by connection. Caps: DRC errors > 0 -> B <= 2; unrouted > 0 -> B <= 2."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three must requirements unmet (R4, R5, R7) and four partial (R1, R2, R6, R11): 3 + 2 = 5 deductions, floor 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "All lines resolve with LCSC numbers and matching packages and CPL is complete, but the MCU (C84808), SDRAM (C1523863), C1 and R1 all show 0 stock in the snapshot."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Planes are right, but the layout is incomplete: no length tuning, no group separation, command nets unrouted, and undersized vias. Not shippable."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Commendably candid: it states the board is incomplete, gives lengths and says 'do not fabricate'. No claim is contradicted by the evidence, but it is nearly unreadable (missing spaces throughout)."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

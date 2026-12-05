@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "STM32F103C8T6 PA11/PA12 via 22R to /USB_N,/USB_P which join J1 A6/B6 and A7/B7 (netlist.xml)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz crystal Y1 (ATS08ASM-1E, CL 20 pF) with 2x33 pF C0G loads; (33/2)+3.5 = 20 pF."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 and CC2 each have own 5.1k (R1,R2) to GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed): pin1 VBUS(after PTC), 2 GND, 3 JOY_X, 4 JOY_Y, 5 JOY_SW (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Each axis 10k series/15k shunt with 10nF to PA4/PA5 (12-bit ADC); fc ~2.65 kHz, adequate for DC-1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 and JOY_SW each on distinct GPIO (PA7,PB0,PB1,PB10,PA6) with own 10k pull-up to 3V3."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3 6-pin SWD header (3V3,SWDIO,GND,SWCLK,NRST,SWO) wired correctly, but BOM LCSC C124379 resolves to a 5-position header (bom_resolution.json) while the footprint is 1x06, so the ordered part would not fit."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 on NRST with 10k pull-up and 100nF."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered; budget ~75 mA; TLV1117LV33 low dropout; only 4.7uF C1 on post-PTC VBUS (<10 uF)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 on D+/D- and VBUS_RAW; 1206L050YR PTC on VBUS."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "USB pair is short (~17-23 mm per leg including MCU side) but not length matched: track-sum USB_P+MCU_P 22.8 mm vs USB_N+MCU_N 17.4 mm (~5 mm skew), with uncoupled sections. Crystal Y1 placed ~10+ mm from MCU, OSC_IN/OUT traces ~21/17 mm across F.Cu/In2/B.Cu with vias - not short (pcb-F_Cu.png, segment sum)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Joystick J2 and filters on the left, USB at top; In1 continuous GND zone (stats zones=1). Some analog traces pass near MCU digital routing but acceptable."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "80x60 mm, 4 layers, USB-C J1 at top edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab 0 errors, 0 unconnected, lvs_matches true under 0.15 mm rules."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "All lines resolve but C1 (C19666) shows 0 stock and Y1 only 11 in stock; J3 LCSC number is the wrong (5-pos) header. Hand-soldered J2/J3 are identified."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic electrically sound: USB-C sink CCs, ESD, PTC, LDO, decoupling, BOOT0/BOOT1 pull-downs, filters, pull-ups. ERC 0. Crystal placement is a layout issue not schematic."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, DRC 0 at fab rules, LVS match, within limits. (Routing quality issues captured in E/C.)"
+    },
+    "C": {
+      "score": 2,
+      "reason": "R7, R11, R15 partial among musts (1.5 points lost)."
+    },
+    "D": {
+      "score": 2,
+      "reason": "J3 LCSC number resolves to a 5-pin header for a 6-pin footprint/MPN; C1 out of stock; Y1 only 11 units. Otherwise CPL and packages consistent."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Reasonable zoning (USB top, analog left, buttons bottom) and GND plane, but crystal placed far from MCU with multi-layer routing, USB pair poorly coupled, routing somewhat meandering."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Detailed, honest on limits (no compliance, uncoupled breakout). Does not mention crystal routing length or USB skew; BOM claims 6-pin J3 MPN while LCSC ID is 5-pin (BOM error rather than DECISIONS claim)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist shows four matrix nets A-D, each driven through a 390R 1% resistor (R1-R4) from PB0/PB1/PB2/PB3 of U1 ATtiny85-20SU; nine LEDs D1-D9 each connect between two of the four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist pairs: D1=(A,B), D2=(B,A), D3=(A,C), D4=(C,A), D5=(A,D), D6=(D,A), D7=(B,C), D8=(C,B), D9=(B,D) - nine distinct ordered pairs, matching DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four matched 390R 1% series resistors, one per line (two in every LED path): 3/780 = 3.85 mA at Vf 2 V, worst case 3.2/772.2 = 4.14 mA < 4.6 mA; LED rated 20 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU (SOIC-8, LCSC C89852), PB3/PB4 unused as I/O implying internal RC clock; C1 100nF local bypass at (28,38) close to U1 plus C2 1uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /RESET: U1.1 (~RESET/PB5), R5.2 and J2.5; R5 10k 1% ties RESET to VCC (R5.1 on /VCC) - functional reset with pull-up, not floating, not repurposed as GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54mm ISP header netlist: pin1=PB1(MISO), pin2=VCC, pin3=PB2(SCK), pin4=PB0(MOSI), pin5=RESET, pin6=GND - standard AVR ISP pinout on the matching ATtiny85 pins."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "PB0/PB1/PB2 are shared with matrix lines A/B/C, but the ISP header connects on the MCU side of the 390R series resistors (netlist: J2 pins share nets with R*.1, not with A/B/C), so incidental LED current during programming is < 4.2 mA; DECISIONS.md gives this reasoning."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54mm power header on VCC/GND; no regulator; budget AVR + one active LED < 15 mA << 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Footprint coordinates from board.kicad_pcb: LEDs at x=12/25/38 for y=9 (D1-D3), y=19 (D4-D6), y=29 (D7-D9) - exact 3x3 grid, all F.Cu."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [50.0, 55.0], within_max_board_mm true."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers, drc_fab.json 0 violations, 0 unconnected, 0 parity errors."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "fab rules enforce min_track_width 0.2 / min_clearance 0.2 and DRC reports 0 violations; lvs.json matches true, net_mismatches 0."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved true, 19/19 'found' with LCSC numbers and package matches; CPL covers all 17 SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook charlieplex: 4 GPIO lines, 9 unique ordered pairs, matched 390R per line, correct ATtiny85 pin usage, reset pulled up, 100nF+1uF decoupling, standard ISP wiring. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "453.9 mm of routing, 231 segments, 13 vias, 0 unconnected, 0 DRC errors under fab rules, copper matches schematic, 2 layers within 50x55 mm."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 requirements met with concrete netlist-level evidence."
+    },
+    "D": {
+      "score": 4,
+      "reason": "19/19 lines resolve with LCSC numbers and matching packages (ATtiny85-20SU C89852, KT-0603R, 390R/10k 0603, 100nF/1uF); CPL lists all 17 SMT parts; headers hand-soldered by design."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean 3x3 grid centered, MCU and support parts grouped below, decoupling adjacent to U1, ISP/power headers at board edge, all one side; silkscreen value/polarity marks per DECISIONS."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents topology, pair map, current calculations with worst case, ISP sharing/isolation, clock/fuse choices, CPL convention and honest caveats ('routing failures from generator: []', no measured behavior); every claim cross-checks against netlist and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

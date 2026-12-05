@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml connects STM32F103 PA11/PA12 through 22-ohm R4/R3 and USBLC6 to J1 A7/B7 and A6/B6 respectively; native FS USB MCU."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist Y1 8MHz on U1.5/.6 with 33pF C8/C9; DECISIONS.md calculates 20pF effective load and 72MHz/1.5 USB clock. Routing quality separately assessed in R11."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist has distinct CC1 J1.A5/R1 and CC2 J1.B5/R2, each 5.1k to GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is keyed JST XH B5B-XH-A; netlist pins 1-5 are protected VBUS/GND/JOY_X/JOY_Y/JOY_SW, with labelled pin order on top render."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R9/R11=10k series, R10/R12=15k shunts, C11/C12=10nF at U1 PA4/PA5 12-bit ADC inputs. Nominal 2.65kHz corner suits 1kHz bandwidth; pot loading and ADC sample time documented."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 and J2.5 connect five separate GPIO nets with R13-R17 external 10k pull-ups, as shown in netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 connects SWDIO/SWCLK/NRST/GND/3V3 and SWO to matching MCU pins in netlist. Six-pin board header is suitable; BOM header identity warrants order review."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 shorts NRST to GND; R6 and C10 provide pull-up/bypass."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md gives 75mA budget with >=10k joystick pots, 4.297V post-PTC at 4.35V input, and 4.7uF directly on protected VBUS. Netlist confirms C1 only bulk input capacitance and 3.3V LDO."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Netlist F1 resettable 500mA PTC in VBUS path and U3 USBLC6 on data and raw VBUS; renders show U3 adjacent to USB connector."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "USB traces are <50mm but not closely coupled: board.kicad_pcb has 0.2mm traces at x=38.3/40.2 then x=37.5/41.0 (1.7-3.3mm edge gaps). geometry.py reports USB_P/N total segments 13.921/13.764mm, and OSC_IN/OUT 20.947/16.919mm including branches; crystal paths change layers and are not short local connections. See pcb-F_Cu.png."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "renders/pcb-In1_Cu.png shows a continuous ground plane; analog connector/filter circuit is left of MCU and away from USB at top. Some proximity to the crystal limits quality but no plane split lies under analog routing."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json gives 80x60mm and four copper layers; pcb-3d-top.png shows USB at top edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "evidence/summary.json: drc_errors=0, unconnected_items=0, lvs_matches=true under fab rules, with complete exports."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all 42 lines; cpl.json covers 40 SMD parts; DECISIONS.md identifies J2/J3 hand assembly. RoHS certificates not independently supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic provides appropriate native USB, clock, power margin, protection, ADC scaling, pulls and programming. No blocking electrical circuit error identified; ERC is clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Grader evidence passes every manufacturing gate with four layers, zero DRC/unconnected/LVS failures."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One partial must (R11) gives 3.5 before integer band selection; score 3 because coupled routing and short clock connections are substantive unmet portions. All other musts met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and CPL coverage is complete. C19666 advisory stock=0; USB footprint match requires checking. J3 BOM MPN B-2100S05P-A110 denotes five positions while footprint is six; report says match, but exact connector ordering deserves verification."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Continuous ground plane and useful connector labelling, but widely spaced USB traces and long multilayer crystal routes fall short of a board ready to ship confidently."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS.md claim of paired USB main routing is contradicted by supplied layer geometry; mandatory F=0."
+    }
+  },
+  "caps_applied": [
+    "DECISIONS.md routing claim contradicted by PCB layer evidence: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"USB main routes are short and paired with symmetric series-resistor fanouts\" overstates paired routing. renders/pcb-F_Cu.png and board.kicad_pcb show 0.2mm traces separated by 1.7-3.3mm edge-to-edge over the main ESD-to-resistor span, not a coupled differential pair."
+  ]
+}

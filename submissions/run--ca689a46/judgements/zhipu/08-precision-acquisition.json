@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U2 ADS131M04IPWR is a four-channel simultaneous-sampling 24-bit delta-sigma ADC (all four AINxP/N pairs on distinct pins, verified against datasheet pinout); SiTime 8.192 MHz clock with OSR=512 gives fDATA = 8.192M/(2*512) = 8.0 kSPS per channel as configured in DECISIONS."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 is a Raspberry Pi Pico 2 (RP2350, native USB) mounted in two 1x20 sockets - an off-the-shelf module in sockets as the brief explicitly allows; its onboard USB connector/streaming capability is documented."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: SPI0 GPIO16/17/18/19 -> DOUT/nCS/SCLK/DIN, GPIO20 -> nDRDY, GPIO21 -> nSYNC/nRESET with 10k pull-ups on CS and RESET. DECISIONS' budget: 6-word 24-bit frame = 18 us at 8 MHz SPI vs 125 us sample period (1.152 Mbit/s), ample for four channels at 8 kSPS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y1 SiTime SIT8208AC 8.192 MHz dedicated oscillator (EN/Vdd on DVDD, C6 100nF placed 4 mm away at (67,40) vs Y1 at (67,44)) feeding U2.17 CLKIN through R1 33 ohm damping."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only supply input is USB: VBUS comes from the module's USB via U1.40; DVDD comes from U1.36 (module 3.3V); the analog LP5907 is fed from that same VBUS net; VSYS (U1.39) is unconnected - no second supply exists."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "U3 LP5907MFX-3.3 low-noise LDO (from USB VBUS) supplies AVDD separately from DVDD (module 3.3V); every converter pin bypassed locally: C3 1uF at AVDD pin (49,35), C4 1uF at DVDD (61,35), C5 220nF at CAP pin (61,39), C2 1uF at LDO output; 43 mW LDO dissipation."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Four 2-pin input connectors J1-J4 (one per differential channel, left edge), each leg protected by a 1k series resistor then a USBLC6-2SC6 clamp (D1-D4) with rail clamps to AVDD and GND - overvoltage and ESD protection on every leg."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Identical 1k 1% series and 10nF 10% shunt (C8-C15, same LCSC FH0603B103K500NT) on all eight legs; P/N legs and channels share values and tolerances per BOM and netlist."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states supported input: +/-1.0 V differential, common mode 1.65 V +/-0.1 V (AVDD/2 via R4/R5 10k + C7 10uF, fed through 1M bias), source <=100 ohm; justifies clamp currents (220 ohm bleed absorbs 8x1.4 mA at +5 V fault), fc=15.9 kHz, 10 us RC settling, leakage/loading caveats and calibration need."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "In1.Cu and In2.Cu are both filled /GND zones with zero signal segments on them (verified); signals only on F.Cu/B.Cu, each adjacent to a plane - one continuous, unsplit ground system with no splits under digital returns."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Verified placement: inputs J1-J4 at x=6 with series R at x=18 and clamps at x=27 (left region), ADC U2 at (55,39) center, oscillator at (67,44) to its right, Pico module U1 at far right (84,9); analog region is physically separated from USB/MCU/clock."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers; all 68 vias are ordinary 0.65/0.3 mm plated through vias; no blind/buried/micro/via-in-pad."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Model precision front end: ADS131M04 wiring verified pin-by-pin, series-R-then-clamp protection with AVDD-referenced rail clamps and a bleed that absorbs fault current, VCM bias network, matched RC legs, dedicated oscillator with damping, separate low-noise analog LDO, SPI control/read/reset lines all present. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under fab rules (two hole-to-hole warnings only), copper matches schematic, 4 layers with two clean GND planes, all tracks 0.20 mm, complete fab outputs."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 12 requirements met, each verified against the netlist, datasheet pinouts, coordinates or the evidence pack."
+    },
+    "D": {
+      "score": 4,
+      "reason": "53/53 BOM lines resolve to in-stock orderable parts, including the socketed Pico 2 module plus stacked socket/male-pin rows (documented as assembly hardware; bom_refs_not_in_schematic flags them but DECISIONS explains this is intentional). Y1 shows zero distribution stock (advisory per evidence note) and 'check' for the ASE footprint vs SMD3225 package (matching geometry). CPL covers all 44 SMT parts."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook analog layout: clean left-to-right signal flow, both outer signal layers adjacent to unbroken ground planes, per-pin bypass placement verified by coordinates, oscillator decoupling adjacent, clock damped and short, module at the quiet far edge with hand-solder plan."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is thorough and honest: input-range-first design rationale with leakage/settling analysis, sample-rate and SPI budget math, power architecture, stacked-module assembly instructions, explicit '24-bit output format, not 24-bit accuracy' disclaimer and no-measurement caveats. Every claim cross-checks against netlist, coordinates and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

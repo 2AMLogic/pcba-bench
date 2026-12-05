@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four identical chains J2.x -> 10k pulldown -> U1/U3/U5/U7 SN65LVDS1 driver -> CHx_P/N pair -> U2/U4/U6/U8 SN65LVDS2 receiver -> J3.x; correct DBV-5 pin usage (driver D/Y/Z, receiver A/B/R)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R 1% across each P/N pair at the receiver inputs (placed at (54.5,y) adjacent to receivers at (58,y), far from drivers) - termination at the receiver end."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "10k pull-downs R5-R8 on all four channel inputs (IN1-IN4), so an undriven channel reads low - defined state."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin connector feeds the single /VCC 3.3V rail to all ICs; no regulator and no other supply input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 100nF, one each placed 2-4 mm from every IC supply pin (verified coordinates), plus C9 10uF bulk at the power connector."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 PinHeader_2x04 2.54 mm: odd pins 1/3/5/7 are channels, even pins 2/4/6/8 are ground - a ground pin adjacent to every signal pin; netlist confirms pin mapping."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS states JLC04161H-7628 stackup (outer 0.035, inner 0.0152, prepreg 0.2104, core 1.065 - all match the board file), w=0.25 mm, s=0.20 mm; the microstrip calculation checks out: Z0=60.55, Zdiff=97.78 ohm, within 100+/-15%. Pair width 0.25 and 0.20 mm edge gap verified in the board file."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight pair nets measured from board.kicad_pcb: every P and N is exactly 34.476015 mm (8 segments, F.Cu only) - skew 0.000 mm < 0.1 mm, matching the DECISIONS length table."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs routed on F.Cu only, over the In1.Cu /GND zone (filled); In1 and In2 carry no signal tracks (verified) and In2 is also ground; pairs never change layer and have no vias."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS records stackup, w/s, the impedance calculation (97.78 ohm) and per-net lengths; every recorded number cross-checks exactly against the board file (0.035/0.0152 copper, 0.2104/1.065 dielectrics, 0.25 width, 0.20 gap, 34.476015 mm lengths)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json 4 layers; all 17 vias are ordinary 0.65/0.3 mm F.Cu-B.Cu plated through vias (no blind/buried/micro); footprints show no via-in-pad geometry."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook LVDS coupon: correct SN65LVDS1/2 parts and pin wiring, 100R receiver terminations, input pull-downs for defined states, one bypass per IC plus bulk. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under fab rules, copper matches schematic, 4 layers, complete fab outputs, perfectly mirrored F.Cu pairs over two unbroken ground planes."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 requirements met, with the impedance, length and plane claims independently recomputed from the board file."
+    },
+    "D": {
+      "score": 3,
+      "reason": "26/28 lines resolve with correct LCSC parts and stock; CPL covers all 25 SMT parts with verified positions. But J2/J3 (2x04 8-pin headers, BOM MPN B-2100S08P-B110) carry LCSC code C124385, which the evidence resolves to B-2100S80P-B110, an 80-position header - the wrong part would be ordered for both signal connectors."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Model coupon layout: drivers left / receivers right, four straight mirrored pairs, terminations at the receiver end, bypass at every IC, interleaved header grounds, two full ground planes, all vias ordinary."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is precise and fully verifiable: stackup, geometry, impedance math (recomputed: 97.78 ohm), exact per-net lengths, header pinout convention, honest framing of the impedance estimate ('analytical approximation, not a field-solver'). No claim contradicted by the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

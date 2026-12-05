@@ -1,0 +1,102 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "J1 USB-C receptacle with CC1/CC2 (A5/B5) to the STUSB4500 CC/CCDB pins (U1.1/2/4/5, dead-battery caps tied per datasheet); VBUS A4/A9/B4/B9 to the input path; no source-role circuitry anywhere."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "U1 STUSB4500QTR standalone sink controller, factory NVM unchanged: its Table 18 (verified in the ST datasheet) specifies PDO1 5V/1.5A, PDO2 15V/1.5A, PDO3 20V/1A; auto-run negotiation needs no firmware or host."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Q1 AO4407A P-FET sits between fused /VBUS (source) and /SW_VBUS (converter input, C4/C5, U2.3); gate driven by POWER_OK2+POWER_OK3 wired-OR open drains (U1.20/U1.14, contract flags per POWER_OK_CFG=10b default, verified in datasheet Table: POWER_OK2 asserts on PDO2 contract, POWER_OK3 on PDO3) through R4 10k, with R3 100k gate-source hold-off and D1 12V Vgs clamp."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "At 5 V: no PDO2/PDO3 contract -> POWER_OK pins Hi-Z -> R3 holds Q1 off -> converter input disconnected; additionally the TPS54302 EN divider (R5 100k/R6 20k) gives ~7.1 V UVLO (EN threshold 1.18 V) while 5 V yields 0.833 V -> disabled. Double interlock."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U2 TPS54302 synchronous buck, 4.5-28 V input (covers a 20 V contract at +5% = 21 V), 3 A rated; FB 100k/13.3k gives ~5.077 V before the shunt (~5.047 V at 3 A); L1 SRP7050TA 10 uH (Irms 4 A, Isat 7.5 A) with ripple/saturation margins computed (worst peak 3.71 A); 3x22uF/16V output, 2x10uF/50V input; 17.65 W input within both contracts."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "R9 10mR 1W 2512 shunt in the output path (V5_PRE -> V5_OUT); INA226 (U3, address 0x40) senses via Vin+/Vin- with separate 0.15 mm sense branches off both shunt pads (verified in the board file, distinct from the 1.8 mm power path), VBUS pin reads output voltage; I2C telemetry of voltage and current."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 header: 1=GND, 2=SCL, 3=SDA, 4=3.3V reference, 5=PD_ALERT (U1.19 with R12 4.7k pullup), 6=MON_ALERT (U3.3 with R13); SCL/SDA with 4.7k pull-ups to the on-board 3.3V reach both U1 (STUSB4500) and U3 (INA226); 3.3 V logic, board does not draw from the host (reference pin is observation only)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "U4 HT7533-1 (30 V, 100 mA) derives 3.3 V from the fused input for telemetry and I2C pull-ups only (~3 mA, <0.15 W at 21 V); no external supply role."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "F1 2 A / 72 V fast board-mount fuse in the VBUS input path."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "J2 2-pin 2.54 mm header on the 5 V output (B-2100S02P rated 3 A per DECISIONS/BOM); output path copper 1.8 mm."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Input caps C4/C5 sit at the regulator VIN pins (48,13-16 vs U2 at 48,20) forming a compact loop; SW node is one 1.5 mm, ~9 mm run from U2.2 to L1 with boot cap C6 at the pins; the FB divider R7/R8 (44,29-32) is on the opposite side of the regulator from the switch node and inductor (57,20)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Output path 1.8 mm on 1 oz (3 A bench path) with 1 mm cap branches, SW_VBUS 0.6 mm, VBUS 0.7 mm, In1.Cu and B.Cu ground pours with 61 vias plus six listed ground-stitching vias at power-cap grounds; high-current paths stay on top copper."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; all 61 vias are ordinary plated through vias (43x 0.65/0.3, 18x 0.5/0.3, all F.Cu-B.Cu)."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 red LED with R14 1k across the 5 V output to GND (non-must; provided), polarity-marked footprint."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically exemplary: the PD power-path scheme (contract-qualified POWER_OK2/3 wired-OR driving a body-diode-correct P-FET with Vgs clamp) was verified against the STUSB4500 datasheet including default NVM PDOs and pin functions; EN/UVLO double interlock at 5 V; TPS54302 setpoint and inductor margins correct; INA226 wiring correct. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under fab rules (library + hole-to-hole warnings only), copper matches schematic, 4 layers, complete fab outputs, compact switching loop."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 14 requirements met, including the non-must output LED, each verified against the netlist, datasheets or board-file geometry."
+    },
+    "D": {
+      "score": 3,
+      "reason": "37/38 lines resolve with correct in-stock parts and matching packages; CPL covers all 36 SMT parts. One real defect: J3 (6-pin telemetry header, MPN B-2100S06P-A110) carries LCSC code C124379 which the evidence resolves to the 5-position part - a 5-pin header would be ordered for a 6-pin footprint. J1 'check' is the explained local USB-C footprint."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Very good overall: linear power flow along the top edge, caps at the regulator, FB away from SW/inductor, Kelvin sense traces, dual ground pours, stitching. Deduction: the pre-fuse USB_VBUS input run is mostly 0.15 mm (three 2.4-6.3 mm runs) carrying up to ~1.2 A at the 15 V contract - undersized input copper that a strong engineer would have widened along the whole trunk."
+    },
+    "F": {
+      "score": 3,
+      "reason": "DECISIONS.md is thorough and nearly all claims verify exactly (Table 18 PDOs, POWER_OK_CFG behavior, EN threshold math, inductor margins, contract power budget, copper widths on the output path, stitching list). One claim is spin: 'input USB_VBUS trunks are widened to 0.50 mm wherever clearance permits, retaining short connector pad necks' - the board file shows only one 5.1 mm segment widened while ~16 mm of the trunk, including 2.4-6.3 mm runs, remains 0.15 mm; the adjacent disclosure of the single widened segment keeps it short of a false claim."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

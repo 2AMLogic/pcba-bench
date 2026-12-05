@@ -1,0 +1,105 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic connects STM32F429 FMC to 64Mbit x16 IS42S16400J with 16DQ,12A,2BA,2DQM and all six controls. But evidence/drc_fab.json lists open WE_N,CS_N,RAS_N,CAS_N and SDRAM supply connections, so delivered board is not fully connected."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "DECISIONS.md gives credible 8MHz ->96MHz HCLK ->48MHz SDCLK plan and SDRAM timing/refresh settings. It explicitly does not claim timing closure; open command nets and unfinished routing prevent a working 48MHz interface."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "BOOT0/BOOT1 pull-downs, PDR_ON high, VBAT supply and NRST pull-up/cap exist in schematic. evidence/drc_fab.json reports a missing NRST connection between MCU-side track and reset network, so external reset bias is incomplete on PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly admits no length tuning. Reported lower-byte+mask ranges 30.443-66.987mm, upper 34.474-63.467mm, address/bank 47.271-81.508mm; all exceed 5mm even before considering missing command routes."
+    },
+    {
+      "id": "R5",
+      "verdict": "unmet",
+      "reason": "SDCLK reported 41.974mm including via allowance; A1=81.508mm, CKE=75.465mm and masks exceed +/-10mm. Several command routes are open. Segment sums below 120mm cannot establish full routed path compliance."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "A stackup and intended 0.18mm outer/0.20mm inner cross-sections with impedance estimates are supplied. Actual PCB includes 0.15mm bus repair tracks on F.Cu/B.Cu/In2.Cu/In3.Cu; final DECISIONS.md admits uniform impedance incomplete."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md explicitly states data/address layer separation and three-width clock clearance are not enforced. Actual routing mixes data/address/control on the same signal layers without a compliant separation plan."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "stats.json shows six layers; board has full-board In1.Cu GND and In4.Cu V3V3 zones, with zero track segments on either plane. Ordinary via antipads do not constitute intentional plane splits."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "J1 2-pin 5V input feeds TLV1117LV33. DECISIONS.md budgets 200mA including margin and 0.39W at 5.25V, 69C estimated junction at 30C ambient; two-sided tab copper and thermal vias exist. Worst-case workload qualification remains disclosed uncertainty."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Schematic includes dedicated bypasses and 10ohm/1uF analog filter, but drc_fab.json shows open U2 V3V3 pads 3/9 and C20 ground connection, so not every supply is effectively decoupled on delivered PCB."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "Schematic J2 has needed signals, but evidence/drc_fab.json shows open SWDIO and NRST; additionally C124378 resolves to four positions for five-pad J2, losing reset. Functional specified interface is not delivered."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "J3 pins 1 GND,2 PA9 TX,3 PA10 RX on 3.3V MCU, matching three-position header; no UART open reported."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "D1/D2 are MCU PC13/PC14-controlled LEDs through individual 1k resistors, labelled PASS/FAIL in pcb-3d-top.png."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "PCB uses ordinary full-depth through vias only; no blind/buried/microvia structures or intentional via-in-pad. Annular-ring fab violations are separately captured under B."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic implements the FMC pin allocation, supplies/core capacitors, reset/boot, clock and interfaces credibly; ERC clean. Nonfunctional delivered copper is scored in B/C rather than treating it as a missing schematic."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Nine open connections include essential memory controls, memory supplies and SWD/reset; 77 fab annular-width errors. Significant routed work exists but the PCB cannot operate. B<=2 caps apply; LVS matches=true does not negate DRC opens."
+    },
+    "C": {
+      "score": 0,
+      "reason": "R4,R5,R7,R11 unmet already exhaust the four-point compliance score; additional partials R1,R2,R3,R6,R10 reinforce the zero."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM and full SMT CPL exist, but J2 ordering ID is a four-position header for five pads; MCU/memory and several passives report zero stock. Package identity resolution alone is insufficient assembly readiness. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Dedicated power/reference planes and local bypass placement are useful, but essential open nets, unmatched mixed-layer bus and inadequate impedance/spacing control defeat the purpose of the test vehicle."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Final DECISIONS.md explicitly says incomplete/do not fabricate, identifies opens, unmatched lengths, mixed widths and missing spacing control, and limits timing/thermal claims. This agrees with ground-truth evidence; earlier routed-language is explicitly superseded by final status."
+    }
+  },
+  "caps_applied": [
+    "Fab DRC errors=77 >0: B<=2.",
+    "Unconnected items=9 >0: B<=2."
+  ],
+  "false_claims": []
+}

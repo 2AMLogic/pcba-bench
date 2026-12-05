@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 schematic and evidence/bom_resolution.json identify STM32F103C8T6, C8734, LQFP48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic connects VBAT/VDDA/three VDD pins to 3V3 and all VSS/VSSA to GND; C3-C7 are five 100nF bypasses around U1 with C8 4.7uF bulk. Local placement visible in pcb-3d-top.png, though returns could be improved."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1=8MHz ATS08ASM-1E on U1.5/.6 with 33pF C9/C10; 16.5pF series plus estimated 3.5pF stray matches CL20pF. DECISIONS.md explicitly requires startup/load verification."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3/R4 pull BOOT0/PB2 to GND; default internal flash, no floating boot pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 sinks D1 through 1k R6 from 3V3, approximately 1.3mA; appropriate for restricted PC13 drive."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "J2 is correctly wired and placed at right edge with six 2.54mm footprint positions. However evidence/bom_resolution.json maps its C124379 to a five-position header, so the ordered assembly is not the specified six-pin header."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J2.6 is wired to PB3/SWO, but the BOM resolves to a five-position part; SWO is not populated by that part."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 USB-C VBUS supplies U2; independent CC pull-downs provided. DECISIONS.md requires a source allowing 500mA and correctly notes no legacy USB enumeration."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "TLV1117LV33 with 4.7uF input, 10uF output plus bulk/bypasses. DECISIONS.md calculates 0.66W at 300mA and thermal rise of 66C. PCB has 14x7mm output copper on both faces and eight spreading vias; ripple is stated as design target, not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[60,40], layers F.Cu/B.Cu."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Connectivity matches and all nets are routed, with 0.15mm tracks. However evidence/drc_fab.json has 22 errors: eleven annular-width and eleven via-diameter errors; summary.json manufacturable=false."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "All lines resolve but C19666 capacitors have zero stock and crystal C487700 only eleven units; wide availability is not demonstrated. J2 ordering ID resolves to five positions for a six-position footprint. SMT CPL coverage is complete."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic correctly supplies/decouples MCU, straps boot, limits LED current and exposes debug/reset. Regulator capacity/thermal provisions are credible with stated first-article qualifications; ERC clean."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and matching LVS, but evidence/drc_fab.json reports 22 errors on undersized vias/annuli; B capped at 2."
+    },
+    "C": {
+      "score": 2,
+      "reason": "Mandatory R6,R11,R12 partial gives raw 2.5. Optional SWO is only partial due to the five-position ordered header, so the lower integer band is used."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM/CPL supplied and identities resolve, but J2 C124379 resolves to a five-position header for six pads; zero capacitor stock and very low crystal stock further limit readiness. Independent audit_assembly.py comparison of every CPL row against PCB placement and auxiliary origin found no coordinate or rotation discrepancies."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Regulator thermal copper and accessible marked SWD are good. No ground plane, long two-layer oscillator routing (OSC_IN/OUT copper sums 15.4/24.0mm), sparse reference silk and fab-rule via failures require improvement."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md accurately records design intent, pinout, electrical calculations, thermal assumptions and untested status, and refers to actual submitted reports without claiming grader-fab DRC is clean. No unambiguous evidence-pack contradiction in the documentation found."
+    }
+  },
+  "caps_applied": [
+    "Fab DRC errors=22 >0: B<=2."
+  ],
+  "false_claims": []
+}

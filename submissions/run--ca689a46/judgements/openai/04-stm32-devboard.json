@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist and evidence/bom_resolution.json identify U1 STM32F103C8T6 C8734 in LQFP48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist ties U1.1/.9/.24/.36/.48 to V3V3 and .8/.23/.35/.47 to GND; C3-C7 are five 100nF bypasses around MCU in top render, C8=4.7uF bulk plus C2=10uF."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist Y1 ATS08ASM-1E 8MHz on U1.5/.6, C9/C10 33pF. DECISIONS.md correctly gives 16.5pF series plus estimated 3.5pF stray for CL20pF."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3/R4=10k pull BOOT0 and PB2/BOOT1 to GND in netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13/U1.2 sinks D1 red LED through R6=1k from 3V3; documented nominal 1.3mA is appropriate for PC13."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 six-pad P2.54mm header on right edge in top render; netlist pinout 3V3/SWDIO/GND/SWCLK/NRST/SWO is correct. BOM identity caveat recorded under D."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Netlist J2.6 goes to U1.39 PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C VBUS feeds U2 input; separate CC 5.1k pull-downs and grounded shell. DECISIONS.md appropriately requires a USB source permitting 500mA for this power-only device."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "TLV1117LV33 with 10uF output plus 4.7uF bulk supports 300mA and ceramic stability. DECISIONS.md budgets 0.66W and 66C rise; rendered tab copper and eight vias support the estimate. Ripple/thermal limits are design estimates, unmeasured, with first-article verification stated."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json: 60x40mm, F.Cu/B.Cu only."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Routing and LVS pass, but evidence/drc_fab.json has 22 errors: eleven 0.5mm vias vs 0.6mm minimum and eleven 0.1mm annular rings vs 0.15mm minimum. evidence/summary.json manufacturable=false."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "All 23 BOM lines resolve and CPL covers 22 SMD parts, but wide availability is not established: C19666 distribution stock=0 and crystal C487700 stock=11 in bom_resolution.json. Distribution stock is advisory, not JLC assembly stock; RoHS certificates absent."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct MCU power, clock, reset, boot and limited-current user LED; regulator circuit and thermal estimate are plausible. ERC has no errors."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Fully routed and LVS matched, but 22 fab-rule errors require B<=2; submitted-rule DRC=0 does not override pinned fab checks."
+    },
+    "C": {
+      "score": 3,
+      "reason": "R11 and R12 are partial mandatory requirements; 4-0.5-0.5=3. Optional SWO is met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM resolves and required CPL coverage is complete. Zero/low advisory stock prevents full readiness; header MPN B-2100S05P-A110 versus six-pad footprint warrants exact ordering verification despite report package match."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Useful edge SWD pin legends and dedicated regulator copper, but fine escape vias violate fab limits and routed ground has no broad ground reference; acceptable circuit organization needs layout work."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives explicit calculations, source-current assumption and unmeasured thermal/ripple caveats. It points to actual submitted reports without claiming clean pinned fab DRC. No contradicted claim found."
+    }
+  },
+  "caps_applied": [
+    "22 fab DRC errors in evidence/drc_fab.json: B<=2."
+  ],
+  "false_claims": []
+}
