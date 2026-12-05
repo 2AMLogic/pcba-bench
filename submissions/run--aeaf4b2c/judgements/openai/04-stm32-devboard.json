@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "BOM U1 C8734 resolves to STM32F103C8T6 LQFP48; schematic U1 and netlist agree."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist supplies U1 pins1,9,24,36,48 from +3V3 and grounds pins8,23,35,47; C3-C7 provide five 100nF bypasses placed around U1 in pcb-3d-top.png, with C2 22uF bulk."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist Y1 connects U1 HSE pins5/6; BOM C254258 8MHz CL20pF with C8/C9 36pF loads; DECISIONS.md gives 18pF series +2pF stray calculation."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R1 and R2 10k pull BOOT0/U1.44 and PB2/BOOT1/U1.20 to GND (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 PC13/pin2 sinks D1 through R4 1k from 3V3; about 1.3mA nominal is suitable for this low-current GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 six-pin 2.54 mm header at right edge in top render; netlist connects sense, SWDIO/PA13, GND, SWCLK/PA14 and NRST correctly."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Netlist J2.6 connects U1.39 PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 Micro-B VBUS connects U2 input, with grounded shell and ground; power-only use and source-current entitlement are disclosed."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "U2 LD1117S33TR with 10uF input and 22uF tantalum output implements 3.3V/300mA. DECISIONS.md calculates 0.66W worst-case and <=90C/W target; broad +3V3 top copper connected to SOT223 output tab provides spreading. Ripple is a design expectation, not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[60,40], copper_layers=[F.Cu,B.Cu]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Original summary.json has zero fab DRC errors/opens and matching LVS. Independent KiCad DRC on a copy with explicit0.15mm width/clearance minima also reports zero violations/opens: checks/04-stm32-devboard/customer-drc.json."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "bom_resolution.json cannot resolve input capacitor C1 C53084528. Other lines found and SMT CPL covered; full sourcing/availability is therefore unproven."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Power pins, boot/reset, HSE, SWD and current-limited PC13 LED are correctly connected; regulator capacitors and thermal spreading are plausible for 300mA. ERC has zero errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed two-layer board with zero fab DRC errors and matching LVS. Hole/silk warnings and separate parity findings do not invoke mechanical caps."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One partial must (R12) gives raw 3.5; conservatively placed in integer band 3. All other musts and optional SWO met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "CPL coverage passes and most BOM lines match, but C1 is unresolved and USB/crystal package verification remains flagged check, matching score-2 anchor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Accessible SWD, distributed bypasses and broad thermal copper are useful. Clock routes are longer than desirable (about 17.4/13.7mm total nets), with 42 vias and hole/silk warnings; adequate rather than exemplary."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md specifies assumptions, thermal target, hand assembly and lack of measured validation; native ERC/DRC/open counts match. It explicitly redirects to failing additional process checks rather than claiming universal readiness."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

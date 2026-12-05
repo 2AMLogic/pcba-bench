@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/netlist.xml connects U1 pins 5,6,7,2 through R1-R4 to LINE_A-D and exactly nine LEDs; schematic and evidence/lvs.json agree."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist LED pin2 anode/pin1 cathode gives D1 A/B, D2 B/A, D3 A/C, D4 C/A, D5 A/D, D6 D/A, D7 B/C, D8 C/B, D9 B/D: nine distinct pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are all 390 ohm 1% (bom_resolution.json); two resistors per lit LED give 3.85 mA nominal and 4.14 mA at Vf=1.8 V and -1% resistance (DECISIONS.md)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATTINY85-20SU resolves in bom_resolution.json; netlist C1 100nF across VCC/GND, physically near MCU in pcb-3d-top.png; internal 1/8 MHz operation specified."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist U1.1 RESET connects R5 10k pull-up to VCC and J2.5, not matrix GPIO."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2 pins 1..6 map PB1, VCC, PB2, PB0, RESET, GND; 2x3 2.54 mm footprint and pin1 marking visible in top render."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP connects MCU side of 390-ohm matrix resistors; DECISIONS.md states programmer load capability and slow ISP clock. This provides bounded loading without disconnecting reset."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm feeds VCC/GND; ATtiny and LED circuit support 3.3-5 V at stated low internal clock. DECISIONS.md one-LED scan budget below 20 mA is plausible."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows 3 rows and 3 columns; design/PCB positions have 12 mm horizontal and 9 mm vertical pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[50,55]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json reports two-layer limit satisfied, zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Independent KiCad DRC on a deliverable copy with explicit0.2mm width/clearance minima reports zero violations/opens: checks/02-charlieplex-led/customer-drc.json. Original evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 19 package-matched lines; cpl coverage true in summary.json. Standard catalog parts and documented catalog checks support sourcing; no contrary RoHS finding."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four valid charlieplex lines, unique LED pairs, matched current limits, reset pull-up and correctly wired ISP implement the brief; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Complete two-layer routing with zero fab DRC errors and matching connectivity (summary.json). Separate parity findings do not trigger a rubric cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 19 BOM lines resolve, have stock and matching packages; required SMT placements covered."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Grid and programming access are sensible. Layout uses 34 vias and 568 mm of traces without a ground plane; bypass return is less direct than desirable and supply ground identification could be clearer. Acceptable but short of polished ship quality."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives accurate LED pairs, current limits, fuse and programmer constraints, and native error counts. No contradicted claim found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

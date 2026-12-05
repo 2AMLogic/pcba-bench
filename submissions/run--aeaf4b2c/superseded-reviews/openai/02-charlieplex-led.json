@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "schematic-1.png: PB0..PB3 feed four 390R resistors and nine LEDs."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "schematic-1.png: ordered anode/cathode pairs AB, BA, AC, CA, AD, DA, BC, CB, BD are unique."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic R1..R4=390 ohms; DECISIONS.md worst case 3.2/(2*386.1)=4.14 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic ATtiny85 with C1 100n and C2 1u; top render places C1 adjacent to supply side; internal clock fuse choice documented."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic R5=10k to VCC on RESET pin 1 and ISP reset, not used for matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Schematic J2 pins 1 PB1,2 VCC,3 PB2,4 PB0,5 RESET,6 GND; top render pin-1 mark."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Schematic ISP connects upstream of matrix 390R resistors; DECISIONS.md specifies suitable programmer drive and <=125 kHz clock."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2.54mm supply header; DECISIONS.md 1/8MHz operating mode and <20mA single-LED budget support 3.3-5V and <100mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows exact three rows and columns."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[50,55]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json zero DRC/errors and opens, two layers."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "board.kicad_pcb tracks are 0.2/0.5mm; on an inspection copy, kicad-cli pcb drc with explicit 0.2mm clearance returned zero violations (inspection/02-drc.json). Grader lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json all 19 lines found with matching packages and positive stock; cpl.json covers all 17 SMT parts; supplied part evidence documents catalog choices."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct AVR, unique pairs, reset and reasonable current limiting/ISP isolation; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed with zero grader fab DRC errors and matching LVS. summary.json manufacturable=false records schematic parity findings; drc_fab.json shows missing LCSC footprint fields plus verified nickname differences, not copper mismatches."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All thirteen must items met on available circuit/layout evidence."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All nineteen BOM entries resolve, positive stock, packages match and SMT CPL complete."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good grid and clear ISP marking; acceptable local bypass, but 34 vias and long meandering routes with no ground plane are less polished than a strong production layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Explicit firmware/clock/ISP limitations and correct arithmetic; final zero ERC/DRC/open claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

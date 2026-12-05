@@ -1,0 +1,95 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic: ADS131M04 (4 simultaneous differential channels); 8 MHz CLKIN, OSR 256 gives 15.6 kSPS (DECISIONS.md)."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "STM32F103C8T6 with native USB to micro-B J1 via 22R and 1.5k pull-up in the schematic, but on the PCB USB_P/USB_N/CONN_P/CONN_N are among the unconnected items (drc_fab.json)."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic: SYNC/RESET, CS, DRDY, SCLK, DOUT, DIN to PB1/PA4/PB0/PA5/PA6/PA7; 2.25 Mbit/s budget vs 4.5-9 MHz SPI. On copper all six ADC digital nets are unrouted."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Y2 8 MHz CMOS oscillator drives ADC_CLK (U3 pin 17) in schematic; ADC_CLK unrouted on PCB; no dedicated bypass beside Y2 (C2 short to Y2 GND in DRC)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "All rails from VBUS (LD1117 for +3V3, LP5907 for AVDD); no other supply input."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Separate LP5907 low-noise AVDD; C14/C15 1u on AVDD, C16 1u on DVDD, C17 220n CAP. But AVDD bypass caps are placed away from U3 (C14 near U4), and AVDD is unrouted (16 AVDD opens); C15 shorts to VCM per DRC."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3-J6 one 3-pin header per channel; USBLC6-2SC6 at each connector plus BAT54S clamps on each leg (schematic)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs: 1k 1% series, 47 nF shunt to GND, 1M bias to VCM; identical values and parts."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states CM 1.65 V +/-0.1 V, +/-0.5 V differential, and justifies source impedance, settling, leakage and protection limits."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "In1 GND zone exists, but with the board mostly unrouted and 78 vias stubbed, continuity under final routing cannot be confirmed."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: inputs, protection and filters in the left region, ADC centre-left, MCU/USB/crystal on the right."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers, through vias only (stats.json)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is largely sound (ADC pinout plausible vs datasheet, filters, bias, dedicated clock, separate analog LDO). Issues: protection clamps into AVDD that cannot sink current (admitted), VBUS capacitance ~11 uF above USB guideline (admitted)."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 117 unconnected items, total track 137 mm for 75 parts; plus 3 net shorts (AVDD-VCM, +3V3-GND, VBUS-GND) and courtyard overlaps."
+    },
+    "C": {
+      "score": 2,
+      "reason": "No musts unmet outright at schematic level, but R2, R3, R4, R6, R10 partial (-2.5): ~1.5-2; recorded as 2."
+    },
+    "D": {
+      "score": 3,
+      "reason": "74/75 lines resolve; C1 (C53084528) not found. CPL covers SMD parts."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Region planning is sensible, but parts overlap (C1/C17, C2/Y2, C15/R23), decoupling not at pins, board essentially unrouted."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is detailed and explicitly states routing is incomplete, not fabrication-ready, with admitted inrush and protection limits. No contradictions with evidence found."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

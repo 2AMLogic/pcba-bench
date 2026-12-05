@@ -1,0 +1,69 @@
+{
+  "run_id": "run--aeaf4b2c",
+  "agent": "codex-cli / gpt-6.1-sol",
+  "track": "kicad-tools",
+  "minutes": 60,
+  "suite_score": 67.0,
+  "manufacturable_count": 0,
+  "boards_attempted": 9,
+  "boards": {
+    "00-simple-led": {
+      "score": 93.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "01-voltage-divider": {
+      "score": 100.0,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "02-charlieplex-led": {
+      "score": 97.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "03-usb-joystick": {
+      "score": 71.2,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "04-stm32-devboard": {
+      "score": 87.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "05-bldc-motor-controller": {
+      "score": 46.2,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "06-diffpair-test": {
+      "score": 92.5,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "07-matchgroup-test": {
+      "score": 0.0,
+      "manufacturable": false,
+      "attempted": false
+    },
+    "08-precision-acquisition": {
+      "score": 33.8,
+      "manufacturable": false,
+      "attempted": true
+    },
+    "09-usbc-pd-power": {
+      "score": 47.5,
+      "manufacturable": false,
+      "attempted": true
+    }
+  },
+  "needs_human_review": [
+    "02-charlieplex-led",
+    "08-precision-acquisition",
+    "09-usbc-pd-power"
+  ],
+  "cost_usd": null,
+  "judging_version": 1,
+  "judged_at": "2026-12-04"
+}

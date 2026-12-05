@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "unmet",
+      "reason": "Schematic: DRV8313 (60 V, 2.5 A) three half-bridges OUT1-3 to J2 is adequate, but on the delivered PCB PH_B and PH_C have no copper (drc_fab unconnected: J2 pad 2/3 to U2 pads 8/9) and PH_A is a 0.15 mm trace; driver escape has shorts (PWM_A-GND, CPL-CPH, DRV3V3-OCFAULT, IREF-GND). The board as delivered cannot drive the motor."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: HALL_A/B/C to PC1-3; PWM_A/B/C from PD6/PD5/PD3 (timer outputs) to IN1-3; EN_A/B/C from PD4/PD7/PB0 to EN1-3."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "RS1 0.1R shunt on PGND; DRV8313 comparator COMPP=PGND, COMPN=IREF (32.4k/1k from V3P3, ~0.99 A trip); nCOMPO (OCFAULT) to PD2/INT0 and to driver nRESET. On copper, DRV3V3-OCFAULT and IREF-GND are shorted (drc_fab.json), so the path doesn't work as built; schematic intent is correct."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1=+5V, 2=GND, 3-5=HALL_A/B/C; R10-R12 10k pull-ups to +5V; ATmega328P at 5 V accepts 5 V logic."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "F1 1.5 A/63 V fuse, D1 SS56 series reverse diode (correct orientation), D2 SMBJ24A TVS, C1 100 uF/50 V. TVS standoff equals 24 V max bus (no margin), noted."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "LM317 set to ~5.02 V (120R/360R), ~47 mA budget incl. 20 mA Halls. At 24 V, ~0.9 W in SOT-223 with only a small tab pad (pcb-3d-top.png shows no significant copper pour on F.Cu around U3); DECISIONS.md admits thermal adequacy is unverified."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 2x3 ISP: MISO/SCK/MOSI to PB4/PB5/PB3, RESET with R8 10k pull-up, +5V, GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J4 connects +5V to RUN=nSLEEP; R7 10k pull-down holds nSLEEP low when open, disabling the bridge."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k pot between +5V and GND, wiper SPEED to PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "PB1 drives D3 through R9 1k to GND."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "J1 power, J2 motor ABC, J3 Hall, J4 RUN, J5 ISP: five separate connectors with labels."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "U2 uses the thermal-via exposed-pad footprint tied to GND, but phase traces are 0.15 mm (PH_A) or absent (PH_B/C), not sized for 1 A; DECISIONS.md admits this."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "70x90 mm and 4 layers (stats.json), but no 35 um copper stackup authored, as DECISIONS.md admits."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is largely correct (pinouts for DRV8313 and ATmega328P verified, comparator trip, RUN interlock, protection). Concerns: LM317 dissipation ~0.9 W at 24 V marginal; SMBJ24A standoff at max bus voltage; tying nCOMPO to nRESET can chatter (acknowledged)."
+    },
+    "B": {
+      "score": 1,
+      "reason": "drc_fab.json: 12 errors including 4 net shorts at the driver escape, plus 5 unconnected items including two motor phases. Caps B<=2 for DRC errors and unconnected items; real shorts make the board non-functional, so 1."
+    },
+    "C": {
+      "score": 1,
+      "reason": "R1 and R12 unmet (-2), R6 and R13 partial (-1): 1."
+    },
+    "D": {
+      "score": 2,
+      "reason": "36/38 lines resolve; C3 (C53084528) and C4 (C136131) not found; DRV8313 shows 0 LCSC stock. CPL covers SMT parts."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Driver escape routing is broken with shorts; phase copper missing/undersized; no thermal copper for regulator; RV1 and connectors placed ok, labels present. Overlapping silkscreen text at bottom."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md clearly states the outcome is incomplete, lists the shorts, five opens, stackup and thermal gaps, and says not to fabricate. Claims checked against the netlist agree."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

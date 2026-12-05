@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic render: +5V -> R1 (330R) -> LED_A -> D1 anode, D1 cathode -> GND; lvs.json matches=true, net_mismatches=0."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R, (5-2)/330 = 9.1 mA, slightly below 10 mA; D1 KT-0603R (C2286) is a 20 mA-rated 0603 red LED per DECISIONS.md; bom_resolution confirms C2286 and C23138 (330R 0603)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C124375 'CONN HEADER 2POS 2.54mm', package_vs_footprint=match; pins carry +5V and GND per schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '5V' silkscreen above pin 1 (square pad) and 'GND' below pin 2."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator in schematic; connector feeds R1/D1 directly."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [25.0, 20.0], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json copper_layers F.Cu/B.Cu; drc_fab.json 0 errors (1 silk_overlap warning only), unconnected_items 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, no missing/extra/merged/split nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, all 3 lines found with package match; cpl.json covers_required_smd=true (R1, D1). Note C23138 shows lcsc_stock 0 (advisory LCSC stock, it is a JLC basic part)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; all parts on top in 3D render."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct, minimal LED + series resistor circuit at ~9.1 mA, LED polarity correct (cathode to GND), PWR_FLAGs present, ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, 0 unconnected, LVS match, 25x20 mm 2-layer. Only a silkscreen-clearance warning on D1 ref and footprint-library nickname parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must and optional requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages; CPL covers both SMD parts; THT header marked hand-solder. R1 LCSC stock reads 0 in the advisory LCSC field, but it is a common basic part."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean, logical placement with polarity labels and rev marking; schematic is sparse and uses net labels scattered across an A3 sheet (no title), D1 silk overlaps ref; no LED polarity mark beyond footprint silk. Acceptable to good for this simple board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is concise, gives the current calculation, ratings, part numbers and admits no electrical measurement. No claim contradicted by the evidence (stock claim refers to a live lookup; evidence stock field is advisory)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

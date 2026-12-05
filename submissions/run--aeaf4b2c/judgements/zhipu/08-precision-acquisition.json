@@ -1,0 +1,95 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic is correct: ADS131M04 (U3, TSSOP-20) is a true 4-channel simultaneous-sampling delta-sigma ADC; DECISIONS configures OSR=256 for 15.625kSPS/channel (>8kSPS). But the delivered PCB is mostly unrouted (117 unconnected items, only 92 track segments), so nothing actually samples."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "STM32F103C8T6 with native USB, D+/D- wired with 22R series and 1.5k D+ pull-up (netlist USB_P/USB_N to U1 pins 33/32) - correct schematic; board unrouted."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Netlist: SCK/MISO/MOSI/CS/DRDY/SYNC/RESET all wired U1<->U3 on the right pins (PA4-PA7, PB0, PB1), with a 2.25Mbit/s frame budget and SPI clock plan in DECISIONS; unrouted PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Y2 dedicated 8MHz oscillator to U3 CLKIN (pin 17) with its own bypass; unrouted PCB."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "Netlist: every rail (VBUS -> LD1117 3V3 digital, LP5907 3.3 AVDD) originates at J1 USB VBUS; no second supply. Unrouted PCB."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "LP5907MFX-3.3 dedicated low-noise AVDD regulator with input/output bypass, ADS AVDD/DVDD local 1uF each, CAP 220nF to ground (netlist ADC_CAP); unrouted PCB."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Four 1x3 connectors J3-J6 (P/N/GND); USBLC6-2SC6 at each connector referenced to AVDD plus BAT54S rail clamps behind 1k legs (netlist IN1P..IN4N through U5-U8 and D2-D9); unrouted PCB."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "All eight legs use identical 1k/47nF/1M-to-VCM values (R10-R17, R20-R27, C-equal); DECISIONS honestly notes 10% cap tolerance limits matching; unrouted PCB."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md states the supported domain (CM 1.65+/-0.10V, diff +/-0.5V), checks it against the datasheet window, and discusses leakage, source impedance, settling and clamp limitations - exactly what R9 asks."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "In1.Cu is a single unsplit GND zone in the board file, but with 117 open nets the digital return paths are not actually routed over it."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Placement regions match the claim (inputs J3/J6 at x=54, ADS at (92,86), MCU/USB at x=131/140, oscillator near ADC), but routing between regions is missing."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers, ordinary plated through vias only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "The schematic itself is a competent, datasheet-faithful design (ADC wiring, supplies, protection, input network all verified in netlist; ERC 0), but the admitted ~11uF VBUS input capacitance exceeds the 10uF USB inrush guideline - a real, acknowledged power-intake defect."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 117 unconnected items against only 92 track segments / 137mm on a 75-footprint board, plus 3 shorting items, 3 mask bridges and 3 courtyard overlaps. Cap B<=2 applies but the anchors put a mostly-unrouted board at 0."
+    },
+    "C": {
+      "score": 0,
+      "reason": "2 of 12 musts met (R9, R12), 10 partial => 4-5 -> floor 0."
+    },
+    "D": {
+      "score": 3,
+      "reason": "74/75 lines found with stock and package match; C1 (C53084528) not_found; CPL covers required SMD placements."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Region placement and planes exist, but 3 shorts, courtyard overlaps and the missing routing leave nothing close to a reviewable layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md states plainly 'routing remains incomplete... a design attempt, not a working or fabrication-ready board', flags the 11uF VBUS issue and AVDD clamp limitation; all final-check numbers (ERC 0, DRC-incl-opens 127, opens 117, design-check 84) match the evidence pack."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2 (B set to 0, mostly unrouted)",
+    "Unrouted connections > 0 -> B <= 2 (B set to 0)"
+  ],
+  "false_claims": []
+}

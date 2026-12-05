@@ -1,0 +1,11 @@
+(kicad_symbol_lib (version 20251024) (generator "kicad_symbol_editor")
+(symbol "OSC8M" (pin_names (offset 0.5)) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 8.89 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "OSC8M" (at 0 6.35 0) (effects (font (size 1.27 1.27))))
+ (symbol "OSC8M_0_1" (rectangle (start -10.16 5.08) (end 10.16 -6.35) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "OSC8M_1_1"
+(pin input line (at -12.7 1.27 0) (length 2.54) (name "OE" (effects (font (size 1.0 1.0)))) (number "1" (effects (font (size 1.0 1.0)))))
+(pin power_in line (at -12.7 -1.27 0) (length 2.54) (name "GND" (effects (font (size 1.0 1.0)))) (number "2" (effects (font (size 1.0 1.0)))))
+(pin output line (at 12.7 1.27 180) (length 2.54) (name "OUT" (effects (font (size 1.0 1.0)))) (number "3" (effects (font (size 1.0 1.0)))))
+(pin power_in line (at 12.7 -1.27 180) (length 2.54) (name "VDD" (effects (font (size 1.0 1.0)))) (number "4" (effects (font (size 1.0 1.0)))))))
+)

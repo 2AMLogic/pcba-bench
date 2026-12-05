@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Four chains: J2 INx -> U1/3/5/7 SN65LVDS1 pin 2 (D); Y/Z pins 7/8 -> CHx_P/N -> SN65LVDS2 pins 2(A)/1(B); R pin 7 -> J3 OUTx. Pinout checked against TI SLLS373M Tables 5-1/5-2. lvs matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R across CHx_P/CHx_N placed right at the receiver pads (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 10k pull-downs on each driver input (IN1-4 to GND)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin: +3V3/GND only supply input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Two 100n per IC pair (C1-C8) next to VCC pins of driver and receiver; C9 10 uF bulk at J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 1x8 2.54 mm: IN/OUT on odd pins, GND on each adjacent even pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Board stackup JLC04161H-3313 (0.0994 mm 3313 prepreg Er 4.1) present in board file; pairs 0.15 mm width, 0.2 mm gap; stated Zdiff 98.8 ohm, plausible for this geometry."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Computed segment lengths: all eight P/N nets 36.08 mm, skew ~0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs routed coupled on F.Cu without vias; pcb-In1_Cu.png shows solid GND plane with no voids under the pair corridors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, width/gap, Zdiff, and per-channel lengths/skew; consistent with board file."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "4 layers; 41 ordinary through vias, none in pads; no blind/buried/micro."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct topology, verified pinouts, failsafe pull-downs, terminations and bypassing. ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC violations, LVS match, clean controlled-impedance layout over solid GND plane."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "27/28 lines resolve; C9 bulk cap LCSC C53084528 not found. SN65LVDS2DR stock is low (25) - flagged by DECISIONS.md."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Textbook coupon layout: straight symmetric pairs, terminations at receivers, solid reference plane, bypass at pins, alternating ground header pins."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Precise and verifiable; stackup, geometry, lengths match board file; admits stock limitation and lack of measurements."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

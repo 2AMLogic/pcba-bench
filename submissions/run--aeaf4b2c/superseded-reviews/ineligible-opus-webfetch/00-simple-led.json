@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic: +5V -> R1 (330R) -> LED_A -> D1 -> GND; lvs.json matches=true; 3D render shows D1 wired from R1 to J1 pin 2."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330R, (5-2)/330=9.1 mA, within the 20 mA LED rating (DECISIONS.md). BOM C23138 330R 0603."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C124375, pin1 +5V, pin2 GND per schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows '5V' and 'GND' silkscreen at J1 pins."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; J1 feeds R1/D1 directly (schematic-1.png)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [25.0,20.0], within_max_board_mm true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 errors (1 silk_overlap warning), unconnected 0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, no net mismatches."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true, 3/3 found; cpl.json covers_required_smd=true (R1, D1). C23138 shows LCSC distribution stock 0 but it is a common JLC basic part; advisory only."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom 0; all parts on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct, simple series resistor/LED circuit with sensible values; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules, LVS matches, within 25x20 mm and 2 layers. Only a silkscreen overlap warning on D1 ref."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met, optional ones met too."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 3 lines resolve with matching packages; CPL covers SMD parts. R1 C23138 shows 0 LCSC distribution stock (advisory; basic JLC part)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean short layout, labelled connector, rev marking. Minor: D1 silkscreen/ref overlap warning, no explicit LED polarity marker visible beyond footprint outline; schematic is sparsely drawn with overlapping PWR_FLAG text."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise, calculations correct, admits polarity check and unmeasured performance. 'in stock' claim refers to live lookup; evidence stock figure is advisory, not a contradiction."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

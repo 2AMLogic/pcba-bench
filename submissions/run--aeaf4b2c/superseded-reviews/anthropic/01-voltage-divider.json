@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% (C25804) per bom_resolution; ratio 0.5 -> 2.5 V from 5 V; LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed resistors and two headers; no active/adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02 2.54 mm (C124375), pin1 VIN, pin2 GND; silkscreen VIN/GND in pcb-3d-top.png."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 PinHeader_1x02 2.54 mm carrying divider midpoint (HALF) and GND; LVS matches."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Single GND net connects J1 pin2, J2 pin2 and R2 (render shows common GND trace); lvs.json no split nets."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm [30.0, 25.0], within limits."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 10 track segments are 0.3 mm (parsed board.kicad_pcb); netclass clearance 0.2 mm; sparse layout with large actual clearances; DRC clean."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches 0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution resolved=true, all 4 lines found, package match; RoHS per catalog parts; CPL covers R1/R2."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, common ground, ERC 0 errors; values sensible (250 uA)."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed single-layer 0.3 mm tracks, 0 DRC violations, 0 unconnected, LVS match, within size and layer limits."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to stocked parts with matching packages; CPL complete for SMD; THT headers marked hand solder."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean left-to-right flow, clearly labelled VIN/HALF/GND silkscreen, pin-1 square pads. No ground pour or test points, but none needed; tidy."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md states values, tolerance ratio range, Thevenin impedance and that performance is not measured; consistent with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

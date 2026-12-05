@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png: J1 +5V feeds R1, D1 anode, and D1 cathode returns to GND; evidence/lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic R1=330 ohms; DECISIONS.md calculation gives 9.09 mA at Vf=2 V, below the stated 20 mA LED rating; BOM resolves C2286 red LED and C23138 330-ohm resistor."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 is PinHeader_1x02_P2.54mm_Vertical; evidence/bom_resolution.json resolves C124375 2-position 2.54 mm header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png clearly labels 5V and GND adjacent to J1."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png has only connector, resistor and LED; no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/summary.json: two-layer limit satisfied, drc_errors=0 and unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true with no merged, split or missing nets."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; cpl.json covers all required SMT placements. Distribution stock of R1 is zero, advisory rather than an assembly-source failure."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json footprints_bottom=0 and top render shows all parts on top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "The simple series indicator circuit and 330-ohm value are appropriate for 5 V; ERC has no errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors, zero opens and matching copper per summary.json/lvs.json. The Manufacturable flag is false with schematic field-parity findings, but no rubric B cap is triggered."
+    },
+    "C": {
+      "score": 4,
+      "reason": "Every must requirement is met; optional polarity labels and single-side placement are also met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All lines resolve and match packages; CPL covers SMT parts. R1 distribution stock is zero, so the all-in-stock score-4 anchor is not established (stock is advisory for JLC assembly)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Simple accessible layout with clear supply labels and LED polarity outline. D1 reference overlaps its silk outline (drc_fab.json silk_overlap warning), limiting finish quality."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents current, power dissipation, parts, connector assembly and uncertainty about polarity review; native ERC/DRC/open claims agree with evidence. Its historical stock observation is not disproven by a later advisory stock snapshot."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

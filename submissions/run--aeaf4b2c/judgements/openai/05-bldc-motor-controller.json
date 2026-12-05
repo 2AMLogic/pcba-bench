@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic DRV8313 topology/rating supports three 12-24V phases (TI datasheet https://www.ti.com/lit/ds/symlink/drv8313.pdf). Delivered copper cannot drive them: drc_fab.json has open PH_B/PH_C and driver escape shorts."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Netlist maps three Hall inputs to PC1-3 and six independent IN/EN signals to MCU GPIOs; drc_fab.json shorts PWM_A to GND, so delivered independent phase control is incomplete."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Netlist 0.1-ohm RS1 and 32.4k/1k reference give 0.988A nominal; comparator output connects PD2/INT0 and nRESET, consistent with TI DRV8313 pin functions. drc_fab.json shorts IREF to GND and OCFAULT to DRV3V3, defeating this protection as delivered."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 supplies +5V/GND and HALL_A/B/C with R10-R12 10k pull-ups; 5V-powered ATmega328P inputs accept the logic (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist includes F1, series D1, D2 SMBJ24A and C1 bulk; bom_resolution.json identifies 60V diode, 24V TVS and 100uF/50V capacitor, providing the specified input protections."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "LM317 with 120/360-ohm divider provides nominal 5V and budget includes 20mA Hall load. DECISIONS.md estimates ~0.9W at 24V but explicitly leaves thermal adequacy unresolved; top render shows little local output-tab spreading and only one small via to internal +5V copper."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J5 netlist has standard AVR ISP MISO/VCC/SCK/MOSI/RESET/GND; MCU reset pull-up present."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "J4 and R7 implement a hardware stop through nSLEEP in the schematic, but drc_fab.json reports RUN open between connector-side track and U2.17; intended switch control is not completed."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "RV1 10k potentiometer spans +5V/GND and wiper SPEED goes to U1 PC0/ADC0 in netlist; BOM resolves it."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U1 PB1 drives R9 1k and D3 red LED to ground; top render shows D3 polarity outline."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Five distinct J1-J5 input, phases, Hall, RUN and ISP connectors exist in netlist and top render; pin1 shapes and ABC/RUN labels aid identification."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "DRV8313 exposed-pad footprint is present, but PH_B and PH_C have no routed current path (drc_fab.json opens); delivered driver shorts and unfinished thermal/power copper prevent meeting the combined requirement."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json confirms 70x90mm/four layers. DECISIONS.md explicitly admits no authored all-35um stackup; required 1oz all layers is a future release instruction rather than verified delivered stackup."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic topology is substantially appropriate: independent bridge control, comparator trip, hardware RUN inhibit and 5V logic. Regulator thermal support at ~0.9W is unresolved. Board-level shorts/opens are scored under layout and delivered compliance."
+    },
+    "B": {
+      "score": 1,
+      "reason": "12 fab DRC errors plus 5 opens, including phase outputs and charge-pump/RUN wiring. Four physical shorts stop operation; most routing exists but substantial repair is required. LVS reports matches=true and is retained as ground truth, not reinterpreted as a mismatch cap."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Six partial musts (R1,R2,R3,R6,R8,R13) and one unmet must (R12) give 4-3-1=0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "CPL covers required SMT parts; BOM exists but C3/C4 unresolved, driver stock is zero (advisory), and bulk capacitor footprint requires checking."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Unfinished high-current and protection routing, limited regulator thermal spreading and driver escape shorts make the board unsuitable for release despite functional placement grouping."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md explicitly admits the retained shorts, five opens, unfinished thermal paths and stackup. Its 17 native errors including opens equal 12 DRC errors plus 5 opens in regenerated evidence; no contradicted claim identified."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0: B <= 2 (12 errors in evidence/summary.json).",
+    "Unrouted connections > 0: B <= 2 (5 unconnected items)."
+  ],
+  "false_claims": []
+}

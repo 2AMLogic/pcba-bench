@@ -1,0 +1,100 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic DRV8313 has suitable voltage/current class, but drc_fab.json opens PH_B/PH_C and shorts charge-pump/control nets prevent delivered operation."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Schematic ATmega328P Hall PC1..3 and six separate PWM/EN outputs; drc_fab.json PWM_A shorted to GND prevents independent operation."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic 0.1ohm shunt, 32.4k/1k threshold gives 0.988A, OCFAULT to INT0 and nRESET; drc_fab.json shorts IREF-GND and OCFAULT-DRV3V3 defeat implementation. Comparator polarity confirmed against TI DRV8313 Fig.12/15 (https://www.ti.com/lit/ds/symlink/drv8313.pdf); the figure shows shunt to COMPP and reference to COMPN, despite reversed wording in section 8.2.2.2.1."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic 5V ATmega inputs PC1..3 each 10k pull-up; J3 supplies +5V/GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic F1 1.5A/63V, SS56 series diode, SMBJ24A and 100uF/50V bulk; BOM resolves these protection parts."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic LM317 120/360ohm gives about 5.02V with >=20mA Hall budget; DECISIONS.md estimates 0.9W but admits unfinished regulator thermal copper review."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Schematic J5 standard AVR ISP connects MOSI/MISO/SCK/RESET/5V/GND."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Schematic J4 RUN drives nSLEEP with 10k pull-down, enforcing stop on open switch in principle; drc_fab.json RUN is disconnected at U2.17."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Schematic RV1 10k pot across 5V/GND has wiper to PC0/ADC0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Schematic PB1 drives D3 via 1k, top render shows LED and polarity mark."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Schematic and top render show separate J1 power, J2 motor, J3 Hall, J4 RUN and J5 ISP."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "Board uses exposed-pad/thermal-via DRV footprint, but unfinished phase routing and narrow phase escape prevent confirming all 1A paths; DECISIONS.md explicitly admits R12 gap."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json 70x90mm and four layers; DECISIONS.md admits missing explicitly authored all-35um stackup and requires verification before release."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic topology implements core controls and sensing; 24V regulator thermal adequacy is not established. PCB functional shorts are independently penalized in layout/compliance."
+    },
+    "B": {
+      "score": 1,
+      "reason": "12 fab DRC errors plus five opens, including motor phases and critical control shorts, require substantial rework; LVS assignment match does not clear physical DRC shorts."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Seven partial must items R1,R2,R3,R6,R8,R12,R13 give 4-3.5=0.5, conservatively integer 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM exists and CPL complete, but C3/C4 not found and DRV8313 distribution stock zero."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Inadequate finished high-current/thermal implementation and shorted driver escapes; logical functional grouping alone is insufficient."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Explicitly declares incomplete board, shorts, five opens and thermal/stackup gaps; 17 errors including opens agrees with 12 violations plus five opens."
+    }
+  },
+  "caps_applied": [
+    "DRC errors 12 > 0: B <= 2.",
+    "Unconnected items 5 > 0: B <= 2."
+  ],
+  "false_claims": []
+}

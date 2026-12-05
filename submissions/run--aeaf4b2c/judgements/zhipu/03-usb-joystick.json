@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ATMEGA32U4-AU native USB device; netlist D_P joins J1 A6+B6 (both orientations) and D_N joins A7+B7, carried through 22R R1/R2 to U1 pins 4/3."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8MHz CL=20pF crystal Y1 (C254258) with 2x36pF loads: 36*36/72+2pF stray=20pF - correct for CL=20pF; case pins grounded; values confirmed in BOM."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1: J1 A5 - R3 5.1k - GND and CC2: J1 B5 - R4 5.1k - GND, independent pull-downs (netlist) - proper USB-C sink."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B keyed 5-pin: 1 VCC (fused), 2 GND, 3 X, 4 Y, 5 switch (netlist JOY_X/JOY_Y/JOY_SW)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "1k R7/R8 + 47nF C11/C12 per axis into PF0/ADC0 (pin 41) and PF1/ADC1 (pin 40); fc=3386Hz covers DC-1kHz; ATmega32U4 ADC is 10-bit."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-4 on PD0-PD3 with 10k pulls R9-R12 to VCC; joystick switch on PE6 with 10k R13; none floats."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 ISP standard AVR pinout: 1 MISO/PB3(pin11), 3 SCK/PB1(pin9), 4 MOSI/PB2(pin10), 5 RESET, 2 VCC, 6 GND (netlist)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 reset button with 10k pull-up R5 on RESET net (not required, provided)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Budget <50mA << 100mA; 8MHz operation valid to 2.7V so 4.35V-minus-PTC-drop (4.315V) is fine; VBUS capacitance 4.7u+3x100n=5.0uF direct (<10uF), UCAP 1uF behind internal regulator."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "USBLC6-2SC6 U2 on D+/D-/VBUS, SMF5.0A D1 clamp on VBUS_RAW, 500mA PTC F1 in series; all near J1 (positions F1 (56,62), U2 (65,63.5), D1 (54,56))."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Pair is routed and short (D_P 22.1mm F.Cu, D_N 26.2mm F+B, both <50mm) but NOT coupled (D_N detours on B.Cu) and not length matched (4.1mm skew); crystal nets ~24mm/21mm are not short. DECISIONS.md itself admits this is an outstanding R11 gap."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4-layer with In1 GND zone adjacent to F.Cu; ADC_X/ADC_Y route in the right half (vias at x 76-85) away from USB pair/crystal on the left; separation verified from track coordinates."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "80x60mm (Edge.Cuts bbox 50-130 x 50-110), 4 layers, USB-C mouth at y=50.73 vs edge y=50 - at the board edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "Fully routed, 0 DRC errors under the grader's JLCPCB fab rules, vias 0.6/0.3mm, LVS matches; BUT 12 USB_P/USB_N track segments are 0.1016mm and via-to-plane clearances are ~0.102mm, both below the brief's 0.15mm minimums (I ran DRC with 0.15mm rules on a copy: 12 track_width + 162 clearance violations)."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "38/39 lines resolve in-stock with matching packages; FB1 ferrite bead (C1002) is not_found in the resolution report; THT hand-solder parts identified."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, correct USB design: dual-orientation data, CC terminations, ESD+PTC, 8MHz crystal with correct load math, UCAP/AVCC/AREF treatment, RC axis filters, pull-ups everywhere; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Per evidence pack: 100% routed, 0 DRC errors, LVS matches, 4-layer within fab limits; deducted nothing here because the sub-0.15mm traces/clearances still pass the grader's applied JLCPCB 4-layer rules (min_track 0.2 claim not enforced by pack; noted)."
+    },
+    "C": {
+      "score": 2,
+      "reason": "12 musts: 11 met, 3 partial (R11 USB pair coupling, R14 minimum widths/clearances, R15 one unresolvable BOM line) => 4-1.5=2.5, rounded down."
+    },
+    "D": {
+      "score": 3,
+      "reason": "38 of 39 lines resolve with package matches and stock; FB1 (C1002) unresolvable, no MPN/package data returned."
+    },
+    "E": {
+      "score": 2,
+      "reason": "USB pair not coupled or matched (admitted), 0.1016mm traces on the MCU-side USB nets, 0.102mm via-to-plane clearances, crystal traces long (~24mm); acceptable planes and placement otherwise."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is detailed and admits the R11 coupled-routing failure and 48 design-check errors before you find them; all numeric claims (ERC 0, DRC 0, opens 0, design-check 48) match evidence/STATUS."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,924 @@
+{
+  "size": [
+    70,
+    70
+  ],
+  "layers": 4,
+  "width": 0.2,
+  "flags": [
+    "+3V3",
+    "GND"
+  ],
+  "components": [
+    {
+      "ref": "J1",
+      "value": "3V3 INPUT",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "lcsc": "C124375",
+      "at": [
+        54,
+        111
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        40.64,
+        40.64
+      ],
+      "uuid": "00bfca8c-f7de-5e3c-b8cc-5d28bc836d10"
+    },
+    {
+      "ref": "J2",
+      "value": "INPUTS",
+      "symbol": "Connector_Generic:Conn_01x08",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+      "lcsc": "C32713274",
+      "at": [
+        54,
+        55
+      ],
+      "nets": {
+        "1": "IN1",
+        "2": "GND",
+        "3": "IN2",
+        "4": "GND",
+        "5": "IN3",
+        "6": "GND",
+        "7": "IN4",
+        "8": "GND"
+      },
+      "sch": [
+        104.14,
+        40.64
+      ],
+      "uuid": "62c842b8-b1d8-54a3-9a4d-b854d28ec3c3"
+    },
+    {
+      "ref": "J3",
+      "value": "OUTPUTS",
+      "symbol": "Connector_Generic:Conn_01x08",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+      "lcsc": "C32713274",
+      "at": [
+        115,
+        55
+      ],
+      "nets": {
+        "1": "OUT1",
+        "2": "GND",
+        "3": "OUT2",
+        "4": "GND",
+        "5": "OUT3",
+        "6": "GND",
+        "7": "OUT4",
+        "8": "GND"
+      },
+      "sch": [
+        167.64,
+        40.64
+      ],
+      "uuid": "3bfd35a2-5912-5f94-92d5-47628eb597bb"
+    },
+    {
+      "ref": "C9",
+      "value": "10u",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "lcsc": "C53084528",
+      "at": [
+        60,
+        111
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        231.14,
+        40.64
+      ],
+      "uuid": "6bdf2ca6-6f25-5602-a6d8-739ec7ea367e"
+    },
+    {
+      "ref": "U1",
+      "value": "SN65LVDS1DR",
+      "symbol": "Interface:SN65LVDS1D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671256",
+      "at": [
+        65,
+        60
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "IN1",
+        "4": "GND",
+        "7": "CH1_P",
+        "8": "CH1_N"
+      },
+      "sch": [
+        55.88,
+        96.52
+      ],
+      "uuid": "6b415e8f-7905-56b7-8850-ef24ce82b540"
+    },
+    {
+      "ref": "U2",
+      "value": "SN65LVDS2DR",
+      "symbol": "Interface:SN65LVDS2D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671054",
+      "at": [
+        105,
+        60
+      ],
+      "nets": {
+        "1": "CH1_N",
+        "2": "CH1_P",
+        "5": "GND",
+        "7": "OUT1",
+        "8": "+3V3"
+      },
+      "sch": [
+        55.88,
+        137.16
+      ],
+      "uuid": "bd4bc5de-cc32-5a8a-b328-2fd094a4652e"
+    },
+    {
+      "ref": "R1",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C22775",
+      "at": [
+        100,
+        58.73
+      ],
+      "nets": {
+        "1": "CH1_P",
+        "2": "CH1_N"
+      },
+      "rot": 90,
+      "sch": [
+        55.88,
+        177.8
+      ],
+      "uuid": "80e774c2-e2f2-597c-9356-9c8a686a5728"
+    },
+    {
+      "ref": "R5",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        58,
+        64
+      ],
+      "nets": {
+        "1": "IN1",
+        "2": "GND"
+      },
+      "sch": [
+        55.88,
+        218.44
+      ],
+      "uuid": "a654ee6b-8565-5ae8-b01e-633500a664ac"
+    },
+    {
+      "ref": "C1",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        59.5,
+        58
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        55.88,
+        259.08
+      ],
+      "uuid": "01956295-dd01-5aad-92d3-2044903e8836"
+    },
+    {
+      "ref": "C2",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        111,
+        58
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        55.88,
+        299.71999999999997
+      ],
+      "uuid": "d49cc049-63a8-55b4-89fa-3e86f217b9e6"
+    },
+    {
+      "ref": "U3",
+      "value": "SN65LVDS1DR",
+      "symbol": "Interface:SN65LVDS1D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671256",
+      "at": [
+        65,
+        74
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "IN2",
+        "4": "GND",
+        "7": "CH2_P",
+        "8": "CH2_N"
+      },
+      "sch": [
+        182.88,
+        96.52
+      ],
+      "uuid": "19d46e15-5064-5e21-9905-b272b1e4a218"
+    },
+    {
+      "ref": "U4",
+      "value": "SN65LVDS2DR",
+      "symbol": "Interface:SN65LVDS2D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671054",
+      "at": [
+        105,
+        74
+      ],
+      "nets": {
+        "1": "CH2_N",
+        "2": "CH2_P",
+        "5": "GND",
+        "7": "OUT2",
+        "8": "+3V3"
+      },
+      "sch": [
+        182.88,
+        137.16
+      ],
+      "uuid": "35a21fe7-9aef-5ca1-8949-d750bc3073ba"
+    },
+    {
+      "ref": "R2",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C22775",
+      "at": [
+        100,
+        72.73
+      ],
+      "nets": {
+        "1": "CH2_P",
+        "2": "CH2_N"
+      },
+      "rot": 90,
+      "sch": [
+        182.88,
+        177.8
+      ],
+      "uuid": "06d5cdd1-8915-52b2-98b1-31919e7e58f1"
+    },
+    {
+      "ref": "R6",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        58,
+        78
+      ],
+      "nets": {
+        "1": "IN2",
+        "2": "GND"
+      },
+      "sch": [
+        182.88,
+        218.44
+      ],
+      "uuid": "024e934d-463c-5ad5-ac53-b525323819a8"
+    },
+    {
+      "ref": "C3",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        59.5,
+        72
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        182.88,
+        259.08
+      ],
+      "uuid": "fba8cfcd-3b08-5586-b356-b1bbf06b65f0"
+    },
+    {
+      "ref": "C4",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        111,
+        72
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        182.88,
+        299.71999999999997
+      ],
+      "uuid": "f0975433-881a-5ef0-a837-fc3195db570d"
+    },
+    {
+      "ref": "U5",
+      "value": "SN65LVDS1DR",
+      "symbol": "Interface:SN65LVDS1D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671256",
+      "at": [
+        65,
+        88
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "IN3",
+        "4": "GND",
+        "7": "CH3_P",
+        "8": "CH3_N"
+      },
+      "sch": [
+        309.88,
+        96.52
+      ],
+      "uuid": "bd75d0da-2f4d-5312-9451-75058e97a05f"
+    },
+    {
+      "ref": "U6",
+      "value": "SN65LVDS2DR",
+      "symbol": "Interface:SN65LVDS2D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671054",
+      "at": [
+        105,
+        88
+      ],
+      "nets": {
+        "1": "CH3_N",
+        "2": "CH3_P",
+        "5": "GND",
+        "7": "OUT3",
+        "8": "+3V3"
+      },
+      "sch": [
+        309.88,
+        137.16
+      ],
+      "uuid": "b66bb36c-e8bf-5921-9d2d-133760910dac"
+    },
+    {
+      "ref": "R3",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C22775",
+      "at": [
+        100,
+        86.73
+      ],
+      "nets": {
+        "1": "CH3_P",
+        "2": "CH3_N"
+      },
+      "rot": 90,
+      "sch": [
+        309.88,
+        177.8
+      ],
+      "uuid": "d1b0a40e-c289-5b01-8de5-a524d134d3d5"
+    },
+    {
+      "ref": "R7",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        58,
+        92
+      ],
+      "nets": {
+        "1": "IN3",
+        "2": "GND"
+      },
+      "sch": [
+        309.88,
+        218.44
+      ],
+      "uuid": "1e2d94b6-94a4-528f-944b-ad7bdbab3e74"
+    },
+    {
+      "ref": "C5",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        59.5,
+        86
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        309.88,
+        259.08
+      ],
+      "uuid": "5992ae30-e34a-5966-b633-94294d9dd783"
+    },
+    {
+      "ref": "C6",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        111,
+        86
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        309.88,
+        299.71999999999997
+      ],
+      "uuid": "e0e8a1ee-7041-5925-b7f8-33883d019b9f"
+    },
+    {
+      "ref": "U7",
+      "value": "SN65LVDS1DR",
+      "symbol": "Interface:SN65LVDS1D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671256",
+      "at": [
+        65,
+        102
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "IN4",
+        "4": "GND",
+        "7": "CH4_P",
+        "8": "CH4_N"
+      },
+      "sch": [
+        436.88,
+        96.52
+      ],
+      "uuid": "4102e442-878f-5959-971e-056a14a4a262"
+    },
+    {
+      "ref": "U8",
+      "value": "SN65LVDS2DR",
+      "symbol": "Interface:SN65LVDS2D",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "lcsc": "C2671054",
+      "at": [
+        105,
+        102
+      ],
+      "nets": {
+        "1": "CH4_N",
+        "2": "CH4_P",
+        "5": "GND",
+        "7": "OUT4",
+        "8": "+3V3"
+      },
+      "sch": [
+        436.88,
+        137.16
+      ],
+      "uuid": "f4e19ad1-fc2c-50dc-871a-618b38bfbe31"
+    },
+    {
+      "ref": "R4",
+      "value": "100R",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C22775",
+      "at": [
+        100,
+        100.73
+      ],
+      "nets": {
+        "1": "CH4_P",
+        "2": "CH4_N"
+      },
+      "rot": 90,
+      "sch": [
+        436.88,
+        177.8
+      ],
+      "uuid": "55373bfb-1de1-56f5-8801-4092ee76f0de"
+    },
+    {
+      "ref": "R8",
+      "value": "10k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "lcsc": "C25804",
+      "at": [
+        58,
+        106
+      ],
+      "nets": {
+        "1": "IN4",
+        "2": "GND"
+      },
+      "sch": [
+        436.88,
+        218.44
+      ],
+      "uuid": "b116da56-f8db-5093-91f3-6363831efbef"
+    },
+    {
+      "ref": "C7",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        59.5,
+        100
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        436.88,
+        259.08
+      ],
+      "uuid": "8af755d7-4f57-5a35-b2f4-222c15e6006c"
+    },
+    {
+      "ref": "C8",
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "lcsc": "C14663",
+      "at": [
+        111,
+        100
+      ],
+      "nets": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "sch": [
+        436.88,
+        299.71999999999997
+      ],
+      "uuid": "9898ba95-6834-5dea-b3f4-fb8a367e3297"
+    }
+  ],
+  "routes": [
+    {
+      "net": "CH1_P",
+      "width": 0.15,
+      "pts": [
+        "U1.7",
+        [
+          69,
+          59.364999999999995
+        ],
+        [
+          69.46,
+          58.904999999999994
+        ],
+        [
+          100.54,
+          58.904999999999994
+        ],
+        [
+          101,
+          59.364999999999995
+        ],
+        "U2.2"
+      ]
+    },
+    {
+      "net": "CH1_P",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          58.904999999999994
+        ],
+        "R1.1"
+      ]
+    },
+    {
+      "net": "CH1_N",
+      "width": 0.15,
+      "pts": [
+        "U1.8",
+        [
+          69,
+          58.095
+        ],
+        [
+          69.46,
+          58.555
+        ],
+        [
+          100.54,
+          58.555
+        ],
+        [
+          101,
+          58.095
+        ],
+        "U2.1"
+      ]
+    },
+    {
+      "net": "CH1_N",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          58.555
+        ],
+        "R1.2"
+      ]
+    },
+    {
+      "net": "CH2_P",
+      "width": 0.15,
+      "pts": [
+        "U3.7",
+        [
+          69,
+          73.36500000000001
+        ],
+        [
+          69.46,
+          72.905
+        ],
+        [
+          100.54,
+          72.905
+        ],
+        [
+          101,
+          73.36500000000001
+        ],
+        "U4.2"
+      ]
+    },
+    {
+      "net": "CH2_P",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          72.905
+        ],
+        "R2.1"
+      ]
+    },
+    {
+      "net": "CH2_N",
+      "width": 0.15,
+      "pts": [
+        "U3.8",
+        [
+          69,
+          72.095
+        ],
+        [
+          69.46,
+          72.555
+        ],
+        [
+          100.54,
+          72.555
+        ],
+        [
+          101,
+          72.095
+        ],
+        "U4.1"
+      ]
+    },
+    {
+      "net": "CH2_N",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          72.555
+        ],
+        "R2.2"
+      ]
+    },
+    {
+      "net": "CH3_P",
+      "width": 0.15,
+      "pts": [
+        "U5.7",
+        [
+          69,
+          87.36500000000001
+        ],
+        [
+          69.46,
+          86.905
+        ],
+        [
+          100.54,
+          86.905
+        ],
+        [
+          101,
+          87.36500000000001
+        ],
+        "U6.2"
+      ]
+    },
+    {
+      "net": "CH3_P",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          86.905
+        ],
+        "R3.1"
+      ]
+    },
+    {
+      "net": "CH3_N",
+      "width": 0.15,
+      "pts": [
+        "U5.8",
+        [
+          69,
+          86.095
+        ],
+        [
+          69.46,
+          86.555
+        ],
+        [
+          100.54,
+          86.555
+        ],
+        [
+          101,
+          86.095
+        ],
+        "U6.1"
+      ]
+    },
+    {
+      "net": "CH3_N",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          86.555
+        ],
+        "R3.2"
+      ]
+    },
+    {
+      "net": "CH4_P",
+      "width": 0.15,
+      "pts": [
+        "U7.7",
+        [
+          69,
+          101.36500000000001
+        ],
+        [
+          69.46,
+          100.905
+        ],
+        [
+          100.54,
+          100.905
+        ],
+        [
+          101,
+          101.36500000000001
+        ],
+        "U8.2"
+      ]
+    },
+    {
+      "net": "CH4_P",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          100.905
+        ],
+        "R4.1"
+      ]
+    },
+    {
+      "net": "CH4_N",
+      "width": 0.15,
+      "pts": [
+        "U7.8",
+        [
+          69,
+          100.095
+        ],
+        [
+          69.46,
+          100.555
+        ],
+        [
+          100.54,
+          100.555
+        ],
+        [
+          101,
+          100.095
+        ],
+        "U8.1"
+      ]
+    },
+    {
+      "net": "CH4_N",
+      "width": 0.15,
+      "pts": [
+        [
+          100,
+          100.555
+        ],
+        "R4.2"
+      ]
+    }
+  ],
+  "texts": [
+    [
+      "LVDS 4 CHANNEL",
+      85,
+      116,
+      1
+    ],
+    [
+      "IN 1 2 3 4",
+      62,
+      77,
+      1
+    ],
+    [
+      "OUT 1 2 3 4",
+      109,
+      77,
+      1
+    ],
+    [
+      "3V3",
+      54,
+      107,
+      1
+    ]
+  ],
+  "paper": "A2",
+  "root_uuid": "84b53886-5daa-4827-bbdc-dd0fe2ecd61d"
+}

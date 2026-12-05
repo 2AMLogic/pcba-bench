@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four GPIO lines A=PB0,B=PB1,C=PB2,D=PB3 each through 390R (R1-R4) to LINE_A..D; nine LEDs connected between pairs of the four lines."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist ordered pairs: D1(A,B) D2(B,A) D3(A,C) D4(C,A) D5(A,D) D6(D,A) D7(B,C) D8(C,B) D9(B,D) - all nine distinct, matching DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four equal 390R 1% resistors (C23151 x4); each lit LED sees 780R: (5-2)/780=3.85mA, worst case 4.14mA < 4.6mA and far below 20mA rating."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU SOIC-8 (C31540447) is an 8-bit AVR; no crystal (internal RC); C1 100nF at (71,85) ~4mm from U1 pin 8 plus C2 1uF at the input header."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "RESET net: R5 10k pull-up to VCC, ISP J2 pin 5, U1 pin 1; PB5 left as reset."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x3 2.54mm: 1 MISO/PB1, 2 VCC, 3 SCK/PB2, 4 MOSI/PB0, 5 RESET, 6 GND - standard AVR pinout per netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP signals MISO/SCK/MOSI sit on GPIO_B/C/A nets, upstream of the 390R matrix resistors (netlist), so matrix loading during ISP is limited to ~4mA per line; DECISIONS.md discusses programmer drive and ISP clock."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54mm header (pin1 VCC, pin2 GND); ATtiny85 works 2.7-5.5V; budget <20mA << 100mA in DECISIONS.md."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LED footprint positions from board.kicad_pcb: x in {62,74,86} (12mm pitch), y in {58,67,76} (9mm pitch) - exact 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm 50.0 x 55.0 within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Two layers, 0 unconnected items, drc_fab.json 0 violations."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Track widths 0.2/0.5mm only (board file); I ran DRC on a copy with 0.2mm clearance/track rules: 0 violations; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: 19/19 lines found, all stocked, packages match; nothing contradicts RoHS."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 9-pair charlieplex mapping on 4 GPIOs, matched 390R lines, ISP isolation, reset pull-up, internal-clock AVR; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (156 segments, 0 unconnected), 0 DRC errors under fab rules, LVS matches, 50x55mm 2-layer."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every BOM line resolves to an in-stock part with matching package (ATtiny85 C31540447 stock 855, LEDs/resistors in millions); CPL covers all SMT parts."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Exact 3x3 LED grid, 100nF closest to MCU VCC pin with 1uF at input, ISP header and power entry clear of the display, series resistors in a row between MCU and matrix."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents pair list, current math incl. worst case, ISP-shared-line reasoning, blanking duty; all final-check claims (ERC 0, DRC 0, opens 0) match the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

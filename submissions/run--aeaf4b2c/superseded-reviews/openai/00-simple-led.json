@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "renders/schematic-1.png: +5V feeds 330R then LED anode; cathode grounded."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic/DECISIONS.md: (5-2)/330=9.09 mA, below stated 20 mA rating, resistor power safely below 0.1 W."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "bom_resolution.json: J1 C124375 two-pin 2.54 mm header matches footprint."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png labels 5V and GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic direct LED/resistor circuit, no regulator."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[25,20]."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json: within_max_layers=true, drc_errors=0, unconnected_items=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches=0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved=true, packages match; cpl.json covers_required_smd=true. R1 zero distribution stock is advisory, not JLC assembly availability."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series LED circuit with sensible current and power margin; ERC errors=0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed with zero grader fab DRC errors and matching LVS. summary.json manufacturable=false records schematic parity findings; drc_fab.json shows missing LCSC footprint fields plus verified nickname differences, not copper mismatches."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight must and two optional items met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "BOM packages and CPL match; R1 lcsc_stock=0 prevents confirming all lines in stock for score 4."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Top render shows clear supply labels/polarity, ample spacing, direct routing and one-sided placement."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear calculations, choices and limitations. Historical stock claim is not disproved by later advisory snapshot; final ERC/DRC/open/LVS claims agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

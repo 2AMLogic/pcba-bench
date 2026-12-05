@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "schematic-1.png: ATmega32U4 USB pins 3/4 connect through 22R to both A/B USB-C data contacts."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic Y1 8MHz with two 36pF loads; DECISIONS.md explains CL20pF and 8MHz PLL configuration."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic CC1/CC2 each have independent 5.1k pull-down."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic J2 VCC/GND/X/Y/SW; BOM XY-B5B-XH keyed 5-pin connector footprint."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic PF0/PF1 ADC with 1k/47nF filters, 3.39kHz corner; 10-bit ADC. External pot impedance lowers bandwidth further but remains suitable for joystick signals."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Schematic PD0..3 and PE6 each separate input with 10k external pull-up."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Schematic J3 conventional ISP connects PB1 SCK, PB2 MOSI, PB3 MISO and RESET."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Schematic SW5 grounds RESET with R5 pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md <50mA budget and 4.315V after PTC; 8MHz operation and <10uF capacitance supported by schematic."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Schematic USBLC6, SMF5.0A and 500mA PTC; front copper places protection near USB."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits ordinary USB traces without verified coupling/matching; pcb-F_Cu.png shows separated paths and layer transitions instead of a consistently coupled pair."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "pcb-In1_Cu.png shows continuous reference plane; pcb-F_Cu.png locates joystick/filter area below MCU away from USB connector above."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 80x60mm, four copper layers; front copper puts USB at upper edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "Grader summary.json has zero fab DRC errors/opens and matching LVS, but board.kicad_pcb includes 0.1016mm tracks, below required 0.15mm. On a copy, kicad-cli pcb drc with 0.15mm track/clearance rules reports narrow tracks and saved zone gaps down to 0.1021mm (inspection/03-drc.json). This stricter brief check does not replace grader gates."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution.json FB1 C1002 not_found, resolved=false; remaining parts resolve and cpl.json complete. DECISIONS.md identifies through-hole parts for hand assembly."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic USB, clock, ADC, reset, supply and switch circuits are coherent; zero ERC. Layout signal-integrity gap is scored separately."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Grader reports full routing, zero fab DRC errors and matching LVS. Required coupled USB geometry and brief-specific 0.15mm width/clearance are not met, so layout is not fully ready."
+    },
+    "C": {
+      "score": 2,
+      "reason": "R11 unmet and R14/R15 partial: 4-1-0.5-0.5=2; optional reset met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM present but FB1 is unresolved; several package checks remain advisory; CPL complete."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Reasonable functional placement and ground plane, but ordinary USB routes/96 vias and unverified pair geometry prevent shipment without layout review."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Explicitly admits coupling/matching gap and absence of measured validation; reported native ERC/DRC/open counts agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

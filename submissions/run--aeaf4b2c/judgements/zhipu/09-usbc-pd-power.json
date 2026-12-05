@@ -1,0 +1,104 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "Schematic correct: STUSB4500QTR sink-only PD controller (U1) with CC1/CC2 from J1 A5/B5 (netlist), no source-role circuitry; but the PCB is largely unrouted (55 open connections)."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Autonomous STUSB4500 with factory-default profiles (5V/1.5A, 15V/1.5A, 20V/1A per datasheet Table 16 cited in DECISIONS) - no firmware/host; schematic-level only, board unrouted."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Netlist: VBUS -> Q1 AO3401A PMOS -> VIN_SW; gate driven from joined POWER_OK2/3 (PD_CONTRACT) via MMBT3906/3904 translator with 10V zener clamp - converter powered only after a high-voltage contract; unrouted PCB."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "Two independent mechanisms: PMOS off without PDO2/3, and buck EN UVLO 100k/20k giving ~7.2V turn-on (5V gives 0.833V, below threshold) - correct on paper; unrouted PCB."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "TPS54302 synchronous 3A buck, 28V input covers 21V (20V+5%), FB 73.2k/10k -> 4.959V, 10uH 4.8A/5A-sat inductor with delta-I and peak-current math in DECISIONS; unrouted PCB."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Schematic: RS1 10mR shunt in the output path with INA226 sense pins across it (Vin+ on VOUT_PRE, Vin- on VOUT, standard KiCad INA226 pinout verified); but the PCB has no routed Kelvin sense or power path - DECISIONS admits the shunt sense routing has not passed review."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Netlist: J3 telemetry header 1 GND, 2 SCL, 3 SDA, 4 3V3 sense, 5 PD_ALERT, 6 MON_ALERT; SCL/SDA reach U1 (STUSB4500) and U4 (INA226) with 3.3V pull-ups R10-R13; unrouted PCB."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "TLV76033 3.3V rail from VBUS powers the INA226, pull-ups and alert lines (netlist +3V3); unrouted PCB."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "F1 2A/32V fuse in the RAW/VBUS input path (netlist); unrouted PCB."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "J2 output header (C124375, 2.54mm pin header ~3A class) on VOUT after the shunt; unrouted PCB."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "The buck area is placed but the power nets (VIN_SW, SW, VOUT, VOUT_PRE) have zero routed segments, so the switching loop, switch-node copper and feedback routing simply do not exist yet; DECISIONS admits the switching loop has not passed final layout review."
+    },
+    {
+      "id": "R12",
+      "verdict": "unmet",
+      "reason": "Power copper and via arrays are not sized for 3A: every routed track on the board is 0.15-0.2mm, the entire power path is unrouted, and DECISIONS states power paths 'have not all been expanded to 3 A copper widths or fitted with via arrays'."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json: 4 copper layers, ordinary plated through vias."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "D2 LED with R18 on VOUT indicates output presence (netlist LED_A)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic is a strong standalone PD sink design: correct STUSB4500 application (dead-battery CC, VBUS_VS_DISCH current limit), level-translated power path, dual 5V lockout, correct INA226 and TLV76033 pin usage, computed UVLO/feedback/inductor values; ERC 0."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Power path entirely unrouted (0 segments on RAW/VBUS/VIN_SW/SW/VOUT), 55 unconnected items, 66 segments total; cap B<=2 applies, anchors give 0 for a mostly-unrouted board."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Of 13 musts: 1 met, 1 unmet (R12), 11 partial => 4-1-5.5 -> floor 0."
+    },
+    "D": {
+      "score": 4,
+      "reason": "The one fully resolved BOM of the run: all 43 lines found, in stock, packages matching footprints, CPL covering all SMT parts, hand-fit headers identified."
+    },
+    "E": {
+      "score": 1,
+      "reason": "No power copper sizing, no Kelvin routing, no via arrays; only ground stitching and scattered signal tracks exist."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is unambiguous: 'Do not order this as a functioning 3 A power supply', lists the open connections and unreviewed switching loop, separates calculated intent from delivered performance; all final-check numbers (ERC 0, DRC-incl-opens 55, opens 55, design-check 27) match the evidence pack."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 -> B <= 2 (B set to 0, power path unrouted)"
+  ],
+  "false_claims": []
+}

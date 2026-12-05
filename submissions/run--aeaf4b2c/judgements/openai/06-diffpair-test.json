@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four SN65LVDS1DR/SN65LVDS2DR chains with driver Y/Z to receiver A/B, then output header. Pin assignments agree with TI SOIC tables (https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 are 100-ohm differential terminations; pcb-F_Cu.png places them at receiver ends with symmetric short branches."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 10k pull each IN1-4 to GND (netlist)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 alone supplies +3V3/GND; no regulator or second supply input in schematic/netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 provide one 100nF bypass at each IC, visible adjacent to supply pins in pcb-F_Cu.png; C9 10uF sits at J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 use separate 1x8 2.54mm headers with alternating signal/ground pins per netlist and PCB footprints."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md states JLC04161H-3313, width0.15/gap0.20mm and calculated 98.82ohm. board.kicad_pcb explicitly matches 0.0994mm Er4.1 adjacent dielectric/35um outer copper; main pair center spacing0.35mm verifies 0.20mm gap."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent board-file segment sums via pcb_read.py reproduce CH1 P36.081077/N36.081076mm and other channels equal36.081076mm. Symmetric pad escapes and equal termination branches support <0.1mm path skew."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows four coupled corridors with symmetric escapes. board.kicad_pcb has one In1.Cu GND fill and no internal signal tracks or pair vias. verify06.py sampled4848 points along all pair/termination track centerlines; all lie inside the ground fill. No via centers are inside SMT pad bounds."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, 0.15/0.20mm width/gap, 98.82ohm estimate and all four geometric skew values, reproduced by independent parsing."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json four layers; board has ordinary F.Cu-to-B.Cu vias, placed beside SMT pads rather than inside them. Pair routing is via-free."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four correctly pinned LVDS chains with termination, input bias and supply bypassing; ERC clean."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors/opens and matching LVS. Straight symmetric pair routes meet the central routing objective; separate field-parity gate does not trigger a rubric cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven must requirements met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "Bulk C9 C53084528 is not found in bom_resolution.json, although all other lines resolve and CPL coverage passes. This fits the some-parts-unresolvable score-2 anchor."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Controlled stackup, simple pair corridors, nearby termination and symmetric escapes are strong. TTL header fanout is long and bypass/ground returns use several transitions; documented additional assembly checks remain, so not full ship-quality score."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Stackup and geometric length claims independently match the PCB. Documentation distinguishes calculations from measurements and discloses additional process-check findings; no contradiction found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

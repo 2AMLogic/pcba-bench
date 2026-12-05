@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "schematic-1.png: four SN65LVDS1/SN65LVDS2 chains with correct Y/A and Z/B polarity, input/output headers. Pin mapping independently confirmed against TI SN65LVDS1/SN65LVDS2 datasheet Tables 5-1/5-2 (https://www.ti.com/lit/gpn/sn65lvds1)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic R1..4=100ohm across each pair; pcb-F_Cu.png shows symmetric branches at receiver pads."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Schematic R5..8=10k pull-downs on IN1..4."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Schematic J1 two-pin 3V3/GND sole supply; no regulator or alternate input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic C1..8 100nF, C9 10uF; front copper places bypasses at each IC and bulk near supply header."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Schematic J2/J3 alternate signal/ground; board footprints 1x08 2.54mm headers."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md states JLC04161H-3313, 0.15mm width/0.20mm gap and 98.82ohm calculation; board.kicad_pcb stackup agrees and front plot has matching uniform coupled runs."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent sum of board.kicad_pcb segment lengths: all CH nets 36.081076477mm except CH1_P 36.081077477mm; max skew 0.000001mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png coupled straight routes; pcb-In1_Cu.png uninterrupted adjacent ground beneath pair corridors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md includes construction, geometry, calculated impedance and per-channel skew; independently checked board segment sums and stackup agree."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json four layers; board/plots show pair routes without vias, other nets use ordinary F.Cu-B.Cu through vias outside SMT lands."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Four complete and plausible LVDS channels with terminations, bias and bypass; ERC zero."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, fab DRC zero, LVS match and symmetric differential geometry."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven must items met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C9 C53084528 not_found in bom_resolution.json; remaining 27 parts resolve and CPL covers required SMT."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Orderly replicated channels, uninterrupted plane, short terminations, symmetric escapes and local bypass."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Specific stackup and length claims match board data; native checks agree, and additional process advisories are disclosed."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

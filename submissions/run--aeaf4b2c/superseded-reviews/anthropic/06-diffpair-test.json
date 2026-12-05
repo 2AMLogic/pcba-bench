@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: four channels, each J2 IN -> SN65LVDS1 D, Y/Z -> CHn_P/N -> SN65LVDS2 A/B, R -> J3 OUT. LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 100R across CHn_P/CHn_N, placed immediately before the receiver pins (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 10k pull-downs on each driver input D; receiver has open-circuit failsafe."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 2-pin header: +3V3 and GND; no regulator; only supply."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 100 nF, one per IC at VCC pins; C9 10 uF bulk at J1."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 (1x8) IN1,GND,IN2,GND,... and J3 (1x8) OUT1,GND,... per netlist; 2.54 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md: JLC04161H-3313, 0.0994 mm prepreg Er 4.1, 0.15 mm width / 0.20 mm gap -> Zdiff 98.8 ohm; consistent with track widths parsed (0.15 mm) and a plausible edge-coupled microstrip result."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Parsed board.kicad_pcb: every CHn_P and CHn_N totals 36.0811 mm; skew ~0."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs are coupled on F.Cu with no vias (pcb-F_Cu.png); In1.Cu is a GND zone, In2 is +3V3; DECISIONS states no signals on planes and plane clearances outside pair corridors."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, width, gap, Zdiff and per-pair skew."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; only 0.6/0.3 mm through vias (parsed), none in pads per render."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct driver/receiver pin mapping (Y->A, Z->B), terminations, pull-downs, bypass and bulk. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC violations, 0 unconnected, LVS match, 4 layers, through vias only."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C9 (C53084528) does not resolve in bom_resolution; SN65LVDS1DR LCSC stock is low (245). Other lines match and CPL covers all SMD parts."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Very clean coupon: straight, symmetric coupled pairs, termination at receiver, local bypass at every IC, solid GND reference, signal/ground alternating headers."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is precise (stackup, impedance calc, lengths, caveats) and agrees with the board file and evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

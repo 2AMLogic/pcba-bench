@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 (C8734) LQFP-48, package match in bom_resolution."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VDD 24/36/48, VDDA 9, VBAT 1 on +3V3; VSS 23/35/47 and VSSA 8 on GND. Five 100 nF (C3-C7) placed around U1 (render) plus 22 uF tantalum C2 bulk on 3V3."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL 20 pF (C254258) on OSC_IN/OSC_OUT (PD0/PD1) with 36 pF C8/C9: 18 pF + ~2 pF stray = 20 pF."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 via R1 10k and PB2/BOOT1 via R2 10k to GND -> boot from flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PC13 sinks D1 cathode; anode via R4 1k to +3V3."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 3V3, 2 SWDIO/PA13, 3 GND, 4 SWCLK/PA14, 5 NRST, 6 SWO/PB3 per netlist; J2 at right board edge in pcb-3d-top.png."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 pin 6 = PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Molex 105017 Micro-B J1 VBUS -> U2 VI, at top board edge."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LD1117S33 (800 mA, 3.3 V +/-1-2%), 10 uF in, 22 uF tantalum out (meets ST >=10 uF stability), +3V3 F.Cu pour on tab for 0.66 W worst-case. Dropout at 4.5 V/300 mA is marginal (~1.1-1.2 V) but within datasheet max; not measured."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 60x40 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (2 warnings: GND via hole-to-hole 0.44 mm, silk clipped), 0 unconnected, LVS matches; tracks 0.15/0.2/0.5 mm only."
+    },
+    {
+      "id": "R12",
+      "verdict": "partial",
+      "reason": "bom_resolution: 19 found, C1 (C53084528, 10 uF 0805) not_found."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, correct minimal STM32 circuit: all supplies/grounds, per-pin decoupling, crystal with computed loads, boot pull-downs, NRST RC, LED, SWD with SWO, LDO with correct caps. ERC 0. Would work."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 DRC errors under fab rules (two minor warnings), LVS match, 2 layers with 3V3/GND pours, within 60x40 mm. Grader note that J1 differs from the stock footprint is informational."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met except R12 partial (one BOM line unresolved): 3.5 -> 3."
+    },
+    "D": {
+      "score": 2,
+      "reason": "CPL complete, but C1 LCSC C53084528 does not resolve; USB and crystal lines are package 'check'."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Logical placement (power left, MCU centre, SWD at edge, crystal near OSC pins with GND), pin-1 labels, pours on both layers. Decoupling caps are a few mm from pins; a GND via pair is too close (warning). Good overall."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md is specific and its claims agree with the netlist and evidence; STATUS.md openly lists outstanding toolkit findings and lack of measurement."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

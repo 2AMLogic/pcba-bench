@@ -1,0 +1,95 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "ADS131M04 (4 simultaneous delta-sigma channels) with 8 MHz CLKIN, OSR 256 -> 15.6 kSPS/ch per DECISIONS; AIN0P..AIN3N wired to CH1P..CH4N (netlist)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "STM32F103C8T6 native USB: PA11/PA12 via 22R to Micro-B J1 D-/D+, 1.5k D+ pull-up (netlist). Schematic only - copper is largely unrouted."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: CS PA4, SCLK PA5, DOUT PA6, DIN PA7, DRDY PB0, SYNC/RESET PB1; SPI budget 2.25 Mbit/s vs 4.5-9 MHz SPI in DECISIONS."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Y2 8 MHz CMOS oscillator OUT -> U3 CLKIN, powered from +3V3 with C18 100 nF."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "All rails (LD1117 +3V3, LP5907 AVDD) derive from J1 VBUS; no other input."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "AVDD from dedicated LP5907-3.3 low-noise LDO; AVDD has C14/C15, DVDD C16, CAP C17 220 nF (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3-J6 separate 3-pin inputs; each has a USBLC6-2SC6 at the connector plus BAT54S clamps behind 1k on each leg."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All eight legs: 1k 1% series, 47 nF shunt to GND, 1M bias to VCM - identical values/part numbers (BOM)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS states CM 1.65 V +/-0.1 V, diff +/-0.5 V, justifies 1k/47n/1M, leakage, settling and clamp limitations."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Ground is on In1 plane per DECISIONS/zones, but with 117 unconnected items and only 92 track segments the return-path continuity under digital routing cannot be shown."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "Placement: inputs/filters left, ADC centre, MCU/USB right (pcb-3d-top.png), although the 3.3 V LDO U2 and oscillator sit close to the ADC."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4 copper layers, through vias only (stats.json)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is coherent and complete (ADC, separate AVDD LDO, oscillator, SPI/DRDY/SYNC, protected matched input filters). Admitted ~11 uF on VBUS exceeds USB inrush guideline, and clamp-into-AVDD fault limitation; ERC 0."
+    },
+    "B": {
+      "score": 0,
+      "reason": "Mostly unrouted: 117 unconnected items, only 137 mm of track in 92 segments; 10 DRC errors incl. 3 shorts and courtyard overlaps (visible overlapping parts in pcb-3d-top.png)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All musts met at schematic level except R10 partial: 4 - 0.5 -> 3."
+    },
+    "D": {
+      "score": 2,
+      "reason": "C1 (C53084528) not_found, bom_resolved=false; other 74 lines resolve. CPL covers SMD."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Region partitioning is sensible, but parts overlap, layout is essentially unrouted and not reviewable as a finished board."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and openly states routing incomplete, not fabrication-ready, VBUS capacitance excess; reported 117 opens and 127 total agree with evidence (10 DRC + 117)."
+    }
+  },
+  "caps_applied": [
+    "DRC errors > 0 -> B <= 2",
+    "Unrouted connections > 0 -> B <= 2"
+  ],
+  "false_claims": []
+}

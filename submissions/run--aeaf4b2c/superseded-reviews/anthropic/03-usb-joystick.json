@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: ATMEGA32U4 D+/D- via 22R to D_P/D_N which join J1 A6/B6 and A7/B7 (both orientations). LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "8 MHz 3225 crystal Y1 (C254258) on XTAL1/XTAL2 with C1/C2 36 pF loads (CL 20 pF), placed adjacent to U1 in render."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: CC1 -> R3 5.1k -> GND and CC2 -> R4 5.1k -> GND, independent."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH B5B-XH-A (keyed): pin1 VCC, pin2 GND, pin3 JOY_X, pin4 JOY_Y, pin5 JOY_SW per netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "JOY_X/Y -> R7/R8 1k -> C11/C12 47 nF -> PF0/ADC0, PF1/ADC1 (10-bit ADC); fc ~3.4 kHz, suited to DC-1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-4 on PD0-PD3 each with 10k pull-up (R9-R12); joystick switch on PE6 with R13 pull-up."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 AVR ISP: MISO PB3, SCK PB1, MOSI PB2, RESET, VCC, GND per netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 between RESET and GND, R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "Budget and capacitance analysis in DECISIONS.md are reasonable (~5.7 uF on VBUS), but D1 (unidirectional SMF5.0A, D_SOD-123F pad1=cathode) has pad1 on GND and pad2 on VBUS_RAW (PCB pad nets), so it forward-conducts across VBUS and the board would not power up from USB without rework."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "USBLC6-2SC6 on D+/D- and VBUS, 500 mA PTC F1 in series with VBUS: met. The SMF5.0A VBUS TVS is installed reversed (symbol is bidirectional Device:D_TVS but part is unidirectional; cathode pad 1 tied to GND), so it is a short rather than a clamp."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md admits the coupled-pair router failed and USB links were completed as ordinary traces; PCB shows D_P/D_N at 0.175 mm and USB_P/USB_N at 0.1016 mm following different paths (USB_P partly on B.Cu, USB_N all F.Cu). Not coupled or length-matched. Crystal is short (met part)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "4-layer with GND zone on In1 (2 zones); ADC traces run from J2 via R7/R8 up to U1's lower-right side, away from the USB corner (pcb-3d-top.png)."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 80x60 mm, 4 copper layers; USB-C J1 at top board edge in render."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "drc_fab.json 0 errors, 0 unconnected, LVS matches; vias 0.6/0.8 mm. But 12 track segments on USB_P/USB_N are 0.1016 mm wide (parsed board.kicad_pcb), below the brief's 0.15 mm minimum; the submitter's .kicad_dru lowered track width/clearance to 0.1016 mm."
+    },
+    {
+      "id": "R15",
+      "verdict": "partial",
+      "reason": "bom_resolution: 38 found, 1 not_found (FB1, C1002). THT parts J2/J3 identified as hand solder."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Schematic is otherwise sound (32U4 with crystal, UCAP, CC pull-downs, ESD, PTC, filters, pull-ups, ISP, reset), ERC 0. However the unidirectional SMF5.0A on VBUS is wired with cathode (pad 1) to GND, forward-biasing it across VBUS; the PTC would trip and the board would not run until D1 is rotated or removed."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS match, 4 layers with GND plane. Deductions: USB pair not coupled/length-matched and USB_P/N segments at 0.1016 mm, below the brief's 0.15 mm limit (allowed only by the submitter's relaxed .kicad_dru)."
+    },
+    "C": {
+      "score": 1,
+      "reason": "One must unmet (R11) and four musts partial (R9, R10, R14, R15): 4 - 1 - 4*0.5 = 1."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM present and CPL complete, but FB1 (C1002) does not resolve; several lines (USB-C, crystal, switches) have package_vs_footprint 'check'."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Sensible grouping (USB/protection at top-left, crystal next to U1, buttons grouped), labelled ISP/joystick pin 1. But TVS orientation error, decoupling caps not all tight to supply pins, long diagonal button routes, uncoupled USB pair, and the 0.1 mm necking near the connector."
+    },
+    "F": {
+      "score": 3,
+      "reason": "DECISIONS.md is detailed and honestly admits the R11 differential-pair gap and 48 toolkit errors. It describes D1 as a working VBUS clamp, which is wrong in the design, but no claim is directly contradicted by the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

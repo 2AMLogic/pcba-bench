@@ -1,0 +1,16 @@
+WARNING: the following rules are INACTIVE without --net-class-map and will silently pass: match_group_length_skew, diffpair_length_skew, diffpair_routing_continuity, diffpair_uncoupled_length.  No sidecar was found at any of:
+  /work/deliverables/09-usbc-pd-power/board.net_class_map.json
+  /work/deliverables/09-usbc-pd-power/net_class_map.json
+  /work/deliverables/09-usbc-pd-power/output/board.net_class_map.json
+  /work/deliverables/09-usbc-pd-power/output/net_class_map.json
+  /work/deliverables/output/board.net_class_map.json
+  /work/deliverables/output/net_class_map.json
+Pass one explicitly with --net-class-map, or place it at one of the paths above, to validate length-match skew.
+WARNING: path_ampacity is INACTIVE without --current-paths and will silently pass. No sidecar was found at any of:
+  /work/deliverables/09-usbc-pd-power/board.current_paths.json
+  /work/deliverables/09-usbc-pd-power/current_paths.json
+  /work/deliverables/09-usbc-pd-power/output/board.current_paths.json
+  /work/deliverables/09-usbc-pd-power/output/current_paths.json
+  /work/deliverables/output/board.current_paths.json
+  /work/deliverables/output/current_paths.json
+Pass one explicitly with --current-paths, or place it at one of the paths above, to validate declared branch current paths.
