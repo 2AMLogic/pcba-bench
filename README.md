@@ -2,7 +2,7 @@
 
 **How many manufacturable printed-circuit-board assemblies can an AI agent design from written briefs, unattended, in one hour?**
 
-pcba-bench has ten boards, ranging from a single LED to a BLDC motor controller, an SDRAM tester and a USB-C PD supply. Each is a short customer brief plus numbered requirements. A **run** is one agent session with all ten briefs, a declared set of tools and **60 minutes** in total. The agent decides which boards to attempt and in what order. For each board it attempts, it must deliver:
+pcba-bench has ten boards, ranging from a single LED to a BLDC motor controller, an SDRAM tester and a USB-C PD supply. Each is a short customer brief plus numbered requirements. A **run** is one agent session with all ten briefs and a declared set of tools. There is no deadline: the agent decides which boards to attempt, in what order, and when it is finished, and the run's time and token use are measured and reported next to its score. For each board it attempts, it must deliver:
 
 - a KiCad 10 schematic and PCB;
 - Gerbers and drill files;
@@ -39,13 +39,13 @@ The boards are not a ladder. The hints come from each board's `board.toml`; meas
 Agents and judges use their own logged-in native harnesses, and the grader is a local container. Details are in [PROTOCOL.md](PROTOCOL.md) and [JUDGING.md](JUDGING.md).
 
 1. **Prepare.** `bench/start` creates an operator branch and a workspace outside the repo with the ten briefs. On a fresh clone, `bench/restore <run-id> --ref origin/<operator-branch>` recreates a prepared workspace and checks its contents against the hashes recorded on that branch. Switch to the operator branch before running the evaluation.
-2. **Run.** Open the agent's harness in that workspace and send `PROMPT.md`. That's the [initial prompt](prompts/initial.md) plus your tools supplement. If the agent stops early, send only the [continue prompt](prompts/continue.md), or set it as the agent's goal or loop input. Stop at 60 minutes.
-3. **Submit.** `bench/finish` snapshots the deliverables and transcript, commits them to the operator branch and creates `judge/<run-id>` at that commit.
+2. **Run.** Open the agent's harness in that workspace and send `PROMPT.md`. That's the [initial prompt](prompts/initial.md) plus your tools supplement. If the agent stops early, send only the [continue prompt](prompts/continue.md), or set it as the agent's goal or loop input. The run ends when the agent declares it finished.
+3. **Submit.** `bench/finish` snapshots the deliverables and transcript, measures the run's time and tokens from the transcript, commits them to the operator branch and creates `judge/<run-id>` at that commit. `bench/curve` grades the snapshots taken during the run, which shows how many boards were manufacturable at each point in time.
 4. **Judge.** Open `judge/<run-id>` in each judge's harness (Claude Code, Codex CLI, opencode) and send the [judge session prompt](prompts/judge-session.md). Each judge commits its judgements. The last one to finish scores the run, adds its row to [results/RESULTS.md](results/RESULTS.md), and **opens the PR** to main.
 
 ## First evaluation matrix
 
-Eight runs: four agents × two toolkits, one 60-minute suite run each.
+Eight runs: four agents × two toolkits, one 60-minute suite run each. These were made under protocol v2, which gave every run a fixed 60 minutes; later runs have no deadline and are reported separately ([PROTOCOL.md](PROTOCOL.md) §4).
 
 | Agent | Harness | bare | kicad-tools |
 |---|---|---|---|

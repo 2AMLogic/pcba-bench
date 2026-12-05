@@ -1,0 +1,12 @@
+# List prices used to put token use from different vendors on one axis, in USD per million tokens.
+# Keyed by model ID exactly as it appears in a result row's `tokens_by_model`. Token classes are
+# defined in bench/usage.py. `results/render` prices a run only when every model it used is listed
+# here; otherwise it shows the cost the harness reported, if any.
+#
+# Cite the source and date of each entry. Prices change: re-render after editing, rows keep tokens.
+#
+# [models."example-model-id"]   # source: <vendor pricing page>, <date>
+# input = 0.0
+# cache_read = 0.0
+# cache_write = 0.0
+# output = 0.0

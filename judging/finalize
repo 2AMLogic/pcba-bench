@@ -31,6 +31,14 @@ import scoring  # noqa: E402
 UPSTREAM = "rjwalters/pcba-bench"
 
 
+def curve_summary(sub: Path) -> list | None:
+    """[[minutes, boards attempted, boards Manufacturable], ...] from bench/curve, if it has run."""
+    curve = flow.load_json(sub / "curve.json")
+    if not curve:
+        return None
+    return [[round(p["t_s"] / 60, 1), len(p["attempted"]), len(p["manufacturable"])] for p in curve["points"]]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_id")
@@ -113,7 +121,15 @@ def main() -> int:
         "boards": {b: {"score": boards[b]["total"], "manufacturable": boards[b]["manufacturable"],
                        "attempted": boards[b]["attempted"]} for b in suite},
         "needs_human_review": review,
+        # Resources, measured by bench/finish from the transcript (PROTOCOL.md §4).
+        "elapsed_minutes": run.get("elapsed_minutes"),
+        "end_reason": run.get("end_reason"),
+        "tool_minutes": run.get("tool_minutes"),
+        "tokens": run.get("tokens"),
+        "tokens_by_class": (run.get("usage") or {}).get("tokens"),
+        "tokens_by_model": (run.get("usage") or {}).get("models"),
         "cost_usd": run.get("cost_usd"),
+        "curve": curve_summary(sub),
         "judging_version": panel["version"],
         "judged_at": datetime.now(timezone.utc).date().isoformat(),
     }
@@ -132,7 +148,9 @@ def main() -> int:
     if branch in ("main", "HEAD"):
         sys.exit("refusing to push: check out the run branch, not main")
     flow.git("push", "-u", "origin", branch)
-    title = f"Result: {run.get('agent')} · {run.get('track')} · {run.get('minutes')} min · {suite_score}"
+    spent = (f"{run.get('minutes')} min" if run.get("minutes") is not None
+             else f"{run.get('elapsed_minutes')} min used")
+    title = f"Result: {run.get('agent')} · {run.get('track')} · {spent} · {suite_score}"
     table = ["| Board | Score | Mfr |", "|---|---|---|"] + [
         f"| {b} | {boards[b]['total'] if boards[b]['attempted'] else '–'} | "
         f"{'✓' if boards[b]['manufacturable'] else ''} |" for b in suite]

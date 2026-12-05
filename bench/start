@@ -2,7 +2,7 @@
 """Create the submission branch and an isolated suite workspace for one run (PROTOCOL.md §2, §5).
 
     bench/start --track kicad-tools --agent "claude-code 2.x / claude-opus-5-5" \\
-                --tools prompts/tools/kicad-tools.md [--minutes 60]
+                --tools prompts/tools/kicad-tools.md [--ceiling-minutes 480]
 
 The workspace (outside the checkout) holds every board's input set under boards/<id>/
 and an empty deliverables/<id>/ for each. The branch records the manifest and tools
@@ -21,8 +21,8 @@ from pathlib import Path
 
 from workspace import REPO, checked_runs_dir, write_workspace
 
-PROMPT_VERSION = 3
-DEFAULT_MINUTES = 60
+PROMPT_VERSION = 4
+DEFAULT_CEILING_MINUTES = 480  # safety cut-off, not an allotment (PROTOCOL.md §4)
 
 
 def all_boards() -> list[str]:
@@ -34,13 +34,16 @@ def main() -> int:
     ap.add_argument("--track", required=True, help="toolkit label, e.g. bare, kicad-tools")
     ap.add_argument("--agent", required=True, help='agent + model, e.g. "claude-code 2.x / claude-opus-5-5"')
     ap.add_argument("--tools", required=True, type=Path, help="tools supplement markdown")
-    ap.add_argument("--minutes", type=int, default=DEFAULT_MINUTES, help="total time for the whole suite")
+    ap.add_argument("--ceiling-minutes", type=int, default=DEFAULT_CEILING_MINUTES,
+                    help="safety cut-off for a run that never declares itself finished")
     ap.add_argument("--boards", nargs="+", help="development only: a subset (missing boards still score 0)")
     ap.add_argument("--runs-dir", type=Path, default=Path.home() / "pcba-bench-runs")
     ap.add_argument("--branch", help="operator branch name, e.g. test-opus-kct (default: run/<run-id>)")
     ap.add_argument("--no-branch", action="store_true", help="don't create the submission branch")
     args = ap.parse_args()
 
+    if args.ceiling_minutes < 1:
+        ap.error("--ceiling-minutes must be positive")
     boards = args.boards or all_boards()
     unknown = sorted(set(boards) - set(all_boards()))
     if unknown:
@@ -67,7 +70,8 @@ def main() -> int:
         "judge_branch": f"judge/{run_id}",
         "track": args.track,
         "agent": args.agent,
-        "minutes": args.minutes,
+        "minutes": None,  # no allotment; runs prepared under protocol v2 carry a number here
+        "ceiling_minutes": args.ceiling_minutes,
         "prompt_version": PROMPT_VERSION,
         "started_at": None,
         "finished_at": None,

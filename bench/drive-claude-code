@@ -10,9 +10,14 @@ Prerequisites:
 
 The driver mounts the workspace at /work and starts the clock (`bench/finish --mark-start`).
 It sends PROMPT.md once, then sends prompts/continue.md verbatim whenever the agent stops
-before the deadline, and kills the session at the deadline. The transcript (stream-json) is
-written on the host, outside the workspace, so the agent can neither read nor edit it.
-Afterwards it runs `bench/finish` to snapshot the deliverable.
+without having declared the run finished (no /work/.done). The run ends when a turn ends
+with that file present, or at the safety ceiling, where the session is killed. Every few
+minutes the driver snapshots deliverables/ (PROTOCOL.md §4). The transcript (stream-json)
+is written on the host, outside the workspace, so the agent can neither read nor edit it.
+Afterwards it runs `bench/finish`.
+
+A run prepared under the fixed-time protocol (v2: `minutes` set in its manifest) is driven
+the old way: continue prompts with the remaining time until the deadline, then the kill.
 """
 
 from __future__ import annotations
@@ -23,12 +28,18 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
+
+import snapshots
 
 REPO = Path(__file__).resolve().parent.parent
 GRACE_S = 60  # don't start a continue turn with less than this left
+STALL_TURNS = 5  # consecutive turns that end at once without `.done`: the session is not working
+STALL_TURN_S = 20
 
 
 def strip_comment(text: str) -> str:
@@ -42,12 +53,15 @@ def main() -> int:
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--runs-dir", type=Path, default=Path.home() / "pcba-bench-runs")
     ap.add_argument("--platform", default="linux/amd64")
+    ap.add_argument("--snapshot-seconds", type=int, default=300, help="interval between deliverables snapshots")
     args = ap.parse_args()
 
     runs_dir = args.runs_dir.expanduser().resolve()
     ws = runs_dir / args.run_id
     run = json.loads((ws / ".run.json").read_text())
-    minutes = run["minutes"]
+    capped = run.get("minutes") is not None
+    minutes = run["minutes"] if capped else run["ceiling_minutes"]
+    store = snapshots.store_path(runs_dir, args.run_id)
     token_file = Path.home() / ".config" / "pcba-bench" / "claude-oauth-token"
     if not os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and token_file.is_file():
         os.environ["CLAUDE_CODE_OAUTH_TOKEN"] = token_file.read_text().strip()
@@ -72,11 +86,27 @@ def main() -> int:
     start = time.monotonic()
     deadline = start + minutes * 60
     continues = 0
-    cost = 0.0
-    tokens = 0
+    end_reason = "ceiling"
+    finished = threading.Event()
+
+    def snapshot_loop() -> None:
+        while True:
+            try:
+                snapshots.take(ws, store, time.monotonic() - start)
+            except (OSError, RuntimeError) as exc:
+                print(f"snapshot skipped: {exc}", file=sys.stderr)
+            if finished.wait(args.snapshot_seconds):
+                return
+
+    snapshotter = threading.Thread(target=snapshot_loop, daemon=True)
+    snapshotter.start()
+
+    def declared_done() -> bool:
+        # /work itself is not mounted, so the agent's .done lives in the container.
+        return subprocess.run(["docker", "exec", container, "test", "-f", "/work/.done"],
+                              capture_output=True).returncode == 0
 
     def turn(prompt: str, resume: bool) -> None:
-        nonlocal cost, tokens
         cmd = ["docker", "exec", "-i", container, "claude", "-p", "--model", args.model,
                "--dangerously-skip-permissions", "--output-format", "stream-json", "--verbose"]
         if resume:
@@ -90,16 +120,6 @@ def main() -> int:
             try:
                 for line in proc.stdout:
                     log.write(line)
-                    try:
-                        ev = json.loads(line)
-                    except ValueError:
-                        continue
-                    if ev.get("type") == "result":
-                        cost += float(ev.get("total_cost_usd") or 0)
-                        usage = ev.get("usage") or {}
-                        tokens += sum(int(usage.get(k) or 0) for k in
-                                      ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                       "cache_creation_input_tokens"))
                     if time.monotonic() > deadline:
                         break
                 proc.wait(timeout=max(1, deadline - time.monotonic()))
@@ -108,23 +128,44 @@ def main() -> int:
             finally:
                 if proc.poll() is None:
                     proc.kill()
-                    log.write(json.dumps({"driver": "deadline_kill", "t": time.time()}) + "\n")
+                    log.write(json.dumps({"driver": "deadline_kill" if capped else "ceiling_kill",
+                                          "t": time.time()}) + "\n")
 
     try:
         turn(initial, resume=False)
-        while deadline - time.monotonic() > GRACE_S:
-            remaining_min = int((deadline - time.monotonic()) // 60)
-            turn(cont_template.replace("{REMAINING}", str(remaining_min)), resume=True)
-            continues += 1
+        if capped:
+            while deadline - time.monotonic() > GRACE_S:
+                remaining_min = int((deadline - time.monotonic()) // 60)
+                turn(cont_template.replace("{REMAINING}", str(remaining_min)), resume=True)
+                continues += 1
+        else:
+            quick = 0
+            while time.monotonic() < deadline:
+                if declared_done():
+                    break
+                if quick >= STALL_TURNS:
+                    end_reason = "stalled"
+                    break
+                began = time.monotonic()
+                turn(cont_template, resume=True)
+                continues += 1
+                quick = quick + 1 if time.monotonic() - began < STALL_TURN_S else 0
+                time.sleep(2)  # a session that fails at once must not spin
+            if declared_done():
+                end_reason = "declared_done"
+                (ws / ".done").write_text("declared inside the track container\n")
     finally:
+        ended_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         subprocess.run(["docker", "kill", container], capture_output=True)
+        finished.set()
+        snapshotter.join(timeout=60)
 
     digest = subprocess.run(["docker", "image", "inspect", "--format", "{{.Id}}", args.image],
                             capture_output=True, text=True).stdout.strip()
-    subprocess.run([str(REPO / "bench" / "finish"), args.run_id, "--runs-dir", str(runs_dir),
-                    "--transcript", str(transcript), "--continues", str(continues),
-                    "--image-digest", digest,
-                    "--tokens", str(tokens), "--cost-usd", f"{cost:.2f}"], check=True)
+    cmd = [str(REPO / "bench" / "finish"), args.run_id, "--runs-dir", str(runs_dir),
+           "--transcript", str(transcript), "--continues", str(continues),
+           "--image-digest", digest, "--ended-at", ended_at]
+    subprocess.run(cmd if capped else [*cmd, "--end-reason", end_reason], check=True)
     return 0
 
 

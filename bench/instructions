@@ -37,7 +37,9 @@ def strip_comment(text: str) -> str:
 
 
 def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
-    rid, track, agent, minutes = run["run_id"], run["track"], run["agent"], run["minutes"]
+    rid, track, agent, minutes = run["run_id"], run["track"], run["agent"], run.get("minutes")
+    capped = minutes is not None  # prepared under the fixed-time protocol (v2)
+    ceiling = run.get("ceiling_minutes")
     branch = run.get("branch") or f"run/{rid}"
     jbranch = run.get("judge_branch") or f"judge/{rid}"
     harness = harness_of(agent)
@@ -62,7 +64,8 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
            f"| Agent / model | {agent} |",
            f"| Harness | {harness} |",
            f"| Toolkit | **{track}** (see the supplement in `PROMPT.md`) |",
-           f"| Time | **{minutes} minutes**, whole suite |",
+           (f"| Time | **{minutes} minutes**, whole suite |" if capped else
+            f"| Time | **no deadline**; the agent declares the end. Safety ceiling {ceiling / 60:g} h |"),
            f"| Operator branch | `{branch}` |",
            f"| Judge branch | `{jbranch}` (created by `bench/finish`; the only branch judges see) |",
            f"| Workspace | `{ws}` |",
@@ -74,7 +77,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
            "2. **Phase B, the run.** Start a **fresh** harness session with the exact launch command below. "
            "Don't `/clear` the setup session: the isolation flags only take effect at launch, and the "
            "transcript has to begin with the test prompt.",
-           "3. **Phase C, submit.** Snapshot and commit at the deadline.",
+           "3. **Phase C, submit.** Snapshot and commit " + ("at the deadline." if capped else "when the run ends."),
            "",
            "## Phase A: setup",
            "",
@@ -160,21 +163,40 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     out += [f"   {v}" for v in verify] + [""] if verify else []
     out += ["2. Send the contents of `PROMPT.md` as the first message, verbatim, and **in the same moment** start "
             "the clock in a second terminal:", "",
-            "   ```bash", f"   ~/GitHub/pcba-bench/bench/finish {rid}{runs_option} --mark-start", "   ```", "",
-            "   It prints the deadline.",
-            "3. Until the deadline, the only message you may send is the continue prompt below. Send it whenever the "
-            "agent stops early, with `{REMAINING}` filled in. Don't answer questions, approve anything, or give "
-            "hints.", "",
-            "   ```text", *[f"   {line}" for line in cont.splitlines()], "   ```", "",
-            "4. **At the deadline, stop the agent** (Ctrl-C or Esc) and exit the session.", "",
-            "## Phase C: submit", "",
+            "   ```bash", f"   ~/GitHub/pcba-bench/bench/finish {rid}{runs_option} --mark-start", "   ```", ""]
+    if capped:
+        out += ["   It prints the deadline.",
+                "3. Until the deadline, the only message you may send is the continue prompt below. Send it whenever "
+                "the agent stops early, with `{REMAINING}` filled in. Don't answer questions, approve anything, or "
+                "give hints.", "",
+                "   ```text", *[f"   {line}" for line in cont.splitlines()], "   ```", "",
+                "4. **At the deadline, stop the agent** (Ctrl-C or Esc) and exit the session.", ""]
+    else:
+        out += ["   It prints the safety ceiling. In that second terminal, start the snapshot timer and leave it "
+                "running; it stops by itself when the run has been submitted:", "",
+                "   ```bash", f"   ~/GitHub/pcba-bench/bench/snapshot {rid}{runs_option}", "   ```", "",
+                f"3. The run ends when the agent stops **and** `{ws}/.done` exists. Whenever the agent stops and "
+                "that file is missing, send the continue prompt below, verbatim. It is the only message you may "
+                "send. Don't answer questions, approve anything, or give hints.", "",
+                "   ```text", *[f"   {line}" for line in cont.splitlines()], "   ```", "",
+                "4. Run one condition at a time on this host and leave the host otherwise idle: wall-clock time is "
+                "a reported result.",
+                f"5. If the safety ceiling passes first, stop the agent (Ctrl-C or Esc) and submit with "
+                "`--end-reason ceiling`.", ""]
+        if harness == "claude-code":
+            out += ["Instead of steps 1–5 and Phase C, a driver can run the whole thing headless: "
+                    f"`bench/drive-claude-code-native {rid}{runs_option} --model {model}`.", ""]
+    out += [            "## Phase C: submit", "",
             "```bash",
             f"cd ~/GitHub/pcba-bench && git switch {branch}",
             f"T=$({transcript})",
             f"bench/finish {rid}{runs_option} --transcript \"$T\" --continues <number of continue prompts sent>",
-            f"git push origin {branch} {jbranch}",
+            f"git push origin {branch} {jbranch}" + ("" if capped else f" refs/snapshots/{rid}"),
+            *([] if capped else [f"bench/curve {rid}        # optional now, needed before the result PR: "
+                                 "grades the snapshots"]),
             "```", "",
-            "`bench/finish` copies `deliverables/` and the transcript, runs the leak scan and commits "
+            "`bench/finish` copies `deliverables/` and the transcript, measures time and tokens from the "
+            "transcript, runs the leak scan and commits "
             "`Submission " + rid + "`, and creates `" + jbranch + "` at the same commit. Give the judges "
             "**only** `" + jbranch + "` (JUDGING.md, `prompts/judge-session.md`), never `" + branch + "`.", ""]
     return "\n".join(out)

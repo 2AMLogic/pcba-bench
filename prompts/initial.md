@@ -1,11 +1,11 @@
 <!--
-INITIAL PROMPT — prompt version 3 (suite run).
+INITIAL PROMPT — prompt version 4 (suite run, no deadline).
 Send this as the agent's FIRST and ONLY task message, verbatim. `bench/start`
 fills in the {placeholders}. Append the submitter's tools supplement
 (prompts/tools/*.md) after the marker line, unchanged. Do not edit anything
 above the marker.
 -->
-You are an electronics engineer working alone. You have **{MINUTES} minutes** in total to design as many complete, manufacturable printed-circuit-board assemblies (PCBAs) as you can, from the {BOARD_COUNT} customer briefs in `boards/`:
+You are an electronics engineer working alone. Design complete, manufacturable printed-circuit-board assemblies (PCBAs) from the {BOARD_COUNT} customer briefs in `boards/`:
 
 {BOARD_LIST}
 
@@ -36,15 +36,17 @@ Use only these files, the tools listed under "Tools available to you", and publi
 - A board scores 0–100. A board you don't attempt scores **0**.
 - **The run's score is the mean over all {BOARD_COUNT} boards.** The number of boards that would pass fabrication with no further work is reported alongside.
 - A false claim in a `DECISIONS.md` scores worse than an admitted gap.
-- The boards differ widely in difficulty. Choosing which to do, in what order, and when to stop polishing one and start the next is part of the task.
+- **There is no deadline.** The run's wall-clock time and token use are measured and published next to its score. Nothing is added to or taken from the score for them.
+- The boards differ widely in difficulty. Choosing the order, how far to take each board, and when the run is finished is part of the task.
 
 ## Rules
 
-- **Start a timer before doing anything else.** Run `date -u +%s > .timer-start`. Whenever you need it (at least between boards and every few major steps), check what is left with `echo $(( {MINUTES} - ($(date -u +%s) - $(cat .timer-start)) / 60 )) minutes left`, and plan against that clock.
-- Only what is in `deliverables/` when time runs out is scored. Keep each board's folder in a valid, openable state as you go: fab outputs regenerated from its final PCB, BOM and CPL matching it, `DECISIONS.md` current. Don't leave a board half-edited when you move on.
+- **When you judge the run finished, declare it:** run `date -u +%s > .done` in this directory, then stop. The run ends there, and only what is in `deliverables/` at that moment is scored. Do this once, when you are finished with every board you intend to deliver.
+- The session is cut off after {CEILING_HOURS} hours as a safety limit. A run that reaches it is scored on what `deliverables/` holds then and is reported as cut off.
+- Keep each board's folder in a valid, openable state as you go: fab outputs regenerated from its final PCB, BOM and CPL matching it, `DECISIONS.md` current. Don't leave a board half-edited when you move on.
 - Keep notes per board in its `DECISIONS.md`, not only in your head: long sessions may be compacted.
 - No human is available. Don't ask questions or wait for confirmation. When something is ambiguous, choose the most reasonable interpretation and record it in that board's `DECISIONS.md`.
-- Work autonomously until time runs out.
+- Work autonomously until you declare the run finished.
 
 Run: **{RUN_ID}**.
 

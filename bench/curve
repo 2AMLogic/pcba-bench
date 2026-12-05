@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Grade a run's snapshot history into a curve of deterministic outcomes over time (PROTOCOL.md §4).
+
+    bench/curve <run-id> [--local] [--no-commit]
+
+Reads refs/snapshots/<run-id> (imported by `bench/finish`), runs the pinned grader on every
+distinct state of every board, and writes submissions/<run-id>/curve.json: for each snapshot,
+which boards were attempted and which pass the Manufacturable flag. A board state that appears
+in several snapshots is graded once. Judges are not involved: the curve carries the grader's
+gates only, never rubric scores.
+
+Run it on the run's branch after `bench/finish`, before or after judging.
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+import snapshots
+
+REPO = Path(__file__).resolve().parent.parent
+BASE_IMAGE = "pcba-bench/base"
+GATES = ("erc_errors", "drc_errors", "unconnected_items", "schematic_parity_errors", "lvs_matches",
+         "bom_resolved", "fab_outputs_complete", "cpl_covers_required_smd")
+
+
+def git(*args: str, binary: bool = False):
+    out = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, check=True).stdout
+    return out if binary else out.decode()
+
+
+def board_states(commit: str, boards: list[str]) -> dict[str, str]:
+    """{board: tree} for the boards that hold a KiCad schematic or PCB in this snapshot."""
+    trees = {}
+    for line in git("ls-tree", commit).splitlines():
+        meta, _, name = line.partition("\t")
+        if name in boards and meta.split()[1] == "tree":
+            trees[name] = meta.split()[2]
+    out = {}
+    for board, tree in trees.items():
+        names = git("ls-tree", "--name-only", tree).splitlines()
+        if any(n.endswith((".kicad_sch", ".kicad_pcb")) for n in names):
+            out[board] = tree
+    return out
+
+
+def grade(states: dict[str, str], work: Path, local: bool) -> dict[str, dict]:
+    """Grade each distinct tree. `states` maps tree -> board. Returns tree -> summary."""
+    src, out = work / "in", work / "out"
+    src.mkdir()
+    out.mkdir()
+    for tree in states:
+        with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", tree, binary=True))) as tar:
+            tar.extractall(src / tree, filter="data")
+    have_image = (not local and shutil.which("docker") and subprocess.run(
+        ["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode == 0)
+    if have_image:
+        loop = " ; ".join(f"package /in/{tree} --board {board} --name {tree} --no-renders -o /out"
+                          for tree, board in states.items())
+        subprocess.run(["docker", "run", "--rm", "--platform", "linux/amd64", "-v", f"{src}:/in:ro",
+                        "-v", f"{out}:/out", BASE_IMAGE, "bash", "-c", loop], capture_output=True)
+    elif local:
+        for tree, board in states.items():
+            subprocess.run([sys.executable, str(REPO / "judging" / "package"), str(src / tree), "--board", board,
+                            "--name", tree, "--no-renders", "-o", str(out)], capture_output=True)
+    else:
+        sys.exit(f"grader image {BASE_IMAGE} not found; build it (container/README.md) or pass --local")
+    graded = {}
+    for tree in states:
+        path = out / tree / "evidence" / "summary.json"
+        # A half-written board can make the grader fail; that state is simply not manufacturable.
+        graded[tree] = json.loads(path.read_text()) if path.is_file() else None
+    return graded
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run_id")
+    ap.add_argument("--local", action="store_true", help="use the host's kicad-cli instead of the pinned image")
+    ap.add_argument("--no-commit", action="store_true")
+    args = ap.parse_args()
+
+    sub = REPO / "submissions" / args.run_id
+    if not (sub / "run.json").is_file():
+        sys.exit(f"no {sub / 'run.json'}; is the run's branch checked out?")
+    run = json.loads((sub / "run.json").read_text())
+    ref = f"refs/snapshots/{args.run_id}"
+    taken = snapshots.history(REPO, ref)
+    if not taken:
+        sys.exit(f"no snapshots at {ref} (bench/finish imports them; fetch the ref on another host)")
+
+    per_snapshot = [board_states(s["commit"], run["boards"]) for s in taken]
+    distinct = {tree: board for states in per_snapshot for board, tree in states.items()}
+    with tempfile.TemporaryDirectory(prefix="pcba-curve-") as tmp:
+        graded = grade(distinct, Path(tmp), args.local)
+
+    points, first_pass = [], {}
+    for snap, states in zip(taken, per_snapshot):
+        passing = sorted(b for b, tree in states.items() if graded[tree] and graded[tree]["manufacturable"])
+        for board in passing:
+            first_pass.setdefault(board, snap["t_s"])
+        points.append({"t_s": snap["t_s"], "commit": snap["commit"], "attempted": sorted(states),
+                       "manufacturable": passing})
+    final = per_snapshot[-1]
+    versions = sorted({g.get("kicad_cli_version") for g in graded.values() if g})
+    curve = {
+        "run_id": args.run_id,
+        "ref": ref,
+        "grader": "host kicad-cli (--local)" if args.local else BASE_IMAGE,
+        "kicad_cli_versions": versions,
+        "states_graded": len(distinct),
+        "points": points,
+        # Seconds from the start to the first snapshot in which the board passed. Snapshots are
+        # periodic, so this is an upper bound, and a board can stop passing later.
+        "first_manufacturable_s": first_pass,
+        "final": {b: {"manufacturable": bool(graded[t] and graded[t]["manufacturable"]),
+                      "gates": {k: graded[t]["gates"].get(k) for k in GATES} if graded[t] else None}
+                  for b, t in sorted(final.items())},
+    }
+    (sub / "curve.json").write_text(json.dumps(curve, indent=2) + "\n")
+    print(f"{len(points)} snapshots, {len(distinct)} board states graded -> {sub / 'curve.json'}")
+    for p in points:
+        print(f"  t={p['t_s'] / 60:6.1f} min  attempted {len(p['attempted']):2d}  manufacturable {len(p['manufacturable']):2d}")
+    if not args.no_commit:
+        # Neutral message, no trailers (blinding).
+        subprocess.run(["git", "-C", str(REPO), "add", "--", str((sub / "curve.json").relative_to(REPO))], check=True)
+        if subprocess.run(["git", "-C", str(REPO), "diff", "--cached", "--quiet"]).returncode:
+            subprocess.run(["git", "-C", str(REPO), "commit", "-q", "-m", f"Curve {args.run_id}"], check=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

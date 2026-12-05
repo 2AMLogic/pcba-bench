@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mark a run's start, or snapshot its deliverables at the deadline into submissions/ and commit (PROTOCOL.md §4–§6)."""
+"""Mark a run's start, or record its end: snapshot deliverables/ into submissions/, measure time and tokens, commit (PROTOCOL.md §4–§6)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,9 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import snapshots
+import usage
 
 REPO = Path(__file__).resolve().parent.parent
 # PROTOCOL.md §7: reference designs for these boards live in the kicad-tools repo.
@@ -36,8 +39,11 @@ def main() -> int:
     ap.add_argument("--mark-start", action="store_true", help="record the moment the initial prompt is sent")
     ap.add_argument("--transcript", type=Path, help="full agent session log")
     ap.add_argument("--continues", type=int, help="number of continue prompts sent")
-    ap.add_argument("--tokens", type=int, help="total tokens, if known")
-    ap.add_argument("--cost-usd", type=float, help="total cost, if known")
+    ap.add_argument("--end-reason", choices=("declared_done", "ceiling", "stalled", "operator_stop"),
+                    help="why the run ended (default: declared_done if the agent wrote .done, else operator_stop)")
+    ap.add_argument("--ended-at", help="ISO time the session ended, if not now (default: when .done was written)")
+    ap.add_argument("--tokens", type=int, help="total tokens, only for a transcript format bench/usage.py can't read")
+    ap.add_argument("--cost-usd", type=float, help="total cost, only if the transcript doesn't carry it")
     ap.add_argument("--image-digest", help="track container image ID/digest")
     ap.add_argument("--no-commit", action="store_true", help="don't commit the submission to the branch")
     args = ap.parse_args()
@@ -53,8 +59,11 @@ def main() -> int:
             sys.exit(f"already started at {run['started_at']}")
         run["started_at"] = now()
         run_path.write_text(json.dumps(run, indent=2) + "\n")
-        deadline = datetime.fromisoformat(run["started_at"]) + timedelta(minutes=run["minutes"])
-        print(f"started {run['started_at']}; deadline {deadline.isoformat(timespec='seconds')}")
+        capped = run.get("minutes") is not None
+        limit = datetime.fromisoformat(run["started_at"]) + timedelta(
+            minutes=run["minutes"] if capped else run["ceiling_minutes"])
+        print(f"started {run['started_at']}; {'deadline' if capped else 'safety ceiling'} "
+              f"{limit.isoformat(timespec='seconds')}")
         return 0
 
     if not run["started_at"]:
@@ -62,15 +71,42 @@ def main() -> int:
     if args.transcript is None or not args.transcript.is_file():
         sys.exit("--transcript is required (PROTOCOL.md §6)")
 
-    run["finished_at"] = now()
+    capped = run.get("minutes") is not None  # prepared under the fixed-time protocol (v2)
+    done_file = ws / ".done"
+    declared = not capped and done_file.is_file()
+    if args.ended_at:
+        run["finished_at"] = datetime.fromisoformat(args.ended_at).astimezone(timezone.utc).isoformat(timespec="seconds")
+    elif declared and not args.end_reason:
+        # Driven by hand: the operator may come back long after the agent finished.
+        run["finished_at"] = datetime.fromtimestamp(done_file.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
+    else:
+        run["finished_at"] = now()
     started = datetime.fromisoformat(run["started_at"])
     elapsed = (datetime.fromisoformat(run["finished_at"]) - started).total_seconds() / 60
     run["elapsed_minutes"] = round(elapsed, 1)
-    run["over_deadline"] = elapsed > run["minutes"] + 1
+    if capped:
+        run["end_reason"] = "deadline"
+        run["over_deadline"] = elapsed > run["minutes"] + 1
+    else:
+        run["end_reason"] = args.end_reason or ("declared_done" if declared else "operator_stop")
+        run["declared_done"] = declared
+        run["over_deadline"] = False
+        run["over_ceiling"] = elapsed > run["ceiling_minutes"] + 1
     run["continue_prompts_sent"] = args.continues
-    run["tokens"] = args.tokens
-    run["cost_usd"] = args.cost_usd
     run["image_digest"] = args.image_digest
+
+    # Time and tokens come from the transcript, not from the operator (PROTOCOL.md §4).
+    measured = usage.measure(args.transcript)
+    run["usage"] = measured
+    if measured["tokens"]:
+        run["tokens"] = measured["tokens"]["total"]
+        if args.tokens is not None and args.tokens != run["tokens"]:
+            print(f"note: --tokens {args.tokens} ignored; the transcript shows {run['tokens']}")
+    else:
+        run["tokens"] = args.tokens
+        run["tokens_declared_by_operator"] = args.tokens is not None
+    run["cost_usd"] = measured["cost_usd_reported"] if measured["cost_usd_reported"] is not None else args.cost_usd
+    run["tool_minutes"] = None if measured["tool_seconds"] is None else round(measured["tool_seconds"] / 60, 1)
 
     text = args.transcript.read_text(errors="replace")
     hits = sorted({m.group(0)[:160] for pat in LEAK_PATTERNS for m in pat.finditer(text)})
@@ -99,9 +135,22 @@ def main() -> int:
     shutil.copy2(ws / ".tools.md", out / "tools.md")
     transcript = out / f"transcript{args.transcript.suffix}"
     shutil.copy2(args.transcript, transcript)
+    # The final state closes the snapshot history, which then moves into this repository.
+    store = snapshots.store_path(args.runs_dir.expanduser().resolve(), args.run_id)
+    ref = f"refs/snapshots/{args.run_id}"
+    if not capped or store.is_dir():
+        snapshots.take(ws, store, elapsed * 60)
+        if not args.no_commit:
+            subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "--no-tags", str(store), f"+snapshots:{ref}"],
+                           check=True)
+            taken = snapshots.history(REPO, ref)
+            run["snapshots"] = {"ref": ref, "count": len(taken), "tip": taken[-1]["commit"]}
     (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
+    run_path.write_text(json.dumps(run, indent=2) + "\n")  # lets bench/snapshot see the run has ended
 
     print(f"submission: {out}")
+    print(f"elapsed {run['elapsed_minutes']} min ({run['end_reason']}); tokens {run['tokens']}; "
+          f"cost {run['cost_usd']}; in tools {run['tool_minutes']} min")
     if not args.no_commit:
         branch = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"],
                                 capture_output=True, text=True).stdout.strip()
@@ -123,7 +172,7 @@ def main() -> int:
             judge_branch = f"judge/{args.run_id}"
             subprocess.run(["git", "-C", str(REPO), "branch", "-f", judge_branch, "HEAD"], check=True)
             print(f"committed on {branch}; judge branch {judge_branch} created at the same commit")
-            print(f"push both:  git push origin {branch} {judge_branch}")
+            print(f"push:  git push origin {branch} {judge_branch}" + (f" {ref}" if "snapshots" in run else ""))
             print(f"then open {judge_branch} in each judge's harness (JUDGING.md)")
     if hits:
         print("WARNING: transcript scan found possible protocol violations (PROTOCOL.md §7):")
@@ -131,6 +180,12 @@ def main() -> int:
             print(f"  {h}")
     if run["over_deadline"]:
         print(f"WARNING: snapshot taken {elapsed:.0f} min after start (allotment {run['minutes']})")
+    if run.get("over_ceiling"):
+        print(f"WARNING: run ended {elapsed:.0f} min after start, past its {run['ceiling_minutes']}-minute ceiling")
+    if run["end_reason"] == "operator_stop":
+        print("WARNING: the agent never declared the run finished (no .done); recorded as operator_stop")
+    if measured["tokens"] is None:
+        print("WARNING: bench/usage.py can't read this transcript format; token figures are operator-declared")
     return 0
 
 

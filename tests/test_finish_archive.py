@@ -23,7 +23,8 @@ class FinishArchiveTest(unittest.TestCase):
         self.ws = self.root / "runs" / RID
         self.board = self.ws / "deliverables" / BOARD
         self.board.mkdir(parents=True)
-        for filename in ("bench/finish", "submissions/.gitattributes", ".gitignore"):
+        for filename in ("bench/finish", "bench/snapshots.py", "bench/usage.py",
+                         "submissions/.gitattributes", ".gitignore"):
             dest = self.repo / filename
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / filename, dest)
