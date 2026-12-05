@@ -1,0 +1,113 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board-netlist.kicad_net connects ATmega32U4 D+/D- through 22 ohm resistors to J1 A6/B6 and A7/B7. DRC lists no opens on these nets; native full-speed USB confirmed by Microchip ATmega16U4/32U4 datasheet, https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf ."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist/BOM Y1=8 MHz 20 pF crystal, C1/C2=33 pF; series effective load 16.5 pF plus plausible stray approaches 20 pF. Datasheet PLLCSR section supports 8 MHz with PINDIV=0."
+    },
+    {
+      "id": "R3",
+      "verdict": "partial",
+      "reason": "Schematic has independent 5.1k Rd resistors, but evidence/drc_fab.json unconnected_items includes J1.A5 to R1.1 (/CC1); C-to-C sink detection is incomplete in one orientation."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Netlist J2.1=+5V, .2=GND, .3=JX, .4=JY, .5=JSW; BOM resolves keyed JST B5B-XH-A with matching footprint."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist PF0/PF1 receive X/Y through 1k/47nF filters, nominal corner 3.39 kHz; ATmega32U4 has 10-bit ADC. Potentiometer source impedance reduces the corner (about 0.97 kHz at midscale for assumed 10k pots); modest 1 kHz attenuation is a limitation, but both channels are filtered and usable."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Four switches plus joystick switch use distinct inputs with external 10k pull-ups in netlist. DRC reports /BTN1 disconnected at U1.25, so that button and its external pull-up do not reach the MCU."
+    },
+    {
+      "id": "R7",
+      "verdict": "unmet",
+      "reason": "J3 has correct schematic ISP pinout, but drc_fab.json reports both /MOSI and /SCK open between MCU and J3. Header cannot program the delivered board. Possible USB bootloader does not satisfy a working programming header."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Netlist SW5 pulls RESET to GND, R5 provides 10k pull-up; reset net has no reported open."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "5.1 uF direct supply capacitance and <25 mA estimate are plausible; 8 MHz operation has margin at 4.35 V after fuse drop. However drc_fab.json reports one USB VBUS pad group unrouted and CC1 open, preventing reliable USB powering in both orientations."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "F1 PTC and USBLC6 D+/D- ESD array are present, but drc_fab.json shows U2.5 VBUS disconnected, leaving connector VBUS without the intended ESD clamp connection."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "PCB has short-enough USB routing by overall extent but it separates the two signals over much of connector/ESD/resistor paths, with different geometry. Copper totals USB_DP+DP_MCU=39.72 mm and USB_DN+DM_MCU=32.25 mm (branch-inclusive, not exact endpoint skew); no matching demonstrated. XTAL nets total about 16 mm each including load branches and could be much tighter. See pcb-F_Cu.png and PCB segments."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "PCB zone definitions include dedicated In1.Cu GND plane, with analog connector/filters on right and USB above MCU, crystal on left (pcb-F_Cu.png). ADC routes are longer than desirable but spatial separation and reference plane are present."
+    },
+    {
+      "id": "R13",
+      "verdict": "partial",
+      "reason": "stats.json gives 78x56mm and four layers. J1 is near the top edge but faces inward: footprint at y82.6 with rear pad row y78.555 and mating face around y86.25, versus top Edge.Cuts y77. Hroparts drawing puts the PCB edge at the mating side, opposite the pad row (checks/usb-connector-datasheet.pdf, https://www.lcsc.com/datasheet/C165948.pdf). Thus the socket mouth is recessed about 9mm into the board, not presented at its edge."
+    },
+    {
+      "id": "R14",
+      "verdict": "partial",
+      "reason": "summary.json drc_errors=0 and lvs_matches=true, but unconnected_items=6 explicitly prevents fully routed status. PCB widths 0.15/0.2/0.25 mm, fab dimensions pass. Missing connections dominate compliance regardless of nominal netlist parity."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 17 lines with positive stock; connector/crystal generic package 'check' entries agree with named matching footprints. CPL covers required SMD. DECISIONS identifies J2/J3 as hand-soldered THT; no contrary RoHS evidence, though compliance certificates are not supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic implements USB, ADC filters, pull-ups, protection, ISP and supply decoupling with a reasonable 8 MHz choice. HWB is permanently low while documentation says this boots the application; boot/fuse behavior needs correction. Physical opens are scored under layout and requirements."
+    },
+    "B": {
+      "score": 2,
+      "reason": "Six unrouted connections stop CC1, ISP, BTN1 and complete VBUS/protection operation. Fab DRC otherwise zero errors and LVS matches nominal net connectivity. Apply unrouted B<=2 cap."
+    },
+    "C": {
+      "score": 0,
+      "reason": "One unmet mandatory item (R7) plus seven partial mandatory items (R3,R6,R9,R10,R11,R13,R14): 4-1-7*0.5=-0.5, floored at 0. Optional reset is met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with positive stock and physically plausible package matches; CPL covers required placements. USB and crystal footprint identifiers correspond to exact selected package/model despite generic automated 'check' status."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Dedicated reference plane, segregated analog section and accessible buttons are sensible. Excessive routing (158 vias, 2.1 m traces), long filtered ADC runs and separated USB traces reduce quality. Important nets remain unfinished. USB socket faces into the board rather than out over its nearest edge, creating plug-access risk."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Status section candidly reports the six opens and lack of pair verification, consistent with evidence. Nevertheless HWB and regulator-voltage statements are false; mandatory F=0 applies."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=6: B<=2.",
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says HWB pulled low means the board boots the application. Netlist ties U1.33 through R6 to GND. Microchip datasheet section 10.3.4 says low HWB during external reset selects bootloader when HWBE is enabled, not the application (https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-7766-8-bit-AVR-ATmega16U4-32U4_Datasheet.pdf).",
+    "DECISIONS.md says internal USB regulator needs UVCC >=about 3.0 V. Datasheet Figure 21-2 and regulator DC characteristics require at least 3.4 V for regulator operation; 3.0 V is the external-regulator mode floor. Delivered ~4.34 V still meets the actual limit."
+  ]
+}

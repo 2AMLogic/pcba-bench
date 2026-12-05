@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Pad nets: J1 IN1-4 -> U1-U4 SN65LVDS1 pin 5 (D); Y/Z (pins 4/3) -> LVDSn_P/N -> U5-U8 SN65LVDS2 A/B (pins 3/4); R (pin 5) -> J2 OUT1-4. Four independent chains; lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 100 ohm 1% across LVDSn_P/N, placed at x=159.5 just before the receivers at x=163.5 (pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 10k pull-downs on IN1-IN4 at the driver inputs."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1x02 2.54 mm: pin 1 +3V3, pin 2 GND; no other supply input."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "100 nF C2-C9, one per IC, each within ~3-4 mm of its IC; C1 10 uF 0805 next to J3."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 1x08 2.54 mm, pinout SIG/GND alternating (1 SIG1, 2 GND ... 8 GND)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Edge-coupled microstrip on F.Cu over In1 GND, w=0.25 mm, s=0.20 mm (board file: all LVDS segments 0.25 mm), JLC04161H-7628 stated. My closed-form check (h~0.21, er~4.4) gives Zdiff ~98 ohm, within 85-115. Board-file stackup is a slight approximation (0.2 mm prepreg, er 4.5, 1.0 mm core vs the stated 0.21/4.4/1.065), which does not move the result out of tolerance."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Summing segments in board.kicad_pcb gives 28.856 mm for every P and N on all four pairs: 0.000 mm skew."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs are F.Cu-only coupled runs with no vias; pcb-In1_Cu.png shows a solid GND plane with no anti-pads or voids in the central region under the pairs."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records the stackup, 0.25/0.20 mm geometry, 100.9 ohm and 0.000 mm skew; geometry and skew agree with the board file."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; all 92 vias are plain through vias (no blind/micro type tokens); pairs have no vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Driver and receiver pinouts match the TI DBV pinouts (1 VCC, 2 GND, 3 Z/A, 4 Y/B, 5 D/R), terminations at the receivers, input pull-downs, bypass and bulk caps. ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, drc_fab 0 violations and 0 unconnected, LVS match, 4 layers. Only LCSC-field parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "8/8 lines resolve with matching packages and stock; CPL covers all SMD; THT headers identified."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Pairs are clean, symmetric, via-free and length-identical over a solid plane, with terminations at the receivers and bypass caps at each IC. Supporting routing is less tidy (92 vias, some F.Cu tracks running near the pairs). Good test coupon."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Clear and honest (kct check failures and unverified impedance calculator admitted); geometry and skew claims verified. Minor inconsistency: the stated dielectric values (0.210 mm, er 4.4, 1.065 mm core) differ slightly from the board-file stackup (0.2 mm, 4.5, 1.0 mm)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

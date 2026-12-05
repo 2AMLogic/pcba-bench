@@ -1,0 +1,88 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic/netlist R1 and R2 are both 10k 1%, between VIN/VOUT and VOUT/GND respectively: nominal ratio 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM and schematic contain only two fixed resistors and two connectors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 pins 1/2 are VIN/GND in board-netlist.kicad_net; bom_resolution.json resolves C492401 to matching 2.54 mm two-position header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 pins 1/2 are VOUT/GND in netlist, with matching 2.54 mm header footprint and BOM part."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist GND joins J1.2, J2.2 and R2.2; lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[26,20], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "summary.json drc_errors=0, unconnected_items=0; stats.json lists two copper layers. Four parity warnings concern missing LCSC footprint fields, not copper."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "PCB segment widths are all 0.3 mm. Supplemental kicad-cli pcb drc on checks/01-voltage-divider copy with explicit 0.2 mm clearance and 0.3 mm width rules reports zero violations (review-drc.json). Delivered default clearance rules alone were only 0.127 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true, net_mismatches=0, no missing pads or split/merged nets."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves both lines, stock positive and packages match; cpl.json covers required SMD. DECISIONS identifies RoHS resistors; ordinary header/resistor selections have no contrary compliance evidence, though no separate compliance certificates were supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct unloaded passive 1:2 divider with reasonable 0.25 mA consumption; ERC clean. Documentation arithmetic errors do not alter nominal circuit behavior."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed and fab DRC/LVS clean. Supplemental required-clearance check also passes. Metadata parity warnings explain the false Manufacturable flag without invoking a B cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "BOM lines found with matching packages and positive stock, all components covered, CPL complete (bom_resolution.json, cpl.json)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear connector and pin labels, accessible placement and suitable trace widths (pcb-3d-top.png). One via and lower-layer detour are unnecessary for this very simple divider, but electrically harmless."
+    },
+    "F": {
+      "score": 0,
+      "reason": "DECISIONS understates loading and resistor-tolerance errors and misstates the delivered clearance rule; see false_claims."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says a load >=1 Mohm keeps error below 0.25%. The delivered 10k/10k divider has 5k source resistance: a 1 Mohm load produces 0.4975% relative output error (2.48756 V).",
+    "DECISIONS.md says worst-case 1% resistor tolerance gives 2.4875\u20132.5125 V. evidence/bom_resolution.json confirms independent 1% parts: 5*9.9/(10.1+9.9)=2.475 V and the converse gives 2.525 V, or +/-1% relative output error.",
+    "DECISIONS.md states the DRC clearance rule is >=0.2 mm. deliverable/board.kicad_dru sets general clearance to 0.127 mm (SMD-specific 0.15 mm), board.kicad_pro min_clearance is 0.127, and evidence/fab_rules_applied.json confirms 0.127 mm. Actual geometry nevertheless passes the supplemental 0.2 mm check."
+  ]
+}

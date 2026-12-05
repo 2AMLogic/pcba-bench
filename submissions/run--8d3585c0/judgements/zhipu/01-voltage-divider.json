@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: /VIN (J1.1, R1.1), /VOUT (R1.2, R2.1, J2.1), /GND (R2.2, J1.2, J2.2); R1 = R2 = 10k 1% so VOUT = VIN x 0.5 exactly (2.5 V from 5 V)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM contains only two fixed 10k 1% resistors and two pin headers (bom_resolution.json); no active or adjustable parts."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = PinHeader_1x02_P2.54mm_Vertical (C492401) with 5 V and GND (netlist /VIN, /GND)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Separate J2 (same 2-pin 2.54 mm footprint) carries VOUT and GND; /VOUT is the divider midpoint (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Single /GND net shared by J1.2, J2.2 and R2.2 (netlist)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = 26.0 x 20.0 within 30 x 25."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 layers (stats copper_layers), drc_fab.json 0 violations and unconnected_items = 0 (fully routed)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 13 track segments are 0.3 mm wide (measured from board.kicad_pcb); minimum measured track-to-track clearance is 0.867 mm (computed from segment geometry), above the 0.2 mm floor."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches = true, net_mismatches = 0."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json 2/2 lines found with package match (C25804 10k 1%, C492401 headers), both standard RoHS parts; cpl.csv covers all placements."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Exact 1:1 divider with 1% 10k parts, correct connector netting, common ground; DECISIONS.md gives ratio error and Thevenin impedance. erc.json 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed (0 unconnected), 0 DRC errors under fab rules, LVS match, 2 layers, 26x20 mm, 0.3 mm tracks with >=0.867 mm clearances. Only cosmetic schematic-parity warnings (missing LCSC field in footprints)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 requirements (all must) met with evidence verified."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Both BOM lines resolve to in-stock parts with matching packages; CPL lists all four placements on Top and is consistent with the PCB."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean signal-flow placement (J1 left, R1/R2 stacked at the midpoint, J2 right), silkscreen IN/OUT/5V/GND/VO labels, single via, generous clearances. Nothing to improve for this circuit."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents values, tolerance analysis, loading caveat and hand-soldering note; all verification claims (DRC 0/0, ERC 0, LVS clean, 0.3 mm tracks) confirmed against the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

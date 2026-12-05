@@ -1,0 +1,88 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic R1 and R2 are equal fixed 10k resistors from VIN to VOUT to GND: unloaded ratio 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Schematic and bom_resolution.json contain only two fixed resistors and two connectors."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 in schematic carries VIN/GND and uses PinHeader_1x02_P2.54mm_Vertical; BOM resolves matching C492401."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate matching 2.54 mm header on VOUT/GND in schematic and top render."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic GND labels join J1.2, J2.2 and R2 bottom; lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json gives 26 x 20 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "stats.json lists two copper layers; summary.json gives zero fab DRC errors and zero unconnected items."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 13 PCB segments have width 0.3 mm. A deliverable copy in check-divider with appended 0.2 mm clearance and 0.3 mm width rules passes kicad-cli pcb drc with zero violations (check-divider/review-drc.json). Original rules do not enforce 0.2 mm, but the geometry passes."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/lvs.json matches=true; no copper mismatch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves C25804 and C492401 with matching packages and positive stock; cpl.json covers required SMT. DECISIONS.md identifies the resistors as RoHS; no contrary material evidence is supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct passive 1:2 divider; no blocking circuit defect and zero ERC errors. Incorrect tolerance discussion does not change nominal function."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed matching copper and zero fab DRC errors. Independent 0.3/0.2 mm check on a copy also passes. Metadata parity warnings are recorded separately by the evidence."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All ten mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Both BOM lines resolve with matching packages and positive stock; CPL covers all SMT placements."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear interface labels and straightforward accessible placement; unnecessary layer transition and missing footprint LCSC metadata are minor finish issues."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation includes false clearance-rule and numerical accuracy claims; apply F=0."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says the DRC clearance rule is >=0.2 mm; evidence/fab_rules_applied.json min_clearance=0.127 and deliverable/board.kicad_dru specifies 0.127 mm (the geometry nevertheless passes 0.2 mm).",
+    "DECISIONS.md claims 1% resistor worst case is 2.4875\u20132.5125 V / about +/-0.5%. The 10k +/-1% parts confirmed by bom_resolution.json give 5*9.9/(10.1+9.9)=2.475 V and 2.525 V, i.e. +/-1% of nominal.",
+    "DECISIONS.md says >=1 Mohm load keeps error below 0.25%; its documented 5 kohm Thevenin impedance gives 5000/(1000000+5000)=0.4975% relative output error at 1 Mohm."
+  ]
+}

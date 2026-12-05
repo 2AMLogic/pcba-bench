@@ -1,0 +1,96 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "BOM/evidence/bom_resolution.json resolve U1 C8734 STM32F103C8T6, matching LQFP-48 footprint."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist ties U1.1/24/36/48/9 to +3V3 and .23/35/47/8 to GND. Five 100nF capacitors C3-C7 placed around corresponding supply regions, C8=1uF at analog supply and C9/C2 bulk. PCB render shows local supply capacitors; routing could be tighter."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist Y1 is 8 MHz with U1.5/.6 OSC_IN/OUT; C10/C11=33pF. BOM crystal CL=20pF; 16.5pF effective capacitor load plus about 3.5pF parasitics is plausible."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "Netlist BOOT0 U1.44 and BOOT1 U1.20 each have 10k pulldown R3/R4; defaults to flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "D1 red LED anode through R5=1k to 3.3V, cathode to U1.2 PC13; nominal sink current 1.3mA (netlist and BOM)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54mm header at right edge; netlist pins 1=3V3,2=U1.37 SWCLK,3=GND,4=U1.34 SWDIO,5=U1.7 NRST,6=SWO. summary.json unconnected_items=0."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "Netlist J2.6 connects U1.39 PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C VBUS connects C1 and U2 VIN, both CC pins have independent 5.1k pulldowns, GND connected; all VBUS pads routed according to drc_fab.json. Thin 0.25mm power route is documented."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3, 10uF input and 22uF output provide nominal voltage/current capability. However BOM C2 is X5R ceramic, while manufacturer stability guidance specifies 22uF tantalum; equivalent ESR/stability is not established. Only GND pour exists, with no +3V3 tab heat-spreading pour, so assumed 90C/W at 0.66W is not supported. Ripple under full load is asserted without analysis. Manufacturer datasheet: https://datasheet.lcsc.com/lcsc/1811142212_Advanced-Monolithic-Systems-AMS1117-3-3_C6186.pdf ."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[56,38] and two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "Evidence summary reports zero fab DRC errors/unconnected items and matching LVS. PCB widths 0.2/0.25mm pass. But supplemental 0.15mm-rule check on copied board finds 152 clearance errors, including 0.1275mm gaps from +3V3 vias to B.Cu GND zone (checks/04-stm32-devboard/review-drc.json); delivered geometry fails the stricter brief, even though fab-floor DRC passes."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 15 BOM lines resolve with positive stock; named crystal/USB footprints match package/model despite generic 'check' statuses. cpl.json covers all required SMT; J2 hand soldering documented. No contrary RoHS evidence; certificates not supplied."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "MCU supply, boot, HSE, LED and SWD schematic is correct and ERC clean. Full-load regulator stability/thermal behavior is insufficiently justified for the supplied ceramic output capacitor and footprint-only heat path."
+    },
+    "B": {
+      "score": 3,
+      "reason": "Fully routed and evidence fab DRC/LVS clean, with complete fab outputs. Delivered copper nevertheless violates customer-specific 0.15mm clearance at the zone boundaries; evidence uses a 0.127mm fab floor. No evidence-pack mechanical DRC cap applies."
+    },
+    "C": {
+      "score": 3,
+      "reason": "R9 and R11 partial, all other mandatory requirements met: 4-2*0.5=3. Optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Resolved stocked BOM with matching selected footprints; CPL covers required placements, and THT assembly is identified."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional grouping and decoupling placement are reasonable, but 89 vias/1066mm routing, no regulator output-tab heat spreader, skinny extended VBUS routing and an unlabeled SWD pinout on silk limit readiness (stats.json, pcb-3d-top.png). J1 also faces inward: mating face about y95.25 is over 9mm from top edge y86, with rear pads nearest the edge, contrary to the Hroparts recommended edge orientation (checks/usb-connector-datasheet.pdf). Plug-body clearance is not demonstrated."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Most decisions and two dangling tracks are honestly documented. Exact claim of only two DRC warnings conflicts with the pinned evidence's additional USB footprint warning; F=0 per rubric."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claim: F=0. Supplemental customer-clearance findings do not replace the ground-truth fab DRC count."
+  ],
+  "false_claims": [
+    "DECISIONS.md states final DRC has 2 warnings, both track_dangling. evidence/drc_fab.json has those two plus a lib_footprint_mismatch warning for J1 (three physical-report warnings), as well as separate schematic parity warnings. Zero errors and zero unconnected remain correct."
+  ]
+}

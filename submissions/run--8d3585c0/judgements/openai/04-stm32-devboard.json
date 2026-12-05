@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 is STM32F103C8T6, C8734, resolved in bom_resolution.json with matching LQFP-48."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist connects VDD 24/36/48, VDDA 9 and VBAT 1 to +3V3; VSS 23/35/47 and VSSA 8 to GND. C3-C7 provide 100nF bypassing around U1 in the top render, C8 adds 1uF on VDDA, C2/C9 provide bulk capacitance."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist Y1 connects to U1.5/6 (OSC_IN/OUT), C10/C11=33pF to GND. BOM confirms 8MHz 20pF crystal; 33/2 plus about 4pF stray is plausible."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3 and R4 are 10k pull-downs on BOOT0 U1.44 and BOOT1 U1.20 in the netlist."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R5=1k feeds red D1 from +3V3; cathode is U1.2/PC13, yielding about 1.3mA sink current."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist J2 pins 1-6 are +3V3, SWCLK U1.37, GND, SWDIO U1.34, NRST U1.7, SWO U1.39. PinHeader_1x06_P2.54mm_Vertical sits at the right edge in the top render."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 connects to PB3/SWO U1.39 in the netlist."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS feeds U2.3 and C1; both CC pins have separate 5.1k pull-downs. No unconnected items in evidence; connector/power path supports the specified nominal supply."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 and nominal 10uF input/22uF output meet the basic voltage/current intent, but full-load thermal and stability/ripple claims are not established. pcb-F_Cu.png has no output-tab heat-spreading pour; C2 is ceramic X5R per bom_resolution.json, whereas the AMS datasheet stability example specifies 22uF tantalum. No ESR/DC-bias or transient analysis is supplied. AMS datasheet p4: https://www.qdatasheet.com/pdf-html/280080/ADIMOS/4page/AMS1117.html"
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json reports 56 x 38 mm and two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json reports zero fab DRC errors, zero unconnected items and matching LVS. Tracks >=0.2mm; a copy with 0.15mm clearance/width rules and zone refill has only two dangling warnings (check-stm32/review-drc.json)."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 15 BOM lines resolve with positive stock, and cpl.json covers required SMT. Parts are standard commercial packages; no contrary RoHS evidence. USB/crystal automated package checks need manual review but named footprints are consistent."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "MCU supply, boot, reset, clock and LED circuits are correct with zero ERC errors. Regulator output-capacitor stability and full-load thermal performance remain inadequately supported."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed copper matches schematic, zero fab DRC errors and appropriate widths/clearances. Evidence metadata parity warnings and library warning do not trigger a B cap."
+    },
+    "C": {
+      "score": 3,
+      "reason": "One mandatory requirement (R9) partial; all others met. Raw C=3.5, conservatively assigned integer 3; optional SWO is met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Resolved stocked BOM and complete CPL, but USB footprint library mismatch plus J1/Y1 package-check flags leave assembly verification short of the strongest anchor."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Usable edge SWD access and supply capacitors, but 89 vias, no regulator tab spreading area, long power routes and minimal functional pin labels are below a finished development-board standard."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Useful disclosure of leftover stubs and narrow VBUS route, but the stated warning count and thermal-pour assumption disagree with the delivered evidence."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says final DRC has two warnings; evidence/drc_fab.json contains three: two track_dangling warnings plus a USB-C lib_footprint_mismatch warning.",
+    "DECISIONS.md bases the 90 C/W thermal estimate on a small pour at the SOT-223. PCB F.Cu render and board zone definitions show only a B.Cu GND zone, with U2 output tab connected by narrow tracks rather than a +3V3 heat-spreading pour; the claimed thermal implementation is absent."
+  ]
+}

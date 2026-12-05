@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U5 ADS131M04 (4-ch simultaneous delta-sigma, up to 32 kSPS/ch) with AIN0-3 P/N on F0P..F3N (schematic netlist via kicad-cli on a copy); 8.192 MHz clock supports >=8 kSPS."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Schematic: ATmega32U4 with native USB, D+/D- via 22R to USB-C. As built, /DM_MCU is in the drc_fab.json unconnected list and VBUS/+5V/+3V3D are incomplete, so the USB link cannot work without rework."
+    },
+    {
+      "id": "R3",
+      "verdict": "unmet",
+      "reason": "Schematic connects SCLK/DIN/DOUT/CS/DRDY/SYNC-RESET to U1 (SPI, 768 kbit/s needed, ample margin), but on copper ADC_CS, ADC_DRDY, ADC_SYNC, SCK, MOSI, MISO are all listed as unconnected in drc_fab.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "X1 8.192 MHz CMOS oscillator OUT -> U5 CLKIN (/ADC_CLK), dedicated to the converter. X1 has no LCSC number (bom_resolution missing)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Only USB-C J1 VBUS -> F1 -> +5V feeds AMS1117 and LP5907; no other supply connector (J3-J6 are inputs, J2 ISP). Power nets are not fully routed (scored under B)."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "Separate LP5907-3.3 (+3V3A) feeds only AVDD with C10-C12; DVDD on +3V3D with 100 nF. Design is right, but +3V3A, +3V3D and +5V are among the unrouted nets (drc_fab.json), and placement does not put bypass caps deliberately at the pins (auto-grid)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "J3-J6 one 2-pin header per channel, PESD5V0S2BT TVS per pair plus 1k series resistors (netlist). The TVS parts and 1k 0.1% resistors have no LCSC number (bom_resolution.json missing), so the protection is not assembly-ready."
+    },
+    {
+      "id": "R8",
+      "verdict": "partial",
+      "reason": "Topology and nominal values identical per leg and per channel (1k + 1nF CM, 10nF diff). But the series 1k 0.1% resistors are unsourced, and the 1nF/10nF caps (C1588, C57112) are X7R, not C0G as the schematic states, which degrades matching (admitted in DECISIONS.md)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "DECISIONS.md states +/-1.2 V differential FS at gain 1 and gives filter corners, but explicitly says the common-mode/absolute input range vs AGND was not checked, and gives no leakage, source-impedance or settling justification for the TVS/1k/filter values."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "Single GND net with In1.Cu GND zone (stats.json zones=2, DECISIONS). With 209 vias, an unplanned floorplan and incomplete routing, plane continuity under digital returns is not demonstrated."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "DECISIONS.md: placement is 'auto-grid placement ... not a deliberate analog/digital floorplan'; the analog region is not separated from USB/MCU/clocks."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; through vias only."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 3,
+      "reason": "Schematic is plausible and complete: ADS131M04 with dedicated oscillator, separate LP5907 analog LDO, CAP pin cap, SPI+DRDY+SYNC to 32U4, USB-C sink with ESD/PTC, TVS+RC front end. ERC 0. Defects: filter caps are X7R despite 'C0G' labelling, no input-range/common-mode analysis. ADS131M04 pinout taken from the KiCad symbol; I did not verify it against the TI datasheet."
+    },
+    "B": {
+      "score": 1,
+      "reason": "37 unconnected items over 16 nets including all power rails and the ADC SPI (summary unconnected_items=37); cap B<=2 applies and the board is far from fully routed. 0 DRC errors, LVS consistent for routed copper. 90x70 mm, 4 layers."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Two must requirements unmet (R3, R11) and six partial (R2, R6, R7, R8, R9, R10): 4 - 2 - 3 => floor 0."
+    },
+    "D": {
+      "score": 1,
+      "reason": "bom_resolution.json resolved=false: 4 of 24 lines have no LCSC number, including the ADC U5, oscillator X1, TVS D1-D4 and the eight 1k 0.1% resistors. The central converter cannot be assembled from this BOM. CPL covers all SMD."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Auto-grid placement with no analog/digital floorplan, 209 vias, unrouted power. Some care at schematic level (separate analog LDO, matched RC) but the layout is not what an engineer would ship."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md states up front that the board is partial and not manufacturable, lists exactly the 16 incomplete nets / 37 unconnected items matching drc_fab.json, the missing LCSC lines matching bom_resolution.json, and corrects its own C0G claim. No claim contradicted by the evidence."
+    }
+  },
+  "caps_applied": [
+    "Unrouted connections > 0 (37) -> B <= 2"
+  ],
+  "false_claims": []
+}

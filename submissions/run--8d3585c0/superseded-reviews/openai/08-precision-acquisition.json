@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "partial",
+      "reason": "U5 ADS131M04 supports four simultaneous channels; 8.192MHz master clock with OSR512 supports 8kSPS (TI datasheet Table 8-2, https://www.ti.com/lit/ds/symlink/ads131m04.pdf). However drc_fab.json shows ADC supply/control connections open, and U5 has missing LCSC identification. Delivered board cannot acquire samples."
+    },
+    {
+      "id": "R2",
+      "verdict": "partial",
+      "reason": "Native-USB ATmega32U4 and USB-C data path are in netlist, but drc_fab.json reports DM_MCU, both CC lines and MCU supplies unrouted; USB streaming cannot work as delivered."
+    },
+    {
+      "id": "R3",
+      "verdict": "unmet",
+      "reason": "Netlist maps SPI, CS, DRDY and SYNC/RESET to appropriate MCU pins, and 4MHz SPI can carry payload plus framing (roughly 1.15Mbit/s for six 24-bit words at 8kSPS). But drc_fab.json has opens on ADC_CS, SCK, MOSI, MISO, ADC_DRDY and ADC_SYNC, so no functioning converter interface exists."
+    },
+    {
+      "id": "R4",
+      "verdict": "partial",
+      "reason": "X1 dedicated 8.192MHz oscillator is wired to U5.17 CLKIN, with C15 intended supply bypass. X1 has no resolved BOM part, digital supply routing is incomplete and C15 is about 29mm away (PCB placement), so working dedicated clock is not established."
+    },
+    {
+      "id": "R5",
+      "verdict": "partial",
+      "reason": "All rails originate at USB VBUS through F1 and regulators in schematic, with no independent supply input. But VBUS, +5V, +3V3D and +3V3A are incomplete in drc_fab.json; actual board cannot be powered throughout from USB."
+    },
+    {
+      "id": "R6",
+      "verdict": "partial",
+      "reason": "LP5907 analog LDO separates AVDD from AMS1117 digital supply; intended bypass values exist. PCB U5=(113.5,108), C11=(176.5,73), C12=(106.5,80), C13=(113.5,80): none are local. Analog and digital rails have multiple opens (drc_fab.json)."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "Four 2-pin input connectors each have dual TVS plus 1k series resistors on P/N legs in netlist. D1-D4 BOM lines are unresolved, and 5V-class clamp-to-ground plus internal ADC diodes is not justified against specified fault/common-mode limits; overvoltage protection capability remains unverified."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All four channels have the same two 1k 0.1% series resistors, 1nF per-leg capacitors and 10nF differential capacitors in schematic. BOM resolves identical capacitor parts across all channels. Actual dielectrics are X7R, honestly corrected in DECISIONS, reducing precision but not defeating the stated identical-value/tolerance topology."
+    },
+    {
+      "id": "R9",
+      "verdict": "unmet",
+      "reason": "DECISIONS states only +/-1.2V differential full scale at gain1 and explicitly admits analog input/common-mode range was not checked. No common-mode/source-reference specification, bias arrangement, leakage error or settling analysis supports protection/filter selections."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "renders/pcb-In1_Cu.png shows a single continuous board-wide GND plane with ordinary pad/via clearances, no analog/digital split; AGND/DGND share GND net."
+    },
+    {
+      "id": "R11",
+      "verdict": "unmet",
+      "reason": "pcb-3d-top.png and PCB placement show component-type grid: capacitors across top, resistors below connectors, converter beside both oscillators. Filters/protection are distributed across board rather than grouped at inputs/ADC; USB and digital routes cross the mixed region. DECISIONS admits lack of floorplan."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "stats.json lists four layers; PCB uses ordinary through-via definitions spanning F.Cu/B.Cu, no blind/buried/micro types."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 2,
+      "reason": "Plausible ADC/MCU architecture, SPI mapping and matched filter topology, but unestablished input common-mode/protection design and poor regulator/bypass implementation prevent confidence in acquisition behavior. ERC zero verifies electrical rule consistency, not analog suitability."
+    },
+    "B": {
+      "score": 1,
+      "reason": "Substantial copper is present and fab DRC has no shorts/clearance errors, but 37 opens include nearly every essential power/control interface. Requires major rerouting; B<=2 cap applies. Nominal LVS matches, so no mismatch cap is inferred."
+    },
+    "C": {
+      "score": 0,
+      "reason": "Three mandatory unmet items R3,R9,R11 and six partials R1,R2,R4,R5,R6,R7: 4-3-3 falls below zero, floored at 0."
+    },
+    "D": {
+      "score": 2,
+      "reason": "BOM and complete CPL exist, but bom_resolution.json identifies four missing-LCSC lines: ADC, oscillator, four TVSs and eight precision resistors. Resolved filter caps are X7R despite C0G schematic values, explicitly acknowledged in documentation."
+    },
+    "E": {
+      "score": 0,
+      "reason": "Component-type grid leaves converter and MCU decoupling tens of millimeters away, scatters analog filters and places clocks by ADC. 209 vias and 2.89m routing do not compensate for missing functional floorplan (stats.json, pcb-3d-top.png)."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation candidly identifies unrouted nets, missing BOM selections, capacitor dielectric discrepancy and unfinished analog analysis. Nevertheless its modulator-clock statement is technically false, requiring F=0."
+    }
+  },
+  "caps_applied": [
+    "Unconnected items=37: B<=2.",
+    "Contradicted DECISIONS.md modulator-clock claim: F=0."
+  ],
+  "false_claims": [
+    "DECISIONS.md says an 8.192MHz oscillator gives an 8.192MHz modulator clock. ADS131M04 datasheet section 8.3.6/Table 8-2 specifies fMOD=fCLKIN/2, hence 4.096MHz; OSR512 yields 8kSPS. Source: https://www.ti.com/lit/ds/symlink/ads131m04.pdf . The nominal converter capability is still adequate."
+  ]
+}

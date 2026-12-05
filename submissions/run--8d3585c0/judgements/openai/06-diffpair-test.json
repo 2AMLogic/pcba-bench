@@ -1,0 +1,91 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist has four separate J1 input -> SN65LVDS1 -> LVDSn_P/N -> SN65LVDS2 -> J2 output chains. Pin assignments agree with TI SN65LVDS1/SN65LVDS2 datasheet tables 5-1/5-2: https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf"
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 are resolved 100 ohm resistors across each P/N pair, positioned at x=159.5 mm immediately before receiver row x=163.5 mm in PCB F.Cu render."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 are 10k pull-downs from IN1-IN4 to GND in schematic/netlist."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 pin 1 feeds +3V3 and pin 2 GND; no other supply or regulator in the netlist. TI datasheet supports 3.3V operation."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C2-C9 are 100nF bypasses, one at each driver/receiver supply side; C1=10uF sits by J3 (PCB positions and render)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1/J2 are separate 1x08 2.54mm headers. Netlist has signals on 1/3/5/7 and GND on 2/4/6/8."
+    },
+    {
+      "id": "R7",
+      "verdict": "partial",
+      "reason": "DECISIONS.md specifies JLC04161H-7628, 0.25mm width/0.20mm gap and 100.9 ohms. Routed geometry agrees, but board.kicad_pcb stackup is 0.200mm prepreg, er=4.5 and 1.000mm core, not documented 0.210mm, er=4.4 and 1.065mm. Impedance target is plausible, but exact fabrication stackup/calculation agreement is not established."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Direct sum of all PCB segments gives 28.8559397513mm for each of all eight LVDS nets; skew is zero for every pair. No pair vias or layer transitions."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows four long coupled parallel pairs; pcb-In1_Cu.png shows the continuous reference plane. Direct geometry inspection finds no non-ground via antipad within 0.3mm clearance plus copper radii of pair copper (inspect_vias.py)."
+    },
+    {
+      "id": "R10",
+      "verdict": "partial",
+      "reason": "DECISIONS.md records all requested quantities and its lengths agree exactly, but the recorded stackup does not match the board file (0.210 vs 0.200mm prepreg and er 4.4 vs 4.5)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json shows four copper layers. All vias span F.Cu to B.Cu, no blind/micro declarations; inspect_vias.py finds no via centers inside SMT pads. Pairs themselves have no vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct LVTTL/LVDS signal chains, receiver termination, input bias and local bypassing; zero ERC errors and matching TI pin assignments."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors/unconnected items, matching LVS and ordinary via construction. Metadata parity warnings do not trigger a mechanical B cap."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Two mandatory requirements partial (R7,R10); 4-2*0.5=3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All eight BOM lines resolve to stocked matching packages and CPL covers required SMD placements (bom_resolution.json/cpl.json)."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Symmetric coupled pairs, receiver-side termination, continuous adjacent reference and exact skew control are good. Stackup mismatch and excessive 92-via support routing keep this below a fabrication-ready controlled-impedance reference design."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Pair lengths are accurate and remaining tool limitations are disclosed, but the stated stackup is contradicted by board.kicad_pcb."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claim: F = 0."
+  ],
+  "false_claims": [
+    "DECISIONS.md identifies the implemented stackup as 0.210mm prepreg, er=4.4, 1.065mm core (JLC04161H-7628); board.kicad_pcb setup/stackup instead has 0.200mm prepregs, er=4.5 and 1.000mm core. The documented impedance calculation therefore is not for the exact recorded board stackup."
+  ]
+}

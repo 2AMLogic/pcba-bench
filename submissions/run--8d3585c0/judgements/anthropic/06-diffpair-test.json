@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli export on a copy): INn -> Un SN65LVDS1 D; Y/Z -> LVDSn_P/N -> U(n+4) SN65LVDS2 A/B; R -> OUTn on J2. Four identical channels; pinout (1 VCC, 2 GND, 3 Z/A, 4 Y/B, 5 D/R) is consistent with the TI DBV package."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R5-R8 100R 1% (C22775) across each LVDSn_P/N at the receiver end (F_Cu render shows resistors adjacent to U5-U8)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R1-R4 10k pull-downs on IN1-IN4 (netlist) -> defined low; receiver also has open-input fail-safe."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J3 1x2 2.54 mm: pin1 +3V3, pin2 GND; no regulator in BOM."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C2-C9 100 nF, one per IC VCC; C1 10 uF bulk at J3 (netlist, BOM)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J1 and J2 1x8 2.54 mm, pins 1/3/5/7 signals and 2/4/6/8 GND, each signal adjacent to a GND pin."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS states JLC04161H-7628 (0.21 mm prepreg, er 4.4), w=0.25, s=0.20 -> 100.9 ohm. My closed-form check (edge-coupled microstrip) gives roughly 94-101 ohm, within +/-15%. All pair tracks are 0.25 mm on F.Cu (my script on the PCB copy)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "My per-net length sum on the PCB copy: all eight LVDS nets 28.86 mm, skew 0.00 mm."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Pairs on F.Cu only (no vias); In1.Cu is a solid GND zone; my In1.Cu SVG export (zones refilled) shows anti-pads only near the IC/header clusters, none in the pair corridor."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md records stackup, width 0.25/gap 0.20, 100.9 ohm and 0.000 mm skew."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json 4 copper layers; only through vias in the PCB (no blind/buried/micro; pairs have no vias)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct driver/receiver pinouts, termination at receiver, input pull-downs, per-IC bypass and bulk; ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors, 0 unconnected, LVS match, 4 layers. Parity warnings are only missing LCSC fields."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 11 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 8 BOM lines resolve to in-stock parts with matching packages; CPL covers all SMD; THT headers noted."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Diff pairs are clean, symmetric, via-free and over solid GND, with termination at the receiver pins. Non-critical routing is autorouter-style (92 vias, long single-ended tracks running beside some pairs) and kct mask/copper heuristics unresolved, but nothing that compromises the coupon."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Records stackup, geometry, impedance, skew and the method; discloses the unresolved kct check findings and the unchecked impedance calculator. All checked claims (lengths, layers, DRC 0, nets) agree with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -14,6 +14,7 @@ Grouped by agent, toolkit and time limit; repeated runs are averaged.
 | codex-cli / gpt-6-astra | bare | 60 min | 1 | **88.3** | 8 | – | – | – | 96✓ | 100✓ | 94✓ | 94✓ | 74 | 92✓ | 96✓ | 50 | 94✓ | 92✓ |
 | claude-code / claude-opus-5-5 | bare | 60 min | 1 | **80.8** | 6 | – | – | 16.02* | 94✓ | 100✓ | 92✓ | 89✓ | 95✓ | 58 | 82✓ | 45 | 78 | 75 |
 | codex-cli / gpt-6.1-sol | kicad-tools | 60 min | 1 | **67.0** | 0 | – | – | – | 94 | 100 | 98 | 71 | 88 | 46 | 92 | – | 34 | 48 |
+| claude-code / claude-opus-5-5 | kicad-tools | 60 min | 1 | **57.6** | 0 | – | – | 12.70* | 96 | 96 | 92 | 62 | 91 | – | 98 | – | 40 | – |
 | claude-code / claude-fable-5-1 | bare | 60 min | 1 | **43.6** | 3 | – | – | 26.40* | 92✓ | 98✓ | 90✓ | 29 | 65 | – | 62 | – | – | – |
 
 ## All runs
@@ -25,3 +26,4 @@ Grouped by agent, toolkit and time limit; repeated runs are averaged.
 | 2026-12-04 | codex-cli / gpt-6-astra | bare | 60 min | 88.3 ⚑ | 8 | 96✓ | 100✓ | 94✓ | 94✓ | 74 | 92✓ | 96✓ | 50 | 94✓ | 92✓ | `run--ca689a46` |
 | 2026-12-04 | claude-code / claude-fable-5-1 | bare | 60 min | 43.6 ⚑ | 3 | 92✓ | 98✓ | 90✓ | 29 | 65 | – | 62 | – | – | – | `run--bda2a162` |
 | 2026-12-04 | codex-cli / gpt-6.1-sol | kicad-tools | 60 min | 67.0 ⚑ | 0 | 94 | 100 | 98 | 71 | 88 | 46 | 92 | – | 34 | 48 | `run--aeaf4b2c` |
+| 2026-12-04 | claude-code / claude-opus-5-5 | kicad-tools | 60 min | 57.6 ⚑ | 0 | 96 | 96 | 92 | 62 | 91 | – | 98 | – | 40 | – | `run--8d3585c0` |

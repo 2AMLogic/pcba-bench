@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1=R2=10k 1% (board.kicad_pcb values; BOM C25804); VIN-R1-VOUT-R2-GND per pad nets; ratio 0.5."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM has only fixed resistors and two headers (bom_resolution.json)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm, pad1 /VIN, pad2 /GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 PinHeader_1x02_P2.54mm, pad1 /VOUT (divider midpoint R1.2/R2.1), pad2 /GND."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1.2 and J2.2 both on /GND; lvs.json matches."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm 26x20 (limit 30x25)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 violations and 0 unconnected."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 13 track segments are 0.3 mm (board.kicad_pcb); grader fab DRC 0 clearance violations."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 mismatches."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolved, both lines found with in-stock LCSC parts; cpl covers both SMD resistors. RoHS: standard UNI-ROYAL / XFCN parts (not independently verified)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 10k/10k divider, common ground, ERC 0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS match, within size and layer limits; only LCSC-field parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Both BOM lines resolve, packages match footprints, good stock; CPL complete."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clear IN/OUT and per-pin silkscreen, logical left-to-right flow; one via for ground crossover; no pour. Good for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise, with loading/tolerance analysis and gaps; claims (0.3 mm tracks, DRC 0, LVS clean, 26x20) agree with evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

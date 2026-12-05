@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 LQFP-48, LCSC C8734 (bom_resolution.json found, package match)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli export on a copy): VBAT 1, VDDA 9, VDD 24/36/48 on +3V3; VSS 23/35/47 and VSSA 8 on GND. 100 nF C3-C7 plus C8 1uF on VDDA, bulk C9 4.7uF and C2 22uF. Some decouplers are several mm from their pins (pcb-3d-top.png), but present."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 3225 crystal (CL 20 pF) on PD0/OSC_IN and PD1/OSC_OUT with 2x33 pF C0G C10/C11 => ~20 pF with stray."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "/BOOT0: R3 10k to GND; /BOOT1 (PB2): R4 10k to GND; boots from main flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "D1 anode via R5 1k to +3V3, cathode to PC13 (active low), ~1.3 mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 +3V3, 2 SWCLK PA14, 3 GND, 4 SWDIO PA13, 5 NRST, 6 SWO PB3; at right board edge (pcb-3d-top.png). Custom pin order is not silkscreened on the board, only in DECISIONS.md."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO (PB3) on J2 pin 6."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 (C165948) at top edge, VBUS to AMS1117 input, CC1/CC2 each 5.1k to GND so C-to-C sources supply 5 V. VBUS tracks 0.25 mm (adequate for 500 mA)."
+    },
+    {
+      "id": "R9",
+      "verdict": "partial",
+      "reason": "AMS1117-3.3 (+/-1.5-2%, 1 A, 10uF in/22uF out meets stability) is electrically adequate and dropout ~1.1 V just fits 4.5 V. Thermal at full load is not demonstrated: 0.66 W worst case, but the SOT-223 tab (VO/+3V3) has no copper area beyond the footprint pad and +3V3 is routed with 0.2 mm tracks (stats.json: only 1 zone, the B.Cu GND pour). DECISIONS assumes 90 C/W 'on a small pour' that is not present; with a bare pad Tj approaches the 125 C limit."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 56 x 38 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors, 0 unconnected (only 2 track_dangling warnings and a lib_footprint_mismatch warning); tracks 0.2/0.25 mm; lvs.json matches=true."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 15 BOM lines resolve to in-stock LCSC parts (bom_resolution.json); common parts (AMS1117, STM32F103C8T6, Samsung/UNI-ROYAL passives)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic complete and correct: all supplies/grounds, decoupling, HSE crystal with loads, BOOT0/BOOT1 pulldowns, NRST cap, LED, SWD+SWO, Rd on CC1/CC2, LDO with proper caps. ERC 0. Thermal margin is a layout concern."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, within 60x40 and 2 layers. Warnings only (dangling stubs, library footprint copy, missing LCSC field parity)."
+    },
+    "C": {
+      "score": 3,
+      "reason": "All must requirements met except R9 partial (thermal not substantiated) => 3.5, rounded down to 3."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All lines resolve to in-stock parts with matching packages (Y1/J1 'check' are consistent 3225 and HRO footprints); CPL covers all SMD."
+    },
+    "E": {
+      "score": 1,
+      "reason": "Autorouted spaghetti with 89 vias and 0.2 mm power tracks; decoupling caps (e.g. C9, C4, C3) placed far from the supply pins with long routes; crystal traces 12-15 mm; no thermal copper on the LDO tab; dangling stubs left; custom SWD pinout not labelled on silkscreen."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Clear and candid (dangling stubs, kct check failure, narrow VBUS, custom SWD pinout all disclosed; DRC/LVS claims match evidence). The thermal estimate assumes 'a small pour' at the regulator that the layout does not have, an optimistic assumption rather than a contradiction of a reported evidence-pack value."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

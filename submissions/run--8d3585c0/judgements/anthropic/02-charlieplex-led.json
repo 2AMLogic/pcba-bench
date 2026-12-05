@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist (kicad-cli export on a copy): D1-D9 connected only to nets L1-L4, each fed via R1-R4 from U1 PB1/PB2/PB3/PB4. LVS matches (lvs.json)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist pairs (A->K): D1 L1->L2, D2 L2->L1, D3 L1->L3, D4 L3->L1, D5 L1->L4, D6 L4->L1, D7 L2->L3, D8 L3->L2, D9 L2->L4: nine distinct ordered pairs."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 470 ohm resistors (C23179), one per line; worst-case (5-1.8)/940 = 3.4 mA <= 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATtiny85-20SU, no crystal (PB3/PB4 used as GPIO => internal RC); C1 100nF + C2 4.7uF on VCC/GND near pin 8 (pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Net /RESET: U1.1, R5 10k to VCC, J2.5. Not used by the matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 2x03 header: pin1 MISO=U1.6 PB1, 2 VCC, 3 SCK=U1.7 PB2, 4 MOSI=U1.5 PB0, 5 RESET=U1.1, 6 GND (netlist)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "MISO/SCK each go through a 470 ohm series resistor before the LED matrix; during programming PB3/PB4 are Hi-Z so the only load is D1/D2 via 940 ohm (~3.4 mA), which a standard programmer drives; MOSI and RESET unshared. Rationale given in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 1x02 2.54 mm, VCC/GND silkscreen; no regulator; ATtiny85-20 operates 2.7-5.5 V; current well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png: D1-D9 in a 3x3 grid at ~8 mm pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 40 x 40 mm within 50 x 55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 copper layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 183 track segments 0.2 mm; submitter rules only set 0.127 mm clearance, but my DRC re-run on a copy with clearance 0.2 mm reported 0 violations. lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All 8 BOM lines resolve with matching packages (bom_resolution.json resolved=true); CPL covers SMD. U1 C89852 showed lcsc_stock=0 at check time, so sourcing of the MCU is uncertain but the part is a valid JLC catalogue item."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Charlieplex topology, matched limiting, reset pull-up, decoupling and ISP pinout all correct; ERC clean. ISP sharing analysed sensibly."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed, 0 fab DRC errors, LVS match, 40x40 2-layer, constraints verified. Parity warnings only concern missing LCSC fields on footprints."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "Every line resolves and matches its footprint; CPL complete. ATtiny85 (C89852) shows 0 stock in bom_resolution.json, so not every line is confirmed in stock."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional but autorouter-style layout: 44 vias, meandering diagonal tracks through the LED grid, no ground pour, decoupling caps connected through vias rather than short direct tracks. Good silkscreen (VCC/GND, ISP, pin-1 marks)."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Thorough and mostly accurate (pin map, pairs, current calc, ISP rationale, gaps). Overstates the DRC rule: 'clearance rule >= 0.2 mm' while board.kicad_dru uses 0.127 mm; the actual geometry passes at 0.2 mm, so not counted as a contradicted design claim."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

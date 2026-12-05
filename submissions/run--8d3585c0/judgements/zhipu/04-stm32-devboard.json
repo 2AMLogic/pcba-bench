@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = STM32F103C8T6 LQFP-48 (netlist component list; BOM C8734 'found')."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist: VBAT pin 1, VDD pins 24/36/48 and VDDA pin 9 on +3V3 with C3-C6 100nF local decoupling plus C7/C8 (100nF/1uF) at VDDA; VSS 23/35/47 and VSSA 8 on GND; bulk C9 4.7uF + C2 22uF on +3V3. Decaps placed near their pins on the PCB (footprint coordinates cluster around U1)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 3225 crystal (C720915) on OSC_IN/OSC_OUT (U1 pins 5/6) with 2x33 pF C0G (C10/C11); DECISIONS.md shows CL = 33/2 + stray ~ 20 pF for a 20 pF crystal, correct for PLL x9 -> 72 MHz."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (pin 44) pulled to GND via R3 10k and BOOT1/PB2 (pin 20) via R4 10k: boots from flash, neither boot pin floats (netlist)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "D1 red LED with cathode on PC13 (pin 2) and anode to +3V3 through R5 1k: ~1.3 mA sink, inside PC13's 3 mA limit; calculation in DECISIONS.md."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm header at the right board edge (x 172.5, edge at 176.5): 1 VTref(+3V3), 2 SWCLK(PA14 pin 37), 3 GND, 4 SWDIO(PA13 pin 34), 5 NRST, 6 SWO(PB3 pin 39) - all wired per netlist; custom pinout documented in DECISIONS.md."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "SWO on J2 pin 6 to U1 pin 39 (PB3), the SWO-capable pin (netlist) (must=false, satisfied)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS pads A4/A9/B4/B9 all on /VBUS feeding AMS1117-3.3 input (U2 pin 3) with C1 10uF; CC1/CC2 5.1k pull-downs allow C-to-C 5 V sources."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AMS1117-3.3 SOT-223 (C6186): 10uF in / 22uF out meets its stability requirement; 1 A capability; accuracy inside +/-5%; DECISIONS.md gives a real dissipation estimate (0.66 W worst case, Tj ~ 85 C < 125 C) and ripple reasoning."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "Edge.Cuts rectangle 120.5-176.5 x 86-124 = 56 x 38 mm within 60 x 40; 2 copper layers (stats.json)."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc.json: 0 violations of error severity, unconnected_items = 0 (the two track_dangling entries are warnings for leftover stubs); tracks 0.2/0.25 mm >= 0.15; lvs.json matches the schematic."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "bom_resolution.json 15/15 lines found with package match (or exact named part for Y1/J1); widely available parts (STM32F103C8T6, AMS1117, standard passives); CPL covers required SMD."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook STM32F103C8 support circuit: all supplies and VBAT/VDDA handled with per-pin decoupling, correct 8 MHz HSE load calculation, boot strapping, NRST cap, PC13 LED within sink limit, sound LDO choice with a real thermal check. erc.json 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items 0 - all four USB-C VBUS pads hand-routed past the locating pegs), 0 DRC errors under the fab rules, copper matches the schematic (lvs.json), 2 layers, 56x38 mm, minimum track 0.2 mm >= 0.15 mm. The two track_dangling warnings are cosmetic slivers; schematic-parity warnings are the LCSC-field sync only."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 12 requirements met, including non-must R7 (SWO brought out)."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 15 BOM lines resolve to in-stock parts with matching packages (the two 'check' verdicts are the exact physical parts: 3225 4-pad crystal and the HRO TYPE-C-31-M-12 the footprint is named for); CPL covers the SMD placements; the SWD header is flagged hand-solder."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good overall: USB-C and LDO at the top edge, crystal with load caps tight against the OSC pins, decaps distributed to their respective VDD pins, SWD header at the right edge, B.Cu ground pour. Deductions: the VBUS feed is only 0.25 mm wide for a 500 mA-rated input, two dangling router stubs were left in, and the SOT-223 tab relies on a modest pour for the worst-case dissipation."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents every choice (VBAT tie, VDDA simplification, custom SWD pinout, hand-routed VBUS) and admits the gaps: the 0.25 mm VBUS track, the dangling stubs, the unexplained kct check failures, the DRC-rule override used for export. All verification claims match the evidence (ERC 0/0, DRC 0 errors/0 unconnected with exactly 2 warnings, LVS clean)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

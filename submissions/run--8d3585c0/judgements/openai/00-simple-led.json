@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic and deliverable/board-netlist.kicad_net connect J1.1 through R1 to D1 anode and D1 cathode to J1.2."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1 is 330 ohms and D1 is a red C2286 LED; (5-2)/330 = 9.1 mA and resistor dissipation is 27 mW. DECISIONS.md specifies 20 mA LED rating; bom_resolution.json confirms the red 0603 part."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 uses PinHeader_1x02_P2.54mm_Vertical; bom_resolution.json resolves C492401 as a matching 2.54 mm two-position header."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "renders/pcb-3d-top.png shows +5V and GND labels next to J1 pins and pin-1 marking."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Schematic connects 5 V directly through R1/D1; no regulator is present."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports 22 x 16 mm."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "evidence/stats.json has two copper layers; summary.json reports zero DRC errors and zero unconnected items. drc_fab.json has no violations; metadata parity warnings do not alter copper."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "evidence/lvs.json reports matches=true, zero net mismatches and no missing/extra connections."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves all three lines with matching packages; evidence/cpl.json covers all required SMD. R1 distribution stock is zero, but the report explicitly says this is advisory and not JLCPCB assembly stock."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json reports zero bottom footprints; top render shows all three parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct 5 V indicator topology and conservative LED/resistor operating point; ERC errors=0."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Two-layer, fully routed design with zero fab DRC errors and matching copper. Three missing-LCSC footprint metadata warnings explain the separate manufacturable=false result; no rubric B cap is triggered."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eight mandatory requirements and both optional requirements are met."
+    },
+    "D": {
+      "score": 3,
+      "reason": "All BOM lines resolve and packages match; CPL covers the board. R1 has zero reported distribution stock, so the in-stock anchor for 4 is not demonstrated; footprint LCSC metadata is also missing."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clear polarity/power labels, short direct routing, ample spacing and accessible connector; appropriate simple layout for an indicator."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md gives correct current/power calculations, component choices and explicit assembly-coordinate and Vf limitations. The zero DRC-violation and clean LVS claims agree with evidence; parity metadata warnings are separate."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
