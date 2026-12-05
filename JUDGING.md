@@ -19,7 +19,7 @@ Self-preference bias is handled in three ways:
 3. **Blinding.** Judges don't see `run.json`, the transcript, the tools supplement, the toolkit or other judges' results.
    - Run ids are opaque (`run--<hex>`), and the scripts make every branch commit with a neutral message.
    - A judge opens the run branch only to run `judging/prepare`, then does the review in a workspace outside the repository that holds only blinded material.
-   - The packager strips agent-identifying text from the deliverables, such as "Generated with …" trailers and tool banners in file headers or `DECISIONS.md`.
+   - The packager masks explicit tool identifiers, run IDs, workspace paths and attribution in submitted diagnostics. A per-board mapping keeps filenames, KiCad library references, ZIP members and evidence references consistent.
    - The judge session prompt forbids reading identity files, `judgements/` and git history.
 
    This is enforced by instruction, not by access control. A judge in its native harness can technically read the branch. The median over three vendors limits what any single leak can do. If that proves insufficient, the fallback is a separate blinded judging branch.
@@ -44,7 +44,9 @@ For each attempted board, `judging/package` (in the pinned grader container) bui
   - `stats.json`: copper layers, board size, footprints (and how many are on the bottom), nets, tracks, vias and zones, checked against `board.toml` limits.
   - `summary.json` records the gates and **Manufacturable** flag. In v4, `footprint_nickname_matches_info` counts verified nickname omissions and `verified_footprint_nicknames` lists their references, UUIDs and IDs. `drc_fab.json` records every original finding.
   - Renders: schematic pages, per-copper-layer PCB plots and top and bottom 3D views, as PNG.
-- `deliverable/`: a blinded copy of the whole deliverable. Text files and the contents of zips are scrubbed of agent and tool identity, so a judge can open it with `kicad-cli`.
+- Judge-copy presentation v2 records `presentation_version` in `summary.json`. The separate `package_version` identifies the grading rules.
+- `deliverable/` holds the judge's copy of the submitted files. Netlist source fields point to relative paths. KiCad nicknames, library filenames, links and failure reports use the same neutral names, including inside ZIPs. Submitted status reports retain their counts, severities and waivers. The packager grades the original files, then builds the visual renders from a temporary copy of the blinded CAD. Checksums or byte sizes recorded by the submitter describe the original submission.
+- Opaque files such as binary CAD, submitted PDFs and images retain their bytes. Embedded graphics, binary metadata and distinctive engineering choices can still allow attribution. The packager rejects symlinks, unsafe ZIP paths and ambiguous names before publishing a judge copy.
 
 ## Judge procedure (native harness, on the run branch)
 
