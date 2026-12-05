@@ -41,8 +41,12 @@ def write_workspace(ws: Path, run: dict, supplement: bytes, read: Callable[[str]
 
     initial = prompt_text(read("prompts/initial.md"))
     board_list = "\n".join(f"- `{board}`" for board in run["boards"])
-    initial = (initial.replace("{RUN_ID}", run["run_id"]).replace("{MINUTES}", str(run["minutes"]))
+    initial = (initial.replace("{RUN_ID}", run["run_id"])
                .replace("{BOARD_COUNT}", str(len(run["boards"]))).replace("{BOARD_LIST}", board_list))
+    if run.get("minutes") is not None:          # a run prepared under the fixed-time protocol (v2)
+        initial = initial.replace("{MINUTES}", str(run["minutes"]))
+    if run.get("ceiling_minutes") is not None:
+        initial = initial.replace("{CEILING_HOURS}", f"{run['ceiling_minutes'] / 60:g}")
     head, _, _ = initial.partition(MARKER)
     prompt = (head.rstrip() + "\n\n" + prompt_text(supplement).strip() + "\n").encode("utf-8")
     (ws / "PROMPT.md").write_bytes(prompt)

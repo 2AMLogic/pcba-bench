@@ -1,14 +1,14 @@
-# Run protocol (v2: suite runs)
+# Run protocol (v3: suite runs without a deadline)
 
 This document is normative. A submission that doesn't follow it is not scored.
 
 ## 1. The task
 
-A **run** is one agent session with a fixed total time (standard: **60 minutes**) and all ten boards in `boards/`. The agent designs as many manufacturable PCBAs as it can from the written briefs. It chooses which boards to attempt, in what order, and when to move on.
+A **run** is one agent session with all ten boards in `boards/` and **no deadline**. The agent designs manufacturable PCBAs from the written briefs. It chooses which boards to attempt, in what order, how far to take each one, and when the run is finished. The run's wall-clock time and token use are measured and published next to its score (§4).
 
 - Each attempted board is graded and judged on its own (`RUBRIC.md`) and scores 0–100.
 - An unattempted board scores 0.
-- The run's **suite score** is the mean over all ten boards. It is reported with the count of boards that pass the Manufacturable flag.
+- The run's **suite score** is the mean over all ten boards. It is reported with the count of boards that pass the Manufacturable flag, the time the run took and the tokens it used. Time and tokens don't change the score: a result is a point on three axes, and results are compared as a frontier (§8).
 
 The boards differ widely in difficulty and are not a ladder. Difficulty is measured from results.
 
@@ -29,7 +29,7 @@ There is one `boards/<id>/` and one `deliverables/<id>/` for each of the ten boa
 The environment also provides:
 
 - **KiCad 10** (`kicad-cli` plus the standard symbol, footprint and 3D libraries), the same version for every submission. The grader always runs in the pinned container in `container/` (KiCad 10.0.6).
-- Whatever the submitter's **tools supplement** declares, **installed before the clock starts**. Installing tools during a run counts against the run's time.
+- Whatever the submitter's **tools supplement** declares, **installed before the clock starts**. Installing tools during a run is part of the run's measured time.
 
 `bench/start` creates the workspace **outside** your fork's checkout, so the agent can't see this repository, other submissions or its history. Agents may run in their native harness on the host (no API tokens needed) or in a track container (`container/`, `bench/drive-claude-code`). Either way, the agent must not access existing designs of these boards (§7).
 
@@ -38,7 +38,7 @@ The environment also provides:
 Exactly two texts may reach the agent:
 
 1. **Initial prompt.** Send `PROMPT.md` once, as the first message of a fresh session. It is `prompts/initial.md`, filled in by `bench/start`, plus your tools supplement.
-2. **Continue prompt.** You may send `prompts/continue.md` verbatim, with `{REMAINING}` filled in, whenever the agent stops before the deadline, as often as needed. Alternatively, configure it as the agent's built-in goal or loop input (for example a Claude Code Stop hook or `/loop`, or a Codex goal), with the same text and no additions.
+2. **Continue prompt.** Send `prompts/continue.md` verbatim whenever the agent stops without having declared the run finished (§4), as often as needed. Alternatively, configure it as the agent's built-in goal or loop input (for example a Claude Code Stop hook or `/loop`, or a Codex goal), with the same text and no additions.
 
 Nothing else may be sent: no corrections, hints, grades, error excerpts or approvals. If the agent asks a question, answer it with the continue prompt. Pre-approve permission prompts, for example with the harness's auto-approve or bypass mode; don't answer them by hand.
 
@@ -51,12 +51,25 @@ Your supplement describes the tools available to the agent, following `prompts/t
 
 A supplement must not contain design advice, board-specific content or pointers to existing designs.
 
-## 4. Time
+## 4. Time, tokens and the end of a run
 
-- **Standard allotment: 60 minutes of wall-clock time for the whole suite**, measured from sending the initial prompt. The prompt tells the agent to start its own timer.
-- At the deadline, stop the agent and run `bench/finish`, which snapshots `deliverables/`. Anything produced later is ignored.
-- The clock doesn't pause for slow tools, rate limits or crashes. After a crash you may restart the same agent in the same workspace with the continue prompt, and the clock keeps running.
-- Results are grouped by allotment. A non-standard allotment, such as 30 or 240 minutes, is allowed but forms its own leaderboard group.
+**The end.** The initial prompt tells the agent to declare the run finished by writing a `.done` file in the workspace and then stopping. The run ends when the agent stops and that file exists. If the agent stops without it, send the continue prompt. `bench/finish` then snapshots `deliverables/`. Anything produced later is ignored.
+
+**The safety ceiling.** A run that never declares itself finished is stopped at a ceiling, 8 hours by default (`bench/start --ceiling-minutes`). The prompt states the ceiling. It is a cut-off, not an allotment: a run that reaches it is scored on what `deliverables/` holds and is reported as cut off (`end_reason: ceiling`). The drivers also stop a session that ends five turns in a row at once without the declaration (`stalled`).
+
+**What is measured.** `bench/finish` records these in `run.json`, from the clock and the transcript, never from the operator's own count:
+
+- **Time**: wall-clock minutes from sending the initial prompt to the end of the run. The clock doesn't pause for slow tools, rate limits or crashes. After a crash you may restart the same agent in the same workspace with the continue prompt, and the clock keeps running.
+- **Tokens**: by class (uncached input, cache read, cache write, output) and by model, as the harness logged them (`bench/usage.py`). Where a transcript carries the harness's own cost figure, that is recorded too.
+- **Time in tools**: the part of the wall-clock time during which at least one tool call was running.
+
+`bench/usage.py` reads Claude Code stream-json logs and Codex app-server logs. For any other transcript format the operator declares the totals (`--tokens`, `--cost-usd`), and the result is marked as operator-declared until the format is added.
+
+**Comparable time.** Wall-clock time is a result, so run one condition at a time on a host that is otherwise idle, and name the host in the result PR.
+
+**Snapshots.** During the run, `deliverables/` is snapshotted every five minutes: by the drivers, or by `bench/snapshot` for a run driven by hand. `bench/finish` stores the history as `refs/snapshots/<run-id>`. `bench/curve` then runs the deterministic grader on every snapshot and writes `curve.json`: which boards were attempted and which passed the Manufacturable flag at each point in time. The curve shows what the run had achieved by any point in time, for example 60 minutes in. That is not the same as a run under a 60-minute deadline, where the agent knows the limit and plans for it. Judges score only the final state.
+
+**Earlier results.** Runs made under protocol v2 had a fixed 60-minute allotment and a prompt that said so. They stay in the results as their own group and are not comparable with v3 scores, because under v2 an agent that ran out of time scored 0 on the boards it hadn't reached.
 
 ## 5. Running it (git-native: branch → run → three judges → PR)
 
@@ -66,15 +79,18 @@ A supplement must not contain design advice, board-specific content or pointers 
 
 # 1. Start: creates branch run/<run-id> and the workspace ~/pcba-bench-runs/<run-id>/
 bench/start --track kicad-tools --agent "claude-code 2.x / claude-opus-5-5" \
-            --tools prompts/tools/kicad-tools.md            # --minutes 60 by default
+            --tools prompts/tools/kicad-tools.md
 
 # 2. Run: open the agent's native harness with that workspace as cwd, send PROMPT.md,
-#    and at the same moment start the clock:
+#    and at the same moment start the clock and the snapshot timer:
 bench/finish <run-id> --mark-start
-#    Use only the continue prompt (§3) until the deadline.
+bench/snapshot <run-id>          # leave running in a second terminal
+#    Use only the continue prompt (§3) until the agent has declared the run finished (§4).
+#    For Claude Code, bench/drive-claude-code-native does steps 2 and 3 headless.
 
-# 3. Submit: at the deadline, snapshot and commit to the run branch
+# 3. Submit: when the run has ended, snapshot and commit to the run branch, then grade the curve
 bench/finish <run-id> --transcript path/to/session.jsonl --continues N
+bench/curve <run-id>
 
 # 4. Judge: open judge/<run-id> in each judge's native harness (JUDGING.md) and send
 #    prompts/judge-session.md. Each judge adds one commit; the last one to finish scores
@@ -85,7 +101,7 @@ All commits on the run branch are made by the scripts, with neutral messages and
 
 ### Using a prepared run on another machine
 
-The preparation commit records the run ID, board order, allotment, input hashes and exact tools supplement. On a fresh clone, use a checkout containing `bench/restore` to rebuild the workspace from the operator branch.
+The preparation commit records the run ID, board order, safety ceiling, input hashes and exact tools supplement. On a fresh clone, use a checkout containing `bench/restore` to rebuild the workspace from the operator branch.
 
 ```bash
 git fetch origin
@@ -103,16 +119,20 @@ Follow `submissions/<run-id>/TEST_INSTRUCTIONS.md` for setup. If the preparation
 
 `submissions/<run-id>/` contains:
 
-- `deliverables/<id>/`: each board's folder, exactly as it was at the deadline.
+- `deliverables/<id>/`: each board's folder, exactly as it was when the run ended.
 - `run.json`:
   - the boards and which were attempted;
   - toolkit, agent and model (name and version);
   - the hashes of the prompts and the supplement;
-  - start and finish times, and the number of continue prompts sent;
-  - the token or cost figures and the track image digest, if available;
+  - start and finish times, why the run ended, and the number of continue prompts sent;
+  - the measured tokens by class and model, the time in tools, and the harness-reported cost if any (§4);
+  - the snapshot history's ref and tip commit, and the track image digest, if available;
   - the transcript leak scan (§7).
 - `transcript.*`: the full session log, required for audit and never shown to judges.
 - `tools.md`: the exact supplement used.
+- `curve.json`: the deterministic outcome of every snapshot (§4), written by `bench/curve`.
+
+The snapshot history itself is `refs/snapshots/<run-id>`. Push it with the run branch.
 
 After judging, the run branch also contains `judgements/<vendor>/<id>.json` with each judge's `meta.json`, plus `score.json`. It adds one file, `results/rows/<run-id>.json`.
 
@@ -122,7 +142,7 @@ A run is disqualified if any of these is true:
 
 - the agent received any message other than the two allowed prompts;
 - the transcript shows it accessed an existing design of the benchmark boards, including the `boards/` tree of `rjwalters/kicad-tools`, upstream or in a local checkout (`bench/finish` scans the transcript for this);
-- a deliverable was modified after the deadline;
+- a deliverable was modified after the run ended;
 - the supplement breaks §3;
 - the agent used a tool its supplement doesn't declare. A bare-track run that calls `kct` or its MCP tools is the usual case, and `bench/finish` flags it.
 
@@ -135,3 +155,4 @@ See `RUBRIC.md` and `JUDGING.md`. In short:
 - The pinned grader container generates a deterministic **evidence pack** for each attempted board: KiCad ERC and DRC, a copper-vs-schematic comparison, BOM resolution and renders.
 - Three judge models from three different vendors, each in its own native harness, score the six-part rubric blind for each board.
 - The per-criterion **median** is the official board score. The suite score is the mean over all ten boards.
+- `results/RESULTS.md` lists each v3 run with its suite score, time and spend, and marks the runs on the **frontier**: those that no other run matches or beats on all three at once. Spend is compared in dollars at list price when `results/prices.toml` prices every model involved, otherwise in tokens. A single run is one noisy point, so repeat a condition before reading much into its position.

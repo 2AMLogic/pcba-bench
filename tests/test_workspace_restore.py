@@ -42,7 +42,7 @@ class WorkspaceRestoreTest(unittest.TestCase):
     def prepare(self, track="bare", tools="prompts/tools/bare.md"):
         runs = self.root / "prepared"
         self.cmd("bench/start", "--track", track, "--agent", "test / model", "--tools", tools,
-                 "--runs-dir", runs, "--boards", *BOARDS, "--minutes", "17", "--branch", "trial")
+                 "--runs-dir", runs, "--boards", *BOARDS, "--ceiling-minutes", "90", "--branch", "trial")
         self.source, = runs.iterdir()
         self.rid = self.source.name
         self.record = Path("submissions") / self.rid
@@ -70,7 +70,8 @@ class WorkspaceRestoreTest(unittest.TestCase):
         ws = self.output / self.rid
         self.assertEqual(contents(self.source), contents(ws))
         prompt = (ws / "PROMPT.md").read_text()
-        self.assertIn("**17 minutes**", prompt)
+        self.assertIn("cut off after 1.5 hours", prompt)
+        self.assertNotIn("{", prompt.split("## Custom tools")[0])
         self.assertIn(f"- `{BOARDS[0]}`\n- `{BOARDS[1]}`", prompt)
         self.assertTrue(prompt.endswith("## Custom tools\n\nPython 3.\n"))
         self.assertIsNone(json.loads((ws / ".run.json").read_bytes())["started_at"])
