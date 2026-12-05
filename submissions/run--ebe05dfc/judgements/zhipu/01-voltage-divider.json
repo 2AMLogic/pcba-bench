@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "R1 = R2 = 10k 1% 0603 (C25804); netlist VIN -> R1 -> VOUT -> R2 -> GND gives ratio 10k/(10k+10k) = 0.5, i.e. 2.5 V from 5 V. DECISIONS.md documents the same."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "BOM and schematic contain only two fixed resistors and two pin headers; no active or adjustable parts (4 footprints total, all passive/connectors)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 = PinHeader_1x02_P2.54mm_Vertical, pad 1 = VIN, pad 2 = GND; LCSC C358684 2-pos 2.54 mm TH header, package_vs_footprint=match."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is a separate PinHeader_1x02_P2.54mm_Vertical with pad 1 = VOUT (divider midpoint), pad 2 = GND; netlist confirms output taken at R1/R2 junction."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "J1 pad 2 and J2 pad 2 are on the same GND net in the PCB netlist; lvs.json matches=true."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [30.0, 25.0], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "F.Cu+B.Cu only; drc_fab.json violations=0, unconnected_items=0; grader gates drc_errors=0, unconnected=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "All 12 track segments are 0.5 mm wide (>= 0.3 mm) in board.kicad_pcb; grader fab DRC (which enforces JLCPCB clearance limits) reports 0 violations, so no clearance is below limits."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, net_mismatches=0; drc_fab parity entries are only net-name-path and LCSC-field warnings, not connectivity differences."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 4 refs found (C258684 x2 headers, C25804 x2 resistors) with package_vs_footprint=match; cpl.json covers_required_smd=true with 2 rows for R1/R2 (headers are THT hand-solder)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Exact 1:1 divider with 10k/10k 1% parts, correct connector wiring, common ground, PWR_FLAGs on VIN/GND, ERC errors=0. Divider current 250 uA negligible. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (unconnected_items=0), 0 DRC violations under both grader fab rules and submitter rules, copper matches schematic (lvs true, 0 mismatches), 30x25 mm 2-layer. Manufacturable flag is false only due to 4 schematic-parity metadata warnings (missing LCSC field in footprints / net name paths), not copper or fab-limit errors; no mechanical cap triggers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 10 must requirements met with direct evidence."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve to in-stock LCSC parts with matching packages; CPL covers both SMD resistors; catalog snapshots C25804/C358684.json in deliverable/evidence identify MPN, package, RoHS."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean linear layout, 0.5 mm traces (spec min 0.3), silk labels 5V / GND / 2.5V / GND per pin plus 'UNBUFFERED 1:2' warning on the board itself, all parts top side, square pin-1 pads. Excellent for this scope."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md covers values, tolerance math (0.495-0.505), Thevenin resistance, load caveat, CPL convention and honest limitations. Every spot-checked claim (30x25 mm, 2 layers, 10k C25804, header LCSC, pin numbering, silk markings, catalog snapshots present) agrees with the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

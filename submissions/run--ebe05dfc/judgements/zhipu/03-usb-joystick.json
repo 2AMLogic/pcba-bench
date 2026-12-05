@@ -1,0 +1,107 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 = ATmega32U4 (native USB FS): U1.3=D- via R3 22R, U1.4=D+ via R4 22R; netlist ties USB_DM to J1.A7 and J1.B7 and USB_DP to J1.A6 and J1.B6, so both orientations' contacts are connected; ESD array U2 in line with both."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 = 8 MHz crystal (C403948, 12 pF load) on XTAL1/XTAL2 (U1.17/U1.16) with C9/C10 = 18 pF C0G: CL = 18/2 + ~3 pF stray = 12 pF as DECISIONS calculates; crystal Y1 at (30,39) with caps at (27,42)/(33,42) close to the MCU. 8 MHz with the internal PLL meets USB FS timing."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "CC1 (J1.A5) -> R1 5.1k -> GND and CC2 (J1.B5) -> R2 5.1k -> GND: independent 5.1k pull-downs on each CC pin, sink configuration."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 = keyed JST XH B5B-XH-A (C157991), netlist: 1=VCC (post-PTC), 2=GND, 3=X_IN, 4=Y_IN, 5=JOY_SW; silk 'JOY 5V G X Y SW' labels the pin order."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X_IN -> R7 1k -> AXIS_X (C11 10 nF) -> U1.41 = PF0/ADC0; Y_IN -> R8 1k -> AXIS_Y (C12 10 nF) -> U1.40 = PF1/ADC1. ATmega32U4 ADC is 10-bit; fc = 15.9 kHz nominal, ~4.55 kHz with 10k pot at mid, flat to 1 kHz."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on U1.18-21 (PD0-PD3) each with 10k pull-up (R9-R12) to VCC; joystick switch SW/J2.5 on U1.25 (PD4) with its own 10k pull-up R13. None floats when open."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 = 2x3 2.54 mm ISP header wired 1=MISO(U1.11/PB3), 2=VCC, 3=SCK(U1.9/PB1), 4=MOSI(U1.10/PB2), 5=RESET(U1.13), 6=GND per the 32U4 serial programming pins."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 tactile button on /RESET with 10k pull-up R5; silk 'RESET' marks it. (Non-must requirement, satisfied.)"
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "USB bus powered via F1 PTC (C70069, 250 mA hold). DECISIONS budget: ~50 mA working (35 mA MCU/USB + 2 mA pots + 3 mA pulls) < 100 mA; PTC drop 0.125 V at 50 mA leaves 4.225 V from 4.35 V, above the 32U4's 2.7 V minimum at 8 MHz. Direct VBUS rail capacitance: C13 100 nF + C1 1 uF + C2-C6 100 nF x5 = 1.6 uF (< 10 uF); UCAP 1 uF (C7) and AREF 100 nF are not on the VBUS rail."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 = USBLC6-2SC6 (C7519) with USB_DM on pins 1/6, USB_DP on pins 3/4, VBUS on pin 5, GND on pin 2 - protects both data lines and VBUS; F1 resettable PTC in the VBUS path. U2 at (12,26) and F1 at (10,17), both adjacent to J1 at the left edge."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "D+/D- routed at 0.15 mm width with 0.15 mm edge gap as a parallel coupled pair on the ~5 mm common run plus symmetric diagonals; total copper ~23.8/23.0 mm plus short MCU-side stubs, well under 50 mm; measured path asymmetry ~1.4 mm (~7 ps), negligible for full-speed USB. Crystal traces ~6 mm with load caps at the crystal."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "In1.Cu is a continuous GND zone (In2.Cu is VCC plane); analog traces X_IN/Y_IN/AXIS_* run in the top-right region (x 47-67.5, y 15-25) from J2 to the filter Rs, far from the USB chain (x 6-26, y ~25-27) and the crystal (x 27-33, y 39-42); 0.2 mm analog traces on F.Cu referenced to the In1 ground plane."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [80.0, 60.0] within 80x60; copper layers F/In1/In2/B = 4; J1 USB-C receptacle at (2.55, 26), pads on the board edge with silk 'USB'."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "Grader evidence: drc_fab violations=0 (only 3 lib-footprint graphic warnings), unconnected_items=0, lvs matches=true. All tracks 0.15/0.2 mm (>= 0.15) and grader fab rules (min via diameter 0.6, annular 0.15) pass with 0 errors. Caveat: the submitter's independent JLCPCB check (and my re-run on a copy) flags 3 same-net physical copper gaps of 0.081-0.083 mm and 24 mask-opening findings; these are disclosed in DECISIONS.md as unresolved manufacturing concerns, but the gating evidence pack DRC is clean."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 38 refs found, all package_vs_footprint=match, LCSC on every line; catalog snapshots for all 16 distinct LCSC parts in deliverable/evidence/ include ROHS declarations; CPL covers all 36 SMT parts; DECISIONS identifies J2/J3 as hand-soldered through-hole."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Electrically correct ATmega32U4 design: proper USB wiring with both C-to-C orientations, CC pull-downs, series resistors, ESD on D+/D-/VBUS, PTC, 8 MHz crystal with correctly computed 12 pF load, UCAP/AVCC/AREF caps, five pulled-up switch inputs, RC-filtered ADC axes, standard ISP. ERC errors=0. No blocking errors."
+    },
+    "B": {
+      "score": 3,
+      "reason": "100% routed (unconnected_items=0), grader fab DRC 0 errors, copper matches schematic (lvs true), 4-layer 80x60 with edge connector. Held below 4 because the independent manufacturer check (confirmed by my re-run, and admitted in DECISIONS.md) finds 3 physical copper gaps of 0.081-0.083 mm (below the 0.15 mm fab clearance limit, same-net) and 24 solder-mask-opening violations, i.e. fab-limit geometry a release review would have to resolve. No mechanical cap triggers: grader drc_errors=0, unconnected=0, lvs_matches=true."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 14 must requirements met, and the non-must R8 (reset button) is also met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve to in-stock LCSC parts with package/footprint matches; CPL covers all 36 SMT placements; THT hand-solder parts identified; RoHS snapshots on file for every part."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Good placement logic: USB/ESD/PTC chain along the left edge, MCU center, crystal with adjacent load caps, analog in the quiet top-right over the In1 ground plane, buttons along the right, ISP at bottom with silk labels and board ID. Minor deductions: decoupling C2-C6 spread around the MCU rather than per-pin adjacent, and the mask/copper DFM sloppiness (24 mask findings, same-net sliver gaps, THT-to-SMD spacing 1.8 mm) below the standard a strong human would ship."
+    },
+    "F": {
+      "score": 3,
+      "reason": "Outstandingly honest: discloses the independent JLCPCB check's 28 errors/100 warnings verbatim (I re-ran it and got exactly 28/100), calls the result 'not a fully passing fabrication release', and lists the unresolved findings. One claim does not reproduce: the 'approximately 0.013 mm' USB path mismatch - summing the submitted copper segments gives ~1.3-1.4 mm total path asymmetry (functionally irrelevant for full-speed USB, and connector fanouts are disclaimed, but the number as stated is not supported)."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

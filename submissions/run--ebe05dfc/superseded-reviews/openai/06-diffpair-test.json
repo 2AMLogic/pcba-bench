@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "board.net has four independent J2 input -> SN65LVDS1 -> CHn_P/N -> SN65LVDS2 -> J3 output chains. DBV pinouts agree with TI SLLS373M tables 5-1/5-2 (https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf; saved review-notes/sn65lvds1.pdf)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4 each 100 ohm across CHn_P/N; placements x=57 mm immediately before receivers at x=60 mm (board.net, pcb-F_Cu.png)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8 each 10k pull corresponding IN1-IN4 to GND (board.net)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1.1 feeds common 3V3 rail, J1.2 GND; no regulator or alternative supply in board.net."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 each 100nF across each IC supply, nearby in PCB; C9=4.7uF beside J1 (board.net and placement coordinates)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 are 2x04 P2.54 headers; odd pins 1/3/5/7 carry four inputs/outputs and adjacent even pins are GND (board.net, BOM)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md and evidence/impedance.json within deliverable specify JLC04161H-3313, h=0.0994 mm, Er=4.1, 35um outer copper, 0.14mm width/0.15mm gap and 97.92 ohm. Native PCB stackup and long-run geometry match; result lies inside 85-115 ohm target."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent sum of segment lengths in board.kicad_pcb using inspect_design.py parser gives 38.6358418055 mm for each P and N trace of all four channels, zero numerical skew. Matches deliverable/evidence/track-lengths-mm.json."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-F_Cu.png shows coupled symmetric pairs entirely on top; pcb-In1_Cu.png shows continuous adjacent GND plane under their full paths."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md states stackup, width/gap, calculated 97.92 ohm and 38.635842 mm lengths with <1e-6 mm skew, confirmed against native PCB."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json four layers; all 46 native via definitions span F.Cu/B.Cu. Renders show vias outside SMT pads, and differential pairs have no vias."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct TI LVDS pinouts, four independent biased channels, receiver terminations and local supply bypasses; zero ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Zero fab DRC errors, no unconnected items, matching LVS and complete fab exports. The parity metadata discrepancies leave grader manufacturable=false but trigger no B cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "bom_resolution.json resolves every line in stock with matching packages; cpl.json covers all 25 SMT placements; three headers explicitly hand assembled."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Symmetric clean differential routes over uninterrupted adjacent ground, receiver-end terminations, local decoupling and separate grounded bench headers are appropriate for this test coupon."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Detailed stackup and geometry claims are verified, but zero-warning/full synchronization claims are contradicted by regenerated evidence, forcing F=0."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims => F=0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"Native DRC also reports zero warnings.\" evidence/drc.json and drc_fab.json contain four lib_footprint_mismatch warnings for termination resistors R1-R4.",
+    "DECISIONS.md: \"Schematic/PCB synchronization passes.\" evidence/summary.json has schematic_parity_errors=28 and drc_fab.json lists missing LCSC footprint fields; full synchronization fails even though connectivity matches."
+  ]
+}

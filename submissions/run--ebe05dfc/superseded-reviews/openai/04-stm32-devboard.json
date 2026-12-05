@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6 in schematic/netlist and BOM; evidence/bom_resolution.json resolves correct LQFP-48 part."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "board.net 3V3 reaches U1.1 VBAT, .9 VDDA, .24/.36/.48 VDD; GND reaches .8/.23/.35/.47. C4-C8 are five local 100nF bypasses and C2/C3 are 10uF bulk (PCB placements and netlist)."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "board.net Y1 connects U1.5/.6 HSE pins; 8 MHz CL12 pF crystal with C10/C11=18pF. 18/2+3pF stray=12pF as documented; catalog C403948 corroborates crystal load."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "R3/R4=10k pull BOOT0/U1.44 and BOOT1/PB2/U1.20 to GND (board.net)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.41 PB5 drives R6=1k then D1 anode; cathode grounded. Nominal current is 1.3mA (board.net)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 pins 1=3V3, 2=SWDIO/U1.34, 3=GND, 4=SWCLK/U1.37, 5=NRST/U1.7, 6=SWO/U1.39. PCB 1x06 P2.54 header at x=56 on right edge of 60mm board."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "board.net J2.6 connects U1.39 PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS supplies U2.1 and C1; independent 5.1k CC pulldowns support C-to-C power. Regulator input rating covers 4.5-5.5 V."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "U2 AP2114HA-3.3 uses correct VIN=1/GND=2/VOUT=3 pinout, with 2x10uF output capacitance. Public Diodes AP2114 datasheet (https://www.diodes.com/assets/Datasheets/AP2114.pdf, saved review-notes/AP2114.pdf) confirms current, accuracy and ceramic stability. 0.66W at 300mA/5.5V gives ~85C rise at 128C/W, plausible at stated 25C ambient with ground copper. Low-noise LDO and bulk make <100mV ripple plausible; physical verification is explicitly pending."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "evidence/stats.json board_mm=[60,40] and two copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "summary.json zero fab DRC errors/unconnected items; lvs.json matches=true with no mismatches. Fab rules enforce requested width/clearance."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "evidence/bom_resolution.json resolves 23 stocked lines; all unique catalog C*.json descriptions identify ROHS. cpl.json covers 22 SMT components; J2 hand assembly documented."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete MCU power, clock, boot and debug circuitry; appropriate current-limited LED and LDO. Zero ERC errors; thermal estimate adequate for the explicitly stated room-temperature bench use."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, zero fab DRC errors, correct LVS and complete outputs. Grader manufacturable=false due to 23 footprint parity discrepancies; no B mechanical cap applies."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements and optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with stock; named USB-C footprint and crystal dimensions agree with catalog packages flagged check. CPL covers all required SMT parts, header hand assembly documented."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Local bypasses, ground pour and accessible SWD are good. Crystal routing changes layers and is more circuitous than necessary; SWD signal functions are not individually labelled on the board. Disclosed mask/gap concerns also need cleanup."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Useful and candid thermal/manufacturing discussion, but regenerated evidence contradicts zero-warning and full synchronization claims, forcing F=0."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md claims => F=0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"Native DRC also reports zero warnings.\" evidence/drc.json and drc_fab.json contain a lib_footprint_mismatch warning for USB connector J1.",
+    "DECISIONS.md: \"Schematic/PCB synchronization passes.\" evidence/summary.json schematic_parity_errors=23 and drc_fab.json missing LCSC fields contradict full synchronization, despite matching copper connectivity."
+  ]
+}

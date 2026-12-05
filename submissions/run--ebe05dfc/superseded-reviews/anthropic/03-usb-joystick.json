@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli export on copy): USB_DP on J1.A6+B6, USB_DM on J1.A7+B7, via 22R R4/R3 to ATmega32U4 D+/D- (native USB FS)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1 8 MHz 12 pF crystal (C403948) on XTAL1/XTAL2 with 18 pF C0G C9/C10 (9 pF + ~3 pF stray = 12 pF); 8 MHz is a valid 32U4 PLL input."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Netlist: CC1 -> R1 5.1k -> GND, CC2 -> R2 5.1k -> GND, separate resistors."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 JST XH 5-pin (B5B-XH-A, keyed) pins: 1=VCC, 2=GND, 3=X_IN, 4=Y_IN, 5=JOY_SW (netlist); square pin-1 pad on F.Cu render."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "X_IN->R7 1k->AXIS_X (C11 10nF)->PF0/ADC0, Y similarly to PF1/ADC1; fc ~15.9 kHz unloaded, passes DC-1 kHz; 10-bit ADC."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on PD0-PD3, JOY_SW on PD4, each with its own 10k pull-up (R9-R13) to VCC."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 2x3 AVR ISP: MISO PB3, SCK PB1, MOSI PB2, RESET, VCC, GND per netlist - correct for ATmega32U4 SPI programming."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 from RESET to GND with R5 10k pull-up."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "Bus powered through F1 PTC; budget ~50 mA documented; 4.35 V - 0.125 V drop OK for 8 MHz; VBUS caps 1 uF + 5x100 nF + 100 nF ~1.6 uF < 10 uF (BOM C1..C13)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 on both data lines and VBUS; F1 nSMD025 resettable PTC between VBUS and VCC; both near J1 on render."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "F.Cu render shows D+/D- run as a coupled pair from U2/R3/R4 to MCU, total well under 50 mm on an 80 mm board; DECISIONS reports ~0.013 mm skew (not independently measured). Crystal close to XTAL pins. Small via fanout stubs at connector for both orientations."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "In1.Cu is a solid GND zone (board file, In1 render). Analog J2/filters routed on the right/top, away from USB pair at left edge and crystal at bottom."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "stats.json 80x60 mm, 4 layers; J1 at left board edge in render."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors, 0 unconnected; lvs.json matches. 0.15 mm min tracks in board file; grader rules have no violations."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "All 38 refs resolve (bom_resolution.json), CPL covers all SMD; DECISIONS identifies J2/J3 as hand-soldered TH. J1 and Y1 package_vs_footprint='check' (not mismatched)."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Netlist verified: native USB with both contact pairs, CC 5.1k each, ESD+PTC, crystal with correct load caps, filtered ADC inputs, pulled-up buttons, reset, HWB pull-up, UCAP cap, ISP. ERC 0. Nothing blocking."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under grader fab rules, LVS matches, 4 layers with GND plane, within size. Only warnings: 3 lib_footprint_mismatch plus parity warnings (net-name prefix, missing LCSC field in footprints) that make the manufacturable flag false; no rubric cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; optional R8 met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 38 lines resolve with stock; packages match (J1/Y1 'check' only); CPL covers 36 SMD placements."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Sensible partitioning (USB left edge, MCU center, analog/joystick right), solid GND plane In1 and VCC plane In2, short USB path. Some long diagonal routing and the submitter's own manufacturer check left 28 unresolved findings (mask-to-copper etc.) per DECISIONS."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Thorough and candid about unresolved toolkit findings, but states 'Schematic/PCB synchronization passes' while the evidence pack reports schematic_parity_errors=38 (footprints missing schematic LCSC fields) plus 159 net-name conflicts, so the false-claim cap applies."
+    }
+  },
+  "caps_applied": [
+    "F=0: DECISIONS.md claim contradicted by evidence pack (schematic/PCB synchronization passes vs schematic_parity_errors=38)"
+  ],
+  "false_claims": [
+    "'Schematic/PCB synchronization passes' - evidence/summary.json reports schematic_parity_errors=38 and drc_fab.json lists footprint_symbol_field_mismatch entries (missing LCSC field on footprints) and 159 net_conflict warnings."
+  ]
+}

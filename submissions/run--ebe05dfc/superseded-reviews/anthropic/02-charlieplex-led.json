@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Exported schematic netlist (kicad-cli on copy): four lines L0..L3 driven from U1 PB0,PB1,PB2,PB3 via R1..R4; all nine LEDs between those lines. LVS matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist pairs (A,K): D1(L0,L1) D2(L1,L0) D3(L0,L2) D4(L2,L0) D5(L0,L3) D6(L3,L0) D7(L1,L2) D8(L2,L1) D9(L1,L3) - all distinct, matches DECISIONS.md."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Identical 390 ohm 1% on each line (C23151); two in series per LED: (5-2)/780=3.85 mA, worst ~4.14 mA < 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "ATtiny85-20SU (C31540447), internal oscillator per DECISIONS; C1 100 nF on VCC/GND net, placed ~5 mm from U1 (render); C2 4.7 uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "Netlist /RESET: U1.1, R5 10k pull-up to VCC, J2.5. RSTDISBL not used."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist: J2.1 MISO=PB1, J2.2 VCC, J2.3 SCK=PB2, J2.4 MOSI=PB0, J2.5 RESET, J2.6 GND - standard pinout; pin-1 silk bracket on J2."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP signals tap MCU pins before the 390 ohm series resistors, so LED matrix loads are isolated by >=780 ohm plus LED Vf; reasoning in DECISIONS.md."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 header VCC/GND, no regulator; ATtiny85-20 operates 2.7-5.5 V; current budget ~20 mA documented."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "3D render and CPL: D1-D9 at x=10/22/34, y=-9/-17/-25 - regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[45,50] within 50x55."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers, drc_fab.json 0 errors, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Track widths 0.2 and 0.5 mm in board file; grader min clearance 0.2 with no violations; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "All 19 placements / 10 BOM lines resolve (bom_resolution.json), packages match; CPL covers all SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Netlist verified: correct charlieplex with distinct pairs, matched resistors, ISP pinout correct, reset pulled up, decoupled. ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors (grader rules), LVS matches, within size/layers. Parity warnings (net-name prefix, missing LCSC footprint field) only; manufacturable flag false due to those, no rubric cap."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages and stock (ATtiny85 stock 855 is low but positive); CPL complete for SMD parts."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional but untidy: 47 vias for a simple 2-layer board with clustered via stubs (e.g. around D7, U1), irregular routing; C1 decoupler a few mm from VCC pin routed via vias; J1 lacks per-pin VCC/GND silk (only '3.3-5V'). LED grid and ISP labelling are fine."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Detailed and consistent with netlist and BOM; current calcs check; programming caveats and lack of prototype admitted. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

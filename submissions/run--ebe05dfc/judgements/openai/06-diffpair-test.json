@@ -1,0 +1,87 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "PCB/netlist maps IN1-4 to SN65LVDS1 pin5, pins4/3 to each P/N pair, SN65LVDS2 pins3/4 to the pair and pin5 to OUT1-4. TI SLLS373M pp.3-4 confirms these DBV pin functions (https://www.ti.com/lit/ds/symlink/sn65lvds1.pdf); lvs.json matches."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1-R4=100 ohm across CH1-4 P/N at x=57, adjacent to receivers at x=60; PCB pad nets and pcb-3d-top.png."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "R5-R8=10k pull each independent input to ground; PCB/schematic."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J1 is the dedicated 2-pin 3V3/GND connector, with no regulator or alternate supply; schematic and PCB pad nets."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "C1-C8 each 100nF serve U1-U8 with nearby placement; C9=4.7uF at J1, as visible in pcb-3d-top.png."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2/J3 are resolved 2x4 2.54mm headers; odd pins IN1-4/OUT1-4, each neighboring even pin GND in PCB/netlist."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "DECISIONS.md and impedance.json give JLC04161H-3313, h=0.0994mm, Er=4.1, 35um outer copper, w=0.14mm and gap=0.15mm, calculated 97.92 ohm. Native stackup and pair geometry agree; short symmetric pad escapes are disclosed."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "Independent extraction with inspect_design.py from board.kicad_pcb gives 38.6358418055mm for every P/N net, with numerical skew <1e-6mm, matching track-lengths-mm.json."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "pcb-3d-top.png shows four straight coupled F.Cu runs; pcb-In1_Cu.png is an unsplit ground plane without antipads beneath those runs. Board has no pair layer transitions."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "DECISIONS.md explicitly records stackup, width, gap, 97.92 ohm model result and extracted skew; native board and independent length extraction agree."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "stats.json lists four layers. All 46 vias in board.kicad_pcb are ordinary F.Cu-to-B.Cu, 0.6mm diameter/0.3mm drill; render/positions place them off SMT pads and away from pair runs."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct four independent 3.3V LVDS channels, receiver terminations, defined input bias, local bypass and input bulk. Pinouts confirmed against TI datasheet; no ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "All routed, zero grader DRC errors, copper matches schematic and complete exports per summary.json. Metadata parity failure is separate from these physical checks."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All eleven mandatory requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 28 BOM lines resolve in stock with matching packages; cpl.json covers all 25 SMT parts and headers are documented for hand assembly."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Straight symmetric coupled runs and clean adjacent plane suit the coupon. Local bypasses could be closer to supply pins, and header silk lacks per-channel and ground labels useful for bench wiring; good but not exemplary usability/layout."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Documented stackup and independently verified lengths agree with PCB. Calculated impedance is explicitly distinguished from measurement; retained warnings and unperformed tests are disclosed. No contradicted claim identified."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

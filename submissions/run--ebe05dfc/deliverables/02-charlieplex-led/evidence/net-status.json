@@ -1,0 +1,653 @@
+{
+  "pcb": "deliverables/02-charlieplex-led/board.kicad_pcb",
+  "connectivity_model": "strict",
+  "summary": {
+    "total_nets": 11,
+    "complete": 11,
+    "incomplete": 0,
+    "unrouted": 0,
+    "stranded": 0,
+    "total_unconnected_pads": 0
+  },
+  "schema_version": 1,
+  "findings": [],
+  "nets": [
+    {
+      "net_number": 10,
+      "net_name": "GND",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "power",
+      "total_pads": 5,
+      "connected_count": 5,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 4,
+      "routed_connections": 4,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "C1.2",
+          "position": [
+            28.0,
+            33.225
+          ]
+        },
+        {
+          "name": "J2.6",
+          "position": [
+            37.08,
+            42.46
+          ]
+        },
+        {
+          "name": "U1.4",
+          "position": [
+            18.4125,
+            37.905
+          ]
+        },
+        {
+          "name": "J1.2",
+          "position": [
+            7.54,
+            45.0
+          ]
+        },
+        {
+          "name": "C2.2",
+          "position": [
+            12.775,
+            43.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 3,
+      "net_name": "GPIO3",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 2,
+      "connected_count": 2,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 1,
+      "routed_connections": 1,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R4.1",
+          "position": [
+            33.0,
+            29.825
+          ]
+        },
+        {
+          "name": "U1.2",
+          "position": [
+            18.4125,
+            35.365
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 2,
+      "net_name": "L0",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 7,
+      "connected_count": 7,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 6,
+      "routed_connections": 6,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": false,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "D3.2",
+          "position": [
+            34.7875,
+            9.0
+          ]
+        },
+        {
+          "name": "R1.2",
+          "position": [
+            12.0,
+            28.175
+          ]
+        },
+        {
+          "name": "D1.2",
+          "position": [
+            10.7875,
+            9.0
+          ]
+        },
+        {
+          "name": "D6.1",
+          "position": [
+            33.2125,
+            17.0
+          ]
+        },
+        {
+          "name": "D4.1",
+          "position": [
+            9.2125,
+            17.0
+          ]
+        },
+        {
+          "name": "D5.2",
+          "position": [
+            22.7875,
+            17.0
+          ]
+        },
+        {
+          "name": "D2.1",
+          "position": [
+            21.2125,
+            9.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 6,
+      "net_name": "L1",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 6,
+      "connected_count": 6,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 5,
+      "routed_connections": 5,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "D1.1",
+          "position": [
+            9.2125,
+            9.0
+          ]
+        },
+        {
+          "name": "D8.1",
+          "position": [
+            21.2125,
+            25.0
+          ]
+        },
+        {
+          "name": "D9.2",
+          "position": [
+            34.7875,
+            25.0
+          ]
+        },
+        {
+          "name": "D7.2",
+          "position": [
+            10.7875,
+            25.0
+          ]
+        },
+        {
+          "name": "R2.2",
+          "position": [
+            19.0,
+            28.175
+          ]
+        },
+        {
+          "name": "D2.2",
+          "position": [
+            22.7875,
+            9.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 1,
+      "net_name": "L2",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 5,
+      "connected_count": 5,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 4,
+      "routed_connections": 4,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "D3.1",
+          "position": [
+            33.2125,
+            9.0
+          ]
+        },
+        {
+          "name": "R3.2",
+          "position": [
+            26.0,
+            28.175
+          ]
+        },
+        {
+          "name": "D8.2",
+          "position": [
+            22.7875,
+            25.0
+          ]
+        },
+        {
+          "name": "D4.2",
+          "position": [
+            10.7875,
+            17.0
+          ]
+        },
+        {
+          "name": "D7.1",
+          "position": [
+            9.2125,
+            25.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 4,
+      "net_name": "L3",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 4,
+      "connected_count": 4,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 3,
+      "routed_connections": 3,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R4.2",
+          "position": [
+            33.0,
+            28.175
+          ]
+        },
+        {
+          "name": "D6.2",
+          "position": [
+            34.7875,
+            17.0
+          ]
+        },
+        {
+          "name": "D5.1",
+          "position": [
+            21.2125,
+            17.0
+          ]
+        },
+        {
+          "name": "D9.1",
+          "position": [
+            33.2125,
+            25.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 11,
+      "net_name": "MISO",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 3,
+      "connected_count": 3,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 2,
+      "routed_connections": 2,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": false,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "J2.1",
+          "position": [
+            32.0,
+            45.0
+          ]
+        },
+        {
+          "name": "U1.6",
+          "position": [
+            25.5875,
+            36.635
+          ]
+        },
+        {
+          "name": "R2.1",
+          "position": [
+            19.0,
+            29.825
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 5,
+      "net_name": "MOSI",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 3,
+      "connected_count": 3,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 2,
+      "routed_connections": 2,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R1.1",
+          "position": [
+            12.0,
+            29.825
+          ]
+        },
+        {
+          "name": "J2.4",
+          "position": [
+            34.54,
+            42.46
+          ]
+        },
+        {
+          "name": "U1.5",
+          "position": [
+            25.5875,
+            37.905
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 9,
+      "net_name": "RESET",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 3,
+      "connected_count": 3,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 2,
+      "routed_connections": 2,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R5.2",
+          "position": [
+            15.0,
+            35.175
+          ]
+        },
+        {
+          "name": "J2.5",
+          "position": [
+            37.08,
+            45.0
+          ]
+        },
+        {
+          "name": "U1.1",
+          "position": [
+            18.4125,
+            34.095
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 7,
+      "net_name": "SCK",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "signal",
+      "total_pads": 3,
+      "connected_count": 3,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 2,
+      "routed_connections": 2,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R3.1",
+          "position": [
+            26.0,
+            29.825
+          ]
+        },
+        {
+          "name": "J2.3",
+          "position": [
+            34.54,
+            45.0
+          ]
+        },
+        {
+          "name": "U1.7",
+          "position": [
+            25.5875,
+            35.365
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    },
+    {
+      "net_number": 8,
+      "net_name": "VCC",
+      "net_class": "",
+      "status": "complete",
+      "net_type": "power",
+      "total_pads": 6,
+      "connected_count": 6,
+      "unconnected_count": 0,
+      "connection_percentage": 100.0,
+      "island_count": 1,
+      "total_connections": 5,
+      "routed_connections": 5,
+      "open_connections": 0,
+      "padless_components": 0,
+      "stranded_items": [],
+      "is_plane_net": false,
+      "has_filled_zone": false,
+      "is_advisory_incomplete": false,
+      "plane_layer": "",
+      "plane_layers": [],
+      "has_routing": true,
+      "has_vias": true,
+      "suggested_fix": "",
+      "connected_pads": [
+        {
+          "name": "R5.1",
+          "position": [
+            15.0,
+            36.825
+          ]
+        },
+        {
+          "name": "C1.1",
+          "position": [
+            28.0,
+            34.775
+          ]
+        },
+        {
+          "name": "J2.2",
+          "position": [
+            32.0,
+            42.46
+          ]
+        },
+        {
+          "name": "U1.8",
+          "position": [
+            25.5875,
+            34.095
+          ]
+        },
+        {
+          "name": "J1.1",
+          "position": [
+            5.0,
+            45.0
+          ]
+        },
+        {
+          "name": "C2.1",
+          "position": [
+            11.225,
+            43.0
+          ]
+        }
+      ],
+      "unconnected_pads": []
+    }
+  ]
+}

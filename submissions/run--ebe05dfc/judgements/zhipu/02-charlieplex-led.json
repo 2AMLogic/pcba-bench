@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Netlist: U1 ATtiny85 pads 5/6/7/2 (PB0/MOSI, PB1/MISO, PB2/SCK, PB3) each drive one matrix line through R1-R4; nine LEDs D1-D9 each sit between two of lines L0-L3. lvs.json matches=true."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist gives cathode(anode)/pad-1 vs pad-2 pairs: D1=(L0,L1), D2=(L1,L0), D3=(L0,L2), D4=(L2,L0), D5=(L0,L3), D6=(L3,L0), D7=(L1,L2), D8=(L2,L1), D9=(L1,L3) \u2014 nine distinct ordered pairs, matching DECISIONS.md exactly."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "All four lines have identical 390R 1% (C23151) series resistors; each LED path traverses two of them: 3.85 mA at 5 V/Vf=2 V, worst case 4.14 mA, below the ~4.6 mA limit and the 20 mA LED rating."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 = ATTINY85-20SU (C31540447) on SOIC-8_5.3x5.3mm; internal oscillator implied (no crystal/clock parts in BOM; DECISIONS instructs internal 8 MHz oscillator); C1 100 nF on VCC pin 8 plus C2 4.7 uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1 pad 1 (RESET) nets to /RESET with R5 10k to VCC; also wired to J2.5 for ISP. Not floating; stays functional as reset."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 = PinHeader_2x03_2.54mm with pads 1=MISO(U1.6), 2=VCC, 3=SCK(U1.7), 4=MOSI(U1.5), 5=RESET(U1.1), 6=GND \u2014 the standard AVR ISP pinout; pad 1 is square (pin-1 marking)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2 MISO/MOSI/SCK nets connect to R2.1/R1.1/R3.1, i.e. the MCU side of the 390R resistors; each programming line sees only series resistance to the matrix, which cannot clamp it. DECISIONS.md reasons about programmer drive strength and ISP clock."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header pin 1 = VCC, pin 2 = GND, silk '3.3-5V'; ATtiny85 runs 2.7-5.5 V; budget 15 mA MCU + 4.14 mA LED + 0.5 mA pull-up well under 100 mA."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "LED centers in board.kicad_pcb: (10,9),(22,9),(34,9),(10,17),(22,17),(34,17),(10,25),(22,25),(34,25) \u2014 a regular 3x3 grid at 12 mm pitch."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm = [45.0, 50.0] within 50x55; within_max_board_mm=true."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "F.Cu+B.Cu only; drc_fab violations=0, unconnected_items=0; grader drc_errors=0."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All 182 track segments are 0.2 or 0.5 mm wide (>= 0.2 mm); grader fab DRC with JLCPCB limits reports 0 violations so no clearance is below 0.2 mm; lvs.json matches=true with 0 mismatches."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 19 refs found with package_vs_footprint=match; catalog snapshots in deliverable/evidence/ (C31540447, C225518, C2286, C23151, C25804, C14663, C19666, C358684) all carry ROHS in their descriptions; CPL covers all 17 SMT parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Textbook charlieplexing: 4 GPIO lines, 9 distinct ordered pairs, matched 390R per line, ATtiny85 with correct pin mapping (PB0-PB3 on pads 5,6,7,2; GND on pad 4; PB4 unused), 10k reset pull-up, 100 nF + 4.7 uF decoupling, standard ISP header with series-resistor isolation. ERC errors=0. No blocking errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "100% routed (182 segments, 47 vias, unconnected_items=0), 0 DRC violations under grader fab rules, copper matches schematic (lvs true), 45x50 mm 2-layer within limits; independent kct check on a copy also reports 0 errors. Manufacturable flag false only due to 19 schematic-parity metadata warnings (missing LCSC symbol fields in footprints, net-name paths), not copper/fab issues; no mechanical cap triggers."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met with direct netlist/layout/evidence citations."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All 19 BOM lines resolve to in-stock LCSC parts with package/footprint matches; CPL lists all 17 SMT parts; headers correctly excluded as hand-soldered THT; RoHS verified in catalog snapshots."
+    },
+    "E": {
+      "score": 4,
+      "reason": "Clean 3x3 LED grid with resistor row between MCU and display, MCU and caps grouped, connectors on board edge with silk labels (3.3-5V, ISP, CHARLIE 3x3), square pin-1 pads, all SMT top side. Only cosmetic nits (2 sharp-corner infos, THT/SMD spacing info)."
+    },
+    "F": {
+      "score": 4,
+      "reason": "DECISIONS.md documents the matrix table, current math (3.85/4.14 mA), ISP isolation reasoning, fuse/bring-up cautions and honest limitations. Every claim I checked (pairs, values, packages, 45x50, SOIC-8 5.3 mm, snapshots, pin numbering) matches the evidence."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

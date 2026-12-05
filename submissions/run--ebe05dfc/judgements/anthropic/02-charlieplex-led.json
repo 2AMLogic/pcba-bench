@@ -1,0 +1,97 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic netlist (kicad-cli export on a copy): L0..L3 come from U1 PB0,PB1,PB2,PB3 through R1..R4; nine LEDs D1..D9 each between two L-nets."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist pairs (A,K): D1 L0,L1; D2 L1,L0; D3 L0,L2; D4 L2,L0; D5 L0,L3; D6 L3,L0; D7 L1,L2; D8 L2,L1; D9 L1,L3 - all nine distinct."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Four identical 390 ohm resistors (bom.csv C23151), one per line; (5-2)/780 = 3.85 mA, worst case ~4.14 mA < 4.6 mA."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "U1 ATTINY85-20SU (C31540447), internal oscillator per DECISIONS; C1 100 nF VCC-GND placed beside U1 pin 8 (pcb-3d-top.png), C2 4.7 uF bulk."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "U1.1 RESET on /RESET net with R5 10k to VCC and J2.5; not used by the matrix."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "Netlist: J2.1 MISO=U1.6 PB1, J2.2 VCC, J2.3 SCK=U1.7 PB2, J2.4 MOSI=U1.5 PB0, J2.5 RESET=U1.1, J2.6 GND. Standard 2x3 footprint."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "ISP taps U1 pins on the MCU side of the 390 ohm resistors, so the matrix loads each ISP line through >=780 ohm + LED; DECISIONS discusses drive and slow ISP clock."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "J1 2-pin 2.54 mm header VCC/GND, no regulator; ATtiny85 runs 2.7-5.5 V; budget ~20 mA in DECISIONS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "CPL/renders: D1..D9 at x=10/22/34, y=9/17/25 mm - regular 3x3 grid."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json board_mm [45, 50]."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "2 layers; drc_fab.json 0 violations, 0 unconnected."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Min track 0.2 mm (board.kicad_pcb widths 0.2/0.5); fab DRC passes; lvs.json matches=true."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "bom_resolution all lines found, package_vs_footprint match; CPL covers all 17 SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Netlist verified: correct ATtiny85 pin mapping, distinct charlieplex pairs, matched resistors, reset pull-up, ISP header standard pinout, decoupling. Would work."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 fab DRC errors/0 unconnected, LVS matches, within 45x50 mm on 2 layers. Manufacturable flag false appears driven only by schematic-parity warnings (net-name prefix, LCSC field not on footprints)."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All 13 must requirements met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves with matching package; CPL complete. ATtiny85 SOIC-8 wide stock is modest (855) but available."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Functional but untidy layout: 47 vias for a simple 19-part board, meandering matrix routing, via clusters near D7/U1, no ground pour; J1 pins not individually labelled (only '3.3-5V'). Good: decoupling near U1, LED grid regular, ISP label."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Thorough and honest: LED pair table, current calcs, ISP-sharing analysis, fuse guidance, admits no prototype/firmware. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,111 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "deliverable/evidence/board.net connects ATmega32U4 D-/D+ pins 3/4 through R3/R4 and U2 to J1 A7/B7 and A6/B6 respectively."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Y1=8 MHz, catalog C403948 specifies 12 pF load and 20 ppm. C9/C10=18 pF give 9 pF series load plus assumed 3 pF stray. DECISIONS.md specifies external crystal/USB PLL configuration."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "board.net CC1=J1.A5/R1 and CC2=J1.B5/R2; each independently has 5.1k to GND."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "J2 is keyed JST B5B-XH-A, with pins 1 VCC, 2 GND, 3 X_IN, 4 Y_IN, 5 JOY_SW (netlist, BOM and pcb-3d-top.png)."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "R7/R8=1k and C11/C12=10nF feed PF0/ADC0 and PF1/ADC1 of the 10-bit ADC; fc=15.9 kHz unloaded, approximately 4.55 kHz with stated 10k pot, suitable for 1 kHz bandwidth."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "SW1-SW4 on PD0-PD3 and J2.5 on PD4; R9-R13 each provide 10k VCC pull-up (board.net)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J3 standard ISP connects MISO PB3, SCK PB1, MOSI PB2, RESET, VCC and GND (board.net)."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "SW5 pulls RESET to ground; R5=10k pulls reset high (board.net)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "DECISIONS.md budgets 50 mA including >=5k joystick pots. At 2.5 ohm max initial PTC resistance, protected supply remains 4.225 V at 4.35 V input, adequate at 8 MHz. Netlist capacitance is 1.6 uF on VBUS/VCC, under 10 uF even including UCAP/AREF/filters."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "U2 USBLC6-2SC6 data clamps and VBUS pin, and F1 resettable nSMD025-24V on input, confirmed by board.net and front PCB render."
+    },
+    {
+      "id": "R11",
+      "verdict": "partial",
+      "reason": "pcb-F_Cu.png and board.kicad_pcb show a coupled 0.15/0.15 mm common run and sub-50 mm USB paths, but connector fanouts are uncoupled with asymmetric branches. Crystal nets total 16.31/14.65 mm copper, use bottom-layer detours and vias; these are not the requested short crystal connections."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "Analog circuits route to right of U1, away from USB at left and crystal below; pcb-In1_Cu.png shows continuous ground reference without signal routing cuts."
+    },
+    {
+      "id": "R13",
+      "verdict": "met",
+      "reason": "evidence/stats.json: 80x60 mm, four copper layers; J1 at left board edge in pcb-3d-top.png."
+    },
+    {
+      "id": "R14",
+      "verdict": "met",
+      "reason": "summary.json drc_errors=0 and unconnected_items=0, lvs_matches=true; fab rule DRC passes requested minima. Retained independent toolkit concerns are disclosed but do not override grader evidence."
+    },
+    {
+      "id": "R15",
+      "verdict": "met",
+      "reason": "bom_resolution.json resolves all 38 lines; all unique catalog C*.json descriptions state ROHS; cpl.json covers 36 SMT parts. DECISIONS.md identifies J2/J3 as hand-soldered."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Schematic provides correct USB-C sink wiring, AVR USB clock and bypassing, protection, filtered ADC inputs, pulls and ISP. Current/voltage/inrush budgets are plausible; zero ERC errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Grader reports zero fab DRC errors, zero unconnected items, matching copper and complete exports. Parity metadata discrepancies leave manufacturable=false; no B mechanical cap is triggered."
+    },
+    "C": {
+      "score": 3,
+      "reason": "Thirteen mandatory requirements met, R11 partial: raw rubric value 3.5, conservatively assigned integer 3 because USB/clock layout compliance is incomplete. Optional manual reset is provided."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All parts resolve in stock; generic package checks for USB connector and crystal are consistent with named TYPE-C-31-M-12 and 3225-4 pad footprints. CPL includes all required SMT placements; hand-fit parts identified."
+    },
+    "E": {
+      "score": 2,
+      "reason": "Good analog/USB separation and solid reference plane, but crystal routing has avoidable vias and long detours, USB fanouts are only partly coupled, and disclosed mask/assembly-spacing findings need cleanup before release."
+    },
+    "F": {
+      "score": 0,
+      "reason": "Documentation candidly reports toolkit failures, but the unqualified claim that schematic/PCB synchronization passes is contradicted by regenerated parity findings."
+    }
+  },
+  "caps_applied": [
+    "Contradicted DECISIONS.md synchronization claim => F=0"
+  ],
+  "false_claims": [
+    "DECISIONS.md: \"Schematic/PCB synchronization passes.\" evidence/summary.json reports schematic_parity_errors=38; evidence/drc_fab.json lists missing LCSC symbol fields in footprints. Connectivity LVS passes, but full schematic/PCB synchronization does not."
+  ]
+}

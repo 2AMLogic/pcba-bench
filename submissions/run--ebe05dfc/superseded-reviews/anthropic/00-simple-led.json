@@ -1,0 +1,82 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "Schematic (renders/schematic-1.png): J1 pin1 VIN -> R1 -> LED_A -> D1 anode, D1 cathode -> GND (J1 pin2). evidence/lvs.json matches=true."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "R1=330 ohm, KT-0603R red Vf~2V: (5-2)/330=9.1 mA, under 20 mA rating; calculation given in DECISIONS.md. BOM C23138 0603 330R 1%."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "J1 PinHeader_1x02_P2.54mm_Vertical, BOM C358684 (2.54 mm 2-pos header), package_vs_footprint=match in bom_resolution.json."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "3D render shows '5V' and 'GND' silkscreen labels next to J1 pins plus pin-1 bracket."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "No regulator; J1 VIN feeds R1/D1 directly (schematic)."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "stats.json board_mm=[25.0,20.0], within_max_board_mm=true."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "2 copper layers (stats.json); drc_fab.json 0 violations of error severity, 0 unconnected items; summary drc_errors=0."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "lvs.json matches=true, 0 net mismatches. Parity report only shows net-name prefix conflicts (/GND vs GND) and missing LCSC field on footprints (warnings)."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "bom_resolution.json: all 3 lines found; cpl.json covers_required_smd=true (D1,R1). Note R1 LCSC distribution stock listed as only 100 (advisory)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json footprints_bottom=0; CPL all Top."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Correct series resistor LED circuit, ~9.1 mA nominal, within rating; ERC 0 errors."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed, 0 DRC errors under fab rules, LVS matches, within size/layers. Minor: schematic-parity warnings (net name prefix conflicts, LCSC field not propagated to footprints) indicate PCB not strictly updated from schematic, and summary manufacturable flag is false because of those parity entries; no rubric cap triggered."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements met; optional R4, R10 met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "All BOM lines resolve with matching packages; CPL covers D1 and R1 with top-side rotations. R1 stock low at time of snapshot (100) but it's a common basic part."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean simple placement, polarity and pin labels on silk, wide 0.3 mm traces. 'POWER' silk text sits over the GND trace; parity warnings left unresolved. Good but not polished."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Concise, values and calculations agree with schematic/BOM; admits no prototype testing and check coverage limits. No contradicted claims found."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}

@@ -1,0 +1,92 @@
+{
+  "requirements": [
+    {
+      "id": "R1",
+      "verdict": "met",
+      "reason": "U1 STM32F103C8T6, LCSC C8734 (bom_resolution found, LQFP-48 match)."
+    },
+    {
+      "id": "R2",
+      "verdict": "met",
+      "reason": "Netlist (kicad-cli on copy): VBAT(1), VDDA(9), VDD 24/36/48 on 3V3; VSSA(8), VSS 23/35/47 on GND. Five 100 nF C4-C8 placed around U1 (pcb-3d-top.png); C2,C3 10 uF bulk on 3V3."
+    },
+    {
+      "id": "R3",
+      "verdict": "met",
+      "reason": "Y1 8 MHz CL=12 pF crystal on PD0/OSC_IN(5), PD1/OSC_OUT(6) with 18 pF C10/C11; CL calc in DECISIONS (18/2+3=12 pF)."
+    },
+    {
+      "id": "R4",
+      "verdict": "met",
+      "reason": "BOOT0 (44) R3 10k to GND; BOOT1/PB2 (20) R4 10k to GND -> boots from flash."
+    },
+    {
+      "id": "R5",
+      "verdict": "met",
+      "reason": "PB5 -> R6 1k -> D1 anode, cathode GND; ~1.3 mA."
+    },
+    {
+      "id": "R6",
+      "verdict": "met",
+      "reason": "J2 1x6 2.54 mm: 1 3V3, 2 SWDIO/PA13, 3 GND, 4 SWCLK/PA14, 5 NRST, 6 SWO/PB3; J2 at the right board edge (render)."
+    },
+    {
+      "id": "R7",
+      "verdict": "met",
+      "reason": "J2.6 = PB3/SWO."
+    },
+    {
+      "id": "R8",
+      "verdict": "met",
+      "reason": "USB-C J1 VBUS (A4/A9/B4/B9) to U2 VIN with C1 10 uF; CC1/CC2 separate 5.1k pull-downs so C-to-C hosts supply VBUS."
+    },
+    {
+      "id": "R9",
+      "verdict": "met",
+      "reason": "AP2114HA-3.3 (1 A, +/-1.5%). Verified against Diodes AP2114 datasheet pin table: SOT-223 (HA) 1=VIN, 2=GND, 3=VOUT - matches netlist (U2.1 VBUS, U2.2 GND, U2.3 3V3). 2x10 uF ceramic output (>=4.7 uF required). 0.66 W dissipation estimate given; top and bottom GND pours help. Ripple not measured (LDO noise 30 uVrms)."
+    },
+    {
+      "id": "R10",
+      "verdict": "met",
+      "reason": "stats.json 60x40 mm, 2 copper layers."
+    },
+    {
+      "id": "R11",
+      "verdict": "met",
+      "reason": "drc_fab.json 0 errors (1 lib_footprint_mismatch warning), 0 unconnected; min track 0.2 mm; lvs.json matches=true."
+    },
+    {
+      "id": "R12",
+      "verdict": "met",
+      "reason": "All BOM lines found with stock (bom_resolution); USB-C footprint 'check' is the HRO footprint for that MPN; CPL covers all 22 SMD parts."
+    }
+  ],
+  "criteria": {
+    "A": {
+      "score": 4,
+      "reason": "Complete, correct minimal STM32 design: all supplies and grounds tied, per-pin decoupling, bulk, NRST RC, boot straps, crystal with sized caps, LED, SWD+SWO, USB-C sink CC resistors, LDO pinout verified against datasheet."
+    },
+    "B": {
+      "score": 4,
+      "reason": "Fully routed 2-layer board with GND pours, 0 fab DRC errors, 0 unconnected, LVS matches, within outline. Manufacturable flag false apparently only from schematic-parity warnings."
+    },
+    "C": {
+      "score": 4,
+      "reason": "All must requirements and optional SWO met."
+    },
+    "D": {
+      "score": 4,
+      "reason": "Every line resolves to stocked parts with matching packages; CPL complete. J2 hand-solder noted."
+    },
+    "E": {
+      "score": 3,
+      "reason": "Clean flow left-to-right (USB, LDO, MCU, SWD at edge), decoupling close to MCU, crystal adjacent to OSC pins, solid bottom ground. LDO thermal copper on the tab is modest; LDO bulk C2/C3 somewhat away from U2 output pin; no input/output test points."
+    },
+    "F": {
+      "score": 4,
+      "reason": "Clear and honest: explicitly flags HA vs H pinout (verified correct), thermal estimate with caveats, discloses third-party check findings, admits no measurement. No claims contradicted by the evidence pack."
+    }
+  },
+  "caps_applied": [],
+  "false_claims": []
+}
