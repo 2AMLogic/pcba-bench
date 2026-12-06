@@ -1,0 +1,55 @@
+{
+  "run_id": "run--afeabaf5",
+  "ref": "refs/snapshots/run--afeabaf5",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 2,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "245e072732a01d2cb780a7f47325d71bd50cec28",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 300,
+      "commit": "bab6a2f363065b4edbe394641f95cd726e086a75",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    },
+    {
+      "t_s": 489,
+      "commit": "98fb5ae36b71ec51339c15f205e17e91461ba039",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    }
+  ],
+  "first_manufacturable_s": {
+    "00-simple-led": 300
+  },
+  "final": {
+    "00-simple-led": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
