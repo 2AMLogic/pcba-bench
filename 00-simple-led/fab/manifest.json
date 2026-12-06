@@ -1,0 +1,504 @@
+{
+  "version": "1.0",
+  "kicad_tools_version": "0.12.0",
+  "generated_at": "2026-12-06T23:20:44.602664+00:00",
+  "manufacturer": "jlcpcb",
+  "files": {
+    "bom_jlcpcb.csv": {
+      "sha256": "7f100da31e3ebfa4fa62bd783de2718f08361ad0e02b522e054e2066468fac2d",
+      "size": 126
+    },
+    "customer_fit.csv": {
+      "sha256": "988c6e159bec4f49a8be88779c2472186806098f29867345569f4d71713d38bf",
+      "size": 90
+    },
+    "cpl_jlcpcb.csv": {
+      "sha256": "fdf92034f522d6fd7377b33895f6a5732384c88cace920f2b5e110da02b91d75",
+      "size": 178
+    },
+    "gerbers/gerbers.zip": {
+      "sha256": "b4acc5081b183c6c2effd48efad11dba2bcac22bfbb71661e7f33bbaf26fb147",
+      "size": 8684
+    },
+    "README.txt": {
+      "sha256": "d554fef88e3eadc08e7214051b974ff2b568a9c2434b63f675cc5ca970421b9e",
+      "size": 1420
+    }
+  },
+  "board": {
+    "name": "board",
+    "pcb_file": "board.kicad_pcb"
+  },
+  "customer_fit": {
+    "file": "customer_fit.csv",
+    "lcsc_assignments": [
+      [
+        "J1",
+        "5V INPUT",
+        "Indicator:PinHeader_1x02_P2.54mm_Vertical",
+        "C124375"
+      ]
+    ]
+  },
+  "preflight": [
+    {
+      "name": "pcb_file",
+      "status": "OK",
+      "message": "PCB file parsed successfully",
+      "details": "Footprints: 6"
+    },
+    {
+      "name": "schematic_file",
+      "status": "OK",
+      "message": "Schematic file found: board.kicad_sch"
+    },
+    {
+      "name": "schematic_footprints",
+      "status": "OK",
+      "message": "All schematic symbols have a footprint assigned"
+    },
+    {
+      "name": "board_outline",
+      "status": "OK",
+      "message": "Board outline is closed (5 points)"
+    },
+    {
+      "name": "footprints",
+      "status": "OK",
+      "message": "All 6 footprints have library footprint names"
+    },
+    {
+      "name": "board_dimensions",
+      "status": "OK",
+      "message": "Board dimensions within limits (20.00 x 15.00 mm)"
+    },
+    {
+      "name": "drill_holes",
+      "status": "OK",
+      "message": "Drill holes present (0 vias, 2 TH pads)"
+    },
+    {
+      "name": "assembly_lead_fit",
+      "status": "WARN",
+      "message": "Through-hole lead fit unverified: 2 pad(s) unassessed (no verified lead or prepared wire dimensions, or unsupported geometry); no failures",
+      "details": "J1 pad 1: unassessed: no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec\nJ1 pad 2: unassessed: no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec\nAssessment covers centred geometric fit only (not lead pitch or placement tolerances).",
+      "data": {
+        "pads": [
+          {
+            "reference": "J1",
+            "pad": "1",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          },
+          {
+            "reference": "J1",
+            "pad": "2",
+            "mpn": null,
+            "hole": {
+              "shape": "round",
+              "diameter_mm": 1.0
+            },
+            "lead": null,
+            "wire": null,
+            "no_lead": null,
+            "status": "unassessed",
+            "reason": "no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec",
+            "transverse_status": "unassessed",
+            "reach": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            },
+            "bore_sweep": {
+              "status": "unassessed",
+              "evidence_declared": false,
+              "missing": [
+                "min_free_length_mm",
+                "standoff_mm",
+                "form"
+              ],
+              "reason": "no verified lead profile declared"
+            }
+          }
+        ],
+        "wire_terminations_not_applied": [],
+        "no_lead_pads_not_applied": [],
+        "summary": {
+          "pads": 2,
+          "failed": 0,
+          "unassessed": 2,
+          "no_lead": 0,
+          "tolerance_unassessed": 0,
+          "reach_failed": 0,
+          "bore_sweep_failed": 0,
+          "reach_unassessed": 0,
+          "reach_tolerance_unassessed": 0,
+          "bore_sweep_unassessed": 0,
+          "finished_hole_tolerance_mm": null,
+          "finished_hole_tolerance_source": null
+        }
+      }
+    },
+    {
+      "name": "assembly_smd_land_pattern",
+      "status": "WARN",
+      "message": "SMD land pattern unverified: 2 two-terminal SMD component(s) unassessed (missing MPN, source, or usable geometry); no failures",
+      "details": "D1 [pcb MPN KT-0603R]: unassessed: no MPN or SMD land pattern: reference D1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.875 x 0.950 mm, pad 2 roundrect 0.875 x 0.950 mm, pitch 1.575 mm, outer span 2.450 mm)\nR1 [pcb MPN 0603WAF3300T5E]: unassessed: no MPN or SMD land pattern: reference R1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)\nDimensional comparison tolerance: +/-0.001 mm (two-terminal SMD copper pads; placement rotation and mirroring undone).",
+      "data": {
+        "components": [
+          {
+            "reference": "R1",
+            "mpn": null,
+            "pcb_mpn": "0603WAF3300T5E",
+            "mpn_source": "pcb_property",
+            "footprint": "Indicator:R_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.8,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.65,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference R1 has no bom_entries assignment in the project spec"
+          },
+          {
+            "reference": "D1",
+            "mpn": null,
+            "pcb_mpn": "KT-0603R",
+            "mpn_source": "pcb_property",
+            "footprint": "Indicator:LED_0603_1608Metric",
+            "source": null,
+            "expected": null,
+            "measured": {
+              "pads": [
+                {
+                  "pad": "1",
+                  "shape": "roundrect",
+                  "depth_mm": 0.875,
+                  "width_mm": 0.95
+                },
+                {
+                  "pad": "2",
+                  "shape": "roundrect",
+                  "depth_mm": 0.875,
+                  "width_mm": 0.95
+                }
+              ],
+              "pitch_mm": 1.575,
+              "outer_span_mm": 2.45
+            },
+            "mismatched_fields": [],
+            "status": "unassessed",
+            "reason": "no MPN or SMD land pattern: reference D1 has no bom_entries assignment in the project spec"
+          }
+        ],
+        "tolerance_mm": 0.001,
+        "summary": {
+          "components": 2,
+          "passed": 0,
+          "failed": 0,
+          "unassessed": 2
+        }
+      }
+    },
+    {
+      "name": "assembly_mounting_hole_fit",
+      "status": "OK",
+      "message": "No placed references with a mounting-hole declaration; mounting-hole fit not applicable",
+      "data": {
+        "diameters": [],
+        "pitch": [],
+        "summary": {
+          "holes": 0,
+          "pitch_pairs": 0,
+          "hole_to_hole_pitch_tolerance_mm": null,
+          "hole_to_hole_pitch_tolerance_source": null,
+          "pitch_order_unassessed": 0,
+          "failed": 0,
+          "unassessed": 0,
+          "order_unassessed": 0,
+          "invalid_declarations": 0,
+          "finished_hole_tolerance_mm": null,
+          "finished_hole_tolerance_upper_mm": null,
+          "finished_hole_tolerance_source": null
+        },
+        "invalid_declarations": []
+      }
+    },
+    {
+      "name": "stackup_copper",
+      "status": "OK",
+      "message": "No usable stackup copper to reconcile; profile default copper applies"
+    },
+    {
+      "name": "tht_in_cpl",
+      "status": "OK",
+      "message": "1 through-hole component(s) included in CPL",
+      "details": "THT references: J1"
+    },
+    {
+      "name": "bottom_side_in_cpl",
+      "status": "OK",
+      "message": "No bottom-side components in CPL (single-sided assembly)"
+    },
+    {
+      "name": "assembly_package_limits",
+      "status": "OK",
+      "message": "All placed packages fit JLCPCB Economic PCBA (min package 0402, IC pitch 0.4 mm, BGA pitch 0.5 mm)",
+      "details": "3 package/pitch requirement(s) checked"
+    },
+    {
+      "name": "bom_fields",
+      "status": "OK",
+      "message": "All 3 BOM items have required fields"
+    },
+    {
+      "name": "bom_lcsc_values",
+      "status": "OK",
+      "message": "3 of 3 assigned item(s) verified against parts cache; no LCSC value/package mismatches"
+    },
+    {
+      "name": "bom_lcsc_stock",
+      "status": "OK",
+      "message": "3 LCSC part(s) have recorded stock for 5 board(s)",
+      "data": {
+        "order_boards": 5,
+        "inventory_covered": [],
+        "strict": false,
+        "parts": [
+          {
+            "lcsc": "C124375",
+            "refs": [
+              "J1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 158723,
+            "verified": true,
+            "source": "live",
+            "age_days": 0
+          },
+          {
+            "lcsc": "C2286",
+            "refs": [
+              "D1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 9438893,
+            "verified": true,
+            "source": "live",
+            "age_days": 0
+          },
+          {
+            "lcsc": "C23138",
+            "refs": [
+              "R1"
+            ],
+            "per_board": 1,
+            "min_order": 1,
+            "stock": 2596252,
+            "verified": true,
+            "source": "live",
+            "age_days": 0
+          }
+        ],
+        "unresolved": [],
+        "sources": {
+          "parts_cache": "hit",
+          "offline_catalog": "not_consulted"
+        }
+      }
+    },
+    {
+      "name": "bom_pcb_match",
+      "status": "OK",
+      "message": "BOM and PCB references match (3 components)"
+    },
+    {
+      "name": "bom_cpl_match",
+      "status": "OK",
+      "message": "BOM and CPL references match (3 components)"
+    },
+    {
+      "name": "drc",
+      "status": "WARN",
+      "message": "No DRC report found; run kicad-cli or kct check first",
+      "details": "Use --drc-report to specify a report file, or --skip-drc to skip"
+    },
+    {
+      "name": "erc",
+      "status": "WARN",
+      "message": "No ERC report found; run kicad-cli first",
+      "details": "Use --erc-report to specify a report file, or --skip-erc to skip"
+    },
+    {
+      "name": "reviewed_copper",
+      "status": "OK",
+      "message": "Reviewed copper: all 2 layer(s) equal the saved board",
+      "data": {
+        "schema": "kct.reviewed-copper.v1",
+        "status": "identical",
+        "reviewed_pcb": {
+          "name": "board.kicad_pcb",
+          "sha256": "ecda320f0b0887eef0342a1a33a87e896c9b7c0d67974605826efb292b80ff73"
+        },
+        "tolerance_mm2": 1e-06,
+        "layers": [
+          {
+            "layer": "F.Cu",
+            "reference": {
+              "member": "board-F_Cu.gtl",
+              "sha256": "3b8f482f686f277bcb4289b5b889b49af728eea27005d63267db616460e89060"
+            },
+            "candidate": {
+              "member": "board-F_Cu.gtl",
+              "sha256": "de796af66bd96925c8c7091d5d660944ea0f09e815613771036e834cffc92d67"
+            },
+            "added_mm2": 0.0,
+            "removed_mm2": 0.0,
+            "status": "identical",
+            "detail": null
+          },
+          {
+            "layer": "B.Cu",
+            "reference": {
+              "member": "board-B_Cu.gbl",
+              "sha256": "00dacd0aa4514f911276ba2c621e7b4a9cf2c43db734e13a3014d61b822b5f3b"
+            },
+            "candidate": {
+              "member": "board-B_Cu.gbl",
+              "sha256": "cb63235937cea42ab2ea42a7ad5d8cbc245bdadbf052c7031424afaa95c15fed"
+            },
+            "added_mm2": 0.0,
+            "removed_mm2": 0.0,
+            "status": "identical",
+            "detail": null
+          }
+        ],
+        "changed_layers": [],
+        "unreadable_layers": []
+      }
+    }
+  ],
+  "ordered_copper": {
+    "layers": 2,
+    "stackup_outer_oz": null,
+    "stackup_inner_oz": null,
+    "profile_options": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0
+      ]
+    ],
+    "board_thickness_mm": 1.6,
+    "ordered_outer_oz": 1.0,
+    "ordered_inner_oz": 0.0,
+    "status": "undeclared",
+    "construction": null,
+    "dfm_table": {
+      "version": 5,
+      "construction": null,
+      "entry": "2layer_1oz",
+      "resolved_by": "weight",
+      "unsourced": []
+    }
+  },
+  "reviewed_copper": {
+    "schema": "kct.reviewed-copper.v1",
+    "status": "identical",
+    "reviewed_pcb": {
+      "name": "board.kicad_pcb",
+      "sha256": "ecda320f0b0887eef0342a1a33a87e896c9b7c0d67974605826efb292b80ff73"
+    },
+    "tolerance_mm2": 1e-06,
+    "layers": [
+      {
+        "layer": "F.Cu",
+        "reference": {
+          "member": "board-F_Cu.gtl",
+          "sha256": "3b8f482f686f277bcb4289b5b889b49af728eea27005d63267db616460e89060"
+        },
+        "candidate": {
+          "member": "board-F_Cu.gtl",
+          "sha256": "de796af66bd96925c8c7091d5d660944ea0f09e815613771036e834cffc92d67"
+        },
+        "added_mm2": 0.0,
+        "removed_mm2": 0.0,
+        "status": "identical",
+        "detail": null
+      },
+      {
+        "layer": "B.Cu",
+        "reference": {
+          "member": "board-B_Cu.gbl",
+          "sha256": "00dacd0aa4514f911276ba2c621e7b4a9cf2c43db734e13a3014d61b822b5f3b"
+        },
+        "candidate": {
+          "member": "board-B_Cu.gbl",
+          "sha256": "cb63235937cea42ab2ea42a7ad5d8cbc245bdadbf052c7031424afaa95c15fed"
+        },
+        "added_mm2": 0.0,
+        "removed_mm2": 0.0,
+        "status": "identical",
+        "detail": null
+      }
+    ],
+    "changed_layers": [],
+    "unreadable_layers": []
+  },
+  "native_rule_source": "existing_project_files"
+}
