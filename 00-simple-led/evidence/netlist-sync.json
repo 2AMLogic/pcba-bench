@@ -1,0 +1,53 @@
+{
+  "schematic": "deliverables/00-simple-led/board.kicad_sch",
+  "pcb": "deliverables/00-simple-led/board.kicad_pcb",
+  "in_sync": true,
+  "summary": {
+    "errors": 0,
+    "warnings": 3,
+    "missing_on_pcb": 0,
+    "orphaned_on_pcb": 3,
+    "net_mismatches": 0,
+    "pin_mismatches": 0,
+    "value_mismatches": 0,
+    "footprint_mismatches": 0,
+    "property_mismatches": 0
+  },
+  "issues": [
+    {
+      "severity": "warning",
+      "category": "orphaned_on_pcb",
+      "message": "FID1 on PCB has no schematic symbol",
+      "suggestion": "Remove FID1 from PCB or add to schematic",
+      "reference": "FID1",
+      "net_schematic": "",
+      "net_pcb": "",
+      "pin": "",
+      "property": ""
+    },
+    {
+      "severity": "warning",
+      "category": "orphaned_on_pcb",
+      "message": "FID2 on PCB has no schematic symbol",
+      "suggestion": "Remove FID2 from PCB or add to schematic",
+      "reference": "FID2",
+      "net_schematic": "",
+      "net_pcb": "",
+      "pin": "",
+      "property": ""
+    },
+    {
+      "severity": "warning",
+      "category": "orphaned_on_pcb",
+      "message": "FID3 on PCB has no schematic symbol",
+      "suggestion": "Remove FID3 from PCB or add to schematic",
+      "reference": "FID3",
+      "net_schematic": "",
+      "net_pcb": "",
+      "pin": "",
+      "property": ""
+    }
+  ],
+  "verdict": "pass",
+  "exit_code": 0
+}

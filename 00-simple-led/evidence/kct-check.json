@@ -1,11 +1,11 @@
 {
   "file": "deliverables/00-simple-led/board.kicad_pcb",
   "manufacturer": "jlcpcb",
-  "pcb_sha256": "88c477652c2063f3e6f515ddadaf9f5d8b8a75a8010ccce6e5d64b2d8ac6ace4",
+  "pcb_sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997",
   "layers": 2,
   "summary": {
     "errors": 0,
-    "warnings": 1,
+    "warnings": 0,
     "infos": 10,
     "waived": 0,
     "rules_checked": 78,
@@ -325,36 +325,6 @@
       "waived": false,
       "key": "mask_to_copper_openings|||",
       "evidence_hash": "ev4:b7f9218269c690b5"
-    },
-    {
-      "rule_id": "tht_smd_spacing",
-      "type": "tht_smd_spacing",
-      "severity": "warning",
-      "message": "THT/via to SMD pad (J1.2 to FID1.#0) spacing 2.5128mm < 3.050mm (copper edge to copper edge) on F.Cu; closest points (2.753258, 9.583399) and (2.142692, 12.020916)",
-      "location": [
-        2.447974945584363,
-        10.802157653138003
-      ],
-      "layer": "F.Cu",
-      "actual_value": 2.512822888441931,
-      "required_value": 3.05,
-      "items": [
-        "27d23916-5bfc-44fb-974c-b8f29a56f7b2",
-        "f2381eb6-ee9b-4b45-a6ec-b66cea761625"
-      ],
-      "nets": [
-        "0",
-        "2"
-      ],
-      "witnesses": [],
-      "same_net": null,
-      "fab_band": null,
-      "corner_class": null,
-      "margin_status": null,
-      "status": "warning",
-      "waived": false,
-      "key": "tht_smd_spacing|27d23916-5bfc-44fb-974c-b8f29a56f7b2,f2381eb6-ee9b-4b45-a6ec-b66cea761625|0,2|F.Cu",
-      "evidence_hash": "ev4:97a7c40ddb9c2ed6"
     }
   ],
   "mask_copper_assessments": [
@@ -371,10 +341,10 @@
         "warning_clearance_mm": 0.15
       },
       "binding": {
-        "source_sha256": "88c477652c2063f3e6f515ddadaf9f5d8b8a75a8010ccce6e5d64b2d8ac6ace4",
-        "project_sha256": "4e20f1034cdeb1ed3e7ef71e5ee07c17b598fb8c289259d0c5fbd77a2880132b",
+        "source_sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997",
+        "project_sha256": "c183c16772ea554462269309a13176590831cb17c1e555f904059c146a5adee7",
         "rules_sha256": "3999f3afb1c25869f3a3318dcefe3b5d2eda0ea6d03b8c002a3a63648249df1f",
-        "export_profile_sha256": "282bbe23bacfcc2b5d26daabd3ca4a0b63434af8e1051f026f0aee25a5e60aa7"
+        "export_profile_sha256": "54c84fbd40d483081b17b1fc34a147779d3106763159cc3e9c831159199ac733"
       },
       "measurements": [
         {
@@ -633,8 +603,8 @@
       "intent_audit": [],
       "geometry_provenance": {
         "export": {
-          "source_sha256": "88c477652c2063f3e6f515ddadaf9f5d8b8a75a8010ccce6e5d64b2d8ac6ace4",
-          "project_sha256": "4e20f1034cdeb1ed3e7ef71e5ee07c17b598fb8c289259d0c5fbd77a2880132b",
+          "source_sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997",
+          "project_sha256": "c183c16772ea554462269309a13176590831cb17c1e555f904059c146a5adee7",
           "rules_sha256": "3999f3afb1c25869f3a3318dcefe3b5d2eda0ea6d03b8c002a3a63648249df1f",
           "native_version": "10.0.6",
           "export_identity": {
@@ -656,7 +626,7 @@
             "board_plot_params": false,
             "variables": [],
             "command_file_sha256": "bc9966f4a3c24db726aaac04856debf5dae8c2cc43eee6a482182c0f5df14aa8",
-            "plot_profile_source_sha256": "88c477652c2063f3e6f515ddadaf9f5d8b8a75a8010ccce6e5d64b2d8ac6ace4",
+            "plot_profile_source_sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997",
             "stdout": "Plotted to '<scratch>/gerbers/board-F_Cu.gbr'.\nPlotted to '<scratch>/gerbers/board-B_Cu.gbr'.\nPlotted to '<scratch>/gerbers/board-F_Mask.gbr'.\nPlotted to '<scratch>/gerbers/board-B_Mask.gbr'.\n",
             "stderr": ""
           },
@@ -765,7 +735,7 @@
               "parent_placement": {
                 "at": [
                   2,
-                  12.5
+                  13.2
                 ],
                 "layer": "F.Cu",
                 "coordinate_frame": "board"
@@ -987,19 +957,19 @@
               "bytes": 76569
             },
             "F.Cu": {
-              "sha256": "f9e76c55d6e305b9d894a08310c1d20f28f4e1fc9f04c83d4fed54e69e7d7e38",
-              "bytes": 417054
+              "sha256": "22a892fc5b76b60858762b4616289be0428f47f2dda2450e82589b216420cbce",
+              "bytes": 417064
             },
             "F.Mask": {
-              "sha256": "b0f67ed5b728b7a0d2199cd8ec986b26e7d5cda9c569cff449771d9b0e025505",
-              "bytes": 484546
+              "sha256": "7b0fd1ec454c011417f1041efa24ccd85ff91f098ea237d90e761d33bef41660",
+              "bytes": 484636
             }
           },
           "gerber_sha256": {
-            "F.Mask": "5d8a5b5f75694938510d7ddfd7ec539fc40e4d2e15bb693d7d7a1ee5d44cd37f",
-            "B.Mask": "e814ed6b51c92cf1d6ecfc21eb821db8805302a4a9e9bf022081b14b53f1346c",
-            "F.Cu": "b6d7793823461754afd1406c970b059dbd63d67ff88e08faaab2266102be2d12",
-            "B.Cu": "70003b2f3c4d068a2086c6b6cb4f00230da147f41e1384eee9af117ed8ee3939"
+            "F.Mask": "77a36da336d2e9f76274f2b2138dd73be03f5ea36b262aada7637cf5d5d4a23f",
+            "B.Mask": "7861be435af21c4e650ba2a50c7154f6165d8233ff6029c286b0b36e11ac419c",
+            "F.Cu": "2bc28821a8a19ed0e4ed87944bf1af902014ff2353e6d52cc61b4954811960fa",
+            "B.Cu": "3effcf765dfe0bd39b333187fbfe95f16aa50adcf46858726e7b19f9852bf7a6"
           },
           "unsupported": [],
           "source_geometries": {}
@@ -1010,7 +980,7 @@
             "python3"
           ],
           "native_version": "10.0.6",
-          "objects_sha256": "41c733a29f493b7a11c507a8021461f973e1aa443a6af03864bd6d2d5cc8c88a",
+          "objects_sha256": "d7f67af86aa8cc13e529d212c52e9f65ec38f539b68904e49bce800db81ada8a",
           "max_error_mm_per_construction": 0.005,
           "attribution": "native full-board object UUID; no neighbor removal"
         },
@@ -1150,11 +1120,11 @@
             "margin_source": "object:27d23916-5bfc-44fb-974c-b8f29a56f7b2:solder_mask_margin=0.5",
             "layers_wkt": {
               "F.Cu": {
-                "sha256": "b471617869fbea9b44af706ba2a9d416c7047471d528268cfa1b1a360fd15c56",
+                "sha256": "e6bca51c67f96c4990b1c4fe4d2928597f09792761b8809e25c786c2e97a74e2",
                 "bytes": 31150
               },
               "F.Mask": {
-                "sha256": "c2056e128734d50526487167e70a46f5fc5abac8db498b24a6ed8b747e6ce07a",
+                "sha256": "2329b30b7683c682fbacc9f1a88d21a8380a9025e31ac4d573359f6320d487b9",
                 "bytes": 43870
               }
             }
@@ -1323,8 +1293,8 @@
             "status": "complete",
             "missing_layers": [],
             "gerber_sha256": {
-              "F.Mask": "5d8a5b5f75694938510d7ddfd7ec539fc40e4d2e15bb693d7d7a1ee5d44cd37f",
-              "F.Cu": "b6d7793823461754afd1406c970b059dbd63d67ff88e08faaab2266102be2d12"
+              "F.Mask": "77a36da336d2e9f76274f2b2138dd73be03f5ea36b262aada7637cf5d5d4a23f",
+              "F.Cu": "2bc28821a8a19ed0e4ed87944bf1af902014ff2353e6d52cc61b4954811960fa"
             },
             "openings": [
               {
@@ -1333,9 +1303,9 @@
                 ],
                 "bounds_mm": [
                   1.0,
-                  11.5,
+                  12.2,
                   3.0,
-                  13.5
+                  14.2
                 ],
                 "land_covers_opening": null,
                 "minimum_land_border_mm": null,
@@ -1554,8 +1524,8 @@
             "status": "complete",
             "missing_layers": [],
             "gerber_sha256": {
-              "B.Mask": "e814ed6b51c92cf1d6ecfc21eb821db8805302a4a9e9bf022081b14b53f1346c",
-              "B.Cu": "70003b2f3c4d068a2086c6b6cb4f00230da147f41e1384eee9af117ed8ee3939"
+              "B.Mask": "7861be435af21c4e650ba2a50c7154f6165d8233ff6029c286b0b36e11ac419c",
+              "B.Cu": "3effcf765dfe0bd39b333187fbfe95f16aa50adcf46858726e7b19f9852bf7a6"
             },
             "openings": [
               {
@@ -1805,25 +1775,6 @@
       "point": null,
       "bbox": null,
       "layer": null,
-      "waived": false
-    },
-    {
-      "schema_version": 1,
-      "rule_id": "tht_smd_spacing",
-      "severity": "warning",
-      "message": "THT/via to SMD pad (J1.2 to FID1.#0) spacing 2.5128mm < 3.050mm (copper edge to copper edge) on F.Cu; closest points (2.753258, 9.583399) and (2.142692, 12.020916)",
-      "refs": [],
-      "pads": [],
-      "nets": [
-        "0",
-        "2"
-      ],
-      "point": [
-        2.447974945584363,
-        10.802157653138003
-      ],
-      "bbox": null,
-      "layer": "F.Cu",
       "waived": false
     }
   ],

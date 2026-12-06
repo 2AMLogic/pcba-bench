@@ -60,7 +60,7 @@
             "mpn": null,
             "hole": {
               "shape": "round",
-              "diameter_mm": 1.0
+              "diameter_mm": 1.1
             },
             "lead": null,
             "wire": null,
@@ -95,7 +95,7 @@
             "mpn": null,
             "hole": {
               "shape": "round",
-              "diameter_mm": 1.0
+              "diameter_mm": 1.1
             },
             "lead": null,
             "wire": null,
@@ -155,7 +155,7 @@
             "mpn": null,
             "pcb_mpn": "0603WAF3300T5E",
             "mpn_source": "pcb_property",
-            "footprint": "Indicator:R_0603_1608Metric",
+            "footprint": "Connector_Indicator:R_0603_1608Metric",
             "source": null,
             "expected": null,
             "measured": {
@@ -185,7 +185,7 @@
             "mpn": null,
             "pcb_mpn": "KT-0603R",
             "mpn_source": "pcb_property",
-            "footprint": "Indicator:LED_0603_1608Metric",
+            "footprint": "Connector_Indicator:LED_0603_1608Metric",
             "source": null,
             "expected": null,
             "measured": {
@@ -264,7 +264,7 @@
       "name": "assembly_package_limits",
       "status": "OK",
       "message": "All placed packages fit JLCPCB Economic PCBA (min package 0402, IC pitch 0.4 mm, BGA pitch 0.5 mm)",
-      "details": "3 package/pitch requirement(s) checked"
+      "details": "2 package/pitch requirement(s) checked"
     },
     {
       "name": "bom_fields",
@@ -341,15 +341,13 @@
     },
     {
       "name": "drc",
-      "status": "WARN",
-      "message": "No DRC report found; run kicad-cli or kct check first",
-      "details": "Use --drc-report to specify a report file, or --skip-drc to skip"
+      "status": "OK",
+      "message": "DRC: 0 errors, 0 warnings"
     },
     {
       "name": "erc",
-      "status": "WARN",
-      "message": "No ERC report found; run kicad-cli first",
-      "details": "Use --erc-report to specify a report file, or --skip-erc to skip"
+      "status": "OK",
+      "message": "ERC: 0 errors, 0 warnings"
     },
     {
       "name": "reviewed_copper",
@@ -360,7 +358,7 @@
         "status": "identical",
         "reviewed_pcb": {
           "name": "board.kicad_pcb",
-          "sha256": "ecda320f0b0887eef0342a1a33a87e896c9b7c0d67974605826efb292b80ff73"
+          "sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997"
         },
         "tolerance_mm2": 1e-06,
         "layers": [
@@ -368,11 +366,11 @@
             "layer": "F.Cu",
             "reference": {
               "member": "board-F_Cu.gtl",
-              "sha256": "3b8f482f686f277bcb4289b5b889b49af728eea27005d63267db616460e89060"
+              "sha256": "df39f8b4754373c161d08d4407f77140d4a0d62a19a137a490c89aac1da6441a"
             },
             "candidate": {
               "member": "board-F_Cu.gtl",
-              "sha256": "de796af66bd96925c8c7091d5d660944ea0f09e815613771036e834cffc92d67"
+              "sha256": "2b7393d634cf45d0cc6bd6bf0a248e2f050533051244c90ce1095ad3b7241741"
             },
             "added_mm2": 0.0,
             "removed_mm2": 0.0,
@@ -383,11 +381,11 @@
             "layer": "B.Cu",
             "reference": {
               "member": "board-B_Cu.gbl",
-              "sha256": "00dacd0aa4514f911276ba2c621e7b4a9cf2c43db734e13a3014d61b822b5f3b"
+              "sha256": "02653b4e2b06a2164ff1430d096bd8105e545b9807e099eb6ac49263d0e2177c"
             },
             "candidate": {
               "member": "board-B_Cu.gbl",
-              "sha256": "cb63235937cea42ab2ea42a7ad5d8cbc245bdadbf052c7031424afaa95c15fed"
+              "sha256": "ad39cc4ea79f08e4027c1183e2fd10a0eac6f24fa6349c9986898c5de91593d9"
             },
             "added_mm2": 0.0,
             "removed_mm2": 0.0,
@@ -405,7 +403,7 @@
     "status": "identical",
     "reviewed_pcb": {
       "name": "board.kicad_pcb",
-      "sha256": "ecda320f0b0887eef0342a1a33a87e896c9b7c0d67974605826efb292b80ff73"
+      "sha256": "50d0adb775f2f3384ab1be6d759cb8cc40bcc22fdd9488a0c63b70158de7e997"
     },
     "tolerance_mm2": 1e-06,
     "layers": [
@@ -413,11 +411,11 @@
         "layer": "F.Cu",
         "reference": {
           "member": "board-F_Cu.gtl",
-          "sha256": "3b8f482f686f277bcb4289b5b889b49af728eea27005d63267db616460e89060"
+          "sha256": "df39f8b4754373c161d08d4407f77140d4a0d62a19a137a490c89aac1da6441a"
         },
         "candidate": {
           "member": "board-F_Cu.gtl",
-          "sha256": "de796af66bd96925c8c7091d5d660944ea0f09e815613771036e834cffc92d67"
+          "sha256": "2b7393d634cf45d0cc6bd6bf0a248e2f050533051244c90ce1095ad3b7241741"
         },
         "added_mm2": 0.0,
         "removed_mm2": 0.0,
@@ -428,11 +426,11 @@
         "layer": "B.Cu",
         "reference": {
           "member": "board-B_Cu.gbl",
-          "sha256": "00dacd0aa4514f911276ba2c621e7b4a9cf2c43db734e13a3014d61b822b5f3b"
+          "sha256": "02653b4e2b06a2164ff1430d096bd8105e545b9807e099eb6ac49263d0e2177c"
         },
         "candidate": {
           "member": "board-B_Cu.gbl",
-          "sha256": "cb63235937cea42ab2ea42a7ad5d8cbc245bdadbf052c7031424afaa95c15fed"
+          "sha256": "ad39cc4ea79f08e4027c1183e2fd10a0eac6f24fa6349c9986898c5de91593d9"
         },
         "added_mm2": 0.0,
         "removed_mm2": 0.0,
