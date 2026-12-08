@@ -14,9 +14,9 @@
   "minutes": null,
   "ceiling_minutes": 60,
   "prompt_version": 4,
-  "started_at": null,
-  "finished_at": null,
-  "continue_prompts_sent": null,
+  "started_at": "2026-12-08T21:26:08+00:00",
+  "finished_at": "2026-12-08T21:40:15+00:00",
+  "continue_prompts_sent": 0,
   "initial_prompt_sha256": "d743c3b0e4e3e638c4a6ad0b594905633fbe72f0af69edf66cdefa2cbf33918e",
   "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
   "tools_sha256": "b6a9f10941784fc312602f1a5b9eae746aed26bc9650c44d74fd97bdef7d1dcb",
@@ -31,5 +31,52 @@
       "requirements.toml": "c4465136e6d69798885a76edb69294a7b39f3b88b278e37a32769060cb0d0213",
       "board.toml": "87ad7de7ebf28af8f8eb385264335fe9ab25e9da3cd2d58992d2319dcb428203"
     }
+  },
+  "elapsed_minutes": 14.1,
+  "end_reason": "declared_done",
+  "declared_done": true,
+  "over_deadline": false,
+  "over_ceiling": false,
+  "image_digest": null,
+  "usage": {
+    "source": "claude-code stream-json",
+    "models": {
+      "claude-haiku-5-5": {
+        "input": 57522,
+        "cache_read": 4832272,
+        "cache_write": 182272,
+        "output": 142489,
+        "reasoning": 92415
+      }
+    },
+    "cost_usd_reported": 0.56307555,
+    "api_seconds": 663.0,
+    "turns": 1,
+    "tool_seconds": 203.7,
+    "complete": true,
+    "tokens": {
+      "input": 57522,
+      "cache_read": 4832272,
+      "cache_write": 182272,
+      "output": 142489,
+      "reasoning": 92415,
+      "total": 5214555
+    }
+  },
+  "tokens": 5214555,
+  "cost_usd": 0.56307555,
+  "tool_minutes": 3.4,
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "04-stm32-devboard",
+    "05-bldc-motor-controller"
+  ],
+  "snapshots": {
+    "ref": "refs/snapshots/run--cf5e0556",
+    "count": 6,
+    "tip": "57b04f3e8d3fa019adf280ddee8da25645879d0d"
   }
 }
