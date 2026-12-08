@@ -1,0 +1,87 @@
+{
+  "run_id": "run--cf5e0556",
+  "ref": "refs/snapshots/run--cf5e0556",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 6,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "9a1352cdba887ee1f4abcde7289c73651be4c895",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "a98f1863cda13b18a1509275685ae30304b664c1",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 480,
+      "commit": "61fe449501ff372fd2d9c59d44d953bd2c7910c2",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 600,
+      "commit": "af42685dc3d8383fdc3e6706027eb6bdd1fdb622",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 720,
+      "commit": "3f8fd20592fc47f43afdca5c3972c990a577fca9",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 840,
+      "commit": "57b04f3e8d3fa019adf280ddee8da25645879d0d",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    }
+  ],
+  "first_manufacturable_s": {},
+  "final": {
+    "04-stm32-devboard": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 35,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "05-bldc-motor-controller": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 2,
+        "unconnected_items": 75,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": false,
+        "fab_outputs_complete": false,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
