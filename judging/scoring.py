@@ -63,6 +63,13 @@ def aggregate(judgements: dict[str, dict], gates: dict, musts: dict[str, bool]) 
     medians = {c: statistics.median(s[c] for s in per_judge.values()) for c in CRITERIA}
     spreads = {c: max(s[c] for s in per_judge.values()) - min(s[c] for s in per_judge.values()) for c in CRITERIA}
     total = sum(WEIGHTS[c] * medians[c] / 4 for c in CRITERIA)
+    judge_totals = [sum(WEIGHTS[c] * s[c] / 4 for c in CRITERIA) for s in per_judge.values()]
+    total_spread = round(max(judge_totals) - min(judge_totals), 1) if judge_totals else 0.0
+    # Flag human review on core engineering spread (A–D >= 2) or large overall score spread (>= 10),
+    # rather than noisy single-judge swings on low-weight E/F.
+    review = sorted(c for c in ("A", "B", "C", "D") if spreads[c] >= 2)
+    if total_spread >= 10.0:
+        review.append("total")
     req_ids = sorted({r["id"] for out in judgements.values() for r in out["requirements"]},
                      key=lambda s: int(re.sub(r"\D", "", s) or 0))
     consensus = {}
@@ -76,7 +83,8 @@ def aggregate(judgements: dict[str, dict], gates: dict, musts: dict[str, bool]) 
         "clamps": clamps,
         "median": medians,
         "spread": spreads,
+        "total_spread": total_spread,
         "total": round(total, 1),
         "requirements_consensus": consensus,
-        "needs_human_review": sorted(c for c, s in spreads.items() if s >= 2),
+        "needs_human_review": review,
     }

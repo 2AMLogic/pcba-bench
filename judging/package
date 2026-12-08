@@ -40,7 +40,7 @@ from blinding import Blinder, PRESENTATION_VERSION, safe_path  # noqa: E402
 import sexpr  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE_VERSION = 5
+PACKAGE_VERSION = 6
 PINNED_KICAD_MAJOR = 10  # PROTOCOL.md §2: one KiCad version for every track
 STOCK_FOOTPRINT_VERSION = "10.0.6"  # The stock footprint library in the pinned Linux image.
 STOCK_FOOTPRINT_DIR = Path("/usr/share/kicad/footprints")
@@ -717,6 +717,9 @@ def main() -> int:
                                          "track_length_mm", "vias", "zones", "declared_nets")}
             stats["footprints"] = len(pcb["footprints"])
             stats["footprints_bottom"] = sum(1 for f in pcb["footprints"] if f["side"] == "bottom")
+            if pcb["board_mm"] and pcb["board_mm"][0] > 0 and pcb["board_mm"][1] > 0:
+                area_cm2 = (pcb["board_mm"][0] * pcb["board_mm"][1]) / 100.0
+                stats["components_per_cm2"] = round(stats["footprints"] / area_cm2, 2)
             limit = board.get("max_board_mm")
             stats["within_max_layers"] = len(pcb["copper_layers"]) <= board["max_layers"]
             if limit and pcb["board_mm"]:
@@ -742,10 +745,18 @@ def main() -> int:
     drc_errors = count_violations(drc_fab, "violations")
     unconnected = len(drc_fab.get("unconnected_items", [])) if drc_fab else None
     # LVS compares net partitions independently of net names. Verified stock
-    # footprint nickname omissions remain visible alongside the raw parity report.
+    # footprint nickname omissions and non-electrical auxiliary field warnings
+    # (e.g. LCSC, Datasheet) remain visible alongside the raw parity report.
     parity_items = drc_fab.get("schematic_parity", []) if drc_fab else None
     net_name_conflicts = sum(1 for v in parity_items if v.get("type") == "net_conflict") if drc_fab else None
-    parity = len(parity_items) - net_name_conflicts - len(nickname_matches) if drc_fab else None
+    field_mismatches = (
+        sum(1 for v in parity_items
+            if v.get("type") == "footprint_symbol_field_mismatch"
+            and v.get("severity") == "warning"
+            and not re.search(r"'(?:Value|Footprint|Reference)'", v.get("description") or ""))
+        if drc_fab else None
+    )
+    parity = (len(parity_items) - net_name_conflicts - len(nickname_matches) - field_mismatches) if drc_fab else None
     gates = {
         "schematic_present": sch is not None,
         "pcb_present": pcb_file is not None,
@@ -756,6 +767,7 @@ def main() -> int:
         "schematic_parity_errors": parity,
         "net_name_conflicts_info": net_name_conflicts,
         "footprint_nickname_matches_info": len(nickname_matches) if drc_fab else None,
+        "field_mismatches_info": field_mismatches,
         "lvs_matches": lvs_report.get("matches", False),
         "bom_resolved": bom_report.get("resolved", False),
         "fab_outputs_complete": fab["complete"],

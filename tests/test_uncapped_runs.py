@@ -396,7 +396,7 @@ class RenderTest(unittest.TestCase):
             # Combo C (F2): dominated by F1 (model-fast beats it on time/cost; model-best beats it on quality/time?
             # Here model-fast beats it on ALL 3: score 70 >= 65, time 30 <= 120, cost 50 <= 100)
             row("mid-1", "model-mid", "opencode", 65.0, 1, 120.0, 2_000_000),
-            # Combo D (F3): dominated by Combo C (score 60 < 65, time 250 > 120, cost 250 > 100) and 0 Mfr -> –
+            # Combo D (0 Mfr): excluded from Pareto frontier when other combos have Mfr > 0
             row("worst-1", "model-worst", "opencode", 60.0, 0, 250.0, 5_000_000),
             # Legacy v2 run (60 min fixed limit): must be archived separately
             {**row("old-1", "model-old", "claude-code", 80.0, 1, 60.0, 2_000_000, limit=60),
@@ -414,7 +414,7 @@ class RenderTest(unittest.TestCase):
                       combo_line("model-fast"))
         self.assertIn("| F2 | model-mid | opencode | bare | 1 | **65.0** | 1 | 120 | $100.00 | 2.0 | $100.00 | 120.0 | #3 | #2 | #2 |",
                       combo_line("model-mid"))
-        self.assertIn("| F3 | model-worst | opencode | bare | 1 | **60.0** | 0 | 250 | $250.00 | 5.0 | – | – | #4 | #4 | #4 |",
+        self.assertIn("| – | model-worst | opencode | bare | 1 | **60.0** | 0 | 250 | $250.00 | 5.0 | – | – | #4 | – | – |",
                       combo_line("model-worst"))
         self.assertNotIn("model-old", open_section)
         self.assertNotIn("`old-1`", runs_section)
@@ -475,6 +475,51 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("| 02 |", first2_sec)
         self.assertIn("| **F1** | custom-model |", custom_sec)
         self.assertIn("| 00 | 02 | Run |", custom_sec)
+
+    def test_incomplete_run_cannot_steal_pareto_frontier_and_scoring_review_triage(self):
+        suite = ("00-a", "01-b")
+        prices = '[models.m]\ninput = 0.0\ncache_read = 0.0\ncache_write = 0.0\noutput = 10.0\n'
+        rows = [
+            {"run_id": "full", "harness": "claude-code", "model": "complete-m", "track": "bare", "minutes": None,
+             "suite_score": 90.0, "manufacturable_count": 2, "boards_in_suite": 2, "suite_boards": list(suite),
+             "boards": {b: {"score": 90.0, "manufacturable": True, "attempted": True} for b in suite},
+             "judged_at": "2026-12-08", "elapsed_minutes": 30.0, "tokens": 2_000_000,
+             "tokens_by_model": {"m": {"input": 0, "cache_read": 0, "cache_write": 0, "output": 2_000_000}},
+             "end_reason": "declared_done"},
+            # Bailed after 1 board in 5m / $1: must be marked `incomplete`, not F1!
+            {"run_id": "bail", "harness": "claude-code", "model": "bail-m", "track": "kicad-tools", "minutes": None,
+             "suite_score": 45.0, "manufacturable_count": 1, "boards_in_suite": 2, "suite_boards": list(suite),
+             "boards": {"00-a": {"score": 90.0, "manufacturable": True, "attempted": True},
+                        "01-b": {"score": 0.0, "manufacturable": False, "attempted": False}},
+             "judged_at": "2026-12-08", "elapsed_minutes": 5.0, "tokens": 100_000,
+             "tokens_by_model": {"m": {"input": 0, "cache_read": 0, "cache_write": 0, "output": 100_000}},
+             "end_reason": "declared_done"},
+        ]
+        text = self._render(rows, prices, board_names=suite)
+        open_sec = text.split("## Leaderboard (open-ended)")[1].split("### Open-ended runs")[0]
+        self.assertIn("| **F1** | complete-m |", open_sec)
+        self.assertIn("| incomplete | bail-m |", open_sec)
+
+        # Verify scoring.aggregate ignores single-judge F=0 false-claim spread for human review
+        sys.path.insert(0, str(REPO / "judging"))
+        import scoring
+        base_j = lambda f_claim: {  # noqa: E731
+            "requirements": [{"id": "R1", "verdict": "met"}],
+            "criteria": {c: {"score": 4} for c in "ABCDEF"},
+            "false_claims": ["minor discrepancy"] if f_claim else [],
+        }
+        gates = {"schematic_present": True, "pcb_present": True, "erc_errors": 0,
+                 "drc_errors": 0, "unconnected_items": 0, "lvs_matches": True}
+        agg = scoring.aggregate({"a": base_j(True), "b": base_j(False), "c": base_j(False)}, gates, {"R1": True})
+        self.assertEqual(agg["median"]["F"], 4.0)
+        self.assertEqual(agg["spread"]["F"], 4.0)
+        self.assertEqual(agg["needs_human_review"], [])
+
+        # Core A spread >= 2 still triggers human review
+        bad_a = base_j(False)
+        bad_a["criteria"]["A"]["score"] = 2
+        agg2 = scoring.aggregate({"a": bad_a, "b": base_j(False), "c": base_j(False)}, gates, {"R1": True})
+        self.assertIn("A", agg2["needs_human_review"])
 
 
 if __name__ == "__main__":

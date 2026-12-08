@@ -35,3 +35,13 @@ Earlier runs had a fixed 60-minute allotment and a prompt that stated the deadli
 | 2026-12-04 | claude-fable-5-1 | claude-code | kicad-tools | 60 min | 36.9 ⚑ | 0 | 60 | 22.9 | $15.43 | 92 | 85 | 89 | – | 39 | – | 64 | – | – | – | `run--b926c168` |
 | 2026-12-04 | gpt-6.1-sol | codex-cli | kicad-tools | 60 min | 67.0 ⚑ | 0 | 60 | 25.0 | $4.13 | 94 | 100 | 98 | 71 | 88 | 46 | 92 | – | 34 | 48 | `run--aeaf4b2c` |
 | 2026-12-04 | claude-opus-5-5 | claude-code | kicad-tools | 60 min | 57.6 ⚑ | 0 | 60 | 39.9 | $11.93 | 96 | 96 | 92 | 62 | 91 | – | 98 | – | 40 | – | `run--8d3585c0` |
+
+## Judge calibration
+
+Mean judge board score minus panel median across all scored boards (`JUDGING.md`). **Own-vendor Δ** vs **Other-vendor Δ** measures self-preference bias.
+
+| Judge | Model | Boards | Overall Δ | Own-vendor Δ | Other-vendor Δ | Mean time (m) |
+|---|---|---:|---:|---:|---:|---:|
+| anthropic | claude-opus-5-5 | 64 | -1.14 | -1.43 | -0.91 | 5.3 |
+| openai | gpt-6-astra | 64 | -4.30 | -2.16 | -7.06 | 8.2 |
+| zhipu | glm-5.3 | 64 | +2.81 | – | +2.81 | 23.5 |

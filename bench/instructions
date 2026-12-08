@@ -101,7 +101,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
         out += ["### A1. Toolkit: kicad-tools " + KCT_VERSION, "",
                 "```bash",
                 f"uv venv --allow-existing {side}/kct",
-                f"uv pip install --python {side}/kct 'kicad-tools[mcp,native]=={KCT_VERSION}'",
+                f"uv pip install --python {side}/kct 'kicad-tools[mcp,native,parts]=={KCT_VERSION}'",
                 f"source {side}/kct/bin/activate",
                 "kct build-native",
                 f"kct --version             # must print: kicad-tools {KCT_VERSION}",

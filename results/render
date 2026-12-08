@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import statistics
 import tomllib
 from collections import defaultdict
@@ -62,10 +63,15 @@ def suite_label(boards: tuple[str, ...]) -> str:
     return f"Custom subset ({len(boards)} boards: {', '.join(b[:2] for b in boards)})"
 
 
-def cell(scores: list[float], mfr: bool, attempted: bool) -> str:
-    if not attempted:
+def cell(scores: list[float], mfr_count: int, total_runs: int) -> str:
+    if not scores:
         return "–"
-    return f"{statistics.mean(scores):.0f}{'✓' if mfr else ''}"
+    mean_s = f"{statistics.mean(scores):.0f}"
+    if mfr_count == 0:
+        return mean_s
+    if total_runs <= 1 or mfr_count == len(scores):
+        return f"{mean_s}✓"
+    return f"{mean_s} ({mfr_count}/{len(scores)}✓)"
 
 
 def limit(minutes) -> str:
@@ -180,8 +186,8 @@ def aggregate_combos(rows: list[dict], boards: list[str], prices: dict, include_
         cells = []
         for b in boards:
             att = [r["boards"][b] for r in rs if r["boards"].get(b, {}).get("attempted")]
-            cells.append(cell([x["score"] for x in att], any(x["manufacturable"] for x in att), bool(att))
-                         if att else "–")
+            cells.append(cell([x["score"] for x in att], sum(1 for x in att if x["manufacturable"]), len(rs)))
+        avg_att = statistics.mean(sum(1 for b in boards if r["boards"].get(b, {}).get("attempted")) for r in rs)
         combos.append({
             "key": f"{model}|{harness}|{track}|{minutes}",
             "model": model,
@@ -191,6 +197,8 @@ def aggregate_combos(rows: list[dict], boards: list[str], prices: dict, include_
             "runs": len(rs),
             "suite": suite,
             "mfr": mfr,
+            "avg_attempted": avg_att,
+            "complete_suite": avg_att >= len(boards),
             "time_min": time_min,
             "tool_min": tool_min,
             "tokens": tokens,
@@ -203,18 +211,85 @@ def aggregate_combos(rows: list[dict], boards: list[str], prices: dict, include_
     return combos
 
 
+def vendor_of(model: str, harness: str) -> str | None:
+    s = f"{model} {harness}".lower()
+    if "claude" in s or "anthropic" in s:
+        return "anthropic"
+    if "gpt-" in s or "codex" in s or "openai" in s or re.search(r"\bo[134]\b", s):
+        return "openai"
+    if "glm" in s or "zhipu" in s:
+        return "zhipu"
+    return None
+
+
+def render_judge_calibration(rows: list[dict]) -> list[str]:
+    """Report per-judge mean score vs panel median, overall and own-vendor vs other (JUDGING.md)."""
+    sub_root = HERE.parent / "submissions"
+    weights = {"A": 25, "B": 25, "C": 20, "D": 15, "E": 10, "F": 5}
+    stats: dict[str, dict[str, list[float]]] = defaultdict(lambda: {"all": [], "own": [], "other": [], "mins": []})
+    models: dict[str, str] = {}
+    for r in rows:
+        sp = sub_root / r["run_id"] / "score.json"
+        if not sp.is_file():
+            continue
+        score = json.loads(sp.read_text())
+        model, harness, _ = combo_of(r)
+        run_vendor = vendor_of(model, harness)
+        for v, jmeta in (score.get("judges") or {}).items():
+            if jmeta.get("model"):
+                models[v] = jmeta["model"]
+            if jmeta.get("elapsed_minutes") is not None:
+                stats[v]["mins"].append(float(jmeta["elapsed_minutes"]))
+        for binfo in (score.get("boards") or {}).values():
+            if not binfo.get("attempted"):
+                continue
+            med_tot = binfo["total"]
+            for v, crit in (binfo.get("per_judge") or {}).items():
+                j_tot = sum(weights[c] * float(crit[c]) / 4.0 for c in weights)
+                delta = j_tot - med_tot
+                stats[v]["all"].append(delta)
+                if run_vendor is not None:
+                    stats[v]["own" if v == run_vendor else "other"].append(delta)
+    if not stats:
+        return []
+    out = [
+        "## Judge calibration",
+        "",
+        "Mean judge board score minus panel median across all scored boards (`JUDGING.md`). "
+        "**Own-vendor Δ** vs **Other-vendor Δ** measures self-preference bias.",
+        "",
+        "| Judge | Model | Boards | Overall Δ | Own-vendor Δ | Other-vendor Δ | Mean time (m) |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for v in sorted(stats):
+        st = stats[v]
+        fmt_d = lambda vals: f"{statistics.mean(vals):+.2f}" if vals else "–"  # noqa: E731
+        mins = f"{statistics.mean(st['mins']):.1f}" if st["mins"] else "–"
+        out.append(
+            f"| {v} | {models.get(v, '–')} | {len(st['all'])} | {fmt_d(st['all'])} | "
+            f"{fmt_d(st['own'])} | {fmt_d(st['other'])} | {mins} |"
+        )
+    out.append("")
+    return out
+
+
 def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_heading: str) -> list[str]:
     """Render combo Pareto table + individual runs table for one board set."""
     combos = aggregate_combos(runs, boards, prices, include_limit=False)
-    tiers, spend_basis = pareto_tiers(combos)
+    # Only combos that attempted the full target board set compete on the Pareto frontier
+    # (prevents early-bailing partial runs from claiming F1 via low time/cost).
+    eligible = [c for c in combos if c["complete_suite"]]
+    if any(c["mfr"] > 0 for c in eligible):
+        eligible = [c for c in eligible if c["mfr"] > 0]
+    tiers, spend_basis = pareto_tiers(eligible)
     q_ranks = competition_ranks(combos, "suite", descending=True, ndigits=1)
-    t_ranks = competition_ranks(combos, "time_min", descending=False, ndigits=1)
+    t_ranks = competition_ranks(eligible, "time_min", descending=False, ndigits=1)
     spend_field = "cost_usd" if spend_basis == "usd" else "tokens"
-    c_ranks = competition_ranks(combos, spend_field, descending=False, ndigits=4)
+    c_ranks = competition_ranks(eligible, spend_field, descending=False, ndigits=4)
 
-    basis_note = ("Pareto fronts (`Front`) and cost rank (`#$`) compare **USD cost**."
+    basis_note = ("Pareto fronts (`Front`) and cost rank (`#$`) compare **USD cost** among complete runs."
                   if spend_basis == "usd" else
-                  "Pareto fronts (`Front`) and cost rank (`#$`) fall back to **total tokens** until all models have list prices in `results/prices.toml`.")
+                  "Pareto fronts (`Front`) and cost rank (`#$`) fall back to **total tokens** among complete runs until all models have list prices in `results/prices.toml`.")
     out = [
         f"Grouped by model, harness and toolkit; repeated runs are averaged across these {len(boards)} board(s). {basis_note}",
         "",
@@ -225,6 +300,7 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
         combos,
         key=lambda c: (
             tiers.get(c["key"], math.inf),
+            0 if c["complete_suite"] else 1,
             -c["suite"],
             c["time_min"] if c["time_min"] is not None else math.inf,
             c[spend_field] if c[spend_field] is not None else math.inf,
@@ -235,7 +311,10 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
     )
     for c in ordered:
         k = c["key"]
-        front_lbl = f"**F{tiers[k]}**" if k in tiers and tiers[k] == 1 else (f"F{tiers[k]}" if k in tiers else "–")
+        if k in tiers:
+            front_lbl = f"**F{tiers[k]}**" if tiers[k] == 1 else f"F{tiers[k]}"
+        else:
+            front_lbl = "incomplete" if not c["complete_suite"] else "–"
         qr = f"#{q_ranks[k]}" if k in q_ranks else "–"
         tr = f"#{t_ranks[k]}" if k in t_ranks else "–"
         cr = f"#{c_ranks[k]}" if k in c_ranks else "–"
@@ -250,13 +329,19 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
     run_items = []
     for r in runs:
         usd, _ = cost(r, prices)
+        att_n = sum(1 for b in boards if r["boards"].get(b, {}).get("attempted"))
+        if att_n < len(boards):
+            continue
         run_items.append({
             "key": r["run_id"],
             "suite": r["suite_score"],
             "time_min": r.get("elapsed_minutes"),
             "cost_usd": usd,
             "tokens": r.get("tokens"),
+            "mfr": r["manufacturable_count"],
         })
+    if any(x["mfr"] > 0 for x in run_items):
+        run_items = [x for x in run_items if x["mfr"] > 0]
     run_tiers, _ = pareto_tiers(run_items)
     head = " | ".join(b[:2] for b in boards)
     sep = "---|" * len(boards)
@@ -274,10 +359,11 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
         model, harness, track = combo_of(r)
         usd, basis = cost(r, prices)
         tier = run_tiers.get(r["run_id"])
-        front_lbl = f"F{tier}" if tier is not None else "–"
+        att_n = sum(1 for b in boards if r["boards"].get(b, {}).get("attempted"))
+        front_lbl = f"F{tier}" if tier is not None else ("incomplete" if att_n < len(boards) else "–")
         flag = " ⚑" if r.get("needs_human_review") else ""
-        cells = [cell([r["boards"][b]["score"]], r["boards"][b]["manufacturable"], r["boards"][b]["attempted"])
-                 if b in r["boards"] else "–" for b in boards]
+        cells = [cell([r["boards"][b]["score"]], 1 if r["boards"][b]["manufacturable"] else 0, 1)
+                 if b in r["boards"] and r["boards"][b].get("attempted") else "–" for b in boards]
         out.append(
             f"| {r['judged_at']} | {front_lbl} | {model} | {harness} | {track} | "
             f"{r['suite_score']}{flag} | {r['manufacturable_count']} | {at_minutes(r, 60)} | "
@@ -380,8 +466,8 @@ def main() -> int:
             model, harness, track = combo_of(r)
             usd, basis = cost(r, prices)
             flag = " ⚑" if r.get("needs_human_review") else ""
-            cells = [cell([r["boards"][b]["score"]], r["boards"][b]["manufacturable"], r["boards"][b]["attempted"])
-                     if b in r["boards"] else "–" for b in BOARDS]
+            cells = [cell([r["boards"][b]["score"]], 1 if r["boards"][b]["manufacturable"] else 0, 1)
+                     if b in r["boards"] and r["boards"][b].get("attempted") else "–" for b in BOARDS]
             lines.append(
                 f"| {r['judged_at']} | {model} | {harness} | {track} | {limit(r.get('minutes'))} | "
                 f"{r['suite_score']}{flag} | {r['manufacturable_count']} | "
@@ -389,6 +475,8 @@ def main() -> int:
                 f"{fmt_usd(usd, basis == 'reported')} | " + " | ".join(cells) + f" | `{r['run_id']}` |"
             )
         lines.append("")
+
+    lines += render_judge_calibration(rows)
 
     (HERE / "RESULTS.md").write_text("\n".join(lines))
     print(f"rendered {len(rows)} row(s) -> {HERE / 'RESULTS.md'}")
