@@ -1,0 +1,114 @@
+{
+  "run_id": "run--9c458d84",
+  "ref": "refs/snapshots/run--9c458d84",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 9,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "ebc28beae84fcb4609932c6f51641c3a757ba0eb",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 240,
+      "commit": "5d334b52d66be58fe3945e564c74d9efea661e93",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "a635343f920e86eb190fa49f40cd1bf61278488e",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 480,
+      "commit": "eaa2f33f907f24d5a0b73127844d88645a5926c8",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 600,
+      "commit": "703874a22f50ee3366f2f1a6455bfafa74d5a91f",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 840,
+      "commit": "e8d081cc96a7d7df3c6b04b843d956475148c66d",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 960,
+      "commit": "aa35ffa722f01c6485488249d774e2a9755d3df7",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 1440,
+      "commit": "f785aa6075408713f8f0b21c00510f3000a0679e",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 2074,
+      "commit": "cfff0b68dfb99eb43c9ffe4c851d069ae2bd914c",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": []
+    }
+  ],
+  "first_manufacturable_s": {},
+  "final": {
+    "04-stm32-devboard": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 84,
+        "unconnected_items": 8,
+        "schematic_parity_errors": 24,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "05-bldc-motor-controller": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 332,
+        "unconnected_items": 193,
+        "schematic_parity_errors": 91,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
