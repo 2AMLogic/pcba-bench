@@ -15,9 +15,9 @@
   "minutes": null,
   "ceiling_minutes": 45,
   "prompt_version": 4,
-  "started_at": null,
-  "finished_at": null,
-  "continue_prompts_sent": null,
+  "started_at": "2026-12-08T18:30:44+00:00",
+  "finished_at": "2026-12-08T18:46:14+00:00",
+  "continue_prompts_sent": 0,
   "initial_prompt_sha256": "460a80345dcc366580bb9fb075c17e7f926703d3036935ec4395150f3d4c1875",
   "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
   "tools_sha256": "61c4ee91c9821d0bf810e20680285804579747580097d1391376f739f7286bba",
@@ -37,5 +37,52 @@
       "requirements.toml": "9aae6d4545a862722bbf2d1a23fd5eb6f4968dbcde6138da19c930424ac2cccf",
       "board.toml": "c63a8951b64f51ba83ed02332cf5508eda6a725fb0ac2e3a550e4dbf91daad46"
     }
+  },
+  "elapsed_minutes": 15.5,
+  "end_reason": "declared_done",
+  "declared_done": true,
+  "over_deadline": false,
+  "over_ceiling": false,
+  "image_digest": null,
+  "usage": {
+    "source": "claude-code stream-json",
+    "models": {
+      "claude-haiku-5-5": {
+        "input": 90,
+        "cache_read": 3970738,
+        "cache_write": 253204,
+        "output": 85091,
+        "reasoning": 45438
+      }
+    },
+    "cost_usd_reported": 0.36445867499999995,
+    "api_seconds": 392.0,
+    "turns": 2,
+    "tool_seconds": 175.0,
+    "complete": true,
+    "tokens": {
+      "input": 90,
+      "cache_read": 3970738,
+      "cache_write": 253204,
+      "output": 85091,
+      "reasoning": 45438,
+      "total": 4309123
+    }
+  },
+  "tokens": 4309123,
+  "cost_usd": 0.36445867499999995,
+  "tool_minutes": 2.9,
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "00-simple-led",
+    "01-voltage-divider"
+  ],
+  "snapshots": {
+    "ref": "refs/snapshots/run--da7cee3e",
+    "count": 7,
+    "tip": "c77e5bcc1e1fbd6b9e8de35522a6da2fe5a4db9d"
   }
 }

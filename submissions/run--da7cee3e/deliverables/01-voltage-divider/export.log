@@ -1,0 +1,49 @@
+Generating manufacturing package for jlcpcb...
+  PCB: /Users/rwalters/pcba-bench-trials/run--da7cee3e/work/out01/board.kicad_pcb
+  Output: fab
+
+Pre-flight checks:
+  [OK]   pcb_file: PCB file parsed successfully
+  [OK]   schematic_file: Schematic auto-detected: board.kicad_sch
+  [OK]   schematic_footprints: All schematic symbols have a footprint assigned
+  [OK]   board_outline: Board outline is closed (5 points)
+  [OK]   footprints: All 4 footprints have library footprint names
+  [OK]   board_dimensions: Board dimensions within limits (27.00 x 18.00 mm)
+  [OK]   drill_holes: Drill holes present (0 vias, 4 TH pads)
+  [WARN] assembly_lead_fit: Through-hole lead fit unverified: 4 pad(s) unassessed (no verified lead or prepared wire dimensions, or unsupported geometry); no failures
+         J1 pad 1: unassessed: no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec
+J1 pad 2: unassessed: no verified lead dimensions: reference J1 has no bom_entries assignment in the project spec
+J2 pad 1: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec
+J2 pad 2: unassessed: no verified lead dimensions: reference J2 has no bom_entries assignment in the project spec
+Assessment covers centred geometric fit only (not lead pitch or placement tolerances).
+  [WARN] assembly_smd_land_pattern: SMD land pattern unverified: 2 two-terminal SMD component(s) unassessed (missing MPN, source, or usable geometry); no failures
+         R1: unassessed: no MPN or SMD land pattern: reference R1 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)
+R2: unassessed: no MPN or SMD land pattern: reference R2 has no bom_entries assignment in the project spec (measured: pad 1 roundrect 0.800 x 0.950 mm, pad 2 roundrect 0.800 x 0.950 mm, pitch 1.650 mm, outer span 2.450 mm)
+Dimensional comparison tolerance: +/-0.001 mm (two-terminal SMD copper pads; placement rotation and mirroring undone).
+  [OK]   assembly_mounting_hole_fit: No placed references with a mounting-hole declaration; mounting-hole fit not applicable
+  [OK]   stackup_copper: No usable stackup copper to reconcile; profile default copper applies
+  [OK]   tht_in_cpl: 2 through-hole component(s) included in CPL
+  [OK]   bottom_side_in_cpl: No bottom-side components in CPL (single-sided assembly)
+  [OK]   assembly_package_limits: All placed packages fit JLCPCB Economic PCBA (min package 0402, IC pitch 0.4 mm, BGA pitch 0.5 mm)
+  [OK]   bom_fields: All 4 BOM items have required fields
+  [OK]   bom_lcsc_values: 4 of 4 assigned item(s) verified against parts cache; no LCSC value/package mismatches
+  [OK]   bom_lcsc_stock: 2 LCSC part(s) have recorded stock for 5 board(s)
+  [OK]   bom_pcb_match: BOM and PCB references match (4 components)
+  [OK]   bom_cpl_match: BOM and CPL references match (4 components)
+  [WARN] drc: DRC passed with 4 warning(s)
+  [OK]   erc: ERC: 0 errors, 0 warnings
+
+Preflight warnings (1):
+  - Export modified board.kicad_pro (project DRC settings). Re-run `kicad-cli pcb drc` on board.kicad_pcb with the packaged project settings.
+
+  [ok] BOM: bom_jlcpcb.csv
+  [ok] CPL: cpl_jlcpcb.csv
+  Unreviewed rotation (no correction matched): J1, J2 -- check JLC's placement preview
+  [ok] Gerbers: gerbers/gerbers.zip
+  LCSC merge source: no existing BOM to merge (looked for /var/folders/cz/6r9_2ff50l960nqx9zcppsqr0000gn/T/kct-export-zw6t9qbj/package/bom_jlcpcb.csv)
+
+  LCSC enrichment: 0 auto-matched, 3 from schematic, 0 unmatched
+  [ok] Project ZIP: kicad_project.zip
+  [ok] Manifest: manifest.json
+
+Done -- 6 file(s) written to fab
