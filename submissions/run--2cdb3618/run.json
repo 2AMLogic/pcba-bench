@@ -13,9 +13,9 @@
   "minutes": null,
   "ceiling_minutes": 45,
   "prompt_version": 4,
-  "started_at": null,
-  "finished_at": null,
-  "continue_prompts_sent": null,
+  "started_at": "2026-12-08T22:46:33+00:00",
+  "finished_at": "2026-12-08T22:54:26+00:00",
+  "continue_prompts_sent": 0,
   "initial_prompt_sha256": "c396a7b7464647414a24aafa4bf4d72bf24d09b4d6f8ceda2a96130991189cfd",
   "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
   "tools_sha256": "b6a9f10941784fc312602f1a5b9eae746aed26bc9650c44d74fd97bdef7d1dcb",
@@ -25,5 +25,58 @@
       "requirements.toml": "6ab9bc21e9482628fa4729e2670830dd1c918a396b4ae7d5b5d68d6bb68b61c9",
       "board.toml": "0ccc419be8d64fe79bf4a74c5a7325465f24f0ed35741ba36e4a915973a894ea"
     }
+  },
+  "elapsed_minutes": 7.9,
+  "end_reason": "declared_done",
+  "declared_done": true,
+  "over_deadline": false,
+  "over_ceiling": false,
+  "image_digest": null,
+  "usage": {
+    "source": "claude-code stream-json",
+    "models": {
+      "claude-sonnet-5-5": {
+        "input": 64,
+        "cache_read": 1731566,
+        "cache_write": 66617,
+        "output": 42513,
+        "reasoning": 21001
+      },
+      "claude-haiku-5-5": {
+        "input": 28651,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 1471,
+        "reasoning": 528
+      }
+    },
+    "cost_usd_reported": 0.7969727,
+    "api_seconds": 357.5,
+    "turns": 1,
+    "tool_seconds": 124.8,
+    "complete": true,
+    "tokens": {
+      "input": 28715,
+      "cache_read": 1731566,
+      "cache_write": 66617,
+      "output": 43984,
+      "reasoning": 21529,
+      "total": 1870882
+    }
+  },
+  "tokens": 1870882,
+  "cost_usd": 0.7969727,
+  "tool_minutes": 2.1,
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "07-matchgroup-test"
+  ],
+  "snapshots": {
+    "ref": "refs/snapshots/run--2cdb3618",
+    "count": 4,
+    "tip": "99de801a57bc89447f14d84a90aae782ec407b0c"
   }
 }
