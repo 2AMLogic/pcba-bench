@@ -1,0 +1,35 @@
+{
+  "schema": 2,
+  "run_id": "run--cf5e0556",
+  "boards": [
+    "04-stm32-devboard",
+    "05-bldc-motor-controller"
+  ],
+  "branch": "trial/haiku-bare-hard",
+  "judge_branch": "judge/run--cf5e0556",
+  "track": "bare",
+  "harness": "claude-code",
+  "model": "claude-haiku-5-5",
+  "agent": "claude-code / claude-haiku-5-5",
+  "minutes": null,
+  "ceiling_minutes": 60,
+  "prompt_version": 4,
+  "started_at": null,
+  "finished_at": null,
+  "continue_prompts_sent": null,
+  "initial_prompt_sha256": "d743c3b0e4e3e638c4a6ad0b594905633fbe72f0af69edf66cdefa2cbf33918e",
+  "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
+  "tools_sha256": "b6a9f10941784fc312602f1a5b9eae746aed26bc9650c44d74fd97bdef7d1dcb",
+  "inputs_sha256": {
+    "04-stm32-devboard": {
+      "BRIEF.md": "1110f30c33ef22051b5b5473284f612de636c4d4390238a1602f2a4bc5d1c2fc",
+      "requirements.toml": "ddacfe03ee5ac420dd03146d3d6cfd00902b2179d85d622f85bc9f202c5de1d4",
+      "board.toml": "1a9c893172dca5283fa46aa66ce7970cba429d5d2fa35557c4a1aad30df48be7"
+    },
+    "05-bldc-motor-controller": {
+      "BRIEF.md": "11ad439b3d0b7442f6912a7b16c098d14afb80f08a465bc77488121609f39757",
+      "requirements.toml": "c4465136e6d69798885a76edb69294a7b39f3b88b278e37a32769060cb0d0213",
+      "board.toml": "87ad7de7ebf28af8f8eb385264335fe9ab25e9da3cd2d58992d2319dcb428203"
+    }
+  }
+}
