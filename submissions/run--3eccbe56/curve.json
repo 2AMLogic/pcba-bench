@@ -1,0 +1,73 @@
+{
+  "run_id": "run--3eccbe56",
+  "ref": "refs/snapshots/run--3eccbe56",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 5,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "28702f0b114fbbdf838f3867357d3e7e726ea66b",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 240,
+      "commit": "df1d87645af8bb20070f050db14d890b6532d547",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "20a66e1435f5bd4210cdfec3267dcade9a64bada",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 480,
+      "commit": "7b24111c4adecd9da900f20e497248528877257b",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 600,
+      "commit": "17aa8367356296552dfd054a1c6e44139e49b79d",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 705,
+      "commit": "15c1380c960f3496e9d016955c42db7a9603d49f",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    }
+  ],
+  "first_manufacturable_s": {},
+  "final": {
+    "04-stm32-devboard": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": false,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
