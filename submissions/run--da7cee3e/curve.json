@@ -1,0 +1,107 @@
+{
+  "run_id": "run--da7cee3e",
+  "ref": "refs/snapshots/run--da7cee3e",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 7,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "95c2931ff79a27601ffd09528769ffbbb9abcdaf",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 240,
+      "commit": "82c10e9eff62c54b11b9d38eb3861ccad58e97d0",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "c15ab59c3f99472930d35ca5345c636bf8f9da42",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 420,
+      "commit": "67449abcc1395581c9c5ffa867f69dc94764b0de",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    },
+    {
+      "t_s": 480,
+      "commit": "28c85e8f8f03d39cff5b73d9ac8c79646a7e5df3",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    },
+    {
+      "t_s": 540,
+      "commit": "a94891541ab62600802078e99e84006be2fde071",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    },
+    {
+      "t_s": 600,
+      "commit": "c77e5bcc1e1fbd6b9e8de35522a6da2fe5a4db9d",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    }
+  ],
+  "first_manufacturable_s": {
+    "00-simple-led": 420,
+    "01-voltage-divider": 600
+  },
+  "final": {
+    "00-simple-led": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "01-voltage-divider": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
