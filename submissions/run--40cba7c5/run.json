@@ -15,9 +15,9 @@
   "minutes": null,
   "ceiling_minutes": 45,
   "prompt_version": 4,
-  "started_at": null,
-  "finished_at": null,
-  "continue_prompts_sent": null,
+  "started_at": "2026-12-08T18:59:41+00:00",
+  "finished_at": "2026-12-08T19:10:01+00:00",
+  "continue_prompts_sent": 0,
   "initial_prompt_sha256": "668a1438b8c3da18c874ec3b7433671695d672aeb48f807c179424699e2ee393",
   "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
   "tools_sha256": "61c4ee91c9821d0bf810e20680285804579747580097d1391376f739f7286bba",
@@ -37,5 +37,53 @@
       "requirements.toml": "9aae6d4545a862722bbf2d1a23fd5eb6f4968dbcde6138da19c930424ac2cccf",
       "board.toml": "c63a8951b64f51ba83ed02332cf5508eda6a725fb0ac2e3a550e4dbf91daad46"
     }
+  },
+  "elapsed_minutes": 10.3,
+  "end_reason": "declared_done",
+  "declared_done": true,
+  "over_deadline": false,
+  "over_ceiling": false,
+  "image_digest": null,
+  "usage": {
+    "source": "claude-code stream-json",
+    "models": {
+      "claude-sonnet-5-5": {
+        "input": 82,
+        "cache_read": 2835434,
+        "cache_write": 78715,
+        "output": 36643,
+        "reasoning": 13417
+      }
+    },
+    "cost_usd_reported": 0.8565819000000001,
+    "api_seconds": 299.3,
+    "turns": 1,
+    "tool_seconds": 319.7,
+    "complete": true,
+    "tokens": {
+      "input": 82,
+      "cache_read": 2835434,
+      "cache_write": 78715,
+      "output": 36643,
+      "reasoning": 13417,
+      "total": 2950874
+    }
+  },
+  "tokens": 2950874,
+  "cost_usd": 0.8565819000000001,
+  "tool_minutes": 5.3,
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led"
+  ],
+  "snapshots": {
+    "ref": "refs/snapshots/run--40cba7c5",
+    "count": 10,
+    "tip": "92ba1ad8d776057e73ecb9f57f3ef8a01e723d13"
   }
 }
