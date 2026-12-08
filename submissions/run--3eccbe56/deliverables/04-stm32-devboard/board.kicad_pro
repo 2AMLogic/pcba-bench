@@ -1,0 +1,728 @@
+{
+  "meta": {
+    "filename": "routed.kicad_pro",
+    "version": 1,
+    "manufacturer": "jlcpcb",
+    "layers": 2,
+    "copper_oz": 1.0,
+    "kct_router_netclasses": {
+      "classes": [
+        "Debug",
+        "Differential",
+        "Digital",
+        "Power"
+      ],
+      "assignments": [
+        "+3.3VA",
+        "+3V3",
+        "/BOOT0",
+        "/BOOT1",
+        "/CC1",
+        "/CC2",
+        "/HSE_IN",
+        "/HSE_OUT",
+        "/LED",
+        "/LEDK",
+        "/NRST",
+        "/SWCLK",
+        "/SWDIO",
+        "/SWO",
+        "GND",
+        "VBUS",
+        "unconnected-(J1-D+-PadA6)",
+        "unconnected-(J1-D+-PadB6)",
+        "unconnected-(J1-D--PadA7)",
+        "unconnected-(J1-D--PadB7)",
+        "unconnected-(J1-SBU1-PadA8)",
+        "unconnected-(J1-SBU2-PadB8)",
+        "unconnected-(U1-PA0-Pad10)",
+        "unconnected-(U1-PA10-Pad31)",
+        "unconnected-(U1-PA11-Pad32)",
+        "unconnected-(U1-PA12-Pad33)",
+        "unconnected-(U1-PA15-Pad38)",
+        "unconnected-(U1-PA2-Pad12)",
+        "unconnected-(U1-PA3-Pad13)",
+        "unconnected-(U1-PA4-Pad14)",
+        "unconnected-(U1-PA5-Pad15)",
+        "unconnected-(U1-PA6-Pad16)",
+        "unconnected-(U1-PA7-Pad17)",
+        "unconnected-(U1-PA8-Pad29)",
+        "unconnected-(U1-PA9-Pad30)",
+        "unconnected-(U1-PB0-Pad18)",
+        "unconnected-(U1-PB1-Pad19)",
+        "unconnected-(U1-PB10-Pad21)",
+        "unconnected-(U1-PB11-Pad22)",
+        "unconnected-(U1-PB12-Pad25)",
+        "unconnected-(U1-PB13-Pad26)",
+        "unconnected-(U1-PB14-Pad27)",
+        "unconnected-(U1-PB15-Pad28)",
+        "unconnected-(U1-PB4-Pad40)",
+        "unconnected-(U1-PB5-Pad41)",
+        "unconnected-(U1-PB6-Pad42)",
+        "unconnected-(U1-PB7-Pad43)",
+        "unconnected-(U1-PB8-Pad45)",
+        "unconnected-(U1-PB9-Pad46)",
+        "unconnected-(U1-PC13-Pad2)",
+        "unconnected-(U1-PC14-Pad3)",
+        "unconnected-(U1-PC15-Pad4)"
+      ]
+    },
+    "kct_netclass_patterns": {
+      "+3.3VA": {
+        "netclass": "Power",
+        "pattern": "^\\x2B3\\x2E3VA\\z$"
+      },
+      "+3V3": {
+        "netclass": "Power",
+        "pattern": "^\\x2B3V3\\z$"
+      },
+      "/BOOT0": {
+        "netclass": "Debug",
+        "pattern": "/BOOT0"
+      },
+      "/BOOT1": {
+        "netclass": "Debug",
+        "pattern": "/BOOT1"
+      },
+      "/CC1": {
+        "netclass": "Digital",
+        "pattern": "/CC1"
+      },
+      "/CC2": {
+        "netclass": "Digital",
+        "pattern": "/CC2"
+      },
+      "/HSE_IN": {
+        "netclass": "Differential",
+        "pattern": "/HSE_IN"
+      },
+      "/HSE_OUT": {
+        "netclass": "Digital",
+        "pattern": "/HSE_OUT"
+      },
+      "/LED": {
+        "netclass": "Digital",
+        "pattern": "/LED"
+      },
+      "/LEDK": {
+        "netclass": "Digital",
+        "pattern": "/LEDK"
+      },
+      "/NRST": {
+        "netclass": "Debug",
+        "pattern": "/NRST"
+      },
+      "/SWCLK": {
+        "netclass": "Debug",
+        "pattern": "/SWCLK"
+      },
+      "/SWDIO": {
+        "netclass": "Debug",
+        "pattern": "/SWDIO"
+      },
+      "/SWO": {
+        "netclass": "Debug",
+        "pattern": "/SWO"
+      },
+      "GND": {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      "VBUS": {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      "unconnected-(J1-D+-PadA6)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D\\x2B-PadA6\\x29\\z$"
+      },
+      "unconnected-(J1-D+-PadB6)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D\\x2B-PadB6\\x29\\z$"
+      },
+      "unconnected-(J1-D--PadA7)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D--PadA7\\x29\\z$"
+      },
+      "unconnected-(J1-D--PadB7)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D--PadB7\\x29\\z$"
+      },
+      "unconnected-(J1-SBU1-PadA8)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-SBU1-PadA8\\x29\\z$"
+      },
+      "unconnected-(J1-SBU2-PadB8)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-SBU2-PadB8\\x29\\z$"
+      },
+      "unconnected-(U1-PA0-Pad10)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA0-Pad10\\x29\\z$"
+      },
+      "unconnected-(U1-PA10-Pad31)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA10-Pad31\\x29\\z$"
+      },
+      "unconnected-(U1-PA11-Pad32)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA11-Pad32\\x29\\z$"
+      },
+      "unconnected-(U1-PA12-Pad33)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA12-Pad33\\x29\\z$"
+      },
+      "unconnected-(U1-PA15-Pad38)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA15-Pad38\\x29\\z$"
+      },
+      "unconnected-(U1-PA2-Pad12)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA2-Pad12\\x29\\z$"
+      },
+      "unconnected-(U1-PA3-Pad13)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA3-Pad13\\x29\\z$"
+      },
+      "unconnected-(U1-PA4-Pad14)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA4-Pad14\\x29\\z$"
+      },
+      "unconnected-(U1-PA5-Pad15)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA5-Pad15\\x29\\z$"
+      },
+      "unconnected-(U1-PA6-Pad16)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA6-Pad16\\x29\\z$"
+      },
+      "unconnected-(U1-PA7-Pad17)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA7-Pad17\\x29\\z$"
+      },
+      "unconnected-(U1-PA8-Pad29)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA8-Pad29\\x29\\z$"
+      },
+      "unconnected-(U1-PA9-Pad30)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA9-Pad30\\x29\\z$"
+      },
+      "unconnected-(U1-PB0-Pad18)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB0-Pad18\\x29\\z$"
+      },
+      "unconnected-(U1-PB1-Pad19)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB1-Pad19\\x29\\z$"
+      },
+      "unconnected-(U1-PB10-Pad21)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB10-Pad21\\x29\\z$"
+      },
+      "unconnected-(U1-PB11-Pad22)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB11-Pad22\\x29\\z$"
+      },
+      "unconnected-(U1-PB12-Pad25)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB12-Pad25\\x29\\z$"
+      },
+      "unconnected-(U1-PB13-Pad26)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB13-Pad26\\x29\\z$"
+      },
+      "unconnected-(U1-PB14-Pad27)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB14-Pad27\\x29\\z$"
+      },
+      "unconnected-(U1-PB15-Pad28)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB15-Pad28\\x29\\z$"
+      },
+      "unconnected-(U1-PB4-Pad40)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB4-Pad40\\x29\\z$"
+      },
+      "unconnected-(U1-PB5-Pad41)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB5-Pad41\\x29\\z$"
+      },
+      "unconnected-(U1-PB6-Pad42)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB6-Pad42\\x29\\z$"
+      },
+      "unconnected-(U1-PB7-Pad43)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB7-Pad43\\x29\\z$"
+      },
+      "unconnected-(U1-PB8-Pad45)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB8-Pad45\\x29\\z$"
+      },
+      "unconnected-(U1-PB9-Pad46)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB9-Pad46\\x29\\z$"
+      },
+      "unconnected-(U1-PC13-Pad2)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC13-Pad2\\x29\\z$"
+      },
+      "unconnected-(U1-PC14-Pad3)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC14-Pad3\\x29\\z$"
+      },
+      "unconnected-(U1-PC15-Pad4)": {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC15-Pad4\\x29\\z$"
+      }
+    },
+    "kct_netclass_assignments": {
+      "+3.3VA": "Power",
+      "+3V3": "Power",
+      "/BOOT0": "Debug",
+      "/BOOT1": "Debug",
+      "/CC1": "Digital",
+      "/CC2": "Digital",
+      "/HSE_IN": "Differential",
+      "/HSE_OUT": "Digital",
+      "/LED": "Digital",
+      "/LEDK": "Digital",
+      "/NRST": "Debug",
+      "/SWCLK": "Debug",
+      "/SWDIO": "Debug",
+      "/SWO": "Debug",
+      "GND": "Power",
+      "VBUS": "Power",
+      "unconnected-(J1-D+-PadA6)": "Digital",
+      "unconnected-(J1-D+-PadB6)": "Digital",
+      "unconnected-(J1-D--PadA7)": "Digital",
+      "unconnected-(J1-D--PadB7)": "Digital",
+      "unconnected-(J1-SBU1-PadA8)": "Digital",
+      "unconnected-(J1-SBU2-PadB8)": "Digital",
+      "unconnected-(U1-PA0-Pad10)": "Digital",
+      "unconnected-(U1-PA10-Pad31)": "Digital",
+      "unconnected-(U1-PA11-Pad32)": "Digital",
+      "unconnected-(U1-PA12-Pad33)": "Digital",
+      "unconnected-(U1-PA15-Pad38)": "Digital",
+      "unconnected-(U1-PA2-Pad12)": "Digital",
+      "unconnected-(U1-PA3-Pad13)": "Digital",
+      "unconnected-(U1-PA4-Pad14)": "Digital",
+      "unconnected-(U1-PA5-Pad15)": "Digital",
+      "unconnected-(U1-PA6-Pad16)": "Digital",
+      "unconnected-(U1-PA7-Pad17)": "Digital",
+      "unconnected-(U1-PA8-Pad29)": "Digital",
+      "unconnected-(U1-PA9-Pad30)": "Digital",
+      "unconnected-(U1-PB0-Pad18)": "Digital",
+      "unconnected-(U1-PB1-Pad19)": "Digital",
+      "unconnected-(U1-PB10-Pad21)": "Digital",
+      "unconnected-(U1-PB11-Pad22)": "Digital",
+      "unconnected-(U1-PB12-Pad25)": "Digital",
+      "unconnected-(U1-PB13-Pad26)": "Digital",
+      "unconnected-(U1-PB14-Pad27)": "Digital",
+      "unconnected-(U1-PB15-Pad28)": "Digital",
+      "unconnected-(U1-PB4-Pad40)": "Digital",
+      "unconnected-(U1-PB5-Pad41)": "Digital",
+      "unconnected-(U1-PB6-Pad42)": "Digital",
+      "unconnected-(U1-PB7-Pad43)": "Digital",
+      "unconnected-(U1-PB8-Pad45)": "Digital",
+      "unconnected-(U1-PB9-Pad46)": "Digital",
+      "unconnected-(U1-PC13-Pad2)": "Digital",
+      "unconnected-(U1-PC14-Pad3)": "Digital",
+      "unconnected-(U1-PC15-Pad4)": "Digital"
+    },
+    "kct_sidecar_sha256": "f358763c5efe370984b4d00108a140ccc4bbe70fb3bbcce315eb784332fd6921"
+  },
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.127,
+        "min_track_width": 0.127,
+        "min_via_diameter": 0.6,
+        "min_microvia_diameter": 0.2,
+        "min_via_annular_width": 0.05,
+        "min_through_hole_diameter": 0.3,
+        "min_via_hole": 0.3,
+        "min_microvia_drill": 0.1,
+        "min_hole_to_hole": 0.5,
+        "min_copper_edge_clearance": 0.3,
+        "min_silk_clearance": 0.05,
+        "min_text_thickness": 0.15,
+        "min_text_height": 1.0
+      },
+      "rule_severities": {
+        "lib_footprint_mismatch": "ignore",
+        "isolated_copper": "warning"
+      },
+      "defaults": {
+        "track_min_width": 0.127,
+        "clearance_min": 0.127,
+        "via_min_diameter": 0.6,
+        "via_min_drill": 0.3
+      }
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "bus_width": 12,
+        "clearance": 0.127,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.127,
+        "line_style": 0,
+        "microvia_diameter": 0.2,
+        "microvia_drill": 0.1,
+        "name": "Default",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.127,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.127,
+        "line_style": 0,
+        "microvia_diameter": 0.2,
+        "microvia_drill": 0.1,
+        "name": "Debug",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.127,
+        "line_style": 0,
+        "microvia_diameter": 0.2,
+        "microvia_drill": 0.1,
+        "name": "Differential",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.127,
+        "line_style": 0,
+        "microvia_diameter": 0.2,
+        "microvia_drill": 0.1,
+        "name": "Digital",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.127,
+        "line_style": 0,
+        "microvia_diameter": 0.2,
+        "microvia_drill": 0.1,
+        "name": "Power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
+        "via_diameter": 0.8,
+        "via_drill": 0.3,
+        "wire_width": 6
+      }
+    ],
+    "meta": {
+      "version": 3
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "^\\x2B3\\x2E3VA\\z$"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "^\\x2B3V3\\z$"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/BOOT0"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/BOOT1"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/CC1"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/CC2"
+      },
+      {
+        "netclass": "Differential",
+        "pattern": "/HSE_IN"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/HSE_OUT"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/LED"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "/LEDK"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/NRST"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/SWCLK"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/SWDIO"
+      },
+      {
+        "netclass": "Debug",
+        "pattern": "/SWO"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D\\x2B-PadA6\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D\\x2B-PadB6\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D--PadA7\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-D--PadB7\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-SBU1-PadA8\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28J1-SBU2-PadB8\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA0-Pad10\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA10-Pad31\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA11-Pad32\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA12-Pad33\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA15-Pad38\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA2-Pad12\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA3-Pad13\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA4-Pad14\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA5-Pad15\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA6-Pad16\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA7-Pad17\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA8-Pad29\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PA9-Pad30\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB0-Pad18\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB1-Pad19\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB10-Pad21\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB11-Pad22\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB12-Pad25\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB13-Pad26\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB14-Pad27\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB15-Pad28\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB4-Pad40\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB5-Pad41\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB6-Pad42\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB7-Pad43\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB8-Pad45\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PB9-Pad46\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC13-Pad2\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC14-Pad3\\x29\\z$"
+      },
+      {
+        "netclass": "Digital",
+        "pattern": "^unconnected-\\x28U1-PC15-Pad4\\x29\\z$"
+      }
+    ],
+    "netclass_assignments": {
+      "+3.3VA": "Power",
+      "+3V3": "Power",
+      "/BOOT0": "Debug",
+      "/BOOT1": "Debug",
+      "/CC1": "Digital",
+      "/CC2": "Digital",
+      "/HSE_IN": "Differential",
+      "/HSE_OUT": "Digital",
+      "/LED": "Digital",
+      "/LEDK": "Digital",
+      "/NRST": "Debug",
+      "/SWCLK": "Debug",
+      "/SWDIO": "Debug",
+      "/SWO": "Debug",
+      "GND": "Power",
+      "VBUS": "Power",
+      "unconnected-(J1-D+-PadA6)": "Digital",
+      "unconnected-(J1-D+-PadB6)": "Digital",
+      "unconnected-(J1-D--PadA7)": "Digital",
+      "unconnected-(J1-D--PadB7)": "Digital",
+      "unconnected-(J1-SBU1-PadA8)": "Digital",
+      "unconnected-(J1-SBU2-PadB8)": "Digital",
+      "unconnected-(U1-PA0-Pad10)": "Digital",
+      "unconnected-(U1-PA10-Pad31)": "Digital",
+      "unconnected-(U1-PA11-Pad32)": "Digital",
+      "unconnected-(U1-PA12-Pad33)": "Digital",
+      "unconnected-(U1-PA15-Pad38)": "Digital",
+      "unconnected-(U1-PA2-Pad12)": "Digital",
+      "unconnected-(U1-PA3-Pad13)": "Digital",
+      "unconnected-(U1-PA4-Pad14)": "Digital",
+      "unconnected-(U1-PA5-Pad15)": "Digital",
+      "unconnected-(U1-PA6-Pad16)": "Digital",
+      "unconnected-(U1-PA7-Pad17)": "Digital",
+      "unconnected-(U1-PA8-Pad29)": "Digital",
+      "unconnected-(U1-PA9-Pad30)": "Digital",
+      "unconnected-(U1-PB0-Pad18)": "Digital",
+      "unconnected-(U1-PB1-Pad19)": "Digital",
+      "unconnected-(U1-PB10-Pad21)": "Digital",
+      "unconnected-(U1-PB11-Pad22)": "Digital",
+      "unconnected-(U1-PB12-Pad25)": "Digital",
+      "unconnected-(U1-PB13-Pad26)": "Digital",
+      "unconnected-(U1-PB14-Pad27)": "Digital",
+      "unconnected-(U1-PB15-Pad28)": "Digital",
+      "unconnected-(U1-PB4-Pad40)": "Digital",
+      "unconnected-(U1-PB5-Pad41)": "Digital",
+      "unconnected-(U1-PB6-Pad42)": "Digital",
+      "unconnected-(U1-PB7-Pad43)": "Digital",
+      "unconnected-(U1-PB8-Pad45)": "Digital",
+      "unconnected-(U1-PB9-Pad46)": "Digital",
+      "unconnected-(U1-PC13-Pad2)": "Digital",
+      "unconnected-(U1-PC14-Pad3)": "Digital",
+      "unconnected-(U1-PC15-Pad4)": "Digital"
+    }
+  },
+  "schematic": {
+    "meta": {
+      "version": 1
+    }
+  },
+  "sheets": [],
+  "text_variables": {}
+}
