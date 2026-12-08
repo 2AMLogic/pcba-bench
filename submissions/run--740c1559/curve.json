@@ -1,0 +1,81 @@
+{
+  "run_id": "run--740c1559",
+  "ref": "refs/snapshots/run--740c1559",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 6,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "f1c5f73567d22838dd845c5cc40fb48f46bb6599",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 300,
+      "commit": "6df12a0c075300aa802fd0d1116bcc885e19b5d4",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "d6b612a27e1b37de6cc9aaf95f8994d1ce0d198b",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 420,
+      "commit": "87d5055f156c7dd3e1ecb97600b9037ce87d9819",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 600,
+      "commit": "a2a0bf115ced20984229d52e6d0aedb0a9043361",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 1740,
+      "commit": "8e0129e99f3cc26a62dab9f455a8f20ff636366b",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 1791,
+      "commit": "2a80d21bf7ae8989902964b4135f0b25d181cc08",
+      "attempted": [
+        "07-matchgroup-test"
+      ],
+      "manufacturable": []
+    }
+  ],
+  "first_manufacturable_s": {},
+  "final": {
+    "07-matchgroup-test": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 184,
+        "unconnected_items": 21,
+        "schematic_parity_errors": 30,
+        "lvs_matches": true,
+        "bom_resolved": false,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": true
+      }
+    }
+  }
+}
