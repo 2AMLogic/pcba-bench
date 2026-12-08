@@ -37,13 +37,14 @@ def strip_comment(text: str) -> str:
 
 
 def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
-    rid, track, agent, minutes = run["run_id"], run["track"], run["agent"], run.get("minutes")
+    rid, track, agent, minutes = run["run_id"], run["track"], run.get("agent") or "", run.get("minutes")
     capped = minutes is not None  # prepared under the fixed-time protocol (v2)
     ceiling = run.get("ceiling_minutes")
     branch = run.get("branch") or f"run/{rid}"
     jbranch = run.get("judge_branch") or f"judge/{rid}"
-    harness = harness_of(agent)
-    model = model_override or model_of(agent)
+    harness_label = run.get("harness") or (agent.split("/", 1)[0].strip() if "/" in agent else agent)
+    harness = harness_of(harness_label)
+    model = model_override or run.get("model") or model_of(agent)
     root, runs_option = "~/pcba-bench-runs", ""
     if runs_dir != (Path.home() / "pcba-bench-runs").resolve():
         root = shlex.quote(str(runs_dir))
@@ -57,13 +58,22 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                   f"\n> **Model ID to confirm:** `{model}` is a placeholder. Replace it with the exact model ID "
                   f"in the launch command below and in `submissions/{rid}/run.json` before starting.\n")
 
+    all_boards = sorted(p.name for p in (REPO / "boards").iterdir() if (p / "board.toml").is_file())
+    run_boards = run["boards"]
+    if run_boards == all_boards:
+        suite_desc = f"full suite ({len(run_boards)} boards)"
+    elif run_boards == all_boards[:len(run_boards)]:
+        suite_desc = f"abbreviated — first {len(run_boards)} of {len(all_boards)} boards (`{run_boards[0]}` … `{run_boards[-1]}`)"
+    else:
+        suite_desc = f"abbreviated — {len(run_boards)} of {len(all_boards)} boards ({', '.join(f'`{b}`' for b in run_boards)})"
     out = [f"# Test instructions: `{rid}`", "",
            "**Operator only.** Never show this file to the agent under test or to a judge. It names the condition.",
            "",
            "| | |", "|---|---|",
-           f"| Agent / model | {agent} |",
-           f"| Harness | {harness} |",
+           f"| Harness | {harness_label or harness} |",
+           f"| Model | {model} |",
            f"| Toolkit | **{track}** (see the supplement in `PROMPT.md`) |",
+           f"| Suite | {suite_desc} |",
            (f"| Time | **{minutes} minutes**, whole suite |" if capped else
             f"| Time | **no deadline**; the agent declares the end. Safety ceiling {ceiling / 60:g} h |"),
            f"| Operator branch | `{branch}` |",

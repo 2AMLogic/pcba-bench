@@ -27,6 +27,6 @@ Separately from the score, the evidence pack sets a binary **Manufacturable** fl
 ## Aggregates
 
 - **Board score:** the rubric total for one attempted board (0–100). An unattempted board scores 0.
-- **Suite score:** the mean board score over all ten boards in a run. A run is one session with a fixed total time (PROTOCOL.md §1).
-- **Manufacturable count:** the number of the run's boards (of 10) whose Manufacturable flag is true.
-- **Leaderboard:** runs are grouped by agent, toolkit and time allotment, and repeated runs are averaged (`results/RESULTS.md`).
+- **Suite score:** the mean board score over all boards in the run's suite (all ten boards for a full run, or the `N` selected boards for an abbreviated `--first N` / `--boards` run; PROTOCOL.md §1).
+- **Manufacturable count:** the number of boards in the run's suite whose Manufacturable flag is true.
+- **Leaderboard:** open-ended runs are grouped by model, harness and toolkit within each board suite (full suite and each abbreviated subset separately), repeated runs are averaged, and combos are ranked across output quality, wall-clock time and total cost via Pareto front tiers (`F1`, `F2`, …) and per-axis ranks (`results/RESULTS.md`). Earlier 60-minute fixed-deadline runs are archived separately.

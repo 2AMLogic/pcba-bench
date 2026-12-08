@@ -1,6 +1,6 @@
 # pcba-bench
 
-**How many manufacturable printed-circuit-board assemblies can an AI agent design from written briefs, unattended, in one hour?**
+**How well, how fast, and at what cost can an AI model and harness design ten manufacturable printed-circuit-board assemblies from written briefs, unattended?**
 
 pcba-bench has ten boards, ranging from a single LED to a BLDC motor controller, an SDRAM tester and a USB-C PD supply. Each is a short customer brief plus numbered requirements. A **run** is one agent session with all ten briefs and a declared set of tools. There is no deadline: the agent decides which boards to attempt, in what order, and when it is finished, and the run's time and token use are measured and reported next to its score. For each board it attempts, it must deliver:
 
@@ -15,7 +15,7 @@ pcba-bench has ten boards, ranging from a single LED to a BLDC motor controller,
 - Unattempted boards score 0. The **suite score** is the mean over all ten boards.
 - A separate **Manufacturable** count records how many boards would pass fab with no further work.
 
-Each run is an **agent + toolkit** pair, and any pairs can be compared. For example, a bare agent with only `kicad-cli` (say, Claude Opus 5.5 as-is) can go up against a different agent with a declared toolkit (say, Codex Astra 6.1 + some electronics toolkit). The leaderboard keys every row by agent, model version, toolkit and time allotment.
+Each run is a **model + harness + toolkit** combo, and any combos can be compared. For example, a bare harness with only `kicad-cli` (say, `claude-opus-5-5` in `claude-code`) can go up against another model and harness with a declared toolkit (say, `gpt-6.1-sol` in `codex-cli` + `kicad-tools`). The open-ended leaderboard keys every combo by model, harness and toolkit, and ranks combos across **output quality**, **wall-clock time**, and **total cost** using Pareto front tiers (`F1`, `F2`, …), per-axis ranks (`#Q`, `#T`, `#$`), and efficiency metrics (`$/Mfr`, `min/Mfr`).
 
 ## Boards
 
@@ -38,21 +38,21 @@ The boards are not a ladder. The hints come from each board's `board.toml`; meas
 
 Agents and judges use their own logged-in native harnesses, and the grader is a local container. Details are in [PROTOCOL.md](PROTOCOL.md) and [JUDGING.md](JUDGING.md).
 
-1. **Prepare.** `bench/start` creates an operator branch and a workspace outside the repo with the ten briefs. On a fresh clone, `bench/restore <run-id> --ref origin/<operator-branch>` recreates a prepared workspace and checks its contents against the hashes recorded on that branch. Switch to the operator branch before running the evaluation.
+1. **Prepare.** `bench/start` creates an operator branch and a workspace outside the repo with the ten briefs (pass `--first N` for an abbreviated run limited to the first `N` boards, ranked in its own per-subset leaderboard). On a fresh clone, `bench/restore <run-id> --ref origin/<operator-branch>` recreates a prepared workspace and checks its contents against the hashes recorded on that branch. Switch to the operator branch before running the evaluation.
 2. **Run.** Open the agent's harness in that workspace and send `PROMPT.md`. That's the [initial prompt](prompts/initial.md) plus your tools supplement. If the agent stops early, send only the [continue prompt](prompts/continue.md), or set it as the agent's goal or loop input. The run ends when the agent declares it finished.
 3. **Submit.** `bench/finish` snapshots the deliverables and transcript, measures the run's time and tokens from the transcript, commits them to the operator branch and creates `judge/<run-id>` at that commit. `bench/curve` grades the snapshots taken during the run, which shows how many boards were manufacturable at each point in time.
 4. **Judge.** Open `judge/<run-id>` in each judge's harness (Claude Code, Codex CLI, opencode) and send the [judge session prompt](prompts/judge-session.md). Each judge commits its judgements. The last one to finish scores the run, adds its row to [results/RESULTS.md](results/RESULTS.md), and **opens the PR** to main.
 
-## First evaluation matrix
+## Archived v2 baseline (60-minute limit)
 
-Eight runs: four agents × two toolkits, one 60-minute suite run each. These were made under protocol v2, which gave every run a fixed 60 minutes; later runs have no deadline and are reported separately ([PROTOCOL.md](PROTOCOL.md) §4).
+The initial eight runs (four models × two toolkits) were executed under protocol v2 with a fixed 60-minute deadline and are archived separately in [results/RESULTS.md](results/RESULTS.md). New runs use open-ended protocol v3 with no deadline ([PROTOCOL.md](PROTOCOL.md) §4).
 
-| Agent | Harness | bare | kicad-tools |
+| Model | Harness | bare (v2, 60m) | kicad-tools (v2, 60m) |
 |---|---|---|---|
-| Claude Opus 5.5 | Claude Code | planned | planned |
-| Claude Fable 5.1 | Claude Code | planned | planned |
-| GPT-6.1 Sol | Codex CLI | planned | planned |
-| GPT-6 Astra | Codex CLI | planned | planned |
+| `gpt-6.1-sol` | `codex-cli` | 91.1 (9/10 Mfr) | 67.0 (0/10 Mfr) |
+| `gpt-6-astra` | `codex-cli` | 88.3 (8/10 Mfr) | 68.4 (0/10 Mfr) |
+| `claude-opus-5-5` | `claude-code` | 80.8 (6/10 Mfr) | 57.6 (0/10 Mfr) |
+| `claude-fable-5-1` | `claude-code` | 43.6 (3/10 Mfr) | 36.9 (0/10 Mfr) |
 
 - **bare:** the agent with `kicad-cli`, Python and the web ([prompts/tools/bare.md](prompts/tools/bare.md)).
 - **kicad-tools:** bare plus the `kct` CLI and MCP server for every harness. Harness skills stay outside the scored workspace. [Tools supplement](prompts/tools/kicad-tools.md)
@@ -61,17 +61,17 @@ Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (open
 
 ## Status
 
-**v0, protocol draft.** All of the following exists and has been tested end to end on a scratch clone:
+**Protocol v3 (open-ended benchmark).** The end-to-end harness, grader, three-vendor judge flow, transcript usage measurement, snapshot curves, and multi-axis Pareto leaderboard are implemented and tested:
 
-- the input sets and prompts;
-- the run scripts (`bench/start`, `bench/finish`);
+- the ten board briefs, requirements and constraints (`boards/`);
+- the run scripts (`bench/start`, `bench/restore`, `bench/snapshot`, `bench/finish`, `bench/curve`, `bench/usage.py`);
 - the grader (`judging/package`) and its mutation self-test (`judging/selftest`, 8/8 planted defects caught);
-- the judge flow (`judging/prepare`, `judging/submit`, `judging/finalize`);
-- the results table (`results/render`);
+- the three-vendor judge flow (`judging/prepare`, `judging/submit`, `judging/finalize`);
+- the multi-axis Pareto combo leaderboard (`results/render`, `results/RESULTS.md`);
 - the reference containers (`container/`, KiCad 10.0.6 pinned);
-- an optional container driver for Claude Code (`bench/drive-claude-code`).
+- optional headless drivers for Claude Code (`bench/drive-claude-code`, `bench/drive-claude-code-native`).
 
-No real runs have been scored yet.
+Eight fixed-time (v2) baseline runs are scored and archived in [results/RESULTS.md](results/RESULTS.md); open-ended (v3) runs appear in the primary leaderboard as they are scored.
 
 ## Provenance
 

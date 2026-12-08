@@ -75,10 +75,11 @@ class UsageTest(unittest.TestCase):
         self.assertEqual(m["models"]["model-a"]["cache_read"], 200 + 100)
         self.assertEqual(m["models"]["model-a"]["output"], 300 + 7)
 
-    def test_codex_cached_tokens_are_not_counted_twice(self):
+    def test_codex_cached_tokens_and_model_extraction(self):
         total = {"inputTokens": 1000, "cachedInputTokens": 900, "cacheWriteInputTokens": 0,
                  "outputTokens": 50, "reasoningOutputTokens": 20, "totalTokens": 1050}
         events = [
+            {"method": "driver/session", "params": {"thread_id": "a", "model": "gpt-6.1-sol"}},
             {"method": "thread/tokenUsage/updated", "params": {"threadId": "a", "tokenUsage": {"total": {"inputTokens": 1}}}},
             {"method": "thread/tokenUsage/updated", "params": {"threadId": "a", "tokenUsage": {"total": total}}},
             {"method": "item/completed", "params": {"item": {"type": "commandExecution", "id": "x",
@@ -87,9 +88,87 @@ class UsageTest(unittest.TestCase):
         ]
         self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
         m = usage.measure(self.log)
+        self.assertEqual(list(m["models"]), ["gpt-6.1-sol"])
         self.assertEqual(m["tokens"], {"input": 100, "cache_read": 900, "cache_write": 0, "output": 50,
                                        "reasoning": 20, "total": 1050})
         self.assertEqual((m["tool_seconds"], m["complete"]), (3.5, True))
+
+    def test_codex_native_session_rollout_deduplicates_totals_and_tracks_tools(self):
+        events = [
+            {"timestamp": "2026-12-08T00:00:00Z", "type": "session_meta", "payload": {"id": "s1"}},
+            {"timestamp": "2026-12-08T00:00:01Z", "type": "turn_context", "payload": {"model": "gpt-6-astra"}},
+            {"timestamp": "2026-12-08T00:00:02Z", "type": "event_msg", "payload": {"type": "task_started"}},
+            {"timestamp": "2026-12-08T00:00:05Z", "type": "response_item",
+             "payload": {"type": "function_call", "call_id": "c1", "name": "shell"}},
+            {"timestamp": "2026-12-08T00:00:15Z", "type": "response_item",
+             "payload": {"type": "function_call_output", "call_id": "c1", "output": "ok"}},
+            {"timestamp": "2026-12-08T00:00:16Z", "type": "event_msg", "payload": {
+                "type": "token_count", "info": {"total_token_usage": {
+                    "input_tokens": 500, "cached_input_tokens": 400, "output_tokens": 40, "reasoning_output_tokens": 10}}}},
+            # Duplicate identical total_token_usage emission must not double count.
+            {"timestamp": "2026-12-08T00:00:17Z", "type": "event_msg", "payload": {
+                "type": "token_count", "info": {"total_token_usage": {
+                    "input_tokens": 500, "cached_input_tokens": 400, "output_tokens": 40, "reasoning_output_tokens": 10}}}},
+            {"timestamp": "2026-12-08T00:00:20Z", "type": "event_msg", "payload": {"type": "task_complete"}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        m = usage.measure(self.log)
+        self.assertEqual(m["source"], "codex session")
+        self.assertEqual(m["models"], {"gpt-6-astra": {"input": 100, "cache_read": 400, "cache_write": 0,
+                                                       "output": 40, "reasoning": 10}})
+        self.assertEqual((m["tokens"]["total"], m["tool_seconds"], m["turns"], m["complete"]), (540, 10.0, 1, True))
+
+    def test_codex_exec_json_log(self):
+        events = [
+            {"type": "thread.started", "thread_id": "t1", "model": "gpt-6.1-sol"},
+            {"type": "turn.started"},
+            {"type": "item.started", "timestamp": "2026-12-08T00:00:10Z",
+             "item": {"id": "i1", "type": "command_execution"}},
+            {"type": "item.completed", "timestamp": "2026-12-08T00:00:18Z",
+             "item": {"id": "i1", "type": "command_execution"}},
+            {"type": "turn.completed", "usage": {"input_tokens": 300, "cached_input_tokens": 200, "output_tokens": 25}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        m = usage.measure(self.log)
+        self.assertEqual(m["source"], "codex exec")
+        self.assertEqual(m["models"]["gpt-6.1-sol"]["input"], 100)
+        self.assertEqual(m["models"]["gpt-6.1-sol"]["cache_read"], 200)
+        self.assertEqual((m["tokens"]["total"], m["tool_seconds"], m["complete"]), (325, 8.0, True))
+
+    def test_opencode_stream_and_export_logs(self):
+        stream = [
+            {"type": "step_start", "timestamp": 1000, "sessionID": "ses_1",
+             "part": {"id": "p1", "sessionID": "ses_1", "messageID": "m1", "type": "step-start"}},
+            {"type": "tool_use", "timestamp": 2000, "sessionID": "ses_1",
+             "part": {"id": "p2", "sessionID": "ses_1", "messageID": "m1", "type": "tool",
+                      "state": {"status": "completed", "time": {"start": 1500, "end": 6500}}}},
+            {"type": "step_finish", "timestamp": 7000, "sessionID": "ses_1",
+             "part": {"id": "p3", "sessionID": "ses_1", "messageID": "m1", "type": "step-finish",
+                      "reason": "stop", "cost": 0, "tokens": {
+                          "input": 200, "output": 30, "reasoning": 15, "cache": {"read": 100, "write": 50}}}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in stream))
+        m = usage.measure(self.log, default_model="glm-5.3")
+        self.assertEqual(m["source"], "opencode stream-json")
+        self.assertEqual(m["models"]["glm-5.3"], {"input": 200, "cache_read": 100, "cache_write": 50,
+                                                  "output": 45, "reasoning": 15})
+        self.assertIsNone(m["cost_usd_reported"])               # cost=0 on a coding plan is not free ($0)
+        self.assertEqual((m["tokens"]["total"], m["tool_seconds"], m["complete"]), (395, 5.0, True))
+
+        export_doc = {
+            "info": {"id": "ses_1", "version": "1.19.6"},
+            "messages": [
+                {"info": {"id": "u1", "role": "user"}, "parts": []},
+                {"info": {"id": "a1", "role": "assistant", "modelID": "glm-5.3", "finish": "stop", "cost": 0.42,
+                          "tokens": {"input": 100, "output": 20, "reasoning": 10, "cache": {"read": 50, "write": 0}}},
+                 "parts": [{"type": "tool", "state": {"time": {"start": 1000, "end": 4000}}}]},
+            ],
+        }
+        self.log.write_text(json.dumps(export_doc, indent=2))
+        m2 = usage.measure(self.log)
+        self.assertEqual(m2["source"], "opencode export")
+        self.assertEqual(m2["models"]["glm-5.3"]["output"], 30)
+        self.assertEqual((m2["cost_usd_reported"], m2["tool_seconds"], m2["complete"]), (0.42, 3.0, True))
 
     def test_unknown_format_reports_nothing(self):
         self.log.write_text("plain text\n{}\n")
@@ -151,6 +230,43 @@ class UncappedRunTest(PreparedRun, unittest.TestCase):
         self.assertNotIn("{", prompt)
         run = json.loads((self.ws / ".run.json").read_text())
         self.assertEqual((run["minutes"], run["ceiling_minutes"], run["prompt_version"]), (None, 480, 4))
+        self.assertEqual((run["harness"], run["model"], run["agent"]), ("test", "model", "test / model"))
+
+    def test_structured_harness_and_model_flags(self):
+        extra_runs = self.root / "structured-runs"
+        self.cmd("bench/start", "--harness", "opencode", "--model", "glm-5.3", "--track", "bare",
+                 "--tools", "prompts/tools/bare.md", "--runs-dir", extra_runs,
+                 "--boards", *BOARDS, "--no-branch")
+        ws, = extra_runs.iterdir()
+        run = json.loads((ws / ".run.json").read_text())
+        self.assertEqual((run["harness"], run["model"], run["agent"]), ("opencode", "glm-5.3", "opencode / glm-5.3"))
+
+    def test_first_n_abbreviated_suite_limits_workspace_and_prompt(self):
+        extra_runs = self.root / "first-n-runs"
+        self.cmd("git", "switch", "-q", "main")
+        self.cmd("bench/start", "--harness", "codex-cli", "--model", "gpt-6.1-sol", "--track", "bare",
+                 "--tools", "prompts/tools/bare.md", "--runs-dir", extra_runs,
+                 "--first", "3", "--branch", "abbrev-first-3")
+        ws, = extra_runs.iterdir()
+        run = json.loads((ws / ".run.json").read_text())
+        expected = ["00-simple-led", "01-voltage-divider", "02-charlieplex-led"]
+        self.assertEqual(run["boards"], expected)
+        self.assertEqual(sorted(p.name for p in (ws / "boards").iterdir()), expected)
+        self.assertEqual(sorted(p.name for p in (ws / "deliverables").iterdir()), expected)
+        prompt = (ws / "PROMPT.md").read_text()
+        self.assertIn("from the 3 customer briefs", prompt)
+        self.assertIn("mean over all 3 boards", prompt)
+        instructions = (self.repo / "submissions" / ws.name / "TEST_INSTRUCTIONS.md").read_text()
+        self.assertIn("abbreviated — first 3 of 10 boards", instructions)
+
+        bad_zero = self.cmd("bench/start", "--harness", "codex-cli", "--model", "gpt-6.1-sol", "--track", "bare",
+                            "--tools", "prompts/tools/bare.md", "--runs-dir", extra_runs,
+                            "--first", "0", "--no-branch", check=False)
+        self.assertNotEqual(bad_zero.returncode, 0)
+        bad_both = self.cmd("bench/start", "--harness", "codex-cli", "--model", "gpt-6.1-sol", "--track", "bare",
+                            "--tools", "prompts/tools/bare.md", "--runs-dir", extra_runs,
+                            "--first", "2", "--boards", *BOARDS, "--no-branch", check=False)
+        self.assertNotEqual(bad_both.returncode, 0)
 
     def test_declared_run_records_measured_usage_and_snapshot_history(self):
         self.cmd("bench/finish", self.rid, "--runs-dir", self.runs, "--mark-start")
@@ -245,40 +361,120 @@ class DriverTest(PreparedRun, unittest.TestCase):
 
 
 class RenderTest(unittest.TestCase):
-    def test_table_shows_resources_and_marks_the_frontier(self):
+    def _render(self, rows, prices_toml, board_names=("00-x",)):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             shutil.copytree(REPO / "results", root / "results", ignore=shutil.ignore_patterns("rows", "RESULTS.md"))
-            (root / "boards" / "00-x").mkdir(parents=True)
-            (root / "boards" / "00-x" / "board.toml").write_text("")
+            for name in board_names:
+                (root / "boards" / name).mkdir(parents=True)
+                (root / "boards" / name / "board.toml").write_text("")
             (root / "results" / "rows").mkdir()
-            (root / "results" / "prices.toml").write_text(
-                '[models.m]\ninput = 10.0\ncache_read = 1.0\ncache_write = 12.0\noutput = 50.0\n')
-
-            def row(rid, score, minutes, out_tokens, limit=None, **extra):
-                return {"run_id": rid, "agent": rid, "track": "bare", "minutes": limit, "suite_score": score,
-                        "manufacturable_count": 1, "boards": {"00-x": {"score": score, "manufacturable": True,
-                                                                         "attempted": True}},
-                        "judged_at": "2026-01-01", "elapsed_minutes": minutes, "tokens": out_tokens,
-                        "tokens_by_model": {"m": {"input": 0, "cache_read": 0, "cache_write": 0, "output": out_tokens}},
-                        "end_reason": "declared_done", **extra}
-            rows = [row("fast", 70.0, 30.0, 1_000_000, tool_minutes=12.0, curve=[[0, 0, 0], [20, 1, 1], [70, 1, 1]]),
-                    row("best", 90.0, 200.0, 4_000_000),
-                    row("worse", 60.0, 250.0, 5_000_000),      # beaten by both on every axis
-                    {**row("old", 80.0, None, None, limit=60), "tokens_by_model": None}]
+            (root / "results" / "prices.toml").write_text(prices_toml)
             for r in rows:
                 (root / "results" / "rows" / f"{r['run_id']}.json").write_text(json.dumps(r))
             subprocess.run([sys.executable, str(root / "results" / "render")], check=True, capture_output=True)
-            text = (root / "results" / "RESULTS.md").read_text()
-            lines = {name: next(line for line in text.split("## Score, time and spend")[1].splitlines()
-                                if f"`{name}`" in line) for name in ("fast", "best", "worse")}
-            self.assertTrue(lines["fast"].startswith("| ◆ |") and lines["best"].startswith("| ◆ |"))
-            self.assertTrue(lines["worse"].startswith("|  |"))
-            self.assertIn("| 70.0 | 1 | 1 | 30 | 12 | 1.0 | 50.00 | declared_done |", lines["fast"])
-            self.assertNotIn("`old`", text.split("## Score, time and spend")[1].split("## All runs")[0])
-            board = text.split("## Leaderboard")[1].split("## Score")[0]
-            self.assertIn("| old | bare | 60 min | 1 | **80.0** | 1 | – | – | – |", board)
-            self.assertIn("| best | bare | none | 1 | **90.0** | 1 | 200 | 4.0 | 200.00 |", board)
+            return (root / "results" / "RESULTS.md").read_text()
+
+    def test_combo_leaderboard_pareto_tiers_ranks_efficiency_and_archive(self):
+        def row(rid, model, harness, score, mfr, minutes, out_tokens, limit=None, **extra):
+            return {"run_id": rid, "harness": harness, "model": model, "agent": f"{harness} / {model}",
+                    "track": "bare", "minutes": limit, "suite_score": score, "manufacturable_count": mfr,
+                    "boards": {"00-x": {"score": score, "manufacturable": mfr > 0, "attempted": True}},
+                    "judged_at": "2026-12-08", "elapsed_minutes": minutes, "tokens": out_tokens,
+                    "tokens_by_model": {"m": {"input": 0, "cache_read": 0, "cache_write": 0, "output": out_tokens}},
+                    "end_reason": "declared_done", **extra}
+
+        prices = '[models.m]\ninput = 10.0\ncache_read = 1.0\ncache_write = 12.0\noutput = 50.0\n'
+        rows = [
+            # Combo A (F1): fastest & cheapest (repeated twice to verify averaging: score 70, 30m, $50, 1 Mfr)
+            row("fast-1", "model-fast", "codex-cli", 68.0, 1, 28.0, 900_000, tool_minutes=10.0,
+                curve=[[0, 0, 0], [20, 1, 1]]),
+            row("fast-2", "model-fast", "codex-cli", 72.0, 1, 32.0, 1_100_000, tool_minutes=14.0,
+                curve=[[0, 0, 0], [25, 1, 1]]),
+            # Combo B (F1): highest quality (score 90, 200m, $200, 2 Mfr -> $100/Mfr, 100.0 min/Mfr)
+            row("best-1", "model-best", "claude-code", 90.0, 2, 200.0, 4_000_000),
+            # Combo C (F2): dominated by F1 (model-fast beats it on time/cost; model-best beats it on quality/time?
+            # Here model-fast beats it on ALL 3: score 70 >= 65, time 30 <= 120, cost 50 <= 100)
+            row("mid-1", "model-mid", "opencode", 65.0, 1, 120.0, 2_000_000),
+            # Combo D (F3): dominated by Combo C (score 60 < 65, time 250 > 120, cost 250 > 100) and 0 Mfr -> –
+            row("worst-1", "model-worst", "opencode", 60.0, 0, 250.0, 5_000_000),
+            # Legacy v2 run (60 min fixed limit): must be archived separately
+            {**row("old-1", "model-old", "claude-code", 80.0, 1, 60.0, 2_000_000, limit=60),
+             "tokens_by_model": None, "cost_usd": 12.5},
+        ]
+        text = self._render(rows, prices)
+        open_section = text.split("## Leaderboard (open-ended)")[1].split("### Open-ended runs")[0]
+        runs_section = text.split("### Open-ended runs")[1].split("## Archived: Protocol v2")[0]
+        archive_section = text.split("## Archived: Protocol v2")[1]
+
+        combo_line = lambda m: next(line for line in open_section.splitlines() if f"| {m} |" in line)  # noqa: E731
+        self.assertIn("| **F1** | model-best | claude-code | bare | 1 | **90.0** | 2 | 200 | $200.00 | 4.0 | $100.00 | 100.0 | #1 | #3 | #3 |",
+                      combo_line("model-best"))
+        self.assertIn("| **F1** | model-fast | codex-cli | bare | 2 | **70.0** | 1 | 30 | $50.00 | 1.0 | $50.00 | 30.0 | #2 | #1 | #1 |",
+                      combo_line("model-fast"))
+        self.assertIn("| F2 | model-mid | opencode | bare | 1 | **65.0** | 1 | 120 | $100.00 | 2.0 | $100.00 | 120.0 | #3 | #2 | #2 |",
+                      combo_line("model-mid"))
+        self.assertIn("| F3 | model-worst | opencode | bare | 1 | **60.0** | 0 | 250 | $250.00 | 5.0 | – | – | #4 | #4 | #4 |",
+                      combo_line("model-worst"))
+        self.assertNotIn("model-old", open_section)
+        self.assertNotIn("`old-1`", runs_section)
+        self.assertIn("`fast-1`", runs_section)
+        self.assertIn("| model-old | claude-code | bare | 60 min | 1 | **80.0** | 1 | 60 | – | 2.0 | $12.50* |", archive_section)
+
+    def test_token_fallback_when_some_models_lack_prices(self):
+        rows = [
+            {"run_id": "a", "harness": "claude-code", "model": "claude-a", "track": "bare", "minutes": None,
+             "suite_score": 80.0, "manufacturable_count": 1, "boards": {"00-x": {"score": 80.0, "manufacturable": True, "attempted": True}},
+             "judged_at": "2026-12-08", "elapsed_minutes": 100.0, "tokens": 5_000_000, "cost_usd": 10.0, "end_reason": "declared_done"},
+            {"run_id": "b", "harness": "codex-cli", "model": "codex-b", "track": "bare", "minutes": None,
+             "suite_score": 85.0, "manufacturable_count": 1, "boards": {"00-x": {"score": 85.0, "manufacturable": True, "attempted": True}},
+             "judged_at": "2026-12-08", "elapsed_minutes": 90.0, "tokens": 2_000_000, "cost_usd": None, "end_reason": "declared_done"},
+        ]
+        text = self._render(rows, "")
+        open_section = text.split("## Leaderboard (open-ended)")[1].split("### Open-ended runs")[0]
+        self.assertIn("fall back to **total tokens**", open_section)
+        # codex-b dominates claude-a on score (85>80), time (90<100), and tokens (2M<5M)
+        self.assertIn("| **F1** | codex-b |", open_section)
+        self.assertIn("| F2 | claude-a |", open_section)
+
+    def test_abbreviated_subsets_rank_separately_from_full_suite(self):
+        suite = ("00-a", "01-b", "02-c")
+        prices = '[models.m]\ninput = 0.0\ncache_read = 0.0\ncache_write = 0.0\noutput = 10.0\n'
+
+        def mk(rid, model, boards, score, mfr, minutes, out_tok):
+            return {
+                "run_id": rid, "harness": "codex-cli", "model": model, "track": "bare", "minutes": None,
+                "suite_score": score, "manufacturable_count": mfr, "boards_in_suite": len(boards),
+                "suite_boards": list(boards),
+                "boards": {b: {"score": score, "manufacturable": True, "attempted": True} for b in boards},
+                "judged_at": "2026-12-08", "elapsed_minutes": minutes, "tokens": out_tok,
+                "tokens_by_model": {"m": {"input": 0, "cache_read": 0, "cache_write": 0, "output": out_tok}},
+                "end_reason": "declared_done",
+            }
+
+        rows = [
+            mk("full-1", "full-model", suite, 85.0, 3, 90.0, 3_000_000),
+            # First 2 boards: faster/cheaper/higher score, must NOT compete on the full-suite frontier.
+            mk("f2-win", "fast-2", suite[:2], 98.0, 2, 15.0, 500_000),
+            mk("f2-lose", "slow-2", suite[:2], 80.0, 1, 40.0, 1_500_000),
+            # Custom non-prefix subset: its own leaderboard.
+            mk("cust-1", "custom-model", ("00-a", "02-c"), 90.0, 2, 25.0, 800_000),
+        ]
+        text = self._render(rows, prices, board_names=suite)
+        full_sec = text.split("## Leaderboard (open-ended)")[1].split("## Abbreviated leaderboards")[0]
+        abbrev_sec = text.split("## Abbreviated leaderboards")[1]
+        first2_sec = abbrev_sec.split("### First 2 boards (00–01)")[1].split("### Custom subset")[0]
+        custom_sec = abbrev_sec.split("### Custom subset (2 boards: 00, 02)")[1]
+
+        self.assertIn("| **F1** | full-model |", full_sec)
+        self.assertNotIn("fast-2", full_sec)
+        self.assertNotIn("custom-model", full_sec)
+        self.assertIn("| **F1** | fast-2 |", first2_sec)
+        self.assertIn("| F2 | slow-2 |", first2_sec)
+        self.assertIn("| 00 | 01 | Run |", first2_sec)
+        self.assertNotIn("| 02 |", first2_sec)
+        self.assertIn("| **F1** | custom-model |", custom_sec)
+        self.assertIn("| 00 | 02 | Run |", custom_sec)
 
 
 if __name__ == "__main__":

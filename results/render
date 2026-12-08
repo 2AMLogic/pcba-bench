@@ -9,6 +9,7 @@ re-run this script on the merged rows and commit the output.
 from __future__ import annotations
 
 import json
+import math
 import statistics
 import tomllib
 from collections import defaultdict
@@ -16,6 +17,49 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BOARDS = sorted(p.name for p in (HERE.parent / "boards").iterdir() if (p / "board.toml").is_file())
+
+
+def combo_of(row: dict) -> tuple[str, str, str]:
+    """Return `(model, harness, track)` for a row, parsing legacy `agent` strings when needed."""
+    harness = (row.get("harness") or "").strip()
+    model = (row.get("model") or "").strip()
+    if not harness or not model:
+        agent = (row.get("agent") or "").strip()
+        if "/" in agent:
+            h, m = (part.strip() for part in agent.split("/", 1))
+            harness = harness or h
+            model = model or m
+        elif agent:
+            harness = harness or agent
+            model = model or agent
+    return model or "–", harness or "–", (row.get("track") or "–").strip()
+
+
+def suite_boards_of(row: dict) -> tuple[str, ...]:
+    """Canonical board subset this run was evaluated on."""
+    raw = row.get("suite_boards") or list((row.get("boards") or {}).keys()) or BOARDS
+    present = set(raw)
+    ordered = [b for b in BOARDS if b in present]
+    extras = sorted(present - set(BOARDS))
+    return tuple(ordered + extras)
+
+
+def is_full_suite(boards: tuple[str, ...]) -> bool:
+    return list(boards) == BOARDS
+
+
+def is_first_prefix(boards: tuple[str, ...]) -> bool:
+    return bool(boards) and list(boards) == BOARDS[:len(boards)]
+
+
+def suite_label(boards: tuple[str, ...]) -> str:
+    if is_full_suite(boards):
+        return f"Full suite ({len(boards)} boards)"
+    if is_first_prefix(boards):
+        if len(boards) == 1:
+            return f"First 1 board ({boards[0]})"
+        return f"First {len(boards)} boards ({boards[0][:2]}–{boards[-1][:2]})"
+    return f"Custom subset ({len(boards)} boards: {', '.join(b[:2] for b in boards)})"
 
 
 def cell(scores: list[float], mfr: bool, attempted: bool) -> str:
@@ -40,19 +84,23 @@ def cost(row: dict, prices: dict) -> tuple[float | None, str]:
     return None, ""
 
 
-def resources(rs: list[dict], prices: dict) -> str:
-    """Time | Tokens | Cost cells, averaged over the runs that recorded each."""
-    def mean(values):
-        values = [v for v in values if v is not None]
-        return statistics.mean(values) if values else None
-    minutes = mean(r.get("elapsed_minutes") for r in rs)
-    tokens = mean(r.get("tokens") for r in rs)
-    costs = [cost(r, prices) for r in rs]
-    usd = mean(c[0] for c in costs)
-    reported = any(c[1] == "reported" for c in costs)
-    return " | ".join(["–" if minutes is None else f"{minutes:.0f}",
-                       "–" if tokens is None else f"{tokens / 1e6:.1f}",
-                       "–" if usd is None else f"{usd:.2f}{'*' if reported else ''}"])
+def mean_or_none(values) -> float | None:
+    present = [v for v in values if v is not None]
+    return statistics.mean(present) if present else None
+
+
+def fmt_minutes(val: float | None, decimals: int = 0) -> str:
+    if val is None:
+        return "–"
+    return f"{val:.{decimals}f}"
+
+
+def fmt_tokens(val: float | None) -> str:
+    return "–" if val is None else f"{val / 1e6:.1f}"
+
+
+def fmt_usd(val: float | None, reported: bool = False) -> str:
+    return "–" if val is None else f"${val:.2f}{'*' if reported else ''}"
 
 
 def at_minutes(row: dict, minutes: float) -> str:
@@ -61,21 +109,184 @@ def at_minutes(row: dict, minutes: float) -> str:
     return str(reached[-1][2]) if reached else "–"
 
 
-def frontier(rows: list[dict], prices: dict) -> list[dict]:
-    """Runs no other run beats or ties on score, time and spend at once, with at least one strictly better."""
-    points = []
-    for r in rows:
-        usd, _ = cost(r, prices)
-        if r.get("elapsed_minutes") is not None:
-            points.append((r, (-r["suite_score"], r["elapsed_minutes"], usd)))
-    # Spend is compared in dollars only when every run has a figure, else in raw tokens.
-    if any(p[1][2] is None for p in points):
-        points = [(r, (a, b, r.get("tokens"))) for r, (a, b, _) in points if r.get("tokens") is not None]
+def pareto_tiers(items: list[dict]) -> tuple[dict[str, int], str]:
+    """Assign 1-based Pareto front tiers (`1` = frontier) over `(Suite ↑, Time ↓, Spend ↓)`.
 
-    def dominated(x, others):
+    Returns `(id -> tier, spend_basis)` where `spend_basis` is `"usd"` when every time-measured
+    item has a USD cost, else `"tokens"`.
+    """
+    timed = [item for item in items if item.get("time_min") is not None]
+    use_usd = bool(timed) and all(item.get("cost_usd") is not None for item in timed)
+    basis = "usd" if use_usd else "tokens"
+    key = "cost_usd" if use_usd else "tokens"
+
+    points: list[tuple[str, tuple[float, float, float]]] = []
+    for item in timed:
+        spend = item.get(key)
+        if spend is not None:
+            points.append((item["key"], (-round(item["suite"], 4), round(item["time_min"], 4), round(spend, 6))))
+
+    def dominated(x: tuple[float, float, float], others: list[tuple[float, float, float]]) -> bool:
         return any(all(o[i] <= x[i] for i in range(3)) and o != x for o in others)
-    values = [v for _, v in points]
-    return [r for r, v in points if not dominated(v, values)]
+
+    tiers: dict[str, int] = {}
+    remaining = list(points)
+    tier = 1
+    while remaining:
+        vals = [v for _, v in remaining]
+        front = [(k, v) for k, v in remaining if not dominated(v, vals)]
+        for k, _ in front:
+            tiers[k] = tier
+        front_keys = {k for k, _ in front}
+        remaining = [(k, v) for k, v in remaining if k not in front_keys]
+        tier += 1
+    return tiers, basis
+
+
+def competition_ranks(items: list[dict], field: str, descending: bool = False, ndigits: int = 4) -> dict[str, int]:
+    """1-based standard competition ranking (ties share rank); items missing `field` are omitted."""
+    present = [(item["key"], round(item[field], ndigits)) for item in items if item.get(field) is not None]
+    present.sort(key=lambda pair: (-pair[1] if descending else pair[1], pair[0]))
+    ranks: dict[str, int] = {}
+    prev_val = None
+    prev_rank = 0
+    for idx, (k, val) in enumerate(present, 1):
+        rank = prev_rank if val == prev_val else idx
+        ranks[k] = rank
+        prev_val = val
+        prev_rank = rank
+    return ranks
+
+
+def aggregate_combos(rows: list[dict], boards: list[str], prices: dict, include_limit: bool = False) -> list[dict]:
+    groups: dict[tuple, list[dict]] = defaultdict(list)
+    for r in rows:
+        model, harness, track = combo_of(r)
+        key = (model, harness, track, r.get("minutes")) if include_limit else (model, harness, track)
+        groups[key].append(r)
+
+    combos = []
+    for group_key, rs in groups.items():
+        model, harness, track = group_key[:3]
+        minutes = group_key[3] if include_limit else None
+        costs = [cost(r, prices) for r in rs]
+        usd = mean_or_none(c[0] for c in costs)
+        reported = any(c[1] == "reported" for c in costs)
+        suite = statistics.mean(r["suite_score"] for r in rs)
+        mfr = statistics.mean(r["manufacturable_count"] for r in rs)
+        time_min = mean_or_none(r.get("elapsed_minutes") for r in rs)
+        tool_min = mean_or_none(r.get("tool_minutes") for r in rs)
+        tokens = mean_or_none(r.get("tokens") for r in rs)
+        cells = []
+        for b in boards:
+            att = [r["boards"][b] for r in rs if r["boards"].get(b, {}).get("attempted")]
+            cells.append(cell([x["score"] for x in att], any(x["manufacturable"] for x in att), bool(att))
+                         if att else "–")
+        combos.append({
+            "key": f"{model}|{harness}|{track}|{minutes}",
+            "model": model,
+            "harness": harness,
+            "track": track,
+            "minutes": minutes,
+            "runs": len(rs),
+            "suite": suite,
+            "mfr": mfr,
+            "time_min": time_min,
+            "tool_min": tool_min,
+            "tokens": tokens,
+            "cost_usd": usd,
+            "cost_reported": reported,
+            "usd_per_mfr": (usd / mfr) if (usd is not None and mfr > 0) else None,
+            "min_per_mfr": (time_min / mfr) if (time_min is not None and mfr > 0) else None,
+            "cells": cells,
+        })
+    return combos
+
+
+def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_heading: str) -> list[str]:
+    """Render combo Pareto table + individual runs table for one board set."""
+    combos = aggregate_combos(runs, boards, prices, include_limit=False)
+    tiers, spend_basis = pareto_tiers(combos)
+    q_ranks = competition_ranks(combos, "suite", descending=True, ndigits=1)
+    t_ranks = competition_ranks(combos, "time_min", descending=False, ndigits=1)
+    spend_field = "cost_usd" if spend_basis == "usd" else "tokens"
+    c_ranks = competition_ranks(combos, spend_field, descending=False, ndigits=4)
+
+    basis_note = ("Pareto fronts (`Front`) and cost rank (`#$`) compare **USD cost**."
+                  if spend_basis == "usd" else
+                  "Pareto fronts (`Front`) and cost rank (`#$`) fall back to **total tokens** until all models have list prices in `results/prices.toml`.")
+    out = [
+        f"Grouped by model, harness and toolkit; repeated runs are averaged across these {len(boards)} board(s). {basis_note}",
+        "",
+        "| Front | Model | Harness | Toolkit | Runs | Suite | Mfr | Time (m) | Cost | Tokens | $/Mfr | min/Mfr | #Q | #T | #$ |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    ordered = sorted(
+        combos,
+        key=lambda c: (
+            tiers.get(c["key"], math.inf),
+            -c["suite"],
+            c["time_min"] if c["time_min"] is not None else math.inf,
+            c[spend_field] if c[spend_field] is not None else math.inf,
+            c["model"],
+            c["harness"],
+            c["track"],
+        ),
+    )
+    for c in ordered:
+        k = c["key"]
+        front_lbl = f"**F{tiers[k]}**" if k in tiers and tiers[k] == 1 else (f"F{tiers[k]}" if k in tiers else "–")
+        qr = f"#{q_ranks[k]}" if k in q_ranks else "–"
+        tr = f"#{t_ranks[k]}" if k in t_ranks else "–"
+        cr = f"#{c_ranks[k]}" if k in c_ranks else "–"
+        out.append(
+            f"| {front_lbl} | {c['model']} | {c['harness']} | {c['track']} | {c['runs']} | "
+            f"**{c['suite']:.1f}** | {c['mfr']:g} | {fmt_minutes(c['time_min'])} | "
+            f"{fmt_usd(c['cost_usd'], c['cost_reported'])} | {fmt_tokens(c['tokens'])} | "
+            f"{fmt_usd(c['usd_per_mfr'], c['cost_reported'])} | {fmt_minutes(c['min_per_mfr'], 1)} | "
+            f"{qr} | {tr} | {cr} |"
+        )
+
+    run_items = []
+    for r in runs:
+        usd, _ = cost(r, prices)
+        run_items.append({
+            "key": r["run_id"],
+            "suite": r["suite_score"],
+            "time_min": r.get("elapsed_minutes"),
+            "cost_usd": usd,
+            "tokens": r.get("tokens"),
+        })
+    run_tiers, _ = pareto_tiers(run_items)
+    head = " | ".join(b[:2] for b in boards)
+    sep = "---|" * len(boards)
+    out += [
+        "",
+        runs_heading,
+        "",
+        "Individual runs without a deadline. **Mfr@60** = Manufacturable boards 60 minutes in, "
+        "read off the run's snapshot curve (the agent was not working to that limit).",
+        "",
+        f"| Judged | Front | Model | Harness | Toolkit | Suite | Mfr | Mfr@60 | Time (m) | In tools | Tokens | Cost | Ended | {head} | Run |",
+        f"|---|---|---|---|---|---|---|---|---|---|---|---|---|{sep}---|",
+    ]
+    for r in sorted(runs, key=lambda r: (run_tiers.get(r["run_id"], math.inf), -r["suite_score"], r["run_id"])):
+        model, harness, track = combo_of(r)
+        usd, basis = cost(r, prices)
+        tier = run_tiers.get(r["run_id"])
+        front_lbl = f"F{tier}" if tier is not None else "–"
+        flag = " ⚑" if r.get("needs_human_review") else ""
+        cells = [cell([r["boards"][b]["score"]], r["boards"][b]["manufacturable"], r["boards"][b]["attempted"])
+                 if b in r["boards"] else "–" for b in boards]
+        out.append(
+            f"| {r['judged_at']} | {front_lbl} | {model} | {harness} | {track} | "
+            f"{r['suite_score']}{flag} | {r['manufacturable_count']} | {at_minutes(r, 60)} | "
+            f"{fmt_minutes(r.get('elapsed_minutes'))} | {fmt_minutes(r.get('tool_minutes'))} | "
+            f"{fmt_tokens(r.get('tokens'))} | {fmt_usd(usd, basis == 'reported')} | "
+            f"{r.get('end_reason') or '–'} | " + " | ".join(cells) + f" | `{r['run_id']}` |"
+        )
+    out.append("")
+    return out
 
 
 def main() -> int:
@@ -89,67 +300,96 @@ def main() -> int:
         "",
         "Generated by `results/render` from `results/rows/`. Don't edit by hand.",
         "",
-        "Each run is one session across all ten boards (PROTOCOL.md). Since protocol v3 a run has no "
-        "deadline: it ends when the agent declares it finished, and its time and tokens are measured "
-        "(**Limit** = none). Earlier runs had a fixed allotment and form their own group. "
-        "**Suite** = mean over all ten boards of the median-of-three-judges rubric score (0–100); "
-        "unattempted boards score 0. **Mfr** = boards passing the Manufacturable flag "
-        "(0 ERC/DRC errors, fully routed, copper matches schematic, BOM resolved, fab outputs). "
-        "Board cells: score, ✓ = Manufacturable, – = not attempted. ⚑ = judges disagreed by ≥ 2 "
-        "on some criterion (human review). **Time** = wall-clock minutes from the first prompt to the end "
-        "of the run. **Tokens** = millions, all classes. **Cost** = USD at list price "
-        "(`results/prices.toml`); `*` = as reported by the harness instead.",
+        "Each run is one open-ended session with no deadline (PROTOCOL.md): "
+        "the agent decides which boards to attempt, how far to take each one, and when it is finished. "
+        "Model/harness/toolkit combos are ranked across three axes: **Output quality** (**Suite** = mean over all "
+        "boards in the run's suite of the median-of-three-judges rubric score, 0–100; **Mfr** = boards passing the Manufacturable flag), "
+        "**Wall-clock time** (**Time** = minutes from first prompt to finish; **In tools** = minutes waiting on tool calls), "
+        "and **Total cost** (**Cost** = USD at list price in `results/prices.toml`, or `*` as reported by the harness; "
+        "**Tokens** = millions, all classes). **Front** = Pareto front tier (`F1` = non-dominated frontier across "
+        "Suite ↑, Time ↓, Cost ↓; `F2`, `F3`, … = subsequent tiers). **#Q / #T / #$** = rank on Quality, Speed, and Cost. "
+        "**$/Mfr** and **min/Mfr** = cost and wall-clock minutes per Manufacturable board. "
+        "Abbreviated runs (`--first N` or `--boards`) are ranked in separate per-subset leaderboards so comparisons stay apples-to-apples. "
+        "Board cells: score, ✓ = Manufacturable, – = not attempted. ⚑ = judges disagreed by ≥ 2 on some criterion (human review).",
         "",
     ]
-    if not rows:
-        lines += ["_No scored runs yet._", ""]
+
+    open_runs = [r for r in rows if r.get("minutes") is None]
+    legacy_runs = [r for r in rows if r.get("minutes") is not None]
+
+    full_open = [r for r in open_runs if is_full_suite(suite_boards_of(r))]
+    abbrev_groups: dict[tuple[str, ...], list[dict]] = defaultdict(list)
+    for r in open_runs:
+        bs = suite_boards_of(r)
+        if not is_full_suite(bs):
+            abbrev_groups[bs].append(r)
+
+    lines += ["## Leaderboard (open-ended)", ""]
+    if not full_open:
+        lines += [
+            "_No full-suite open-ended runs scored yet._ Start one with "
+            "`bench/start --harness <harness> --model <model> --track <toolkit> --tools <supplement>` "
+            "(add `--first N` for an abbreviated run over the first N boards).",
+            "",
+        ]
     else:
-        groups: dict[tuple, list[dict]] = defaultdict(list)
-        for r in rows:
-            groups[(r.get("agent"), r.get("track"), r.get("minutes"))].append(r)
-        board_lines = []
-        for (agent, track, minutes), rs in groups.items():
-            cells = []
-            for b in BOARDS:
-                att = [r["boards"][b] for r in rs if r["boards"].get(b, {}).get("attempted")]
-                cells.append(cell([x["score"] for x in att], any(x["manufacturable"] for x in att), bool(att))
-                             if att else "–")
-            suite = statistics.mean(r["suite_score"] for r in rs)
-            mfr = statistics.mean(r["manufacturable_count"] for r in rs)
-            board_lines.append((suite, f"| {agent} | {track} | {limit(minutes)} | {len(rs)} | **{suite:.1f}** | "
-                                       f"{mfr:g} | {resources(rs, prices)} | " + " | ".join(cells) + " |"))
-        lines += ["## Leaderboard", "",
-                  "Grouped by agent, toolkit and time limit; repeated runs are averaged.", "",
-                  f"| Agent | Toolkit | Limit | Runs | Suite | Mfr | Time | Tokens | Cost | {head} |",
-                  f"|---|---|---|---|---|---|---|---|---|{sep}"]
-        lines += [x[1] for x in sorted(board_lines, key=lambda x: -x[0])]
-        open_runs = [r for r in rows if r.get("minutes") is None]
-        if open_runs:
-            best = {r["run_id"] for r in frontier(open_runs, prices)}
-            lines += ["", "## Score, time and spend", "",
-                      "Runs without a deadline, one line each. ◆ = on the frontier: no other run is at least as "
-                      "good on score, time and spend together. **Mfr@60** = Manufacturable boards 60 minutes in, "
-                      "read off the run's snapshot curve (the agent was not working to that limit). "
-                      "**In tools** = minutes spent waiting on tool calls.", "",
-                      "| | Agent | Toolkit | Suite | Mfr | Mfr@60 | Time | In tools | Tokens | Cost | Ended | Run |",
-                      "|---|---|---|---|---|---|---|---|---|---|---|---|"]
-            for r in sorted(open_runs, key=lambda r: -r["suite_score"]):
-                tools = r.get("tool_minutes")
-                lines.append(f"| {'◆' if r['run_id'] in best else ''} | {r.get('agent')} | {r.get('track')} | "
-                             f"{r['suite_score']} | {r['manufacturable_count']} | {at_minutes(r, 60)} | "
-                             f"{resources([r], prices).replace(' | ', ' | ' + ('–' if tools is None else f'{tools:.0f}') + ' | ', 1)} | "
-                             f"{r.get('end_reason') or '–'} | `{r['run_id']}` |")
-        lines += ["", "## All runs", "",
-                  f"| Judged | Agent | Toolkit | Limit | Suite | Mfr | {head} | Run |",
-                  f"|---|---|---|---|---|---|{sep}---|"]
-        for r in sorted(rows, key=lambda r: (r["judged_at"], r["run_id"]), reverse=True):
+        lines += render_open_suite(full_open, BOARDS, prices, "### Open-ended runs")
+
+    if abbrev_groups:
+        lines += [
+            "## Abbreviated leaderboards (open-ended)",
+            "",
+            "Runs covering a subset of boards (`bench/start --first N` or `--boards`). Each board set has its own "
+            "Pareto frontier and axis rankings so scores, wall-clock times, and costs compare identical workloads.",
+            "",
+        ]
+        # Order `first N` prefixes before custom subsets, largest N first.
+        for bs in sorted(abbrev_groups, key=lambda b: (0 if is_first_prefix(b) else 1, -len(b), b)):
+            label = suite_label(bs)
+            lines += [f"### {label}", ""]
+            lines += render_open_suite(abbrev_groups[bs], list(bs), prices, f"#### Runs ({label.lower()})")
+
+    if legacy_runs:
+        lines += [
+            "## Archived: Protocol v2 (fixed time limit)",
+            "",
+            "Earlier runs had a fixed 60-minute allotment and a prompt that stated the deadline. "
+            "They are archived separately and are not directly comparable with open-ended Protocol v3 runs.",
+            "",
+        ]
+        legacy_combos = aggregate_combos(legacy_runs, BOARDS, prices, include_limit=True)
+        lines += [
+            f"| Model | Harness | Toolkit | Limit | Runs | Suite | Mfr | Time (m) | In tools | Tokens | Cost | {head} |",
+            f"|---|---|---|---|---|---|---|---|---|---|---|{sep}",
+        ]
+        for c in sorted(legacy_combos, key=lambda c: (-c["suite"], c["model"], c["harness"], c["track"])):
+            lines.append(
+                f"| {c['model']} | {c['harness']} | {c['track']} | {limit(c['minutes'])} | {c['runs']} | "
+                f"**{c['suite']:.1f}** | {c['mfr']:g} | {fmt_minutes(c['time_min'])} | "
+                f"{fmt_minutes(c['tool_min'])} | {fmt_tokens(c['tokens'])} | "
+                f"{fmt_usd(c['cost_usd'], c['cost_reported'])} | " + " | ".join(c["cells"]) + " |"
+            )
+        lines += [
+            "",
+            "### Archived runs",
+            "",
+            f"| Judged | Model | Harness | Toolkit | Limit | Suite | Mfr | Time (m) | Tokens | Cost | {head} | Run |",
+            f"|---|---|---|---|---|---|---|---|---|---|{sep}---|",
+        ]
+        for r in sorted(legacy_runs, key=lambda r: (r["judged_at"], r["run_id"]), reverse=True):
+            model, harness, track = combo_of(r)
+            usd, basis = cost(r, prices)
+            flag = " ⚑" if r.get("needs_human_review") else ""
             cells = [cell([r["boards"][b]["score"]], r["boards"][b]["manufacturable"], r["boards"][b]["attempted"])
                      if b in r["boards"] else "–" for b in BOARDS]
-            flag = " ⚑" if r.get("needs_human_review") else ""
-            lines.append(f"| {r['judged_at']} | {r.get('agent')} | {r.get('track')} | {limit(r.get('minutes'))} | "
-                         f"{r['suite_score']}{flag} | {r['manufacturable_count']} | " + " | ".join(cells)
-                         + f" | `{r['run_id']}` |")
+            lines.append(
+                f"| {r['judged_at']} | {model} | {harness} | {track} | {limit(r.get('minutes'))} | "
+                f"{r['suite_score']}{flag} | {r['manufacturable_count']} | "
+                f"{fmt_minutes(r.get('elapsed_minutes'))} | {fmt_tokens(r.get('tokens'))} | "
+                f"{fmt_usd(usd, basis == 'reported')} | " + " | ".join(cells) + f" | `{r['run_id']}` |"
+            )
         lines.append("")
+
     (HERE / "RESULTS.md").write_text("\n".join(lines))
     print(f"rendered {len(rows)} row(s) -> {HERE / 'RESULTS.md'}")
     return 0

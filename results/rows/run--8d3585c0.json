@@ -1,5 +1,7 @@
 {
   "run_id": "run--8d3585c0",
+  "harness": "claude-code",
+  "model": "claude-opus-5-5",
   "agent": "claude-code / claude-opus-5-5",
   "track": "kicad-tools",
   "minutes": 60,
@@ -66,7 +68,29 @@
     "06-diffpair-test",
     "08-precision-acquisition"
   ],
+  "elapsed_minutes": 60.0,
+  "end_reason": "deadline",
+  "tool_minutes": 35.1,
+  "tokens": 39899707,
+  "tokens_by_class": {
+    "input": 520,
+    "cache_read": 39503825,
+    "cache_write": 258882,
+    "output": 136480,
+    "reasoning": 50532,
+    "total": 39899707
+  },
+  "tokens_by_model": {
+    "claude-opus-5-5": {
+      "input": 520,
+      "cache_read": 39503825,
+      "cache_write": 258882,
+      "output": 136480,
+      "reasoning": 50532
+    }
+  },
   "cost_usd": 12.7,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }

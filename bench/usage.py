@@ -1,6 +1,6 @@
 """Measure a run from its transcript: tokens by class and model, harness-reported cost, time in tools (PROTOCOL.md §4).
 
-    python3 bench/usage.py path/to/transcript.jsonl
+    python3 bench/usage.py path/to/transcript.jsonl [--model MODEL_ID]
 
 Token classes are normalized across harnesses:
 
@@ -10,15 +10,21 @@ Token classes are normalized across harnesses:
     output       generated tokens, reasoning included
     reasoning    the part of `output` spent on reasoning, where the harness reports it
 
-Known formats: Claude Code `--output-format stream-json` logs and Codex app-server notification logs.
+Known formats:
+  - Claude Code `--output-format stream-json` logs
+  - Codex app-server notification logs (including `driver/session` model metadata)
+  - Codex CLI native session rollout logs (`~/.codex/sessions/*/*/*/*.jsonl`)
+  - Codex CLI `codex exec --json` logs
+  - OpenCode `opencode run --format json` streams and `opencode export` JSON files
+
 Anything else returns `source: unknown` with no figures; `bench/finish` then records what the
 operator declares, marked as declared.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
-import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -40,7 +46,13 @@ def _union_seconds(intervals: list[tuple[float, float]]) -> float:
     return total
 
 
-def _claude(events: list[dict]) -> dict:
+def _add_usage(models: dict[str, dict], model: str, counts: dict) -> None:
+    bucket = models.setdefault(model, dict.fromkeys(CLASSES, 0))
+    for name in CLASSES:
+        bucket[name] += int(counts.get(name) or 0)
+
+
+def _claude(events: list[dict], default_model: str | None = None) -> dict:
     models: dict[str, dict] = {}
     cost = None
     api_ms = 0
@@ -49,11 +61,6 @@ def _claude(events: list[dict]) -> dict:
     open_tools: dict[str, float] = {}
     intervals: list[tuple[float, float]] = []
     last_t = None
-
-    def add(model: str, usage: dict) -> None:
-        m = models.setdefault(model, dict.fromkeys(CLASSES, 0))
-        for name in CLASSES:
-            m[name] += usage.get(name, 0)
 
     for ev in events:
         if ev.get("timestamp"):
@@ -82,9 +89,13 @@ def _claude(events: list[dict]) -> dict:
             if not isinstance(since, dict):
                 since, models = ev.get("modelUsage") or {}, {}
             for model, u in since.items():
-                add(model, {"input": u.get("inputTokens", 0), "cache_read": u.get("cacheReadInputTokens", 0),
-                            "cache_write": u.get("cacheCreationInputTokens", 0), "output": u.get("outputTokens", 0),
-                            "reasoning": u.get("thinkingTokens", 0)})
+                _add_usage(models, model, {
+                    "input": u.get("inputTokens", 0),
+                    "cache_read": u.get("cacheReadInputTokens", 0),
+                    "cache_write": u.get("cacheCreationInputTokens", 0),
+                    "output": u.get("outputTokens", 0),
+                    "reasoning": u.get("thinkingTokens", 0),
+                })
             if ev.get("total_cost_usd") is not None:
                 cost = max(cost or 0.0, float(ev["total_cost_usd"]))
             api_ms = max(api_ms, int(ev.get("duration_api_ms") or 0))
@@ -93,22 +104,47 @@ def _claude(events: list[dict]) -> dict:
     # records, whose output count is the streaming start value: a lower bound.
     for msg in pending.values():
         u = msg.get("usage") or {}
-        add(msg.get("model") or "unknown", {
-            "input": u.get("input_tokens", 0), "cache_read": u.get("cache_read_input_tokens", 0),
-            "cache_write": u.get("cache_creation_input_tokens", 0), "output": u.get("output_tokens", 0)})
+        _add_usage(models, msg.get("model") or default_model or "unknown", {
+            "input": u.get("input_tokens", 0),
+            "cache_read": u.get("cache_read_input_tokens", 0),
+            "cache_write": u.get("cache_creation_input_tokens", 0),
+            "output": u.get("output_tokens", 0),
+        })
     return {"source": "claude-code stream-json", "models": models, "cost_usd_reported": cost,
             "api_seconds": round(api_ms / 1000, 1) if api_ms else None, "turns": turns,
             "tool_seconds": round(_union_seconds(intervals), 1), "complete": not pending}
 
 
-def _codex(events: list[dict]) -> dict:
-    threads: dict[str, dict] = {}
+def _codex(events: list[dict], default_model: str | None = None) -> dict:
+    threads: dict[str | None, dict] = {}
+    thread_models: dict[str, str] = {}
+    session_model: str | None = None
     intervals: list[tuple[float, float]] = []
     started: dict[str, float] = {}
     turns, complete = 0, True
+
     for ev in events:
         method, params = ev.get("method"), ev.get("params") or {}
-        if method == "thread/tokenUsage/updated":
+        if method == "driver/session":
+            m = params.get("model")
+            tid = params.get("thread_id") or params.get("threadId")
+            if isinstance(m, str) and m.strip():
+                session_model = m.strip()
+                if tid:
+                    thread_models[tid] = session_model
+        elif method == "thread/started":
+            thread = params.get("thread") or {}
+            tid = thread.get("id") or params.get("threadId")
+            m = thread.get("model") or params.get("model")
+            if tid and isinstance(m, str) and m.strip():
+                thread_models[tid] = m.strip()
+        elif method == "turn/started":
+            tid = params.get("threadId")
+            turn = params.get("turn") or {}
+            m = turn.get("model") or params.get("model")
+            if tid and isinstance(m, str) and m.strip():
+                thread_models[tid] = m.strip()
+        elif method == "thread/tokenUsage/updated":
             threads[params.get("threadId")] = (params.get("tokenUsage") or {}).get("total") or {}
         elif method == "turn/completed":
             turns += 1
@@ -125,22 +161,277 @@ def _codex(events: list[dict]) -> dict:
                     started[item.get("id")] = t
                 elif item.get("id") in started:
                     intervals.append((started.pop(item["id"]), t))
-    total = dict.fromkeys(CLASSES, 0)
-    for u in threads.values():
-        cached = u.get("cachedInputTokens", 0)
-        total["input"] += u.get("inputTokens", 0) - cached      # Codex counts cached tokens inside input
-        total["cache_read"] += cached
-        total["cache_write"] += u.get("cacheWriteInputTokens", 0)
-        total["output"] += u.get("outputTokens", 0)
-        total["reasoning"] += u.get("reasoningOutputTokens", 0)
-    return {"source": "codex app-server", "models": {"unknown": total} if threads else {},
+
+    models: dict[str, dict] = {}
+    for tid, u in threads.items():
+        model = (thread_models.get(tid) if tid else None) or session_model or default_model or "unknown"
+        cached = int(u.get("cachedInputTokens") or 0)
+        _add_usage(models, model, {
+            # Codex counts cached tokens inside inputTokens.
+            "input": max(0, int(u.get("inputTokens") or 0) - cached),
+            "cache_read": cached,
+            "cache_write": int(u.get("cacheWriteInputTokens") or 0),
+            "output": int(u.get("outputTokens") or 0),
+            "reasoning": int(u.get("reasoningOutputTokens") or 0),
+        })
+    return {"source": "codex app-server", "models": models,
             "cost_usd_reported": None, "api_seconds": None, "turns": turns,
             "tool_seconds": round(_union_seconds(intervals), 1), "complete": complete}
 
 
-def measure(path: Path) -> dict:
+def _codex_rollout(events: list[dict], default_model: str | None = None) -> dict:
+    """Native Codex CLI rollout session logs (`~/.codex/sessions/*/*/*/*.jsonl`)."""
+    models: dict[str, dict] = {}
+    current_model: str | None = default_model
+    prev_total: dict[str, int] | None = None
+    open_tools: dict[str, float] = {}
+    intervals: list[tuple[float, float]] = []
+    turns = 0
+    turn_contexts = 0
+    in_turn = False
+    aborted = False
+
+    def norm(u: dict) -> dict[str, int]:
+        cached = int(u.get("cached_input_tokens") or 0)
+        return {
+            "input": max(0, int(u.get("input_tokens") or 0) - cached),
+            "cache_read": cached,
+            "cache_write": int(u.get("cache_write_input_tokens") or u.get("cache_creation_input_tokens") or 0),
+            "output": int(u.get("output_tokens") or 0),
+            "reasoning": int(u.get("reasoning_output_tokens") or 0),
+        }
+
+    for ev in events:
+        kind = ev.get("type")
+        payload = ev.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        t = _epoch(ev["timestamp"]) if ev.get("timestamp") else None
+        if kind == "session_meta":
+            if isinstance(payload.get("model"), str) and payload["model"].strip():
+                current_model = payload["model"].strip()
+        elif kind == "turn_context":
+            turn_contexts += 1
+            if isinstance(payload.get("model"), str) and payload["model"].strip():
+                current_model = payload["model"].strip()
+        elif kind == "event_msg":
+            ptype = payload.get("type")
+            if ptype == "token_count":
+                info = payload.get("info")
+                if not isinstance(info, dict):
+                    continue
+                tot = info.get("total_token_usage")
+                last = info.get("last_token_usage")
+                model = current_model or default_model or "unknown"
+                if isinstance(tot, dict):
+                    curr = norm(tot)
+                    if prev_total is None:
+                        _add_usage(models, model, curr)
+                        prev_total = curr
+                    elif curr != prev_total:
+                        delta = {k: max(0, curr[k] - prev_total[k]) for k in CLASSES}
+                        if any(delta.values()):
+                            _add_usage(models, model, delta)
+                        prev_total = curr
+                elif isinstance(last, dict):
+                    _add_usage(models, model, norm(last))
+            elif ptype in ("task_started", "turn_started"):
+                in_turn = True
+                aborted = False
+            elif ptype in ("task_complete", "turn_complete"):
+                turns += 1
+                in_turn = False
+                aborted = False
+            elif ptype == "turn_aborted":
+                in_turn = False
+                aborted = True
+        elif kind == "response_item" and t is not None:
+            ptype = payload.get("type")
+            call_id = payload.get("call_id")
+            if ptype in ("function_call", "custom_tool_call", "local_shell_call") and call_id:
+                open_tools[call_id] = t
+            elif ptype in ("function_call_output", "custom_tool_call_output", "local_shell_call_output") and call_id:
+                began = open_tools.pop(call_id, None)
+                if began is not None and t >= began:
+                    intervals.append((began, t))
+
+    return {"source": "codex session", "models": models, "cost_usd_reported": None,
+            "api_seconds": None, "turns": turns or turn_contexts,
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn and not aborted}
+
+
+def _codex_exec(events: list[dict], default_model: str | None = None) -> dict:
+    """`codex exec --json` streaming logs."""
+    models: dict[str, dict] = {}
+    current_model: str | None = default_model
+    open_tools: dict[str, float] = {}
+    intervals: list[tuple[float, float]] = []
+    turns = 0
+    in_turn = False
+
+    for ev in events:
+        kind = ev.get("type")
+        stamp = ev.get("timestamp") or ev.get("observed_at")
+        t = _epoch(stamp) if isinstance(stamp, str) else None
+        if kind == "thread.started" and isinstance(ev.get("model"), str):
+            current_model = ev["model"].strip() or current_model
+        elif kind == "turn.started":
+            in_turn = True
+            if isinstance(ev.get("model"), str):
+                current_model = ev["model"].strip() or current_model
+        elif kind == "turn.completed":
+            turns += 1
+            in_turn = False
+            u = ev.get("usage")
+            if isinstance(u, dict):
+                cached = int(u.get("cached_input_tokens") or 0)
+                _add_usage(models, ev.get("model") or current_model or default_model or "unknown", {
+                    "input": max(0, int(u.get("input_tokens") or 0) - cached),
+                    "cache_read": cached,
+                    "cache_write": int(u.get("cache_write_input_tokens") or 0),
+                    "output": int(u.get("output_tokens") or 0),
+                    "reasoning": int(u.get("reasoning_output_tokens") or 0),
+                })
+        elif kind in ("item.started", "item.completed") and t is not None:
+            item = ev.get("item") or {}
+            if item.get("type") not in ("command_execution", "mcp_tool_call", "web_search"):
+                continue
+            iid = item.get("id")
+            if kind == "item.started" and iid:
+                open_tools[iid] = t
+            elif kind == "item.completed" and iid in open_tools:
+                began = open_tools.pop(iid)
+                if t >= began:
+                    intervals.append((began, t))
+
+    return {"source": "codex exec", "models": models, "cost_usd_reported": None,
+            "api_seconds": None, "turns": turns,
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn}
+
+
+def _opencode_tokens(tok: dict) -> dict[str, int]:
+    cache = tok.get("cache") if isinstance(tok.get("cache"), dict) else {}
+    raw_in = int(tok.get("input") or 0)
+    raw_out = int(tok.get("output") or 0)
+    reasoning = int(tok.get("reasoning") or 0)
+    cache_read = int(cache.get("read") or 0)
+    cache_write = int(cache.get("write") or 0)
+    reported_total = tok.get("total")
+    # OpenCode reports reasoning separately from text output unless `total` already omits adding it.
+    if isinstance(reported_total, int) and raw_in + raw_out + cache_read + cache_write == reported_total:
+        out_tokens = raw_out
+    else:
+        out_tokens = raw_out + reasoning
+    return {
+        "input": raw_in,
+        "cache_read": cache_read,
+        "cache_write": cache_write,
+        "output": out_tokens,
+        "reasoning": reasoning,
+    }
+
+
+def _opencode_tool_interval(part: dict) -> tuple[float, float] | None:
+    if part.get("type") != "tool":
+        return None
+    state = part.get("state") if isinstance(part.get("state"), dict) else {}
+    timing = state.get("time") if isinstance(state.get("time"), dict) else {}
+    start, end = timing.get("start"), timing.get("end")
+    if isinstance(start, (int, float)) and isinstance(end, (int, float)) and end >= start:
+        return (start / 1000, end / 1000)
+    return None
+
+
+def _opencode_export(doc: dict, default_model: str | None = None) -> dict:
+    """`opencode export <session-id>` JSON payload."""
+    models: dict[str, dict] = {}
+    intervals: list[tuple[float, float]] = []
+    cost_sum = 0.0
+    turns = 0
+    complete = True
+
+    for msg in doc.get("messages") or []:
+        if not isinstance(msg, dict):
+            continue
+        info = msg.get("info") if isinstance(msg.get("info"), dict) else {}
+        if info.get("role") != "assistant":
+            continue
+        for part in msg.get("parts") or []:
+            if isinstance(part, dict):
+                span = _opencode_tool_interval(part)
+                if span is not None:
+                    intervals.append(span)
+        tok = info.get("tokens")
+        if isinstance(tok, dict):
+            counts = _opencode_tokens(tok)
+            if any(counts.values()):
+                model = info.get("modelID") or default_model or "unknown"
+                _add_usage(models, model, counts)
+        if isinstance(info.get("cost"), (int, float)):
+            cost_sum += float(info["cost"])
+        if info.get("finish"):
+            turns += 1
+        elif not info.get("error"):
+            complete = False
+
+    return {"source": "opencode export", "models": models,
+            "cost_usd_reported": round(cost_sum, 6) if cost_sum > 0 else None,
+            "api_seconds": None, "turns": turns,
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": complete}
+
+
+def _opencode_stream(events: list[dict], default_model: str | None = None) -> dict:
+    """`opencode run --format json` JSONL event stream."""
+    models: dict[str, dict] = {}
+    intervals: list[tuple[float, float]] = []
+    cost_sum = 0.0
+    started_msgs: set[str] = set()
+    finished_msgs: set[str] = set()
+    turns = 0
+
+    for ev in events:
+        kind = ev.get("type")
+        part = ev.get("part") if isinstance(ev.get("part"), dict) else {}
+        mid = part.get("messageID")
+        if kind == "step_start" and mid:
+            started_msgs.add(mid)
+        elif kind == "step_finish":
+            if mid:
+                finished_msgs.add(mid)
+            turns += 1
+            tok = part.get("tokens")
+            if isinstance(tok, dict):
+                counts = _opencode_tokens(tok)
+                if any(counts.values()):
+                    model = part.get("modelID") or ev.get("modelID") or default_model or "unknown"
+                    _add_usage(models, model, counts)
+            if isinstance(part.get("cost"), (int, float)):
+                cost_sum += float(part["cost"])
+        span = _opencode_tool_interval(part)
+        if span is not None:
+            intervals.append(span)
+
+    complete = bool(finished_msgs) and started_msgs <= finished_msgs
+    return {"source": "opencode stream-json", "models": models,
+            "cost_usd_reported": round(cost_sum, 6) if cost_sum > 0 else None,
+            "api_seconds": None, "turns": turns,
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": complete}
+
+
+def measure(path: Path, default_model: str | None = None) -> dict:
+    raw = path.read_text(errors="replace")
+    stripped = raw.lstrip()
+    if stripped.startswith("{"):
+        try:
+            doc = json.loads(stripped)
+        except ValueError:
+            doc = None
+        if isinstance(doc, dict) and isinstance(doc.get("messages"), list) and isinstance(doc.get("info"), dict):
+            out = _opencode_export(doc, default_model=default_model)
+            return _finalize(out)
+
     events = []
-    for line in path.read_text(errors="replace").splitlines():
+    for line in raw.splitlines():
         if line.startswith("{"):
             try:
                 ev = json.loads(line)
@@ -148,13 +439,26 @@ def measure(path: Path) -> dict:
                 continue
             if isinstance(ev, dict):
                 events.append(ev)
+
     if any(ev.get("type") == "result" or (ev.get("type") == "assistant" and "message" in ev) for ev in events):
-        out = _claude(events)
+        out = _claude(events, default_model=default_model)
     elif any(str(ev.get("method", "")).startswith(("thread/", "turn/", "item/")) for ev in events):
-        out = _codex(events)
+        out = _codex(events, default_model=default_model)
+    elif any(ev.get("type") in ("session_meta", "turn_context", "event_msg", "response_item")
+             and isinstance(ev.get("payload"), dict) for ev in events):
+        out = _codex_rollout(events, default_model=default_model)
+    elif any(ev.get("type") in ("thread.started", "turn.started", "turn.completed") for ev in events):
+        out = _codex_exec(events, default_model=default_model)
+    elif any(ev.get("type") in ("step_start", "step_finish", "tool_use")
+             and isinstance(ev.get("part"), dict) and "sessionID" in ev for ev in events):
+        out = _opencode_stream(events, default_model=default_model)
     else:
         return {"source": "unknown", "models": {}, "tokens": None, "cost_usd_reported": None,
                 "api_seconds": None, "turns": None, "tool_seconds": None, "complete": None}
+    return _finalize(out)
+
+
+def _finalize(out: dict) -> dict:
     if not out["models"]:
         out["tokens"] = None
         return out
@@ -166,6 +470,8 @@ def measure(path: Path) -> dict:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    print(json.dumps(measure(Path(sys.argv[1])), indent=2))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("transcript", type=Path)
+    ap.add_argument("--model", help="fallback model ID when the transcript omits it")
+    args = ap.parse_args()
+    print(json.dumps(measure(args.transcript, default_model=args.model), indent=2))

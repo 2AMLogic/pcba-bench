@@ -12,6 +12,28 @@ INPUT_FILES = ("BRIEF.md", "requirements.toml", "board.toml")
 MARKER = "---- TOOLS SUPPLEMENT"
 
 
+def parse_agent(agent: str | None) -> tuple[str | None, str | None]:
+    """Split a legacy `"harness / model"` label into `(harness, model)`."""
+    if not agent or not agent.strip():
+        return None, None
+    if "/" in agent:
+        harness, model = agent.split("/", 1)
+        return harness.strip() or None, model.strip() or None
+    return agent.strip(), None
+
+
+def resolve_combo(agent: str | None = None, harness: str | None = None,
+                  model: str | None = None) -> tuple[str, str, str]:
+    """Return `(harness, model, agent)` from structured flags and/or legacy `--agent`."""
+    parsed_h, parsed_m = parse_agent(agent)
+    h = (harness or parsed_h or "").strip()
+    m = (model or parsed_m or "").strip()
+    if not h or not m:
+        raise ValueError("specify both --harness and --model, or --agent 'harness / model'")
+    label = agent.strip() if agent and agent.strip() and not (harness or model) else f"{h} / {m}"
+    return h, m, label
+
+
 def checked_runs_dir(path: Path) -> Path:
     root = path.expanduser().resolve()
     if root.is_relative_to(REPO):

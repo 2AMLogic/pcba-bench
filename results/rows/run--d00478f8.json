@@ -1,5 +1,7 @@
 {
   "run_id": "run--d00478f8",
+  "harness": "codex-cli",
+  "model": "gpt-6.1-sol",
   "agent": "codex-cli / gpt-6.1-sol",
   "track": "bare",
   "minutes": 60,
@@ -64,7 +66,29 @@
     "08-precision-acquisition",
     "09-usbc-pd-power"
   ],
+  "elapsed_minutes": 60.0,
+  "end_reason": "deadline",
+  "tool_minutes": 15.4,
+  "tokens": 29363155,
+  "tokens_by_class": {
+    "input": 655989,
+    "cache_read": 28585344,
+    "cache_write": 0,
+    "output": 121822,
+    "reasoning": 54957,
+    "total": 29363155
+  },
+  "tokens_by_model": {
+    "gpt-6.1-sol": {
+      "input": 655989,
+      "cache_read": 28585344,
+      "cache_write": 0,
+      "output": 121822,
+      "reasoning": 54957
+    }
+  },
   "cost_usd": null,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }

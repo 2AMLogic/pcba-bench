@@ -95,8 +95,16 @@ def main() -> int:
     run["continue_prompts_sent"] = args.continues
     run["image_digest"] = args.image_digest
 
+    # Ensure structured harness/model fields are present even on manifests prepared with --agent only.
+    if not run.get("harness") or not run.get("model"):
+        agent = (run.get("agent") or "").strip()
+        if "/" in agent:
+            parsed_h, parsed_m = (part.strip() for part in agent.split("/", 1))
+            run.setdefault("harness", parsed_h or None)
+            run.setdefault("model", parsed_m or None)
+
     # Time and tokens come from the transcript, not from the operator (PROTOCOL.md §4).
-    measured = usage.measure(args.transcript)
+    measured = usage.measure(args.transcript, default_model=run.get("model"))
     run["usage"] = measured
     if measured["tokens"]:
         run["tokens"] = measured["tokens"]["total"]

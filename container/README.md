@@ -24,11 +24,11 @@ The KiCad image is published for amd64 only. On Apple-silicon hosts it runs unde
 
 ## Running
 
-`bench/drive-claude-code <run-id> --image pcba-bench/claude-code-kicad-tools` runs one board end to end:
+`bench/drive-claude-code <run-id> --image pcba-bench/claude-code-kicad-tools` runs an open-ended suite session end to end:
 
-1. It mounts only `BRIEF.md`, `requirements.toml`, `board.toml` (read-only) and `deliverable/` at `/work`.
-2. It starts the clock and sends the initial prompt.
-3. It sends the continue prompt verbatim whenever the agent stops early, and kills the session at the deadline.
+1. It mounts `boards/` (read-only) and `deliverables/` at `/work`.
+2. It starts the clock, periodic deliverables snapshots, and sends the initial prompt.
+3. It sends the continue prompt verbatim whenever the agent stops without writing `/work/.done`, and stops the session only when the agent declares it finished (or hits the safety ceiling or stalls).
 4. It keeps the stream-json transcript on the host, out of the agent's reach.
 5. It calls `bench/finish`.
 

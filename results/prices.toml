@@ -1,12 +1,75 @@
 # List prices used to put token use from different vendors on one axis, in USD per million tokens.
 # Keyed by model ID exactly as it appears in a result row's `tokens_by_model`. Token classes are
-# defined in bench/usage.py. `results/render` prices a run only when every model it used is listed
-# here; otherwise it shows the cost the harness reported, if any.
+# defined in bench/usage.py. `results/render` prices a run at list price only when every model it
+# used is listed here; otherwise it shows the cost the harness reported (marked `*`), if any.
 #
-# Cite the source and date of each entry. Prices change: re-render after editing, rows keep tokens.
-#
-# [models."example-model-id"]   # source: <vendor pricing page>, <date>
-# input = 0.0
-# cache_read = 0.0
-# cache_write = 0.0
-# output = 0.0
+# Cite the source and date of each entry. Standard short-context tier and default cache-write TTL
+# are used uniformly across vendors (note: long-context multipliers and extended 1h/12h cache-write
+# TTLs are not modeled per-turn in `tokens_by_model`). Prices change: re-render (`results/render`)
+# after editing — result rows retain exact per-model token breakdowns.
+
+# --- Anthropic (standard API list rates, 5-min default cache write = 1.25x input) ---
+
+[models."claude-opus-5-5"]      # source: Anthropic API pricing, 2026-12-08
+input = 4.0
+cache_read = 0.20
+cache_write = 5.0
+output = 20.0
+
+[models."claude-fable-5-1"]     # source: Anthropic API pricing, 2026-12-08
+input = 10.0
+cache_read = 0.25
+cache_write = 12.5
+output = 50.0
+
+[models."claude-fable-5-2"]     # source: Anthropic API pricing, 2026-12-08
+input = 8.0
+cache_read = 0.20
+cache_write = 10.0
+output = 40.0
+
+[models."claude-sonnet-5-5"]    # source: Anthropic API pricing, 2026-12-08
+input = 2.0
+cache_read = 0.10
+cache_write = 2.5
+output = 10.0
+
+[models."claude-haiku-5-5"]     # source: Anthropic API pricing (<=100k context), 2026-12-08
+input = 0.10
+cache_read = 0.01
+cache_write = 0.125
+output = 0.50
+
+# --- OpenAI (standard API list rates, <=272k context, 30-min default cache write = 1.25x input) ---
+
+[models."gpt-6.1-sol"]          # source: OpenAI API pricing, 2026-12-08
+input = 2.0
+cache_read = 0.10
+cache_write = 2.5
+output = 10.0
+
+[models."gpt-6.2-sol"]          # source: OpenAI API pricing, 2026-12-08
+input = 2.0
+cache_read = 0.10
+cache_write = 2.5
+output = 10.0
+
+[models."gpt-6-astra"]          # source: OpenAI API pricing, 2026-12-08
+input = 10.0
+cache_read = 1.0
+cache_write = 12.5
+output = 50.0
+
+[models."gpt-6.2-astra"]        # source: OpenAI API pricing, 2026-12-08
+input = 8.0
+cache_read = 0.40
+cache_write = 10.0
+output = 40.0
+
+# --- Zhipu / Z.ai (standard API list rates; no separate cache-write surcharge -> 1.0x input) ---
+
+[models."glm-5.3"]              # source: Z.ai API pricing, 2026-12-08
+input = 1.40
+cache_read = 0.26
+cache_write = 1.40
+output = 4.40

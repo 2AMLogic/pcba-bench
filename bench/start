@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Create the submission branch and an isolated suite workspace for one run (PROTOCOL.md §2, §5).
 
-    bench/start --track kicad-tools --agent "claude-code 2.x / claude-opus-5-5" \\
-                --tools prompts/tools/kicad-tools.md [--ceiling-minutes 480]
+    bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools \\
+                --tools prompts/tools/kicad-tools.md [--first N] [--ceiling-minutes 480]
 
-The workspace (outside the checkout) holds every board's input set under boards/<id>/
+Legacy shorthand `--agent "claude-code 2.x / claude-opus-5-5"` is also accepted.
+Use `--first N` for an abbreviated run covering only the first N boards in suite order.
+The workspace (outside the checkout) holds every selected board's input set under boards/<id>/
 and an empty deliverables/<id>/ for each. The branch records the manifest and tools
 supplement so bench/restore can recreate the workspace on another host.
 """
@@ -19,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from workspace import REPO, checked_runs_dir, write_workspace
+from workspace import REPO, checked_runs_dir, resolve_combo, write_workspace
 
 PROMPT_VERSION = 4
 DEFAULT_CEILING_MINUTES = 480  # safety cut-off, not an allotment (PROTOCOL.md §4)
@@ -32,11 +34,17 @@ def all_boards() -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--track", required=True, help="toolkit label, e.g. bare, kicad-tools")
-    ap.add_argument("--agent", required=True, help='agent + model, e.g. "claude-code 2.x / claude-opus-5-5"')
+    ap.add_argument("--harness", help="agent harness name (and optional version), e.g. claude-code, codex-cli, opencode")
+    ap.add_argument("--model", help="model identifier, e.g. claude-opus-5-5, gpt-6.1-sol, glm-5.3")
+    ap.add_argument("--agent", help='legacy shorthand for "harness / model", e.g. "claude-code 2.x / claude-opus-5-5"')
     ap.add_argument("--tools", required=True, type=Path, help="tools supplement markdown")
     ap.add_argument("--ceiling-minutes", type=int, default=DEFAULT_CEILING_MINUTES,
                     help="safety cut-off for a run that never declares itself finished")
-    ap.add_argument("--boards", nargs="+", help="development only: a subset (missing boards still score 0)")
+    subset = ap.add_mutually_exclusive_group()
+    subset.add_argument("--first", type=int, metavar="N",
+                        help="abbreviated run: include only the first N boards in suite order")
+    subset.add_argument("--boards", nargs="+",
+                        help="abbreviated run: include an explicit subset of board IDs")
     ap.add_argument("--runs-dir", type=Path, default=Path.home() / "pcba-bench-runs")
     ap.add_argument("--branch", help="operator branch name, e.g. test-opus-kct (default: run/<run-id>)")
     ap.add_argument("--no-branch", action="store_true", help="don't create the submission branch")
@@ -44,10 +52,22 @@ def main() -> int:
 
     if args.ceiling_minutes < 1:
         ap.error("--ceiling-minutes must be positive")
-    boards = args.boards or all_boards()
-    unknown = sorted(set(boards) - set(all_boards()))
-    if unknown:
-        sys.exit(f"unknown boards: {unknown}")
+    try:
+        harness, model, agent = resolve_combo(args.agent, args.harness, args.model)
+    except ValueError as exc:
+        ap.error(str(exc))
+    suite = all_boards()
+    if args.first is not None:
+        if not 1 <= args.first <= len(suite):
+            ap.error(f"--first must be between 1 and {len(suite)}")
+        boards = suite[:args.first]
+    elif args.boards:
+        unknown = sorted(set(args.boards) - set(suite))
+        if unknown:
+            sys.exit(f"unknown boards: {unknown}")
+        boards = list(dict.fromkeys(args.boards))
+    else:
+        boards = suite
     tools = args.tools.resolve()
     if not tools.is_file():
         sys.exit(f"tools supplement not found: {tools}")
@@ -69,7 +89,9 @@ def main() -> int:
         "branch": None if args.no_branch else branch,
         "judge_branch": f"judge/{run_id}",
         "track": args.track,
-        "agent": args.agent,
+        "harness": harness,
+        "model": model,
+        "agent": agent,
         "minutes": None,  # no allotment; runs prepared under protocol v2 carry a number here
         "ceiling_minutes": args.ceiling_minutes,
         "prompt_version": PROMPT_VERSION,

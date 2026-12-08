@@ -8,7 +8,9 @@ A **run** is one agent session with all ten boards in `boards/` and **no deadlin
 
 - Each attempted board is graded and judged on its own (`RUBRIC.md`) and scores 0–100.
 - An unattempted board scores 0.
-- The run's **suite score** is the mean over all ten boards. It is reported with the count of boards that pass the Manufacturable flag, the time the run took and the tokens it used. Time and tokens don't change the score: a result is a point on three axes, and results are compared as a frontier (§8).
+- The run's **suite score** is the mean over all boards in the run's suite (all ten boards for a full run, or the selected subset for an abbreviated run). It is reported with the count of boards that pass the Manufacturable flag, the time the run took and the tokens it used. Time and tokens don't change the score: a result is a point on three axes, and results are compared as a frontier (§8).
+
+**Abbreviated runs.** For faster iteration or lower-cost comparisons, `bench/start --first N` limits a run to the first `N` boards in canonical suite order (or `--boards ...` for an explicit subset). The workspace, prompt, and `suite_score` cover only those `N` boards, and `results/RESULTS.md` ranks each board subset in its own separate leaderboard so full-suite and abbreviated runs are never mixed on the same frontier. As empirical results accumulate, the canonical board order will be updated to reflect average difficulty.
 
 The boards differ widely in difficulty and are not a ladder. Difficulty is measured from results.
 
@@ -63,7 +65,7 @@ A supplement must not contain design advice, board-specific content or pointers 
 - **Tokens**: by class (uncached input, cache read, cache write, output) and by model, as the harness logged them (`bench/usage.py`). Where a transcript carries the harness's own cost figure, that is recorded too.
 - **Time in tools**: the part of the wall-clock time during which at least one tool call was running.
 
-`bench/usage.py` reads Claude Code stream-json logs and Codex app-server logs. For any other transcript format the operator declares the totals (`--tokens`, `--cost-usd`), and the result is marked as operator-declared until the format is added.
+`bench/usage.py` reads Claude Code `stream-json` logs, Codex app-server logs, native Codex CLI session rollout logs (`~/.codex/sessions/*/*/*/*.jsonl`), `codex exec --json` logs, and OpenCode JSON streams/exports. For any other transcript format the operator declares the totals (`--tokens`, `--cost-usd`), and the result is marked as operator-declared until the format is added.
 
 **Comparable time.** Wall-clock time is a result, so run one condition at a time on a host that is otherwise idle, and name the host in the result PR.
 
@@ -78,7 +80,8 @@ A supplement must not contain design advice, board-specific content or pointers 
 #    Build the grader image once: docker build --platform linux/amd64 -t pcba-bench/base -f container/Dockerfile .
 
 # 1. Start: creates branch run/<run-id> and the workspace ~/pcba-bench-runs/<run-id>/
-bench/start --track kicad-tools --agent "claude-code 2.x / claude-opus-5-5" \
+#    Add `--first N` for an abbreviated run over just the first N boards.
+bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools \
             --tools prompts/tools/kicad-tools.md
 
 # 2. Run: open the agent's native harness with that workspace as cwd, send PROMPT.md,
@@ -122,7 +125,7 @@ Follow `submissions/<run-id>/TEST_INSTRUCTIONS.md` for setup. If the preparation
 - `deliverables/<id>/`: each board's folder, exactly as it was when the run ended.
 - `run.json`:
   - the boards and which were attempted;
-  - toolkit, agent and model (name and version);
+  - `harness`, `model`, `track` (toolkit), and legacy `agent` label (`"harness / model"`);
   - the hashes of the prompts and the supplement;
   - start and finish times, why the run ended, and the number of continue prompts sent;
   - the measured tokens by class and model, the time in tools, and the harness-reported cost if any (§4);
@@ -155,4 +158,4 @@ See `RUBRIC.md` and `JUDGING.md`. In short:
 - The pinned grader container generates a deterministic **evidence pack** for each attempted board: KiCad ERC and DRC, a copper-vs-schematic comparison, BOM resolution and renders.
 - Three judge models from three different vendors, each in its own native harness, score the six-part rubric blind for each board.
 - The per-criterion **median** is the official board score. The suite score is the mean over all ten boards.
-- `results/RESULTS.md` lists each v3 run with its suite score, time and spend, and marks the runs on the **frontier**: those that no other run matches or beats on all three at once. Spend is compared in dollars at list price when `results/prices.toml` prices every model involved, otherwise in tokens. A single run is one noisy point, so repeat a condition before reading much into its position.
+- `results/RESULTS.md` groups open-ended v3 runs by `(model, harness, toolkit)` combo and ranks them across **output quality** (Suite score & Manufacturable count), **wall-clock time**, and **total cost** using Pareto front tiers (`F1` = non-dominated frontier, `F2`, `F3`, …), per-axis ranks (`#Q`, `#T`, `#$`), and efficiency metrics (`$/Mfr`, `min/Mfr`). Spend is compared in dollars at list price when `results/prices.toml` prices every model involved (with harness-reported cost as fallback), otherwise in tokens. Earlier 60-minute v2 runs are archived separately. A single run is one noisy point, so repeat a condition before reading much into its position.

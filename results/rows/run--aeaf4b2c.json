@@ -1,5 +1,7 @@
 {
   "run_id": "run--aeaf4b2c",
+  "harness": "codex-cli",
+  "model": "gpt-6.1-sol",
   "agent": "codex-cli / gpt-6.1-sol",
   "track": "kicad-tools",
   "minutes": 60,
@@ -63,7 +65,29 @@
     "08-precision-acquisition",
     "09-usbc-pd-power"
   ],
+  "elapsed_minutes": 60.0,
+  "end_reason": "deadline",
+  "tool_minutes": 36.7,
+  "tokens": 24977635,
+  "tokens_by_class": {
+    "input": 215149,
+    "cache_read": 24639360,
+    "cache_write": 0,
+    "output": 123126,
+    "reasoning": 58774,
+    "total": 24977635
+  },
+  "tokens_by_model": {
+    "gpt-6.1-sol": {
+      "input": 215149,
+      "cache_read": 24639360,
+      "cache_write": 0,
+      "output": 123126,
+      "reasoning": 58774
+    }
+  },
   "cost_usd": null,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }

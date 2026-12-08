@@ -1,5 +1,7 @@
 {
   "run_id": "run--b926c168",
+  "harness": "claude-code",
+  "model": "claude-fable-5-1",
   "agent": "claude-code / claude-fable-5-1",
   "track": "kicad-tools",
   "minutes": 60,
@@ -61,7 +63,29 @@
   "needs_human_review": [
     "06-diffpair-test"
   ],
+  "elapsed_minutes": 60.0,
+  "end_reason": "deadline",
+  "tool_minutes": 19.3,
+  "tokens": 22910235,
+  "tokens_by_class": {
+    "input": 4052,
+    "cache_read": 22531665,
+    "cache_write": 239178,
+    "output": 135340,
+    "reasoning": 38071,
+    "total": 22910235
+  },
+  "tokens_by_model": {
+    "claude-fable-5-1": {
+      "input": 4052,
+      "cache_read": 22531665,
+      "cache_write": 239178,
+      "output": 135340,
+      "reasoning": 38071
+    }
+  },
   "cost_usd": 17.22,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }

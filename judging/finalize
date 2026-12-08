@@ -49,7 +49,11 @@ def main() -> int:
     sub = flow.submission_dir(args.run_id)
     run = flow.load_json(sub / "run.json")
     panel = flow.panel()
-    suite = sorted(p.name for p in (flow.REPO / "boards").iterdir() if (p / "board.toml").is_file())
+    all_suite = sorted(p.name for p in (flow.REPO / "boards").iterdir() if (p / "board.toml").is_file())
+    suite = list(run.get("boards") or all_suite)
+    unknown = sorted(set(suite) - set(all_suite))
+    if not suite or unknown:
+        sys.exit(f"invalid board list in {sub / 'run.json'}: {unknown or 'empty'}")
     attempted = run.get("attempted", [])
     snapshot = flow.frozen_catalog()
 
@@ -102,6 +106,7 @@ def main() -> int:
         "manufacturable_count": mfr,
         "boards_attempted": len(attempted),
         "boards_in_suite": len(suite),
+        "suite_boards": suite,
         "needs_human_review": review,
         "judges": judges,
         "boards": boards,
@@ -110,14 +115,23 @@ def main() -> int:
         result["lcsc_snapshot_sha256"] = snapshot.sha256
     (sub / "score.json").write_text(json.dumps(result, indent=2) + "\n")
 
+    agent_label = (run.get("agent") or "").strip()
+    parsed_h, parsed_m = ((p.strip() for p in agent_label.split("/", 1))
+                          if "/" in agent_label else (agent_label or None, None))
+    harness = run.get("harness") or parsed_h
+    model = run.get("model") or parsed_m
     row = {
         "run_id": args.run_id,
-        "agent": run.get("agent"),
+        "harness": harness,
+        "model": model,
+        "agent": agent_label or (f"{harness} / {model}" if harness and model else None),
         "track": run.get("track"),
         "minutes": run.get("minutes"),
         "suite_score": suite_score,
         "manufacturable_count": mfr,
         "boards_attempted": len(attempted),
+        "boards_in_suite": len(suite),
+        "suite_boards": suite,
         "boards": {b: {"score": boards[b]["total"], "manufacturable": boards[b]["manufacturable"],
                        "attempted": boards[b]["attempted"]} for b in suite},
         "needs_human_review": review,
@@ -150,7 +164,10 @@ def main() -> int:
     flow.git("push", "-u", "origin", branch)
     spent = (f"{run.get('minutes')} min" if run.get("minutes") is not None
              else f"{run.get('elapsed_minutes')} min used")
-    title = f"Result: {run.get('agent')} · {run.get('track')} · {spent} · {suite_score}"
+    scope = ("" if sorted(suite) == all_suite else
+             f" · first {len(suite)}" if suite == all_suite[:len(suite)] else
+             f" · {len(suite)} boards")
+    title = f"Result: {run.get('agent')} · {run.get('track')}{scope} · {spent} · {suite_score}"
     table = ["| Board | Score | Mfr |", "|---|---|---|"] + [
         f"| {b} | {boards[b]['total'] if boards[b]['attempted'] else '–'} | "
         f"{'✓' if boards[b]['manufacturable'] else ''} |" for b in suite]

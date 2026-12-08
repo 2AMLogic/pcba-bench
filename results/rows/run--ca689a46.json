@@ -1,5 +1,7 @@
 {
   "run_id": "run--ca689a46",
+  "harness": "codex-cli",
+  "model": "gpt-6-astra",
   "agent": "codex-cli / gpt-6-astra",
   "track": "bare",
   "minutes": 60,
@@ -63,7 +65,29 @@
     "05-bldc-motor-controller",
     "09-usbc-pd-power"
   ],
+  "elapsed_minutes": 60.1,
+  "end_reason": "deadline",
+  "tool_minutes": 29.1,
+  "tokens": 19330879,
+  "tokens_by_class": {
+    "input": 363538,
+    "cache_read": 18869248,
+    "cache_write": 0,
+    "output": 98093,
+    "reasoning": 31131,
+    "total": 19330879
+  },
+  "tokens_by_model": {
+    "gpt-6-astra": {
+      "input": 363538,
+      "cache_read": 18869248,
+      "cache_write": 0,
+      "output": 98093,
+      "reasoning": 31131
+    }
+  },
   "cost_usd": null,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }

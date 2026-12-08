@@ -1,5 +1,7 @@
 {
   "run_id": "run--bda2a162",
+  "harness": "claude-code",
+  "model": "claude-fable-5-1",
   "agent": "claude-code / claude-fable-5-1",
   "track": "bare",
   "minutes": 60,
@@ -65,7 +67,36 @@
     "04-stm32-devboard",
     "06-diffpair-test"
   ],
+  "elapsed_minutes": 60.0,
+  "end_reason": "deadline",
+  "tool_minutes": 5.9,
+  "tokens": 34425806,
+  "tokens_by_class": {
+    "input": 1050712,
+    "cache_read": 31519475,
+    "cache_write": 1573617,
+    "output": 282002,
+    "reasoning": 151307,
+    "total": 34425806
+  },
+  "tokens_by_model": {
+    "claude-fable-5-1": {
+      "input": 2622,
+      "cache_read": 29733557,
+      "cache_write": 318289,
+      "output": 230453,
+      "reasoning": 129840
+    },
+    "claude-haiku-5-5": {
+      "input": 1048090,
+      "cache_read": 1785918,
+      "cache_write": 1255328,
+      "output": 51549,
+      "reasoning": 21467
+    }
+  },
   "cost_usd": 26.4,
+  "curve": null,
   "judging_version": 1,
   "judged_at": "2026-12-04"
 }
