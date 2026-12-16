@@ -52,7 +52,8 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     ws = f"{root}/{rid}"
     side = f"{root}/.{rid}"           # operator-side files, outside the workspace
     kct = track == "kicad-tools"
-    path_prefix = f"PATH={side}/{'kct/bin' if kct else 'bin'}:$PATH"
+    bindir = f"{side}/{'kct/bin' if kct else 'bin'}"
+    path_prefix = f"PATH={bindir}:$PATH"
     cont = strip_comment((REPO / "prompts" / "continue.md").read_text())
     model_note = ("" if re.fullmatch(r"[\w.\-]+", model) and model not in ("sol", "<MODEL_ID>") else
                   f"\n> **Model ID to confirm:** `{model}` is a placeholder. Replace it with the exact model ID "
@@ -119,6 +120,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 "```", "",
                 "`bench/finish` also flags any kicad-tools use in a bare transcript.", ""]
 
+    preflight = []
     if harness == "claude-code":
         mcp = ('{"mcpServers": {"kct": {"command": "kct", "args": ["mcp", "serve"]}}}'
                if kct else '{"mcpServers": {}}')
@@ -137,20 +139,28 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                   + ("only `kct` may be listed." if kct else "no servers may be listed.")]
     elif harness == "codex-cli":
         cfg = [f'model = "{model}"']
+        env = f"ZDOTDIR={side}/zsh {path_prefix} CODEX_HOME={side}/codex-home"
         out += ["### A2. Harness: Codex CLI, isolated", "",
                 "A clean `CODEX_HOME` holds only your login and this run's config. Your other MCP servers "
-                "(computer-use, node_repl, metta-pr-similarity), skills and AGENTS.md are left out:", "",
+                "(computer-use, node_repl, metta-pr-similarity), skills and AGENTS.md are left out. Codex runs "
+                "the agent's shell commands in a login shell, whose startup files put Homebrew and the system "
+                "paths ahead of the `PATH` the session is launched with, so an unqualified `kct` could resolve "
+                "to a copy installed on this host. A private `ZDOTDIR` leaves your own shell startup files out, "
+                "and its `.zprofile` puts this run's directory back at the front of `PATH`:", "",
                 "```bash",
                 f"mkdir -p {side}/codex-home && cp ~/.codex/auth.json {side}/codex-home/ && chmod 600 {side}/codex-home/auth.json",
                 f"cat > {side}/codex-home/config.toml <<'TOML'", *cfg, "TOML",
                 *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if kct else []),
                 f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if kct else "nothing listed"),
+                f"mkdir -p {side}/zsh",
+                f"printf 'export PATH=\"%s:$PATH\"\\n' {bindir} > {side}/zsh/.zprofile",
                 "```", ""]
-        launch = (f"cd {ws} && {path_prefix} CODEX_HOME={side}/codex-home codex -m {model} "
-                  f"--dangerously-bypass-approvals-and-sandbox")
+        launch = (f"cd {ws} && {env} codex -m {model} --dangerously-bypass-approvals-and-sandbox")
         transcript = f"ls -t {side}/codex-home/sessions/*/*/*/*.jsonl | head -1"
         verify = ["In the new session, before sending the prompt, type `/mcp`: "
                   + ("only `kct` may be listed." if kct else "no servers may be listed.")]
+        expected = (f"kicad-tools {KCT_VERSION}" if kct else "kct is not available in this run")
+        preflight = [f"{env} zsh -lc 'command -v kct && kct --version'   # must print {bindir}/kct, then: {expected}"]
     else:
         launch, transcript, verify = "<launch the harness in the workspace>", "<path to session log>", []
 
@@ -160,6 +170,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
             f"ls {ws}/boards | wc -l        # {len(run['boards'])}",
             f"find {ws}/deliverables -type f | wc -l   # 0",
             f"ls ~/.claude/CLAUDE.md ~/.codex/AGENTS.md 2>/dev/null   # global instruction files would leak in: move them aside for the run",
+            *preflight,
             "```", "",
             "- Run conditions **one at a time**. A running agent can read the filesystem, including sibling workspaces "
             "and this repo's other branches. `bench/finish` scans the transcript for any access to other runs, "
