@@ -18,6 +18,10 @@ import tempfile
 import flow
 
 
+SUPPORTED_VERSION = (1, 19)
+SUPPORTED_RANGE = f"{SUPPORTED_VERSION[0]}.{SUPPORTED_VERSION[1]}.x"
+
+
 def require(condition, reason):
     if not condition:
         raise ValueError(reason)
@@ -261,6 +265,32 @@ def native_database(directory, failures=None, user_times=None):
     return sessions, projects, messages, users, parts
 
 
+def native_version(executable):
+    """Refuse any OpenCode but the 1.19.x line the native checks were written for."""
+    try:
+        output = subprocess.run(
+            [executable, "--version"],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=True,
+            timeout=60,
+        ).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(
+            f"OpenCode version is unreadable ({exc}); use {SUPPORTED_RANGE}"
+        ) from exc
+    detected = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", output.strip())
+    if detected is None:
+        raise ValueError(f"OpenCode version is unparseable; use {SUPPORTED_RANGE}")
+    major, minor, patch = map(int, detected.groups())
+    if (major, minor) != SUPPORTED_VERSION:
+        raise ValueError(
+            f"OpenCode {major}.{minor}.{patch} is unsupported; use {SUPPORTED_RANGE}"
+        )
+
+
 def native_export(executable, session, cwd, data_home):
     env = dict(
         os.environ, XDG_DATA_HOME=str(data_home), OPENCODE_DISABLE_AUTOUPDATE="1"
@@ -366,6 +396,7 @@ def bind_failures(session, messages, failures, turns, clocks, user_times):
 
 
 def verify(data_home, cwd, session, logs, executable, model, bundle=None):
+    native_version(executable)
     require(re.fullmatch(r"ses_[a-zA-Z0-9]+", session), "invalid native session ID")
     observed, cli_parts, turns = streamed_messages(logs, session)
     require(observed, "judge session has no completed main assistant response")
@@ -579,7 +610,7 @@ def main():
     parser.add_argument(
         "--opencode",
         default="opencode",
-        help="native OpenCode executable used by the judge",
+        help=f"native OpenCode {SUPPORTED_RANGE} executable used by the judge",
     )
     parser.add_argument(
         "--verdict-bundle",

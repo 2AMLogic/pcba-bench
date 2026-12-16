@@ -99,14 +99,7 @@ class OpenCodeRuntime(unittest.TestCase):
         self.db = self.data / "opencode/opencode.db"
         self.log = self.root / "turn.jsonl"
         self.exe = self.root / "opencode"
-        self.exe.write_text(
-            f"#!{sys.executable}\n"
-            "import os,pathlib,stat,sys\n"
-            "p=pathlib.Path(os.environ['XDG_DATA_HOME']) / (sys.argv[-1]+'.json')\n"
-            "raw=p.read_bytes()\n"
-            "sys.stdout.buffer.write(raw if stat.S_ISREG(os.fstat(1).st_mode) else raw[:65536])\n"
-        )
-        self.exe.chmod(0o755)
+        self.fake_executable()
         self.session = sample(self.cwd, "fixture-project")
         with closing(sqlite3.connect(self.db)) as db, db:
             db.executescript("""
@@ -138,6 +131,20 @@ class OpenCodeRuntime(unittest.TestCase):
                 )
             )
         )
+
+    def fake_executable(self, version="1.19.6"):
+        # `--version` prints `version`; None makes it exit 1 without one.
+        gate = "sys.exit(1)" if version is None else f"print({version!r}); sys.exit(0)"
+        self.exe.write_text(
+            f"#!{sys.executable}\n"
+            "import os,pathlib,stat,sys\n"
+            "if '--version' in sys.argv:\n"
+            f"    {gate}\n"
+            "p=pathlib.Path(os.environ['XDG_DATA_HOME']) / (sys.argv[-1]+'.json')\n"
+            "raw=p.read_bytes()\n"
+            "sys.stdout.buffer.write(raw if stat.S_ISREG(os.fstat(1).st_mode) else raw[:65536])\n"
+        )
+        self.exe.chmod(0o755)
 
     def add(self, row):
         info = row["info"]
@@ -247,6 +254,60 @@ class OpenCodeRuntime(unittest.TestCase):
             self.run_check()["assistant_message_counts"], {"zai-coding-plan/glm-5.3": 1}
         )
         self.assertNotIn(str(self.cwd), json.dumps(self.run_check()))
+
+    def test_unsupported_opencode_version_fails_before_any_session_read(self):
+        self.assertEqual(self.run_check()["assistant_messages"], 1)
+        absent = self.root / "absent"
+        for version, reason in (
+            ("2.1.3", "unsupported"),
+            ("1.18.0", "unsupported"),
+            ("1.20.0", "unsupported"),
+            ("", "unparseable"),
+            ("not-a-version", "unparseable"),
+            (None, "unreadable"),
+        ):
+            with self.subTest(version=version):
+                self.fake_executable(version)
+                with self.assertRaisesRegex(
+                    ValueError, f"OpenCode .* is {reason}.*; use 1\\.19\\.x"
+                ):
+                    verify(absent, self.cwd, SID, [self.log], str(self.exe), "glm-5.3")
+        with self.assertRaisesRegex(ValueError, "is unreadable.*; use 1\\.19\\.x"):
+            verify(
+                absent, self.cwd, SID, [self.log], str(self.root / "missing"), "glm-5.3"
+            )
+
+    def test_cli_names_detected_and_supported_opencode_versions(self):
+        self.fake_executable("2.1.3")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "judging/verify-opencode-runtime"),
+                "--session-id",
+                SID,
+                "--cwd",
+                str(self.cwd),
+                "--data-home",
+                str(self.root / "absent"),
+                "--opencode",
+                str(self.exe),
+                str(self.log),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("OpenCode 2.1.3 is unsupported; use 1.19.x", proc.stderr)
+
+    def test_judging_doc_states_the_runtime_supported_range(self):
+        section = (ROOT / "JUDGING.md").read_text().split(
+            "### Verify the OpenCode judge model"
+        )[1].split("\n## ")[0]
+        self.assertIn(
+            f"OpenCode {verifier['SUPPORTED_RANGE']}", section.replace("`", "")
+        )
+        self.assertIn("2.x", section)
 
     def test_wrong_assistant_or_missing_model_even_when_request_is_correct(self):
         for replacement in (
@@ -376,6 +437,7 @@ class OpenCodeRuntime(unittest.TestCase):
 class ProviderFailures(unittest.TestCase):
     setUp = OpenCodeRuntime.setUp
     add = OpenCodeRuntime.add
+    fake_executable = OpenCodeRuntime.fake_executable
 
     def failed_capture(self):
         data = copy.deepcopy(self.session)
