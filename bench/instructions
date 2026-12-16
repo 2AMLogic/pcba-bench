@@ -153,7 +153,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if kct else []),
                 f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if kct else "nothing listed"),
                 f"mkdir -p {side}/zsh",
-                f"printf 'export PATH=\"%s:$PATH\"\\n' {bindir} > {side}/zsh/.zprofile",
+                f"printf '%s\\n' 'export PATH=\"${{ZDOTDIR:h}}/{'kct/bin' if kct else 'bin'}:$PATH\"' > {side}/zsh/.zprofile",
                 "```", ""]
         launch = (f"cd {ws} && {env} codex -m {model} --dangerously-bypass-approvals-and-sandbox")
         transcript = f"ls -t {side}/codex-home/sessions/*/*/*/*.jsonl | head -1"

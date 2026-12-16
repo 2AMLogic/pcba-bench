@@ -43,8 +43,8 @@ class CodexInstructionsTest(unittest.TestCase):
                 text = render(track)
                 setup = block(text, "A2. Harness: Codex CLI, isolated")
                 self.assertIn(f"mkdir -p {SIDE}/zsh", setup)
-                self.assertIn(r"""printf 'export PATH="%s:$PATH"\n' """ + f"{SIDE}/{bindir} > {SIDE}/zsh/.zprofile",
-                              setup)
+                self.assertIn(r"""printf '%s\n' 'export PATH="${ZDOTDIR:h}/""" + bindir + r""":$PATH"' """
+                              + f"> {SIDE}/zsh/.zprofile", setup)
                 self.assertIn(f"cd ~/pcba-bench-runs/{RID} && {launch_env(bindir)} codex -m m-1 "
                               "--dangerously-bypass-approvals-and-sandbox", text)
 
@@ -86,7 +86,7 @@ class LoginShellIsolationTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.runs = Path(temp.name) / "prepared runs"
+        self.runs = Path(temp.name) / '16" boards'  # a quote and a space must stay literal in the profile
         self.side = self.runs / f".{RID}"
         self.home = Path(temp.name) / "home"
         host_bin = self.home / ".homebrew" / "bin"
@@ -94,7 +94,7 @@ class LoginShellIsolationTest(unittest.TestCase):
         (self.home / ".zprofile").write_text('export PATH="$HOME/.homebrew/bin:$PATH"\n')
         (host_bin / "kct").write_text("#!/bin/sh\necho host kct\n")
         (host_bin / "kct").chmod(0o755)
-        self.env = {**os.environ, "HOME": str(self.home)}
+        self.env = {k: v for k, v in os.environ.items() if k != "ZDOTDIR"} | {"HOME": str(self.home)}
 
     def sh(self, line):
         return subprocess.run(["sh", "-c", line], env=self.env, capture_output=True, text=True, check=False)
