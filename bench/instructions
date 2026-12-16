@@ -137,16 +137,23 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                   + ("only `kct` may be listed." if kct else "no servers may be listed.")]
     elif harness == "codex-cli":
         cfg = [f'model = "{model}"']
+        isolated_bin = f"{side}/{'kct/bin' if kct else 'bin'}"
+        zdot_dir = f"{side}/zdot"
         out += ["### A2. Harness: Codex CLI, isolated", "",
                 "A clean `CODEX_HOME` holds only your login and this run's config. Your other MCP servers "
-                "(computer-use, node_repl, metta-pr-similarity), skills and AGENTS.md are left out:", "",
+                "(computer-use, node_repl, metta-pr-similarity), skills and AGENTS.md are left out. "
+                "On macOS, Codex CLI runs shell tool calls via `/bin/zsh -lc`, where `/etc/zprofile` "
+                "(`path_helper`) and `~/.zprofile` (`brew shellenv`) reorder `PATH` ahead of the prefixed "
+                "directory; an isolated `ZDOTDIR` re-prepends it after `/etc/zprofile` and skips user rc files:", "",
                 "```bash",
-                f"mkdir -p {side}/codex-home && cp ~/.codex/auth.json {side}/codex-home/ && chmod 600 {side}/codex-home/auth.json",
+                f"mkdir -p {side}/codex-home {zdot_dir} && cp ~/.codex/auth.json {side}/codex-home/ && chmod 600 {side}/codex-home/auth.json",
+                f'''printf 'export PATH="%s:$PATH"\\n' {isolated_bin} > {zdot_dir}/.zprofile''',
+                f"cp {zdot_dir}/.zprofile {zdot_dir}/.zshrc",
                 f"cat > {side}/codex-home/config.toml <<'TOML'", *cfg, "TOML",
                 *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if kct else []),
                 f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if kct else "nothing listed"),
                 "```", ""]
-        launch = (f"cd {ws} && {path_prefix} CODEX_HOME={side}/codex-home codex -m {model} "
+        launch = (f"cd {ws} && {path_prefix} ZDOTDIR={zdot_dir} CODEX_HOME={side}/codex-home codex -m {model} "
                   f"--dangerously-bypass-approvals-and-sandbox")
         transcript = f"ls -t {side}/codex-home/sessions/*/*/*/*.jsonl | head -1"
         verify = ["In the new session, before sending the prompt, type `/mcp`: "
