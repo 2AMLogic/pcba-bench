@@ -52,9 +52,9 @@ Not done:
   hint; "measured difficulty will replace them" ([README.md §Boards](README.md#boards)).
 - **Blinding is by instruction, not access control**
   ([JUDGING.md §Panel](JUDGING.md#panel)).
-- **The tests do not run in CI.** There is no `.github/workflows/`; the suites
-  in CLAUDE.md rule 5 are run by hand, and the KiCad-dependent ones skip
-  outside the grader image.
+- **The two benchmark test suites run by hand.** No PR workflow runs the
+  suites in CLAUDE.md rule 5. The KiCad-dependent tests skip outside the
+  grader image.
 
 The tracker is empty of work: no open issue is a work item (#30 is an
 automated digest), and the four issues filed so far (#20 to #23) are closed.
@@ -113,8 +113,8 @@ Only what the repository already rules out:
   one frontier ([PROTOCOL.md §1 and §4](PROTOCOL.md)).
 - **Folding time or cost into the score.** A result is a point on three axes
   ([PROTOCOL.md §1](PROTOCOL.md)).
-- **API-token judging or agents.** Agents and judges use their own logged-in
-  native harnesses ([JUDGING.md](JUDGING.md)).
+- **API-token judging.** Judges use their own logged-in native harnesses
+  ([JUDGING.md](JUDGING.md)).
 - **Reference designs or clean solutions in this repository or a track image**
   (CLAUDE.md rule 3, [container/README.md](container/README.md),
   [JUDGING.md §Grader self-test](JUDGING.md#grader-self-test)).
@@ -123,20 +123,22 @@ Only what the repository already rules out:
 
 ## Open direction questions
 
-1. Who produces the open-ended (v3) runs: only the operator on an idle host
-   with logged-in harnesses, as PROTOCOL.md §4 and §5 describe, or may fleet
-   agents prepare, drive or judge runs, and if so which steps?
+1. Which steps in PROTOCOL.md §4 and §5 require an operator, and which may
+   fleet agents perform when preparing, driving or judging open-ended (v3) runs?
 2. Which model, harness and toolkit combos should the first v3 full-suite runs
    cover, and how many repeats of a condition are enough before its leaderboard
    position is read?
-3. Should the two test suites in CLAUDE.md rule 5 run in CI on every pull
-   request, including the KiCad-dependent tests inside the grader image, given
-   that no workflow exists today?
+3. Should CI run the two test suites in CLAUDE.md rule 5 on every pull
+   request, including the KiCad-dependent tests inside the grader image?
 4. Are headless drivers and track containers wanted for Codex CLI and opencode,
    to match the two that exist for Claude Code, or do those harnesses stay
    hand-driven?
-5. PROTOCOL.md §5 and §7 and the Finalize step of JUDGING.md still name an earlier owner
-   path for this repository and for kicad-tools, while README.md links the
-   `2AMLogic` one. Which is the canonical upstream that forks open result PRs
-   against, and should the documents be corrected (a protocol text change under
-   CLAUDE.md rule 4)?
+5. PROTOCOL.md §5, the Finalize step of JUDGING.md and [`judging/finalize`](judging/finalize)
+   all name `rjwalters/pcba-bench` as the destination for result PRs from forks.
+   Which upstream should the instructions and the command use? For the board
+   sources, should PROTOCOL.md §7 use the `2AMLogic/kicad-tools` path linked
+   in README.md (a protocol text change under CLAUDE.md rule 4)?
+6. Are runs eligible when the benchmark agent uses an API key? [JUDGING.md](JUDGING.md)
+   describes logged-in harnesses for both agents and judges. [PROTOCOL.md §2](PROTOCOL.md)
+   also documents the track container, whose [Claude Code driver](bench/drive-claude-code)
+   accepts `ANTHROPIC_API_KEY` alone.
