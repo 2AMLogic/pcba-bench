@@ -25,6 +25,12 @@ Read [README.md](README.md) first. [PROTOCOL.md](PROTOCOL.md),
    same for `-s judging`. Tests that need KiCad 10.0.6 skip outside the grader
    image (`container/`).
 
+## Direction
+
+Where this project is going, and what is next, is in [`ROADMAP.md`](ROADMAP.md).
+Read it before proposing or planning work. `WORK_PLAN.md` is a generated
+snapshot of the tracker, not direction.
+
 <!-- BEGIN SQUAD -->
 ## Squad — cross-agent collaboration
 
