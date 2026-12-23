@@ -16,6 +16,8 @@ import shlex
 import sys
 from pathlib import Path
 
+from workspace import track_tools
+
 REPO = Path(__file__).resolve().parent.parent
 KCT_VERSION = "0.30.0"
 
@@ -51,8 +53,9 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
         runs_option = f" --runs-dir {root}"
     ws = f"{root}/{rid}"
     side = f"{root}/.{rid}"           # operator-side files, outside the workspace
-    kct = track == "kicad-tools"
-    bindir = f"{side}/{'kct/bin' if kct else 'bin'}"
+    declared = track_tools(track)   # a custom toolkit installs as bare
+    has_kct, has_mcp = declared.get("kct", False), declared.get("mcp", False)
+    bindir = f"{side}/{'kct/bin' if has_kct else 'bin'}"
     path_prefix = f"PATH={bindir}:$PATH"
     cont = strip_comment((REPO / "prompts" / "continue.md").read_text())
     model_note = ("" if re.fullmatch(r"[\w.\-]+", model) and model not in ("sol", "<MODEL_ID>") else
@@ -98,7 +101,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
            f"mkdir -p {side}",
            "```", ""]
 
-    if kct:
+    if has_kct:
         out += ["### A1. Toolkit: kicad-tools " + KCT_VERSION, "",
                 "```bash",
                 f"uv venv --allow-existing {side}/kct",
@@ -108,6 +111,10 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 f"kct --version             # must print: kicad-tools {KCT_VERSION}",
                 "kct build-native --check   # must print: C++ backend: available",
                 "```", ""]
+        if not has_mcp:
+            out += ["The agent gets the `kct` command line only. The install is the same as for the `kicad-tools` "
+                    "track; what this track leaves out is the `kct` MCP server, which must not be registered "
+                    "with the harness.", ""]
     else:
         out += ["### A1. Toolkit: bare (hide kicad-tools)", "",
                 "kicad-tools may be installed on this host for other runs and for judges. For a bare run it must be "
@@ -123,7 +130,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
     preflight = []
     if harness == "claude-code":
         mcp = ('{"mcpServers": {"kct": {"command": "kct", "args": ["mcp", "serve"]}}}'
-               if kct else '{"mcpServers": {}}')
+               if has_mcp else '{"mcpServers": {}}')
         out += ["### A2. Harness: Claude Code, isolated", "",
                 "Only the declared tools may be visible. That means no claude.ai connectors, plugins, user "
                 "skills, commands, hooks or user CLAUDE.md. The launch flags below enforce it. The MCP config "
@@ -136,7 +143,7 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                   f"--setting-sources project")
         transcript = f"ls -t ~/.claude/projects/*{rid}*/*.jsonl | head -1"
         verify = ["In the new session, before sending the prompt, type `/mcp`: "
-                  + ("only `kct` may be listed." if kct else "no servers may be listed.")]
+                  + ("only `kct` may be listed." if has_mcp else "no servers may be listed.")]
     elif harness == "codex-cli":
         cfg = [f'model = "{model}"']
         env = f"ZDOTDIR={side}/zsh {path_prefix} CODEX_HOME={side}/codex-home"
@@ -150,16 +157,16 @@ def render(run: dict, model_override: str | None, runs_dir: Path) -> str:
                 "```bash",
                 f"mkdir -p {side}/codex-home && cp ~/.codex/auth.json {side}/codex-home/ && chmod 600 {side}/codex-home/auth.json",
                 f"cat > {side}/codex-home/config.toml <<'TOML'", *cfg, "TOML",
-                *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if kct else []),
-                f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if kct else "nothing listed"),
+                *([f"{path_prefix} CODEX_HOME={side}/codex-home kct mcp setup --client codex"] if has_mcp else []),
+                f"CODEX_HOME={side}/codex-home codex mcp list   # " + ("only kct" if has_mcp else "nothing listed"),
                 f"mkdir -p {side}/zsh",
-                f"printf '%s\\n' 'export PATH=\"${{ZDOTDIR:h}}/{'kct/bin' if kct else 'bin'}:$PATH\"' > {side}/zsh/.zprofile",
+                f"printf '%s\\n' 'export PATH=\"${{ZDOTDIR:h}}/{'kct/bin' if has_kct else 'bin'}:$PATH\"' > {side}/zsh/.zprofile",
                 "```", ""]
         launch = (f"cd {ws} && {env} codex -m {model} --dangerously-bypass-approvals-and-sandbox")
         transcript = f"ls -t {side}/codex-home/sessions/*/*/*/*.jsonl | head -1"
         verify = ["In the new session, before sending the prompt, type `/mcp`: "
-                  + ("only `kct` may be listed." if kct else "no servers may be listed.")]
-        expected = (f"kicad-tools {KCT_VERSION}" if kct else "kct is not available in this run")
+                  + ("only `kct` may be listed." if has_mcp else "no servers may be listed.")]
+        expected = (f"kicad-tools {KCT_VERSION}" if has_kct else "kct is not available in this run")
         preflight = [f"{env} zsh -lc 'command -v kct && kct --version'   # must print {bindir}/kct, then: {expected}"]
     else:
         launch, transcript, verify = "<launch the harness in the workspace>", "<path to session log>", []

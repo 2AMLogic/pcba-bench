@@ -68,6 +68,67 @@ class UsageTest(unittest.TestCase):
         self.assertEqual((m["cost_usd_reported"], m["turns"], m["complete"]), (0.75, 2, True))
         self.assertEqual(m["tool_seconds"], 60.0)
 
+    def test_claude_mcp_calls_are_counted_once_per_tool_use(self):
+        def assistant(mid, content):
+            return {"type": "assistant", "timestamp": "2026-01-01T00:00:10Z", "parent_tool_use_id": None,
+                    "message": {"id": mid, "model": "model-a", "content": content,
+                                "usage": {"input_tokens": 1, "cache_read_input_tokens": 0,
+                                          "cache_creation_input_tokens": 0, "output_tokens": 1}}}
+
+        def call(tid, name):
+            return {"type": "tool_use", "id": tid, "name": name, "input": {}}
+
+        events = [
+            # The tools a connected server offers are not calls.
+            {"type": "system", "subtype": "init", "tools": ["mcp__kct__route", "mcp__kct__export"]},
+            assistant("m1", [call("t1", "mcp__kct__route")]),
+            assistant("m1", [call("t1", "mcp__kct__route")]),        # the same block, logged again
+            assistant("m2", [call("t2", "Bash")]),
+            assistant("m3", [call("t3", "mcp__kct__export")]),
+            assistant("m4", [call("t4", "mcp__docs__search")]),
+            {"type": "result", "total_cost_usd": 0, "model_usage_since_last_result": {}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertEqual(usage.measure(self.log)["mcp_calls"],
+                         {"total": 3, "by_server": {"docs": 1, "kct": 2}})
+
+    def test_codex_mcp_calls_are_counted_once_per_item(self):
+        item = {"id": "m1", "type": "mcpToolCall", "server": "kct", "tool": "route"}
+        events = [
+            {"method": "item/started", "params": {"item": item}},
+            {"method": "item/completed", "params": {"item": {**item, "status": "completed"}}},
+            {"method": "item/completed", "params": {"item": {**item, "id": "m2"}}},
+            {"method": "turn/completed", "params": {"turn": {"status": "completed"}}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertEqual(usage.measure(self.log)["mcp_calls"], {"total": 2, "by_server": {"kct": 2}})
+
+        events = [
+            {"type": "thread.started", "thread_id": "t1", "model": "gpt-6.1-sol"},
+            {"type": "turn.started"},
+            {"type": "item.started", "item": {"id": "i1", "type": "mcp_tool_call", "server": "kct"}},
+            {"type": "item.completed", "item": {"id": "i1", "type": "mcp_tool_call", "server": "kct"}},
+            {"type": "item.completed", "item": {"id": "i2", "type": "command_execution"}},
+            {"type": "turn.completed", "usage": {"input_tokens": 3, "output_tokens": 1}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertEqual(usage.measure(self.log)["mcp_calls"], {"total": 1, "by_server": {"kct": 1}})
+
+    def test_rollout_counts_mcp_calls_and_unread_formats_report_none(self):
+        events = [
+            {"timestamp": "2026-12-08T00:00:00Z", "type": "session_meta", "payload": {"id": "s1"}},
+            {"timestamp": "2026-12-08T00:00:01Z", "type": "turn_context", "payload": {"model": "gpt-6-astra"}},
+            {"timestamp": "2026-12-08T00:00:02Z", "type": "response_item",
+             "payload": {"type": "mcp_call", "server": "kct", "tool": "route", "arguments": {}}},
+            {"timestamp": "2026-12-08T00:00:03Z", "type": "event_msg", "payload": {
+                "type": "token_count", "info": {"total_token_usage": {"input_tokens": 5, "output_tokens": 1}}}},
+            {"timestamp": "2026-12-08T00:00:04Z", "type": "event_msg", "payload": {"type": "task_complete"}},
+        ]
+        self.log.write_text("".join(json.dumps(e) + "\n" for e in events))
+        self.assertEqual(usage.measure(self.log)["mcp_calls"], {"total": 1, "by_server": {"kct": 1}})
+        self.log.write_text("plain text\n")                           # no count is available, not a zero
+        self.assertIsNone(usage.measure(self.log)["mcp_calls"])
+
     def test_a_turn_killed_before_its_result_is_counted_and_marked(self):
         claude_log(self.log, cut_off=True)
         m = usage.measure(self.log)
@@ -298,6 +359,35 @@ class UncappedRunTest(PreparedRun, unittest.TestCase):
         # The loop a hand-driven operator leaves running now sees the run has ended.
         self.assertEqual(self.cmd("bench/snapshot", self.rid, "--runs-dir", self.runs).returncode, 0)
 
+    def test_mcp_calls_are_recorded_per_run(self):
+        self.cmd("bench/finish", self.rid, "--runs-dir", self.runs, "--mark-start")
+        run, printed = self.finish()
+        self.assertEqual((run["mcp_calls"], run["leak_scan"]["hits"]), ({"total": 0, "by_server": {}}, []))
+        self.assertIn("MCP calls 0", printed)
+
+    def test_an_undeclared_mcp_server_is_flagged_but_the_declared_cli_is_not(self):
+        extra = self.root / "cli-runs"
+        self.cmd("git", "switch", "-q", "main")
+        self.cmd("bench/start", "--harness", "claude-code", "--model", "model", "--track", "kicad-tools-cli",
+                 "--tools", "prompts/tools/kicad-tools-cli.md", "--runs-dir", extra,
+                 "--boards", *BOARDS, "--branch", "cli")
+        ws, = extra.iterdir()
+        def cli(tid, name):
+            tool = {"type": "tool_use", "id": tid, "name": name, "input": {"command": "kct --version"}}
+            return {"type": "assistant", "timestamp": "2026-01-01T00:03:00Z", "parent_tool_use_id": None,
+                    "message": {"id": tid, "model": "model-a", "content": [tool],
+                                "usage": {"input_tokens": 1, "cache_read_input_tokens": 0,
+                                          "cache_creation_input_tokens": 0, "output_tokens": 1}}}
+
+        with self.log.open("a") as log:
+            for tid, name in (("t8", "Bash"), ("t9", "mcp__kct__route")):
+                log.write(json.dumps(cli(tid, name)) + "\n")
+        self.cmd("bench/finish", ws.name, "--runs-dir", extra, "--mark-start")
+        self.cmd("bench/finish", ws.name, "--runs-dir", extra, "--transcript", self.log, "--continues", "0")
+        run = json.loads((self.repo / "submissions" / ws.name / "run.json").read_text())
+        self.assertEqual(run["mcp_calls"], {"total": 1, "by_server": {"kct": 1}})
+        self.assertEqual(run["leak_scan"]["hits"], ["kicad-tools-cli track used undeclared MCP server kct (1 calls)"])
+
     def test_run_without_a_declaration_is_an_operator_stop(self):
         self.cmd("bench/finish", self.rid, "--runs-dir", self.runs, "--mark-start")
         run, printed = self.finish()
@@ -354,6 +444,17 @@ class DriverTest(PreparedRun, unittest.TestCase):
         self.assertEqual((run["tokens"], run["cost_usd"], run["attempted"]), (14, 0.5, [BOARDS[0]]))
         self.assertGreaterEqual(run["snapshots"]["count"], 2)
 
+    def test_driver_refuses_a_session_offering_a_server_the_track_does_not_declare(self):
+        side = self.runs / f".{self.rid}"
+        (side / "bin").mkdir(parents=True)
+        (side / "bin" / "kct").write_text("#!/bin/sh\nexit 127\n")
+        (side / "mcp.json").write_text('{"mcpServers": {"kct": {"command": "kct", "args": ["mcp", "serve"]}}}')
+        refused = self.cmd("bench/drive-claude-code-native", self.rid, "--runs-dir", self.runs, "--model", "m",
+                           "--claude", "true", check=False)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("must register no MCP server for the bare track; found ['kct']", refused.stderr)
+        self.assertFalse((side / "transcript.jsonl").exists())
+
     def test_session_that_never_works_is_stopped_as_stalled(self):
         run, prompts = self.drive("idle")
         self.assertEqual((run["end_reason"], run["declared_done"]), ("stalled", False))
@@ -361,7 +462,7 @@ class DriverTest(PreparedRun, unittest.TestCase):
 
 
 class RenderTest(unittest.TestCase):
-    def _render(self, rows, prices_toml, board_names=("00-x",)):
+    def _render(self, rows, prices_toml, board_names=("00-x",), manifests=()):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             shutil.copytree(REPO / "results", root / "results", ignore=shutil.ignore_patterns("rows", "RESULTS.md"))
@@ -372,6 +473,10 @@ class RenderTest(unittest.TestCase):
             (root / "results" / "prices.toml").write_text(prices_toml)
             for r in rows:
                 (root / "results" / "rows" / f"{r['run_id']}.json").write_text(json.dumps(r))
+            for run in manifests:
+                folder = root / "submissions" / run["run_id"]
+                folder.mkdir(parents=True)
+                (folder / "run.json").write_text(json.dumps(run))
             subprocess.run([sys.executable, str(root / "results" / "render")], check=True, capture_output=True)
             return (root / "results" / "RESULTS.md").read_text()
 
@@ -420,6 +525,38 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("`old-1`", runs_section)
         self.assertIn("`fast-1`", runs_section)
         self.assertIn("| model-old | claude-code | bare | 60 min | 1 | **80.0** | 1 | 60 | – | 2.0 | $12.50* |", archive_section)
+
+    def test_unjudged_runs_are_listed_apart_from_every_leaderboard(self):
+        def finished(rid, **extra):
+            return {"run_id": rid, "track": "kicad-tools-cli", "harness": "claude-code", "model": "claude-haiku-5-5",
+                    "boards": ["00-x"], "finished_at": "2026-12-08T18:46:14+00:00", "started_at": "2026-12-08T18:30:44+00:00",
+                    "elapsed_minutes": 15.5, "tool_minutes": 2.9, "tokens": 4_309_123, "cost_usd": 0.36,
+                    "end_reason": "declared_done", "attempted": ["00-x"],
+                    "usage": {"models": {"claude-haiku-5-5": {"input": 90, "cache_read": 3_970_738, "cache_write": 253_204,
+                                                              "output": 85_091}}},
+                    "mcp_calls": {"total": 0, "by_server": {}}, **extra}
+
+        scored = {"run_id": "run--scored", "harness": "claude-code", "model": "claude-a", "track": "bare", "minutes": None,
+                  "suite_score": 80.0, "manufacturable_count": 1, "boards": {"00-x": {"score": 80.0, "manufacturable": True, "attempted": True}},
+                  "judged_at": "2026-12-08", "elapsed_minutes": 100.0, "tokens": 5_000_000, "cost_usd": 10.0, "end_reason": "declared_done"}
+        price = '[models."claude-haiku-5-5"]\ninput = 0.1\ncache_read = 0.01\ncache_write = 0.125\noutput = 0.5\n'
+        text = self._render([scored], price, manifests=[
+            finished("run--da7cee3e", publication={"ref": "trial/haiku-kct-f3", "scrubbed": {"$HOME": 700, "<user>": 49}}),
+            finished("run--older", mcp_calls=None),
+            {**finished("run--unstarted"), "finished_at": None},       # prepared, never finished: not a result
+        ])
+        before, unjudged = text.split("## Unjudged runs")
+        self.assertIn("| 1 | **80.0** |", before)                      # the scored leaderboard is unchanged
+        self.assertNotIn("run--da7cee3e", before)                      # and no unjudged run reaches it
+        section = unjudged.split("## Judge calibration")[0]
+        self.assertIn("**they have no score, no Manufacturable count and no place on any leaderboard above**", section)
+        self.assertIn("Local machine paths were replaced", section)
+        # list price for every model: no `*`. `not recorded` for an archive from before the count existed.
+        self.assertIn("| claude-haiku-5-5 | claude-code | kicad-tools-cli | 1/1 | 16 | 3 | 4.3 | $0.11 | declared_done | 0 | `run--da7cee3e` |",
+                      section)
+        self.assertIn("| declared_done | not recorded | `run--older` |", section)
+        self.assertNotIn("run--unstarted", text)
+        self.assertNotIn("run--scored", section)                       # a judged run is not listed again
 
     def test_token_fallback_when_some_models_lack_prices(self):
         rows = [

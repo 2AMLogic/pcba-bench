@@ -14,6 +14,7 @@ from pathlib import Path
 
 import snapshots
 import usage
+import workspace
 
 REPO = Path(__file__).resolve().parent.parent
 # PROTOCOL.md §7: reference designs for these boards live in the kicad-tools repo.
@@ -115,6 +116,7 @@ def main() -> int:
         run["tokens_declared_by_operator"] = args.tokens is not None
     run["cost_usd"] = measured["cost_usd_reported"] if measured["cost_usd_reported"] is not None else args.cost_usd
     run["tool_minutes"] = None if measured["tool_seconds"] is None else round(measured["tool_seconds"] / 60, 1)
+    run["mcp_calls"] = measured["mcp_calls"]   # per server, from the transcript's own tool-call records
 
     text = args.transcript.read_text(errors="replace")
     hits = sorted({m.group(0)[:160] for pat in LEAK_PATTERNS for m in pat.finditer(text)})
@@ -123,13 +125,20 @@ def main() -> int:
     hits += sorted(f"references another run: {o}" for o in others)
     hits += sorted({f"references the pcba-bench repository: {m.group(0)[:120]}"
                     for m in re.finditer(r"GitHub/pcba-bench[^\s\"']*|pcba-bench/submissions[^\s\"']*", text)})
-    # A bare-track run must not use the kicad-tools CLI or MCP server, which may be
-    # installed on the same host for other tracks and for judges.
-    if run.get("track") == "bare":
+    # A reference track must not use what its supplement doesn't declare (PROTOCOL.md §7):
+    # kicad-tools may be installed on the same host for other tracks and for judges.
+    declared = workspace.track_tools(run.get("track"))
+    if declared and not declared["kct"]:
         tool_use = sorted({m.group(0)[:80] for m in re.finditer(
-            r"(?<![\w/-])kct\s+[a-z][\w-]*|mcp__kct__\w+|kicad_tools\.\w+", text)})
-        if tool_use:
-            hits += [f"bare track used kicad-tools: {t}" for t in tool_use[:20]]
+            r"(?<![\w/-])kct\s+[a-z][\w-]*|kicad_tools\.\w+", text)})
+        hits += [f"{run['track']} track used kicad-tools: {t}" for t in tool_use[:20]]
+    if declared and not declared["mcp"]:
+        servers = (run["mcp_calls"] or {}).get("by_server") or {}
+        hits += [f"{run['track']} track used undeclared MCP server {s} ({n} calls)"
+                 for s, n in sorted(servers.items())]
+        if run["mcp_calls"] is None:  # a transcript format without a call count: its tool names are all there is
+            hits += sorted({f"{run['track']} track used undeclared MCP tool {m.group(0)[:80]}"
+                            for m in re.finditer(r"mcp__\w+__\w+", text)})
     run["leak_scan"] = {"hits": hits, "clean": not hits}
 
     out = REPO / "submissions" / args.run_id
@@ -157,8 +166,10 @@ def main() -> int:
     run_path.write_text(json.dumps(run, indent=2) + "\n")  # lets bench/snapshot see the run has ended
 
     print(f"submission: {out}")
+    mcp = run["mcp_calls"]
     print(f"elapsed {run['elapsed_minutes']} min ({run['end_reason']}); tokens {run['tokens']}; "
-          f"cost {run['cost_usd']}; in tools {run['tool_minutes']} min")
+          f"cost {run['cost_usd']}; in tools {run['tool_minutes']} min; "
+          f"MCP calls {mcp['total'] if mcp is not None else 'not measured'}")
     if not args.no_commit:
         branch = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"],
                                 capture_output=True, text=True).stdout.strip()

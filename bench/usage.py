@@ -2,6 +2,12 @@
 
     python3 bench/usage.py path/to/transcript.jsonl [--model MODEL_ID]
 
+MCP tool calls are counted per server from the harness's own tool-call records
+(`mcp_calls`): Claude Code names them `mcp__<server>__<tool>`, Codex reports
+`mcpToolCall` / `mcp_tool_call` items, and a Codex session rollout records each one
+as an `mcp_call` response item. A format that doesn't carry the count in a known
+shape returns `mcp_calls: None` (not measured), never a guessed zero.
+
 Token classes are normalized across harnesses:
 
     input        prompt tokens billed at the full input rate (not served from cache)
@@ -52,6 +58,20 @@ def _add_usage(models: dict[str, dict], model: str, counts: dict) -> None:
         bucket[name] += int(counts.get(name) or 0)
 
 
+def _mcp_counts(servers) -> dict:
+    """`{"total": n, "by_server": {server: n}}` from one entry per distinct MCP call."""
+    by_server: dict[str, int] = {}
+    for server in servers:
+        by_server[server] = by_server.get(server, 0) + 1
+    return {"total": sum(by_server.values()), "by_server": dict(sorted(by_server.items()))}
+
+
+def _claude_mcp_server(name) -> str | None:
+    """Claude Code exposes an MCP tool as `mcp__<server>__<tool>`."""
+    parts = str(name or "").split("__")
+    return parts[1] if len(parts) >= 3 and parts[0] == "mcp" and parts[1] else None
+
+
 def _claude(events: list[dict], default_model: str | None = None) -> dict:
     models: dict[str, dict] = {}
     cost = None
@@ -60,6 +80,7 @@ def _claude(events: list[dict], default_model: str | None = None) -> dict:
     pending: dict[str, dict] = {}      # assistant messages since the last result event
     open_tools: dict[str, float] = {}
     intervals: list[tuple[float, float]] = []
+    mcp: dict[str, str] = {}          # tool_use id -> MCP server (subagent calls included)
     last_t = None
 
     for ev in events:
@@ -70,10 +91,15 @@ def _claude(events: list[dict], default_model: str | None = None) -> dict:
             msg = ev.get("message") or {}
             if msg.get("id"):
                 pending[msg["id"]] = msg
-            if not ev.get("parent_tool_use_id") and last_t is not None:
-                for block in msg.get("content") or []:
-                    if isinstance(block, dict) and block.get("type") == "tool_use":
-                        open_tools[block["id"]] = last_t
+            for block in msg.get("content") or []:
+                if not isinstance(block, dict) or block.get("type") != "tool_use":
+                    continue
+                # The same message is logged once per content block: the block id is the key.
+                server = _claude_mcp_server(block.get("name"))
+                if server and block.get("id"):
+                    mcp[block["id"]] = server
+                if not ev.get("parent_tool_use_id") and last_t is not None:
+                    open_tools[block["id"]] = last_t
         elif kind == "user" and not ev.get("parent_tool_use_id") and last_t is not None:
             content = (ev.get("message") or {}).get("content")
             for block in content if isinstance(content, list) else []:
@@ -112,7 +138,8 @@ def _claude(events: list[dict], default_model: str | None = None) -> dict:
         })
     return {"source": "claude-code stream-json", "models": models, "cost_usd_reported": cost,
             "api_seconds": round(api_ms / 1000, 1) if api_ms else None, "turns": turns,
-            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not pending}
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not pending,
+            "mcp_calls": _mcp_counts(mcp.values())}
 
 
 def _codex(events: list[dict], default_model: str | None = None) -> dict:
@@ -121,6 +148,7 @@ def _codex(events: list[dict], default_model: str | None = None) -> dict:
     session_model: str | None = None
     intervals: list[tuple[float, float]] = []
     started: dict[str, float] = {}
+    mcp: dict[str, str] = {}          # item id -> MCP server
     turns, complete = 0, True
 
     for ev in events:
@@ -151,6 +179,8 @@ def _codex(events: list[dict], default_model: str | None = None) -> dict:
             complete = (params.get("turn") or {}).get("status") == "completed"
         elif method in ("item/started", "item/completed"):
             item = params.get("item") or {}
+            if item.get("type") == "mcpToolCall" and item.get("id"):
+                mcp[item["id"]] = item.get("server") or "unknown"
             if item.get("type") not in ("commandExecution", "mcpToolCall", "webSearch"):
                 continue
             if item.get("startedAtMs") and item.get("completedAtMs"):
@@ -176,7 +206,8 @@ def _codex(events: list[dict], default_model: str | None = None) -> dict:
         })
     return {"source": "codex app-server", "models": models,
             "cost_usd_reported": None, "api_seconds": None, "turns": turns,
-            "tool_seconds": round(_union_seconds(intervals), 1), "complete": complete}
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": complete,
+            "mcp_calls": _mcp_counts(mcp.values())}
 
 
 def _codex_rollout(events: list[dict], default_model: str | None = None) -> dict:
@@ -190,6 +221,7 @@ def _codex_rollout(events: list[dict], default_model: str | None = None) -> dict
     turn_contexts = 0
     in_turn = False
     aborted = False
+    mcp: list[str] = []               # one entry per `mcp_call` response item
 
     def norm(u: dict) -> dict[str, int]:
         cached = int(u.get("cached_input_tokens") or 0)
@@ -245,7 +277,11 @@ def _codex_rollout(events: list[dict], default_model: str | None = None) -> dict
             elif ptype == "turn_aborted":
                 in_turn = False
                 aborted = True
-        elif kind == "response_item" and t is not None:
+        elif kind == "response_item":
+            if payload.get("type") == "mcp_call":
+                mcp.append(str(payload.get("server") or "unknown"))
+            if t is None:
+                continue
             ptype = payload.get("type")
             call_id = payload.get("call_id")
             if ptype in ("function_call", "custom_tool_call", "local_shell_call") and call_id:
@@ -257,7 +293,8 @@ def _codex_rollout(events: list[dict], default_model: str | None = None) -> dict
 
     return {"source": "codex session", "models": models, "cost_usd_reported": None,
             "api_seconds": None, "turns": turns or turn_contexts,
-            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn and not aborted}
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn and not aborted,
+            "mcp_calls": _mcp_counts(mcp)}
 
 
 def _codex_exec(events: list[dict], default_model: str | None = None) -> dict:
@@ -266,6 +303,7 @@ def _codex_exec(events: list[dict], default_model: str | None = None) -> dict:
     current_model: str | None = default_model
     open_tools: dict[str, float] = {}
     intervals: list[tuple[float, float]] = []
+    mcp: dict[str, str] = {}          # item id -> MCP server
     turns = 0
     in_turn = False
 
@@ -292,9 +330,11 @@ def _codex_exec(events: list[dict], default_model: str | None = None) -> dict:
                     "output": int(u.get("output_tokens") or 0),
                     "reasoning": int(u.get("reasoning_output_tokens") or 0),
                 })
-        elif kind in ("item.started", "item.completed") and t is not None:
+        elif kind in ("item.started", "item.completed"):
             item = ev.get("item") or {}
-            if item.get("type") not in ("command_execution", "mcp_tool_call", "web_search"):
+            if item.get("type") == "mcp_tool_call" and item.get("id"):
+                mcp[item["id"]] = item.get("server") or "unknown"
+            if t is None or item.get("type") not in ("command_execution", "mcp_tool_call", "web_search"):
                 continue
             iid = item.get("id")
             if kind == "item.started" and iid:
@@ -306,7 +346,8 @@ def _codex_exec(events: list[dict], default_model: str | None = None) -> dict:
 
     return {"source": "codex exec", "models": models, "cost_usd_reported": None,
             "api_seconds": None, "turns": turns,
-            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn}
+            "tool_seconds": round(_union_seconds(intervals), 1), "complete": not in_turn,
+            "mcp_calls": _mcp_counts(mcp.values())}
 
 
 def _opencode_tokens(tok: dict) -> dict[str, int]:
@@ -454,11 +495,14 @@ def measure(path: Path, default_model: str | None = None) -> dict:
         out = _opencode_stream(events, default_model=default_model)
     else:
         return {"source": "unknown", "models": {}, "tokens": None, "cost_usd_reported": None,
-                "api_seconds": None, "turns": None, "tool_seconds": None, "complete": None}
+                "api_seconds": None, "turns": None, "tool_seconds": None, "complete": None,
+                "mcp_calls": None}
     return _finalize(out)
 
 
 def _finalize(out: dict) -> dict:
+    # OpenCode records don't name MCP tools separately, so their transcripts carry no count.
+    out.setdefault("mcp_calls", None)
     if not out["models"]:
         out["tokens"] = None
         return out

@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Archive a finished, unjudged run from another branch into this checkout, fit for the public repository.
+
+    bench/publish <run-id> --ref <branch-or-commit> --home DIR [--home DIR ...] [--user NAME ...]
+
+Copies submissions/<run-id>/ from the ref and replaces every local home directory and user name in
+its text files with `$HOME` and `<user>` (CLAUDE.md rule 1), then stages the result. Files that are
+not text are left as they are and listed: check them by hand before committing.
+
+The transcript is measured again with bench/usage.py. Its figures must equal the ones `bench/finish`
+recorded, which shows the replacement changed no measurement. The MCP call count is recorded in
+`run.json` (`mcp_calls`) when the run was archived before it existed, and `run.json` gets a
+`publication` record of what was replaced.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import usage
+from workspace import REPO
+
+MEASURED = ("tokens", "cost_usd_reported", "tool_seconds", "turns")
+
+
+def text_of(data: bytes) -> str | None:
+    """The file's text, or None when it is not UTF-8 text."""
+    if b"\0" in data:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def patterns(homes: list[str], users: list[str]) -> list[tuple[str, str]]:
+    # A path inside a JSON string that escapes its slashes (`\/Users\/name`) is the same local path.
+    rules = [(re.escape(h), "$HOME") for h in homes]
+    rules += [(re.escape(h.replace("/", r"\/")), "$HOME") for h in homes]
+    rules += [(rf"(?<![A-Za-z0-9]){re.escape(u)}(?![A-Za-z0-9])", "<user>") for u in users]
+    return [(re.compile(p), repl) for p, repl in rules]
+
+
+def scrub(out: Path, rules: list[tuple[re.Pattern, str]]) -> tuple[dict[str, int], list[str], list[str]]:
+    """Replace in every text file under `out`; return (replacements per placeholder, text files
+    that still match (broken escapes), and files left as they are)."""
+    counts: dict[str, int] = {}
+    leftovers, untouched = [], []
+    for path in sorted(p for p in out.rglob("*") if p.is_file()):
+        data = path.read_bytes()
+        text = text_of(data)
+        if text is None:
+            untouched.append(path.relative_to(out).as_posix())
+            continue
+        for pattern, repl in rules:
+            text, n = pattern.subn(repl, text)
+            counts[repl] = counts.get(repl, 0) + n
+        if text.encode("utf-8") != data:
+            path.write_bytes(text.encode("utf-8"))
+        if any(pattern.search(text) for pattern, _ in rules):
+            leftovers.append(path.relative_to(out).as_posix())
+    return counts, leftovers, untouched
+
+
+def leaks(out: Path, needles: list[str], paths: list[str]) -> list[str]:
+    """Files or zip members that still hold a local path or user name."""
+    hits = []
+    for rel in paths:
+        path = out / rel
+        blobs = [(rel, path.read_bytes())]
+        if path.suffix == ".zip":
+            with zipfile.ZipFile(path) as archive:
+                blobs = [(f"{rel}:{name}", archive.read(name)) for name in archive.namelist()]
+        hits += [name for name, blob in blobs if any(n.encode("utf-8") in blob for n in needles)]
+    return hits
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("run_id")
+    ap.add_argument("--ref", required=True, help="branch or commit holding the finished run")
+    ap.add_argument("--home", action="append", default=[], help="local home directory to replace with $HOME")
+    ap.add_argument("--user", action="append", default=[], help="local user name to replace with <user>")
+    args = ap.parse_args()
+    if not (args.home or args.user):
+        ap.error("give at least one --home or --user to replace")
+
+    record = f"submissions/{args.run_id}"
+    out = REPO / record
+    if out.exists():
+        sys.exit(f"{out} already exists")
+    if (REPO / "results" / "rows" / f"{args.run_id}.json").is_file():
+        sys.exit(f"{args.run_id} already has a row in results/rows/: it is judged, nothing to publish as unjudged")
+    git = ["git", "-C", str(REPO)]
+    commit = subprocess.run([*git, "rev-parse", "--verify", "--end-of-options", f"{args.ref}^{{commit}}"],
+                            capture_output=True, text=True)
+    if commit.returncode:
+        sys.exit(f"unknown Git revision {args.ref}")
+    commit = commit.stdout.strip()
+    manifest = subprocess.run([*git, "show", f"{commit}:{record}/run.json"], capture_output=True)
+    if manifest.returncode:
+        sys.exit(f"no {record}/run.json at {args.ref}")
+    run = json.loads(manifest.stdout)
+    if not run.get("finished_at"):
+        sys.exit(f"{args.run_id} has not finished at {args.ref}")
+    subprocess.run([*git, "restore", f"--source={commit}", "--worktree", "--", record], check=True)
+
+    rules = patterns(args.home, args.user)
+    scrubbed, leftovers, untouched = scrub(out, rules)
+    hits = leaks(out, [*args.home, *args.user], untouched)
+    if leftovers or hits:
+        sys.exit(f"local paths remain in {leftovers + hits}: scrub these by hand before committing {record}")
+
+    transcripts, = [p for p in out.glob("transcript.*")]
+    measured = usage.measure(transcripts, default_model=run.get("model"))
+    recorded = run.get("usage") or {}
+    drifted = [k for k in MEASURED if recorded.get(k) is not None and recorded[k] != measured.get(k)]
+    if drifted:
+        sys.exit(f"measuring the published transcript no longer gives the recorded figures for {drifted}; "
+                 f"not recording a publication ({record} is left in the working tree, unstaged)")
+
+    backfilled = []
+    if run.get("mcp_calls") is None:
+        run["mcp_calls"] = measured["mcp_calls"]
+        backfilled.append("mcp_calls")
+    run["publication"] = {"ref": args.ref, "commit": commit, "published_at": datetime.now(timezone.utc).date().isoformat(),
+                          "scrubbed": scrubbed, "left_as_is": untouched, "backfilled": backfilled}
+    (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
+    # Fabrication outputs may be ignored by the operator's Git configuration (as in bench/finish).
+    subprocess.run([*git, "add", "--force", "--", record], check=True)
+    print(f"staged {record} from {args.ref} ({commit[:12]}): {len(list(out.rglob('*')))} entries; "
+          f"replaced {scrubbed}; left as is: {untouched or 'none'}; backfilled {backfilled or 'nothing'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

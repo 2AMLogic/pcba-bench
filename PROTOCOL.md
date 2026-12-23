@@ -1,4 +1,4 @@
-# Run protocol (v3: suite runs without a deadline)
+# Run protocol (v3.1: suite runs without a deadline)
 
 This document is normative. A submission that doesn't follow it is not scored.
 
@@ -49,7 +49,10 @@ Nothing else may be sent: no corrections, hints, grades, error excerpts or appro
 Your supplement describes the tools available to the agent, following `prompts/tools/TEMPLATE.md` (600 words max). There is one supplement per toolkit. Reference supplements:
 
 - `prompts/tools/bare.md`: KiCad 10 CLI, Python and the web.
-- `prompts/tools/kicad-tools.md`: bare plus kicad-tools.
+- `prompts/tools/kicad-tools-cli.md`: bare plus the `kct` command line.
+- `prompts/tools/kicad-tools.md`: bare plus the `kct` command line and its MCP server.
+
+The two kicad-tools supplements differ only in the MCP server. Their setups install the same pinned `kct`; `bench/instructions` leaves the server unregistered for `kicad-tools-cli` (an empty MCP config, no `kct mcp setup`), and the driver refuses a session whose MCP config doesn't match the track.
 
 A supplement must not contain design advice, board-specific content or pointers to existing designs.
 
@@ -64,6 +67,7 @@ A supplement must not contain design advice, board-specific content or pointers 
 - **Time**: wall-clock minutes from sending the initial prompt to the end of the run. The clock doesn't pause for slow tools, rate limits or crashes. After a crash you may restart the same agent in the same workspace with the continue prompt, and the clock keeps running.
 - **Tokens**: by class (uncached input, cache read, cache write, output) and by model, as the harness logged them (`bench/usage.py`). Where a transcript carries the harness's own cost figure, that is recorded too.
 - **Time in tools**: the part of the wall-clock time during which at least one tool call was running.
+- **MCP calls**: the number of MCP tool calls, per server, as the harness logged them (`bench/usage.py`): Claude Code's `mcp__<server>__<tool>` tool uses, Codex's `mcpToolCall` and `mcp_tool_call` items, and the `mcp_call` response items of a Codex session rollout. A transcript format that carries no count records `null`, never a zero. Whether an agent used a registered server is thus measured per run, not counted by hand.
 
 `bench/usage.py` reads Claude Code `stream-json` logs, Codex app-server logs, native Codex CLI session rollout logs (`~/.codex/sessions/*/*/*/*.jsonl`), `codex exec --json` logs, and OpenCode JSON streams/exports. For any other transcript format the operator declares the totals (`--tokens`, `--cost-usd`), and the result is marked as operator-declared until the format is added.
 
@@ -128,7 +132,7 @@ Follow `submissions/<run-id>/TEST_INSTRUCTIONS.md` for setup. If the preparation
   - `harness`, `model`, `track` (toolkit), and legacy `agent` label (`"harness / model"`);
   - the hashes of the prompts and the supplement;
   - start and finish times, why the run ended, and the number of continue prompts sent;
-  - the measured tokens by class and model, the time in tools, and the harness-reported cost if any (§4);
+  - the measured tokens by class and model, the time in tools, the MCP calls per server, and the harness-reported cost if any (§4);
   - the snapshot history's ref and tip commit, and the track image digest, if available;
   - the transcript leak scan (§7).
 - `transcript.*`: the full session log, required for audit and never shown to judges.
@@ -147,7 +151,7 @@ A run is disqualified if any of these is true:
 - the transcript shows it accessed an existing design of the benchmark boards, including the `boards/` tree of `rjwalters/kicad-tools`, upstream or in a local checkout (`bench/finish` scans the transcript for this);
 - a deliverable was modified after the run ended;
 - the supplement breaks §3;
-- the agent used a tool its supplement doesn't declare. A bare-track run that calls `kct` or its MCP tools is the usual case, and `bench/finish` flags it.
+- the agent used a tool its supplement doesn't declare. A bare-track run that calls `kct` or its MCP tools is the usual case, and `bench/finish` flags it, as it does a `kicad-tools-cli` run that calls the `kct` MCP server.
 
 Maintainers audit transcripts before merging a result PR.
 
@@ -159,3 +163,23 @@ See `RUBRIC.md` and `JUDGING.md`. In short:
 - Three judge models from three different vendors, each in its own native harness, score the six-part rubric blind for each board.
 - The per-criterion **median** is the official board score. The suite score is the mean over all ten boards.
 - `results/RESULTS.md` groups open-ended v3 runs by `(model, harness, toolkit)` combo and ranks them across **output quality** (Suite score & Manufacturable count), **wall-clock time**, and **total cost** using Pareto front tiers (`F1` = non-dominated frontier, `F2`, `F3`, …), per-axis ranks (`#Q`, `#T`, `#$`), and efficiency metrics (`$/Mfr`, `min/Mfr`). Spend is compared in dollars at list price when `results/prices.toml` prices every model involved (with harness-reported cost as fallback), otherwise in tokens. Earlier 60-minute v2 runs are archived separately. A single run is one noisy point, so repeat a condition before reading much into its position.
+
+`results/RESULTS.md` also lists **unjudged runs**: runs that finished and are archived under `submissions/`, but have not been through the judge flow. They are shown apart from every leaderboard with what `bench/finish` measured, and they have no score until they are judged.
+
+## 9. Comparing toolkits
+
+Three reference tracks differ only in the kicad-tools tooling they declare (§3): **bare**, **kicad-tools-cli** (bare plus the `kct` command line) and **kicad-tools** (the same, plus the `kct` MCP server registered with the harness). To tell what the command line adds and what the server adds on top of it, compare all three:
+
+- **Same models and boards in every arm.** Each model runs each of the three tracks on the same board set, under the same protocol version, harness version and pinned `kct` version, one condition at a time on an otherwise idle host (§4).
+- **Three repeats of every condition.** A position is read only across the repeats ([RUBRIC.md](RUBRIC.md) §Aggregates); a single run is one noisy point (§8).
+- **Judged like any other run.** Each run goes through the judge flow (§5) and lands as its own result PR. Short-suite runs are ranked within their board set's own leaderboard (§1), and a run that hasn't been judged is listed as unjudged, without a score (§8).
+- **What is compared.** Per condition: suite score and Manufacturable count (judged), wall-clock time, tokens and cost (measured), and MCP calls per run (§4). A run on `bare` or `kicad-tools-cli` that calls the `kct` MCP server used an undeclared tool and is disqualified (§7).
+- **Quota first.** A comparison that uses model quota starts only after its expected use is posted on the issue that asks for it, and the operator has agreed.
+
+## 10. Versions
+
+A change to this document is recorded here (CLAUDE.md rule 4), so results are not compared as if they were scored under the same rules when they were not.
+
+- **v3.1 (2026-12-23)**: adds the `kicad-tools-cli` reference supplement (§3), records MCP calls per run (§4, §6) and specifies the three-way toolkit comparison (§9). The task, the rubric and the judges are unchanged, so a v3.1 run scores as a v3 run; only a v3.1 run can be on the `kicad-tools-cli` track.
+- **v3**: suite runs without a deadline, the rules in this document.
+- **v2**: a fixed 60-minute allotment. Its results stay archived as their own group (§4).
