@@ -17,17 +17,17 @@ from __future__ import annotations
 import argparse
 import io
 import json
-import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 from pathlib import Path
 
-import snapshots
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "judging"))
+import flow  # noqa: E402
+import snapshots  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
-BASE_IMAGE = "pcba-bench/base"
 GATES = ("erc_errors", "drc_errors", "unconnected_items", "schematic_parity_errors", "lvs_matches",
          "bom_resolved", "fab_outputs_complete", "cpl_covers_required_smd")
 
@@ -60,19 +60,18 @@ def grade(states: dict[str, str], work: Path, local: bool) -> dict[str, dict]:
     for tree in states:
         with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", tree, binary=True))) as tar:
             tar.extractall(src / tree, filter="data")
-    have_image = (not local and shutil.which("docker") and subprocess.run(
-        ["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode == 0)
+    have_image = flow.have_grader_image(local)
     if have_image:
         loop = " ; ".join(f"package /in/{tree} --board {board} --name {tree} --no-renders -o /out"
                           for tree, board in states.items())
         subprocess.run(["docker", "run", "--rm", "--platform", "linux/amd64", "-v", f"{src}:/in:ro",
-                        "-v", f"{out}:/out", BASE_IMAGE, "bash", "-c", loop], capture_output=True)
+                        "-v", f"{out}:/out", flow.BASE_IMAGE, "bash", "-c", loop], capture_output=True)
     elif local:
         for tree, board in states.items():
             subprocess.run([sys.executable, str(REPO / "judging" / "package"), str(src / tree), "--board", board,
                             "--name", tree, "--no-renders", "-o", str(out)], capture_output=True)
     else:
-        sys.exit(f"grader image {BASE_IMAGE} not found; build it (container/README.md) or pass --local")
+        sys.exit(f"grader image {flow.BASE_IMAGE} not found; build it (container/README.md) or pass --local")
     graded = {}
     for tree in states:
         path = out / tree / "evidence" / "summary.json"
@@ -114,7 +113,7 @@ def main() -> int:
     curve = {
         "run_id": args.run_id,
         "ref": ref,
-        "grader": "host kicad-cli (--local)" if args.local else BASE_IMAGE,
+        "grader": "host kicad-cli (--local)" if args.local else flow.BASE_IMAGE,
         "kicad_cli_versions": versions,
         "states_graded": len(distinct),
         "points": points,

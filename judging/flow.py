@@ -102,6 +102,12 @@ def commit(paths: list[Path], message: str) -> None:
     git("commit", "-m", message)
 
 
+def have_grader_image(local: bool) -> bool:
+    """Whether grading uses the image: not --local, and docker and the image are present."""
+    return bool(not local and shutil.which("docker") and subprocess.run(
+        ["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode == 0)
+
+
 def run_grader(run_id: str, out_root: Path, local: bool = False, *,
                snapshot: CatalogSnapshot | None = None) -> dict[str, Path]:
     """Build an evidence pack per attempted board, in the pinned grader container.
@@ -116,8 +122,7 @@ def run_grader(run_id: str, out_root: Path, local: bool = False, *,
     boards = attempted(run_id)
     if not boards:
         return {}
-    have_image = (not local and shutil.which("docker") and subprocess.run(
-        ["docker", "image", "inspect", BASE_IMAGE], capture_output=True).returncode == 0)
+    have_image = have_grader_image(local)
     if not have_image and not local:
         sys.exit(f"grader image {BASE_IMAGE} not found; build it (container/README.md) or pass --local")
     if snapshot:
