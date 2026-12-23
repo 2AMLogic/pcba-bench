@@ -77,6 +77,8 @@ Eight fixed-time (v2) baseline runs are scored and archived in [results/RESULTS.
 
 The boards come from the demo fleet of [kicad-tools](https://github.com/2AMLogic/kicad-tools). Their reference implementations are public in that repo, so runs must not access it (PROTOCOL.md §7). The briefs describe function only, so they don't reveal those implementations.
 
+pcba-bench is one of the benchmarks covered by the shared benchmark rules kept in the private `2AMLogic/2am` repository (`docs/benchmark-rules.md`). That repository does not open for outside readers.
+
 ## License
 
 MIT
