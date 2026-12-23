@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-23
+
+- **PR #37**: docs: note where the private shared benchmark rules are kept
+- **Issue #35** (closed): docs: point the README at the shared benchmark rules
+
 ### 2026-12-21
 
 - **PR #32**: docs: write the roadmap
