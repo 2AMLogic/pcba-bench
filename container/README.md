@@ -4,7 +4,7 @@ Every track runs in a container built from one pinned base, so all tracks share 
 
 | Image | Dockerfile | Adds |
 |---|---|---|
-| `pcba-bench/base` | `container/Dockerfile` | KiCad **10.0.6** (official `kicad/kicad` image, pinned by digest), Python 3, poppler, ImageMagick and the grader (`package` and `selftest` on `PATH`). `judging/prepare` and `judging/finalize` call it automatically. |
+| `pcba-bench/base` | `container/Dockerfile` | KiCad **10.0.6** (official `kicad/kicad` image, pinned by digest), Python 3, poppler, ImageMagick and the grader (`package` and `selftest` on `PATH`). `judging/prepare`, `judging/finalize` and `bench/curve` call it automatically. To have them use a different image, set `PCBA_BENCH_GRADER_IMAGE` (JUDGING.md). |
 | `pcba-bench/claude-code-bare` | `container/tracks/claude-code-bare.Dockerfile` | Claude Code CLI |
 | `pcba-bench/claude-code-kicad-tools` | `container/tracks/claude-code-kicad-tools.Dockerfile` | The pinned `kct` CLI with its C++ router and the `kct` MCP server registered in Claude Code |
 | `pcba-bench/claude-code-kicad-tools-cli` | `container/tracks/claude-code-kicad-tools-cli.Dockerfile` | The same `kct` CLI, with the `kct` MCP server removed: the command line only (PROTOCOL.md §9) |

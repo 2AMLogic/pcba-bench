@@ -51,7 +51,7 @@ For each attempted board, `judging/package` (in the pinned grader container) bui
 
 ## Judge procedure (native harness, on the run branch)
 
-`judging/prepare` and `judging/finalize` use the local Docker image `pcba-bench/base` by default. Set `PCBA_BENCH_GRADER_IMAGE` to the same immutable image reference in each judge and finalization process to pin the grader for a run.
+`judging/prepare` and `judging/finalize` use the local Docker image `pcba-bench/base` by default. Set `PCBA_BENCH_GRADER_IMAGE` to the same immutable image reference in each judge and finalization process to pin the grader for a run. `bench/curve` (PROTOCOL.md §4) runs the same grader on every snapshot and reads the same variable, so set it in that process too. The `grader` field of `curve.json` records the image name, or `host kicad-cli (--local)` when `bench/curve` runs with `--local`.
 
 To reproduce LCSC lookup evidence, including advisory stock quantities, set `PCBA_BENCH_LCSC_SNAPSHOT` to an operator-owned copy of the grader's `.parts-cache.json` when running `judging/prepare` and `judging/finalize`. `judging/submit` inherits this setting when it triggers finalization. The file must contain a cached `found` or `not_found` response for each valid LCSC code in the submitted BOMs. The grader copies it into its private output directory and packages the boards offline.
 
