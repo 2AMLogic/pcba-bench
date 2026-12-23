@@ -11,81 +11,55 @@ The transcript is measured again with bench/usage.py. Its figures must equal the
 recorded, which shows the replacement changed no measurement. The MCP call count is recorded in
 `run.json` (`mcp_calls`) when the run was archived before it existed, and `run.json` gets a
 `publication` record of what was replaced.
+
+    bench/publish <run-id> --ref <commit> --in-place --home DIR [--home DIR ...] [--user NAME ...]
+
+Replaces them in a run this checkout already holds, judged or not. Every file of the run must equal
+the commit's copy, so that commit holds the original bytes and the `publication` record names it.
+Nothing else in `run.json` changes.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import sys
-import zipfile
 from datetime import datetime, timezone
-from pathlib import Path
 
 import usage
+from scrub import leaks, patterns, scrub, spellings
 from workspace import REPO
 
 MEASURED = ("tokens", "cost_usd_reported", "tool_seconds", "turns")
 
 
-def text_of(data: bytes) -> str | None:
-    """The file's text, or None when it is not UTF-8 text."""
-    if b"\0" in data:
-        return None
-    try:
-        return data.decode("utf-8")
-    except UnicodeDecodeError:
-        return None
-
-
-def patterns(homes: list[str], users: list[str]) -> list[tuple[str, str]]:
-    # A path inside a JSON string that escapes its slashes (`\/Users\/name`) is the same local path.
-    rules = [(re.escape(h), "$HOME") for h in homes]
-    rules += [(re.escape(h.replace("/", r"\/")), "$HOME") for h in homes]
-    rules += [(rf"(?<![A-Za-z0-9]){re.escape(u)}(?![A-Za-z0-9])", "<user>") for u in users]
-    return [(re.compile(p), repl) for p, repl in rules]
-
-
-def scrub(out: Path, rules: list[tuple[re.Pattern, str]]) -> tuple[dict[str, int], list[str], list[str]]:
-    """Replace in every text file under `out`; return (replacements per placeholder, text files
-    that still match (broken escapes), and files left as they are)."""
-    counts: dict[str, int] = {}
-    leftovers, untouched = [], []
-    for path in sorted(p for p in out.rglob("*") if p.is_file()):
-        data = path.read_bytes()
-        text = text_of(data)
-        if text is None:
-            untouched.append(path.relative_to(out).as_posix())
-            continue
-        for pattern, repl in rules:
-            text, n = pattern.subn(repl, text)
-            counts[repl] = counts.get(repl, 0) + n
-        if text.encode("utf-8") != data:
-            path.write_bytes(text.encode("utf-8"))
-        if any(pattern.search(text) for pattern, _ in rules):
-            leftovers.append(path.relative_to(out).as_posix())
-    return counts, leftovers, untouched
-
-
-def leaks(out: Path, needles: list[str], paths: list[str]) -> list[str]:
-    """Files or zip members that still hold a local path or user name."""
-    hits = []
-    for rel in paths:
-        path = out / rel
-        blobs = [(rel, path.read_bytes())]
-        if path.suffix == ".zip":
-            with zipfile.ZipFile(path) as archive:
-                blobs = [(f"{rel}:{name}", archive.read(name)) for name in archive.namelist()]
-        hits += [name for name, blob in blobs if any(n.encode("utf-8") in blob for n in needles)]
-    return hits
+def checked_out(git: list[str], commit: str, record: str) -> dict:
+    """The manifest of a run this checkout already holds, once every file of it equals the commit's copy."""
+    out = REPO / record
+    if not (out / "run.json").is_file():
+        sys.exit(f"no {record} in this checkout")
+    run = json.loads((out / "run.json").read_text())
+    if run.get("publication"):
+        sys.exit(f"{record} already has a publication record: {run['publication']['commit']} holds its original bytes")
+    held = subprocess.run([*git, "ls-tree", "-r", "-z", commit, "--", record], capture_output=True, text=True, check=True)
+    expected = {entry.split("\t", 1)[1]: entry.split()[2] for entry in held.stdout.split("\0") if entry}
+    files = sorted(p for p in out.rglob("*") if p.is_file())
+    hashes = subprocess.run([*git, "hash-object", "--stdin-paths"], input="".join(f"{p}\n" for p in files),
+                            capture_output=True, text=True, check=True).stdout.split()
+    found = dict(zip((p.relative_to(REPO).as_posix() for p in files), hashes))
+    if found != expected:
+        sys.exit(f"{record} in the working tree differs from {commit}: --in-place needs the run exactly as "
+                 f"that commit holds it")
+    return run
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_id")
     ap.add_argument("--ref", required=True, help="branch or commit holding the finished run")
+    ap.add_argument("--in-place", action="store_true",
+                    help="the run is already checked out here, judged or not: replace it in the working tree")
     ap.add_argument("--home", action="append", default=[], help="local home directory to replace with $HOME")
     ap.add_argument("--user", action="append", default=[], help="local user name to replace with <user>")
     args = ap.parse_args()
@@ -94,40 +68,51 @@ def main() -> int:
 
     record = f"submissions/{args.run_id}"
     out = REPO / record
-    if out.exists():
-        sys.exit(f"{out} already exists")
-    if (REPO / "results" / "rows" / f"{args.run_id}.json").is_file():
-        sys.exit(f"{args.run_id} already has a row in results/rows/: it is judged, nothing to publish as unjudged")
     git = ["git", "-C", str(REPO)]
     commit = subprocess.run([*git, "rev-parse", "--verify", "--end-of-options", f"{args.ref}^{{commit}}"],
                             capture_output=True, text=True)
     if commit.returncode:
         sys.exit(f"unknown Git revision {args.ref}")
     commit = commit.stdout.strip()
-    manifest = subprocess.run([*git, "show", f"{commit}:{record}/run.json"], capture_output=True)
-    if manifest.returncode:
-        sys.exit(f"no {record}/run.json at {args.ref}")
-    run = json.loads(manifest.stdout)
+    if args.in_place:
+        run = checked_out(git, commit, record)
+    else:
+        if out.exists():
+            sys.exit(f"{out} already exists")
+        if (REPO / "results" / "rows" / f"{args.run_id}.json").is_file():
+            sys.exit(f"{args.run_id} already has a row in results/rows/: it is judged, nothing to publish as unjudged")
+        manifest = subprocess.run([*git, "show", f"{commit}:{record}/run.json"], capture_output=True)
+        if manifest.returncode:
+            sys.exit(f"no {record}/run.json at {args.ref}")
+        run = json.loads(manifest.stdout)
     if not run.get("finished_at"):
         sys.exit(f"{args.run_id} has not finished at {args.ref}")
-    subprocess.run([*git, "restore", f"--source={commit}", "--worktree", "--", record], check=True)
+    if not args.in_place:
+        subprocess.run([*git, "restore", f"--source={commit}", "--worktree", "--", record], check=True)
+    transcripts, = [p for p in out.glob("transcript.*")]
+    before = usage.measure(transcripts, default_model=run.get("model")) if args.in_place else None
 
     rules = patterns(args.home, args.user)
     scrubbed, leftovers, untouched = scrub(out, rules)
-    hits = leaks(out, [*args.home, *args.user], untouched)
+    hits = leaks(out, [s for h in args.home for s in spellings(h)] + args.user, untouched)
     if leftovers or hits:
         sys.exit(f"local paths remain in {leftovers + hits}: scrub these by hand before committing {record}")
 
-    transcripts, = [p for p in out.glob("transcript.*")]
     measured = usage.measure(transcripts, default_model=run.get("model"))
-    recorded = run.get("usage") or {}
-    drifted = [k for k in MEASURED if recorded.get(k) is not None and recorded[k] != measured.get(k)]
-    if drifted:
-        sys.exit(f"measuring the published transcript no longer gives the recorded figures for {drifted}; "
-                 f"not recording a publication ({record} is left in the working tree, unstaged)")
+    if args.in_place:
+        changed = sorted(k for k in measured.keys() | before.keys() if measured.get(k) != before.get(k))
+        if changed:
+            sys.exit(f"replacing the local paths changed the transcript's figures {changed}; not recording a "
+                     f"publication ({record} is left in the working tree with the paths replaced, unstaged)")
+    else:
+        recorded = run.get("usage") or {}
+        drifted = [k for k in MEASURED if recorded.get(k) is not None and recorded[k] != measured.get(k)]
+        if drifted:
+            sys.exit(f"measuring the published transcript no longer gives the recorded figures for {drifted}; "
+                     f"not recording a publication ({record} is left in the working tree, unstaged)")
 
     backfilled = []
-    if run.get("mcp_calls") is None:
+    if not args.in_place and run.get("mcp_calls") is None:
         run["mcp_calls"] = measured["mcp_calls"]
         backfilled.append("mcp_calls")
     run["publication"] = {"ref": args.ref, "commit": commit, "published_at": datetime.now(timezone.utc).date().isoformat(),
@@ -135,7 +120,8 @@ def main() -> int:
     (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
     # Fabrication outputs may be ignored by the operator's Git configuration (as in bench/finish).
     subprocess.run([*git, "add", "--force", "--", record], check=True)
-    print(f"staged {record} from {args.ref} ({commit[:12]}): {len(list(out.rglob('*')))} entries; "
+    origin = f"in place; {commit[:12]} holds the original bytes" if args.in_place else f"from {args.ref} ({commit[:12]})"
+    print(f"staged {record} {origin}: {len(list(out.rglob('*')))} entries; "
           f"replaced {scrubbed}; left as is: {untouched or 'none'}; backfilled {backfilled or 'nothing'}")
     return 0
 

@@ -6,12 +6,14 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import zipfile
 
 
 REPO = Path(__file__).resolve().parents[1]
 RID = "run--12345678"
 BOARD = "00-simple-led"
 RECORD = Path("submissions") / RID
+HOME_DIR, USER = "/Users/someone", "someone"
 
 
 class FinishArchiveTest(unittest.TestCase):
@@ -23,8 +25,8 @@ class FinishArchiveTest(unittest.TestCase):
         self.ws = self.root / "runs" / RID
         self.board = self.ws / "deliverables" / BOARD
         self.board.mkdir(parents=True)
-        for filename in ("bench/finish", "bench/snapshots.py", "bench/usage.py", "bench/workspace.py",
-                         "submissions/.gitattributes", ".gitignore"):
+        for filename in ("bench/finish", "bench/scrub.py", "bench/snapshots.py", "bench/usage.py",
+                         "bench/workspace.py", "submissions/.gitattributes", ".gitignore"):
             dest = self.repo / filename
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / filename, dest)
@@ -50,8 +52,9 @@ class FinishArchiveTest(unittest.TestCase):
     def cmd(self, *args):
         return subprocess.run(args, cwd=self.repo, env=self.env, check=True, capture_output=True).stdout
 
-    def finish(self, log):
-        self.cmd("bench/finish", RID, "--runs-dir", self.ws.parent, "--transcript", log, "--continues", "0")
+    def finish(self, log) -> str:
+        return self.cmd("bench/finish", RID, "--runs-dir", self.ws.parent, "--transcript", log,
+                        "--continues", "0").decode()
 
     def blob(self, path):
         return self.cmd("git", "cat-file", "blob", f"judge/{RID}:{(RECORD / path).as_posix()}")
@@ -100,6 +103,32 @@ class FinishArchiveTest(unittest.TestCase):
         self.assertEqual(self.cmd("git", "diff", "--cached", "--name-only").splitlines(), [b"operator-notes.md"])
         # Unrelated text still uses the operator's CRLF policy.
         self.assertEqual(self.cmd("git", "cat-file", "blob", ":operator-notes.md"), b"Local notes\n")
+
+    def test_a_home_directory_is_flagged_and_committed_as_it_is(self):
+        self.env["HOME"] = HOME_DIR
+        netlist = self.board / "board.kicad_net"
+        netlist.write_text(f'(source "{HOME_DIR}/runs/{RID}/board.kicad_sch")\n')
+        with zipfile.ZipFile(self.board / "fab.zip", "w") as archive:
+            archive.writestr("fab/gerbers.txt", f"made in {HOME_DIR}\n")
+        log = self.root / "session.jsonl"
+        log.write_text(json.dumps({
+            "type": "system", "subtype": "init", "cwd": f"{HOME_DIR}/runs/{RID}",
+            "memory_paths": {"auto": f"{HOME_DIR}/.claude/projects/-Users-{USER}-{RID}/memory"}}) + "\n")
+        out = self.finish(log)
+        self.assertIn("home directory (CLAUDE.md rule 1)", out)
+        for name in ("transcript.jsonl", f"deliverables/{BOARD}/board.kicad_net",
+                     f"deliverables/{BOARD}/fab.zip:fab/gerbers.txt"):
+            self.assertIn(name, out)
+        self.assertIn(f"bench/publish {RID} --in-place --ref HEAD --home {HOME_DIR}", out)
+        self.assertNotIn("protocol violations", out)
+        self.assertEqual(self.blob("transcript.jsonl"), log.read_bytes())
+        self.assertEqual(self.blob(f"deliverables/{BOARD}/board.kicad_net"), netlist.read_bytes())
+        self.assertEqual(json.loads(self.blob("run.json"))["leak_scan"], {"hits": [], "clean": True})
+
+    def test_no_home_directory_warning_without_a_home_directory(self):
+        log = self.root / "session.jsonl"
+        log.write_text('{"type":"system","subtype":"init","cwd":"/srv/runs/run--12345678"}\n')
+        self.assertNotIn("home directory", self.finish(log))
 
 
 if __name__ == "__main__":
