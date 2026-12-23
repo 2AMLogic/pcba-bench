@@ -405,7 +405,7 @@ class UncappedRunTest(PreparedRun, unittest.TestCase):
 
 FAKE_AGENT = """#!/usr/bin/env python3
 # Stands in for the harness: one turn per invocation, as the driver launches it.
-import json, pathlib, sys
+import json, os, pathlib, sys
 sys.stdin.read()
 ws = pathlib.Path.cwd()
 resumed = "--resume" in sys.argv
@@ -414,7 +414,9 @@ if mode == "works":
     if resumed:
         (ws / ".done").write_text("1\\n")
     else:
-        (ws / "deliverables" / "00-simple-led" / "board.kicad_sch").write_text("(kicad_sch)\\n")
+        # `fake-path` set: the "schematic" is the first entry of the PATH the session was given.
+        content = os.environ["PATH"].split(os.pathsep)[0] if (ws.parent / "fake-path").exists() else "(kicad_sch)"
+        (ws / "deliverables" / "00-simple-led" / "board.kicad_sch").write_text(content + "\\n")
 print(json.dumps({"type": "result", "total_cost_usd": 0.25 * (2 if resumed else 1),
                   "model_usage_since_last_result": {"m": {"inputTokens": 3, "outputTokens": 4}}}))
 """
@@ -443,6 +445,31 @@ class DriverTest(PreparedRun, unittest.TestCase):
         self.assertTrue(prompts[1].startswith("You stopped without declaring the run finished."))
         self.assertEqual((run["tokens"], run["cost_usd"], run["attempted"]), (14, 0.5, [BOARDS[0]]))
         self.assertGreaterEqual(run["snapshots"]["count"], 2)
+
+    def test_command_line_only_track_runs_on_the_kct_venv_with_no_server(self):
+        extra = self.root / "cli-runs"
+        self.cmd("git", "switch", "-q", "main")
+        self.cmd("bench/start", "--harness", "claude-code", "--model", "model", "--track", "kicad-tools-cli",
+                 "--tools", "prompts/tools/kicad-tools-cli.md", "--runs-dir", extra,
+                 "--boards", *BOARDS, "--branch", "cli")
+        ws, = extra.iterdir()
+        side = extra / f".{ws.name}"
+        (side / "kct" / "bin").mkdir(parents=True)
+        (side / "kct" / "bin" / "kct").write_text("#!/bin/sh\nexit 0\n")
+        (side / "mcp.json").write_text('{"mcpServers": {}}')
+        (extra / "fake-mode").write_text("works")
+        (extra / "fake-path").write_text("")
+        fake = self.root / "fake-claude"
+        fake.write_text(FAKE_AGENT)
+        fake.chmod(0o755)
+        self.cmd("bench/drive-claude-code-native", ws.name, "--runs-dir", extra, "--model", "m",
+                 "--claude", fake, "--snapshot-seconds", "1")
+        record = self.repo / "submissions" / ws.name
+        run = json.loads((record / "run.json").read_text())
+        self.assertEqual((run["end_reason"], run["mcp_calls"], run["leak_scan"]["clean"]),
+                         ("declared_done", {"total": 0, "by_server": {}}, True))
+        first_on_path = (record / "deliverables" / BOARDS[0] / "board.kicad_sch").read_text().strip()
+        self.assertEqual(first_on_path, str(side / "kct" / "bin"))
 
     def test_driver_refuses_a_session_offering_a_server_the_track_does_not_declare(self):
         side = self.runs / f".{self.rid}"
