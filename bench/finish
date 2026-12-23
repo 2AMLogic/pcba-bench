@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import scrub
 import snapshots
 import usage
 import workspace
@@ -152,6 +153,8 @@ def main() -> int:
     shutil.copy2(ws / ".tools.md", out / "tools.md")
     transcript = out / f"transcript{args.transcript.suffix}"
     shutil.copy2(args.transcript, transcript)
+    home = str(Path.home())
+    local = scrub.leaks(out, scrub.spellings(home))
     # The final state closes the snapshot history, which then moves into this repository.
     store = snapshots.store_path(args.runs_dir.expanduser().resolve(), args.run_id)
     ref = f"refs/snapshots/{args.run_id}"
@@ -170,6 +173,15 @@ def main() -> int:
     print(f"elapsed {run['elapsed_minutes']} min ({run['end_reason']}); tokens {run['tokens']}; "
           f"cost {run['cost_usd']}; in tools {run['tool_minutes']} min; "
           f"MCP calls {mcp['total'] if mcp is not None else 'not measured'}")
+    if local:
+        print(f"WARNING: {len(local)} file(s) under submissions/{args.run_id} hold this machine's home directory "
+              f"(CLAUDE.md rule 1):")
+        for rel in local[:20]:
+            print(f"  {rel}")
+        if len(local) > 20:
+            print(f"  ... and {len(local) - 20} more")
+        print(f"Replace them before the run is published: "
+              f"bench/publish {args.run_id} --in-place --ref HEAD --home {home} [--user NAME]")
     if not args.no_commit:
         branch = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--abbrev-ref", "HEAD"],
                                 capture_output=True, text=True).stdout.strip()
