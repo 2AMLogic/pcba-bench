@@ -1,0 +1,87 @@
+{
+  "run_id": "run--ddd4d4d9",
+  "ref": "refs/snapshots/run--ddd4d4d9",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 7,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "7974f8b87498cbe6add3be58438f44724a524e83",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 300,
+      "commit": "271c91855ea4dde3b985e704c09c0f53ce6559f3",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "efd6d50e230bf66fea286696579368f2d1156c0c",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider",
+        "02-charlieplex-led"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 417,
+      "commit": "a39cd7062c649a5d821c42bb384ef1fc4da2b9ff",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider",
+        "02-charlieplex-led"
+      ],
+      "manufacturable": []
+    }
+  ],
+  "first_manufacturable_s": {},
+  "final": {
+    "00-simple-led": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 3,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "01-voltage-divider": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 4,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "02-charlieplex-led": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 18,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}
