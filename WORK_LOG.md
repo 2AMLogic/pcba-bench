@@ -12,6 +12,7 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-23
 
+- **PR #40**: feat: add kicad-tools-cli track, MCP call counts, unjudged trial runs
 - **PR #37**: docs: note where the private shared benchmark rules are kept
 - **Issue #35** (closed): docs: point the README at the shared benchmark rules
 
