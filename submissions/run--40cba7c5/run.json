@@ -1,0 +1,110 @@
+{
+  "schema": 2,
+  "run_id": "run--40cba7c5",
+  "boards": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led"
+  ],
+  "branch": "trial/sonnet-kct-f3",
+  "judge_branch": "judge/run--40cba7c5",
+  "track": "kicad-tools",
+  "harness": "claude-code",
+  "model": "claude-sonnet-5-5",
+  "agent": "claude-code / claude-sonnet-5-5",
+  "minutes": null,
+  "ceiling_minutes": 45,
+  "prompt_version": 4,
+  "started_at": "2026-12-08T18:59:41+00:00",
+  "finished_at": "2026-12-08T19:10:01+00:00",
+  "continue_prompts_sent": 0,
+  "initial_prompt_sha256": "668a1438b8c3da18c874ec3b7433671695d672aeb48f807c179424699e2ee393",
+  "continue_prompt_sha256": "3dbe9e291810b9a71411414ab9264bada351e98a27f2099b5131f178e3a9b516",
+  "tools_sha256": "61c4ee91c9821d0bf810e20680285804579747580097d1391376f739f7286bba",
+  "inputs_sha256": {
+    "00-simple-led": {
+      "BRIEF.md": "d89a1b8faaccb6a3869e79f1ecb15063aa95913ce40404b4613e0ed4d2dbcd32",
+      "requirements.toml": "0b7b128ad68ff24d79380003a89bca03e28dfb4c6864f04a9d0aeadd604ef659",
+      "board.toml": "36485c51c162961b00f1455d86ea1fa757abf9c2f1f51e608049b7f7d78288aa"
+    },
+    "01-voltage-divider": {
+      "BRIEF.md": "695a4efd1ebe512e3a33462beff7c0ff32c90b5e2df0ae2355f36c16ebdce042",
+      "requirements.toml": "ee1d65708f477f4286a8be8777d9bd4264a93e4c49466d7d116fd5fa07491395",
+      "board.toml": "ae5a192c2124326d697e07ea146c35e7b8c1d32648c9472779992a935bb05ee9"
+    },
+    "02-charlieplex-led": {
+      "BRIEF.md": "01162eeb68dc48b2e2e7d189ef2b9d0dafae968089da2f500c521e9ada116d82",
+      "requirements.toml": "9aae6d4545a862722bbf2d1a23fd5eb6f4968dbcde6138da19c930424ac2cccf",
+      "board.toml": "c63a8951b64f51ba83ed02332cf5508eda6a725fb0ac2e3a550e4dbf91daad46"
+    }
+  },
+  "elapsed_minutes": 10.3,
+  "end_reason": "declared_done",
+  "declared_done": true,
+  "over_deadline": false,
+  "over_ceiling": false,
+  "image_digest": null,
+  "usage": {
+    "source": "claude-code stream-json",
+    "models": {
+      "claude-sonnet-5-5": {
+        "input": 82,
+        "cache_read": 2835434,
+        "cache_write": 78715,
+        "output": 36643,
+        "reasoning": 13417
+      }
+    },
+    "cost_usd_reported": 0.8565819000000001,
+    "api_seconds": 299.3,
+    "turns": 1,
+    "tool_seconds": 319.7,
+    "complete": true,
+    "tokens": {
+      "input": 82,
+      "cache_read": 2835434,
+      "cache_write": 78715,
+      "output": 36643,
+      "reasoning": 13417,
+      "total": 2950874
+    }
+  },
+  "tokens": 2950874,
+  "cost_usd": 0.8565819000000001,
+  "tool_minutes": 5.3,
+  "leak_scan": {
+    "hits": [],
+    "clean": true
+  },
+  "attempted": [
+    "00-simple-led",
+    "01-voltage-divider",
+    "02-charlieplex-led"
+  ],
+  "snapshots": {
+    "ref": "refs/snapshots/run--40cba7c5",
+    "count": 10,
+    "tip": "92ba1ad8d776057e73ecb9f57f3ef8a01e723d13"
+  },
+  "mcp_calls": {
+    "total": 0,
+    "by_server": {}
+  },
+  "publication": {
+    "ref": "origin/trial/sonnet-kct-f3",
+    "commit": "48f189e28ad8774e0a72f1b248bec4593ef6638a",
+    "published_at": "2026-12-23",
+    "scrubbed": {
+      "$HOME": 142,
+      "<user>": 1
+    },
+    "left_as_is": [
+      "deliverables/00-simple-led/fab/gerbers.zip",
+      "deliverables/01-voltage-divider/fab/gerbers.zip",
+      "deliverables/02-charlieplex-led/fab/gerbers.zip"
+    ],
+    "backfilled": [
+      "mcp_calls"
+    ]
+  }
+}

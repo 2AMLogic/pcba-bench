@@ -1,0 +1,102 @@
+{
+  "run_id": "run--5885c185",
+  "ref": "refs/snapshots/run--5885c185",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 7,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "1effa06e56fdbc108872af8993edcf6e5662b750",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 360,
+      "commit": "b5d9f2d9a3be59980eb48b11e19afc7fe16239ea",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 480,
+      "commit": "acda8064e21506b454dc7f7b6b3fa908308cf643",
+      "attempted": [
+        "04-stm32-devboard"
+      ],
+      "manufacturable": [
+        "04-stm32-devboard"
+      ]
+    },
+    {
+      "t_s": 720,
+      "commit": "19a9261abf5775b8dc7a2030a7b304e84c3871e8",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": [
+        "04-stm32-devboard"
+      ]
+    },
+    {
+      "t_s": 840,
+      "commit": "23234eebc2a4d9511561fa31d3abc36305940bec",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ]
+    },
+    {
+      "t_s": 892,
+      "commit": "0665b57c41f1d5bd492f5804fedd4dc53d22bfc7",
+      "attempted": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ],
+      "manufacturable": [
+        "04-stm32-devboard",
+        "05-bldc-motor-controller"
+      ]
+    }
+  ],
+  "first_manufacturable_s": {
+    "04-stm32-devboard": 480,
+    "05-bldc-motor-controller": 840
+  },
+  "final": {
+    "04-stm32-devboard": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "05-bldc-motor-controller": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}

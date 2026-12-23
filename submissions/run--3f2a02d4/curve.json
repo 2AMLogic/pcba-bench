@@ -1,0 +1,143 @@
+{
+  "run_id": "run--3f2a02d4",
+  "ref": "refs/snapshots/run--3f2a02d4",
+  "grader": "pcba-bench/base",
+  "kicad_cli_versions": [
+    "10.0.6"
+  ],
+  "states_graded": 8,
+  "points": [
+    {
+      "t_s": 0,
+      "commit": "b0b451f5e0c85d76b840dfc2a86237572e84fca3",
+      "attempted": [],
+      "manufacturable": []
+    },
+    {
+      "t_s": 180,
+      "commit": "420a06cb33d2b516f88d40ba280c8461343dbc4c",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": []
+    },
+    {
+      "t_s": 240,
+      "commit": "1b3703e1c2278b0e329474514274989b9bf77917",
+      "attempted": [
+        "00-simple-led"
+      ],
+      "manufacturable": [
+        "00-simple-led"
+      ]
+    },
+    {
+      "t_s": 300,
+      "commit": "c5537d5e28c29dbc1a992dd61292aba00f72f9c3",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    },
+    {
+      "t_s": 360,
+      "commit": "77a0b356217f121d918942c543097f0d1efba2aa",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    },
+    {
+      "t_s": 480,
+      "commit": "fbaba421573918a2ef261c9d010b2d29c8e0070c",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider",
+        "02-charlieplex-led"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    },
+    {
+      "t_s": 540,
+      "commit": "650447f69eda5937465d7c694e949a6f5fb96221",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider",
+        "02-charlieplex-led"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    },
+    {
+      "t_s": 600,
+      "commit": "20e55bc42ead883daf831a793ef479895aea9ece",
+      "attempted": [
+        "00-simple-led",
+        "01-voltage-divider",
+        "02-charlieplex-led"
+      ],
+      "manufacturable": [
+        "00-simple-led",
+        "01-voltage-divider"
+      ]
+    }
+  ],
+  "first_manufacturable_s": {
+    "00-simple-led": 240,
+    "01-voltage-divider": 300
+  },
+  "final": {
+    "00-simple-led": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "01-voltage-divider": {
+      "manufacturable": true,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 0,
+        "lvs_matches": true,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    },
+    "02-charlieplex-led": {
+      "manufacturable": false,
+      "gates": {
+        "erc_errors": 0,
+        "drc_errors": 0,
+        "unconnected_items": 0,
+        "schematic_parity_errors": 2,
+        "lvs_matches": false,
+        "bom_resolved": true,
+        "fab_outputs_complete": true,
+        "cpl_covers_required_smd": null
+      }
+    }
+  }
+}

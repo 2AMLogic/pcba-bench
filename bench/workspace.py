@@ -10,6 +10,17 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 INPUT_FILES = ("BRIEF.md", "requirements.toml", "board.toml")
 MARKER = "---- TOOLS SUPPLEMENT"
+# Reference toolkits (PROTOCOL.md §3): what each track's supplement declares.
+TRACKS = {
+    "bare": {"kct": False, "mcp": False},
+    "kicad-tools-cli": {"kct": True, "mcp": False},
+    "kicad-tools": {"kct": True, "mcp": True},
+}
+
+
+def track_tools(track: str | None) -> dict:
+    """Declared tools of a reference track; empty for a custom toolkit."""
+    return TRACKS.get((track or "").strip(), {})
 
 
 def parse_agent(agent: str | None) -> tuple[str | None, str | None]:

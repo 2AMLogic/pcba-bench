@@ -4,16 +4,19 @@ import os
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "bench"))
 INSTRUCTIONS = runpy.run_path(str(REPO / "bench" / "instructions"))
 RENDER, KCT_VERSION = INSTRUCTIONS["render"], INSTRUCTIONS["KCT_VERSION"]
 RID = "run--abc123"
 SIDE = f"~/pcba-bench-runs/.{RID}"
 TRACKS = {"kicad-tools": ("kct/bin", f"kicad-tools {KCT_VERSION}", 0),
+          "kicad-tools-cli": ("kct/bin", f"kicad-tools {KCT_VERSION}", 0),
           "bare": ("bin", "kct is not available in this run", 127)}
 A3_CHECKS = [f"ls ~/pcba-bench-runs/{RID}                       # boards/  deliverables/  PROMPT.md   (nothing else visible)",
              f"ls ~/pcba-bench-runs/{RID}/boards | wc -l        # 1",
@@ -79,6 +82,30 @@ class OtherHarnessesTest(unittest.TestCase):
                 self.assert_untouched(render("bare", harness), "bin")
 
 
+class McpServerByTrackTest(unittest.TestCase):
+    """`kicad-tools-cli` is `kicad-tools` without the MCP server or its registration."""
+
+    def test_command_line_only_track_installs_kct_and_registers_no_server(self):
+        for harness, setup in (("claude-code", '{"mcpServers": {}}'), ("codex-cli", "codex mcp list   # nothing listed")):
+            with self.subTest(harness=harness):
+                text = render("kicad-tools-cli", harness)
+                self.assertIn(f"### A1. Toolkit: kicad-tools {KCT_VERSION}", text)
+                self.assertIn(f"PATH={SIDE}/kct/bin:$PATH", text)
+                self.assertIn(setup, text)
+                self.assertIn("type `/mcp`: no servers may be listed.", text)
+                self.assertNotIn("kct mcp setup", text)
+                self.assertNotIn("only `kct` may be listed", text)
+                self.assertNotIn("bare (hide kicad-tools)", text)
+
+    def test_kicad_tools_track_still_registers_the_server(self):
+        for harness, setup in (("claude-code", '"kct": {"command": "kct", "args": ["mcp", "serve"]}'),
+                               ("codex-cli", "kct mcp setup --client codex")):
+            with self.subTest(harness=harness):
+                text = render("kicad-tools", harness)
+                self.assertIn(setup, text)
+                self.assertIn("type `/mcp`: only `kct` may be listed.", text)
+
+
 @unittest.skipUnless(shutil.which("zsh"), "needs zsh")
 class LoginShellIsolationTest(unittest.TestCase):
     """Runs the generated setup and check lines in a login shell, against a host `kct` that `~/.zprofile` puts first."""
@@ -105,7 +132,7 @@ class LoginShellIsolationTest(unittest.TestCase):
             with self.subTest(track=track):
                 text = render(track, runs_dir=self.runs)
                 run_kct = self.side / bindir / "kct"
-                run_kct.parent.mkdir(parents=True)
+                run_kct.parent.mkdir(parents=True, exist_ok=True)   # both kct tracks share the venv
                 run_kct.write_text("#!/bin/sh\n" + (f'echo "{expected}"\n' if status == 0 else
                                                     f'echo "{expected}" >&2\nexit {status}\n'))
                 run_kct.chmod(0o755)

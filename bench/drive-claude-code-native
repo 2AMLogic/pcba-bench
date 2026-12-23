@@ -6,7 +6,9 @@
 Prerequisites (Phase A of submissions/<run-id>/TEST_INSTRUCTIONS.md):
   - the workspace ~/pcba-bench-runs/<run-id>/ exists (`bench/start` or `bench/restore`);
   - the operator side directory ~/pcba-bench-runs/.<run-id>/ holds `mcp.json`, and either
-    `bin/kct` (the bare-track shim) or `kct/bin/kct` (the kicad-tools venv);
+    `bin/kct` (the bare-track shim) or `kct/bin/kct` (the kicad-tools venv). A reference
+    track's `mcp.json` must register exactly the MCP servers its supplement declares: none
+    for bare and kicad-tools-cli, `kct` for kicad-tools;
   - this checkout is on the run's operator branch (`bench/finish` commits here).
 
 The driver launches a fresh isolated session with the same flags as the interactive launch
@@ -38,6 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import snapshots
+import workspace
 
 REPO = Path(__file__).resolve().parent.parent
 GRACE_S = 60  # don't start a continue turn with less than this left
@@ -74,7 +77,17 @@ def main() -> int:
     mcp_config = side / "mcp.json"
     if not mcp_config.is_file():
         sys.exit(f"missing {mcp_config} (Phase A2 of TEST_INSTRUCTIONS.md)")
-    tool_bin = side / "kct" / "bin" if run["track"] == "kicad-tools" else side / "bin"
+    declared = workspace.track_tools(run["track"])
+    if declared:  # the session must offer exactly the servers the track declares (PROTOCOL.md §7)
+        try:
+            servers = set(json.loads(mcp_config.read_text()).get("mcpServers") or {})
+        except ValueError:
+            servers = None
+        expected = {"kct"} if declared["mcp"] else set()
+        if servers != expected:
+            sys.exit(f"{mcp_config} must register {sorted(expected) or 'no MCP server'} for the "
+                     f"{run['track']} track; found {sorted(servers) if servers is not None else 'invalid JSON'}")
+    tool_bin = side / "kct" / "bin" if declared.get("kct") else side / "bin"
     if not (tool_bin / "kct").exists():
         sys.exit(f"missing {tool_bin / 'kct'} (Phase A1 of TEST_INSTRUCTIONS.md)")
     transcript = side / "transcript.jsonl"

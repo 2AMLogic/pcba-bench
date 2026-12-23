@@ -1,0 +1,161 @@
+(version 1)
+
+# BEGIN kct fab floors (Issue #4600) -- managed, do not edit
+(rule "Trace Width - jlcpcb"
+  (condition "A.Type == 'track'")
+  (constraint track_width (min 0.127mm)))
+(rule "Clearance - jlcpcb"
+  (constraint clearance (min 0.127mm)))
+(rule "Silk to Pad - jlcpcb"
+  (condition "A.Type == 'Pad' || B.Type == 'Pad'")
+  (constraint silk_clearance (min 0.15mm)))
+(rule "SMD Pad Clearance - jlcpcb"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Pad_Type == 'SMD' && B.Pad_Type == 'SMD' && A.Net != B.Net && A.Reference != B.Reference")
+  (constraint clearance (min 0.15mm)))
+(rule "PTH Hole to Track - jlcpcb"
+  (condition "(A.Pad_Type == 'Through-hole' && B.Type == 'Track') || (B.Pad_Type == 'Through-hole' && A.Type == 'Track')")
+  (constraint hole_clearance (min 0.28mm)))
+(rule "Inner PTH Hole to Copper - jlcpcb"
+  (layer inner)
+  (condition "A.Pad_Type == 'Through-hole' || B.Pad_Type == 'Through-hole'")
+  (constraint hole_clearance (min 0.3mm)))
+(rule "Via Drill - jlcpcb"
+  (condition "A.Type == 'via' && A.Via_Type != 'Micro'")
+  (constraint hole_size (min 0.3mm)))
+(rule "Max Hole Size - jlcpcb"
+  (constraint hole_size (max 6.3mm)))
+(rule "Via Diameter - jlcpcb"
+  (condition "A.Type == 'via' && A.Via_Type != 'Micro'")
+  (constraint via_diameter (min 0.6mm)))
+(rule "Annular Ring - jlcpcb"
+  (condition "A.Via_Type != 'Micro'")
+  (constraint annular_width (min 0.15mm)))
+(rule "PTH Annular Ring - jlcpcb"
+  (condition "A.Type == 'pad'")
+  (constraint annular_width (min 0.18mm)))
+(rule "Copper to Edge - jlcpcb"
+  (constraint edge_clearance (min 0.3mm)))
+(rule "Hole to Edge - jlcpcb"
+  (condition "(A.Type == 'via' || A.Type == 'pad') && B.Layer == 'Edge.Cuts'")
+  (constraint physical_hole_clearance (min 0.5mm)))
+(rule "Silkscreen Width - jlcpcb"
+  (condition "A.Type == 'text' && (A.Layer == 'F.Silkscreen' || A.Layer == 'B.Silkscreen')")
+  (constraint text_thickness (min 0.15mm)))
+(rule "Silkscreen Height - jlcpcb"
+  (condition "A.Type == 'text' && (A.Layer == 'F.Silkscreen' || A.Layer == 'B.Silkscreen')")
+  (constraint text_height (min 1.0mm)))
+
+(rule "Reviewed clearance - Debug"
+  (condition "(A.NetClass == 'Debug' || B.NetClass == 'Debug') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == B.Reference) && !A.isCoupledDiffPair()")
+  (constraint clearance (min 0.15mm)))
+
+(rule "Reviewed clearance - Differential"
+  (condition "(A.NetClass == 'Differential' || B.NetClass == 'Differential') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == B.Reference) && !A.isCoupledDiffPair()")
+  (constraint clearance (min 0.15mm)))
+
+(rule "Reviewed clearance - Digital"
+  (condition "(A.NetClass == 'Digital' || B.NetClass == 'Digital') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == B.Reference) && !A.isCoupledDiffPair()")
+  (constraint clearance (min 0.15mm)))
+
+(rule "Reviewed clearance - Power"
+  (condition "(A.NetClass == 'Power' || B.NetClass == 'Power') && !(A.Type == 'Pad' && B.Type == 'Pad' && A.Reference == B.Reference) && !A.isCoupledDiffPair()")
+  (constraint clearance (min 0.2mm)))
+
+(rule "Zone clearance - GND (B.Cu)"
+  (layer "B.Cu")
+  (condition "(A.Type == 'Zone' && A.NetName == 'GND') || (B.Type == 'Zone' && B.NetName == 'GND')")
+  (constraint clearance (min 0.3mm)))
+
+(rule "Zone clearance - +3.3VA (F.Cu)"
+  (layer "F.Cu")
+  (condition "(A.Type == 'Zone' && A.NetName == '+3.3VA') || (B.Type == 'Zone' && B.NetName == '+3.3VA')")
+  (constraint clearance (min 0.3mm)))
+
+(rule "Zone clearance - +3V3 (F.Cu)"
+  (layer "F.Cu")
+  (condition "(A.Type == 'Zone' && A.NetName == '+3V3') || (B.Type == 'Zone' && B.NetName == '+3V3')")
+  (constraint clearance (min 0.3mm)))
+
+(rule "Zone clearance - VBUS (F.Cu)"
+  (layer "F.Cu")
+  (condition "(A.Type == 'Zone' && A.NetName == 'VBUS') || (B.Type == 'Zone' && B.NetName == 'VBUS')")
+  (constraint clearance (min 0.3mm)))
+# END kct fab floors
+
+# BEGIN kct attach-zone router-class exemptions (Issue #8048) -- managed, do not edit
+# Copper attaching to a rated part is spaced by that part's own pin pitch:
+# inside a footprint's courtyard, between its pad nets, the router's net-class
+# floor drops to the board-wide base clearance. Designer minima are untouched.
+(rule "kct attach zone - C1"
+  (condition "A.intersectsCourtyard('C1') && B.intersectsCourtyard('C1') && ((A.NetName == '/HSE_IN' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/HSE_IN' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C10"
+  (condition "A.intersectsCourtyard('C10') && B.intersectsCourtyard('C10') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C11"
+  (condition "A.intersectsCourtyard('C11') && B.intersectsCourtyard('C11') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C12"
+  (condition "A.intersectsCourtyard('C12') && B.intersectsCourtyard('C12') && ((A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'VBUS' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'VBUS' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C2"
+  (condition "A.intersectsCourtyard('C2') && B.intersectsCourtyard('C2') && ((A.NetName == '/HSE_OUT' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/HSE_OUT' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C3"
+  (condition "A.intersectsCourtyard('C3') && B.intersectsCourtyard('C3') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C4"
+  (condition "A.intersectsCourtyard('C4') && B.intersectsCourtyard('C4') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C5"
+  (condition "A.intersectsCourtyard('C5') && B.intersectsCourtyard('C5') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C6"
+  (condition "A.intersectsCourtyard('C6') && B.intersectsCourtyard('C6') && ((A.NetName == '+3.3VA' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3.3VA' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C7"
+  (condition "A.intersectsCourtyard('C7') && B.intersectsCourtyard('C7') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C8"
+  (condition "A.intersectsCourtyard('C8') && B.intersectsCourtyard('C8') && ((A.NetName == '+3.3VA' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3.3VA' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - C9"
+  (condition "A.intersectsCourtyard('C9') && B.intersectsCourtyard('C9') && ((A.NetName == '/NRST' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/NRST' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - D1"
+  (condition "A.intersectsCourtyard('D1') && B.intersectsCourtyard('D1') && ((A.NetName == '/LEDK' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/LEDK' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - FB1"
+  (condition "A.intersectsCourtyard('FB1') && B.intersectsCourtyard('FB1') && ((A.NetName == '+3.3VA' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3.3VA' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - J1"
+  (condition "A.intersectsCourtyard('J1') && B.intersectsCourtyard('J1') && ((A.NetName == '/CC1' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/CC2' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND') || (A.NetName == 'VBUS' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-D+-PadA6)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-D+-PadB6)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-D--PadA7)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-D--PadB7)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-SBU1-PadA8)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(J1-SBU2-PadB8)' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/CC1' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/CC2' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND') || (B.NetName == 'VBUS' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-D+-PadA6)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-D+-PadB6)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-D--PadA7)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-D--PadB7)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-SBU1-PadA8)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(J1-SBU2-PadB8)' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - J2"
+  (condition "A.intersectsCourtyard('J2') && B.intersectsCourtyard('J2') && ((A.NetName == '+3V3') || (A.NetName == '/NRST') || (A.NetName == '/SWCLK') || (A.NetName == '/SWDIO') || (A.NetName == '/SWO') || (A.NetName == 'GND')) && ((B.NetName == '+3V3') || (B.NetName == '/NRST') || (B.NetName == '/SWCLK') || (B.NetName == '/SWDIO') || (B.NetName == '/SWO') || (B.NetName == 'GND'))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - R1"
+  (condition "A.intersectsCourtyard('R1') && B.intersectsCourtyard('R1') && ((A.NetName == '/CC1' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/CC1' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - R2"
+  (condition "A.intersectsCourtyard('R2') && B.intersectsCourtyard('R2') && ((A.NetName == '/CC2' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/CC2' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - R3"
+  (condition "A.intersectsCourtyard('R3') && B.intersectsCourtyard('R3') && ((A.NetName == '/BOOT0' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/BOOT0' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - R4"
+  (condition "A.intersectsCourtyard('R4') && B.intersectsCourtyard('R4') && ((A.NetName == '/BOOT1' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/BOOT1' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - R5"
+  (condition "A.intersectsCourtyard('R5') && B.intersectsCourtyard('R5') && ((A.NetName == '/LED' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/LEDK' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/LED' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/LEDK' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - U1"
+  (condition "A.intersectsCourtyard('U1') && B.intersectsCourtyard('U1') && ((A.NetName == '+3.3VA' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/BOOT0' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/BOOT1' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/HSE_IN' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/HSE_OUT' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/LED' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/NRST' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/SWCLK' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/SWDIO' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/SWO' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA0-Pad10)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA10-Pad31)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA11-Pad32)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA12-Pad33)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA15-Pad38)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA2-Pad12)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA3-Pad13)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA4-Pad14)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA5-Pad15)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA6-Pad16)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA7-Pad17)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA8-Pad29)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PA9-Pad30)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB0-Pad18)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB1-Pad19)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB10-Pad21)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB11-Pad22)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB12-Pad25)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB13-Pad26)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB14-Pad27)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB15-Pad28)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB4-Pad40)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB5-Pad41)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB6-Pad42)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB7-Pad43)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB8-Pad45)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PB9-Pad46)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PC13-Pad2)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PC14-Pad3)' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'unconnected-(U1-PC15-Pad4)' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3.3VA' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/BOOT0' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/BOOT1' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/HSE_IN' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/HSE_OUT' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/LED' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/NRST' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/SWCLK' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/SWDIO' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/SWO' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA0-Pad10)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA10-Pad31)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA11-Pad32)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA12-Pad33)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA15-Pad38)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA2-Pad12)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA3-Pad13)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA4-Pad14)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA5-Pad15)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA6-Pad16)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA7-Pad17)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA8-Pad29)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PA9-Pad30)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB0-Pad18)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB1-Pad19)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB10-Pad21)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB11-Pad22)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB12-Pad25)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB13-Pad26)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB14-Pad27)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB15-Pad28)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB4-Pad40)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB5-Pad41)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB6-Pad42)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB7-Pad43)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB8-Pad45)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PB9-Pad46)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PC13-Pad2)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PC14-Pad3)' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'unconnected-(U1-PC15-Pad4)' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - U2"
+  (condition "A.intersectsCourtyard('U2') && B.intersectsCourtyard('U2') && ((A.NetName == '+3V3' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'GND' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == 'VBUS' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '+3V3' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'GND' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == 'VBUS' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+(rule "kct attach zone - X1"
+  (condition "A.intersectsCourtyard('X1') && B.intersectsCourtyard('X1') && ((A.NetName == '/HSE_IN' && (A.Type == 'Via' || A.Layer == 'F.Cu')) || (A.NetName == '/HSE_OUT' && (A.Type == 'Via' || A.Layer == 'F.Cu'))) && ((B.NetName == '/HSE_IN' && (B.Type == 'Via' || B.Layer == 'F.Cu')) || (B.NetName == '/HSE_OUT' && (B.Type == 'Via' || B.Layer == 'F.Cu')))")
+  (constraint clearance (min 0.127mm)))
+# END kct attach-zone router-class exemptions

@@ -45,7 +45,7 @@ Agents and judges use their own logged-in native harnesses, and the grader is a 
 
 ## Archived v2 baseline (60-minute limit)
 
-The initial eight runs (four models × two toolkits) were executed under protocol v2 with a fixed 60-minute deadline and are archived separately in [results/RESULTS.md](results/RESULTS.md). New runs use open-ended protocol v3 with no deadline ([PROTOCOL.md](PROTOCOL.md) §4).
+The initial eight runs (four models × two toolkits) were executed under protocol v2 with a fixed 60-minute deadline and are archived separately in [results/RESULTS.md](results/RESULTS.md). New runs use open-ended protocol v3 with no deadline ([PROTOCOL.md](PROTOCOL.md) §4). Unjudged runs are listed separately at the end of the results, without a score.
 
 | Model | Harness | bare (v2, 60m) | kicad-tools (v2, 60m) |
 |---|---|---|---|
@@ -56,6 +56,7 @@ The initial eight runs (four models × two toolkits) were executed under protoco
 
 - **bare:** the agent with `kicad-cli`, Python and the web ([prompts/tools/bare.md](prompts/tools/bare.md)).
 - **kicad-tools:** bare plus the `kct` CLI and MCP server for every harness. Harness skills stay outside the scored workspace. [Tools supplement](prompts/tools/kicad-tools.md)
+- **kicad-tools-cli** (protocol v3.1): bare plus the `kct` command line, without the MCP server. It exists to show what the MCP server adds ([PROTOCOL.md](PROTOCOL.md) §9). [Tools supplement](prompts/tools/kicad-tools-cli.md)
 
 Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (opencode). Each has `kicad-cli` and kicad-tools for inspection.
 
@@ -69,7 +70,8 @@ Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (open
 - the three-vendor judge flow (`judging/prepare`, `judging/submit`, `judging/finalize`);
 - the multi-axis Pareto combo leaderboard (`results/render`, `results/RESULTS.md`);
 - the reference containers (`container/`, KiCad 10.0.6 pinned);
-- optional headless drivers for Claude Code (`bench/drive-claude-code`, `bench/drive-claude-code-native`).
+- optional headless drivers for Claude Code (`bench/drive-claude-code`, `bench/drive-claude-code-native`);
+- the command-line-only `kicad-tools-cli` track and a per-run MCP call count in `run.json`, to measure what the `kct` MCP server adds ([PROTOCOL.md](PROTOCOL.md) §9).
 
 Eight fixed-time (v2) baseline runs are scored and archived in [results/RESULTS.md](results/RESULTS.md); open-ended (v3) runs appear in the primary leaderboard as they are scored.
 
