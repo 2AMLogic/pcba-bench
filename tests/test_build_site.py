@@ -44,7 +44,15 @@ class BuildSiteTest(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, msg=f"build-site.sh failed:\n{proc.stdout}\n{proc.stderr}")
 
-        for expected in ("index.html", "404.html", "styles.css", "app.js"):
+        for expected in (
+            "index.html",
+            "404.html",
+            "styles.css",
+            "app.js",
+            "assets/brand/2am.webp",
+            "assets/brand/owl-hero.webp",
+            "assets/brand/owl-hero-blink.webp",
+        ):
             self.assertTrue((out_dir / expected).is_file(), f"Missing {expected} in output dir")
 
         # Determinism check: a second build produces byte-identical output

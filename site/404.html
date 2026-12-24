@@ -6,39 +6,43 @@
   <title>404 · pcba-bench // 2AM Logic</title>
   <meta name="description" content="Page not found on pcba-bench.2amlogic.com.">
   <meta name="theme-color" content="#0b0e13">
+  <link rel="icon" type="image/webp" href="/assets/brand/2am.webp">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <div class="brand-lockup">
-        <a href="https://2amlogic.com" class="wordmark">2AM LOGIC</a>
-        <span class="slash" aria-hidden="true">//</span>
-        <a href="/" class="bench-name">pcba-bench</a>
-        <span class="protocol-pill">{{PROTOCOL_BADGE}}</span>
+  <div class="bench-app">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <a class="owl-sign" href="https://2amlogic.com" aria-label="2AM Logic">
+          <span class="owl-stack" aria-hidden="true">
+            <img src="/assets/brand/owl-hero.webp" alt="" class="owl-layer">
+            <img src="/assets/brand/owl-hero-blink.webp" alt="" class="owl-layer owl-off">
+          </span>
+        </a>
+        <a href="https://2amlogic.com" class="brand-wordmark">2AM LOGIC</a>
+        <span class="brand-sep" aria-hidden="true">//</span>
+        <a href="/" class="instrument-id">pcba-bench</a>
+        <span class="chip chip-red">404 · UNROUTED</span>
       </div>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/">Leaderboard</a>
-        <a href="https://2amlogic.com">2amlogic.com</a>
-        <a href="https://kicad-tools.org">kicad-tools.org</a>
-        <a href="https://github.com/2AMLogic/pcba-bench" class="nav-repo">2AMLogic/pcba-bench</a>
-      </nav>
-    </div>
-  </header>
+      <div class="topbar-right">
+        <a href="https://github.com/2AMLogic/pcba-bench" class="gh-link" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </header>
 
-  <main class="shell not-found-main">
-    <section class="panel not-found-panel">
-      <div class="eyebrow status-alert">ERR_404 · UNROUTED NET</div>
-      <h1>No copper at this coordinate.</h1>
-      <p>
-        The route you requested does not exist in <code>pcba-bench</code>.
-        Return to the 10-board leaderboard and brief inspector, or inspect the benchmark source repository.
-      </p>
-      <div class="action-row">
-        <a href="/" class="btn-primary">Open leaderboard</a>
-        <a href="https://github.com/2AMLogic/pcba-bench" class="btn-secondary">View 2AMLogic/pcba-bench</a>
-      </div>
-    </section>
-  </main>
+    <main class="bench-main not-found-main">
+      <section class="panel not-found-panel">
+        <div class="eyebrow status-alert">ERR_404 · UNROUTED NET</div>
+        <h1>No copper at this coordinate.</h1>
+        <p>
+          The route you requested does not exist in <code>pcba-bench</code>.
+          Return to the 10-board leaderboard and suite inspector, or inspect the benchmark source repository.
+        </p>
+        <div class="action-row">
+          <a href="/" class="btn-primary">Open benchmark</a>
+          <a href="https://github.com/2AMLogic/pcba-bench" class="btn-secondary">View 2AMLogic/pcba-bench</a>
+        </div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

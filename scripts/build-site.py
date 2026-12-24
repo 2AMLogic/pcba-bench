@@ -804,8 +804,8 @@ def heat_class(attempted: bool, score: float | None, mfr: bool) -> str:
 def render_initial_svg(combos: list[dict], view_label: str) -> str:
     if not combos:
         return ""
-    w, h = 740, 360
-    pad_l, pad_r, pad_t, pad_b = 56, 34, 26, 46
+    w, h = 640, 370
+    pad_l, pad_r, pad_t, pad_b = 50, 28, 20, 42
     plot_w = w - pad_l - pad_r
     plot_h = h - pad_t - pad_b
 
@@ -919,6 +919,7 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
         placed.append((lx, ly))
         parts.append(
             f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" fill="#c6cdd6" '
+            'stroke="#0b0e13" stroke-width="3" stroke-linejoin="round" paint-order="stroke" '
             f'font-family="ui-monospace, monospace" font-size="10.5">{esc(lbl)}</text>'
         )
         parts.append("</g>")
@@ -930,41 +931,27 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
 def render_leaderboard_table_html(combos: list[dict], is_v3: bool) -> str:
     if not combos:
         return ""
-    extra_heads = (
-        '<th class="num">$/Mfr</th><th class="num">min/Mfr</th><th class="num">#Q/#T/#$</th>'
-        if is_v3
-        else ""
-    )
     rows_html = []
     for c in combos:
         front_cell = (
-            f'<span class="front-pill {"front-f1" if c["front_tier"] == 1 else ""}">{esc(c["front_label"])}</span>'
+            f'<td><span class="front-pill {"front-f1" if c["front_tier"] == 1 else ""}">{esc(c["front_label"])}</span></td>'
             if is_v3
-            else f'<span class="front-pill">{esc(c["minutes"])}m</span>'
+            else ""
         )
         mfr_cls = "mfr-good" if c["mfr"] > 0 else "mfr-zero"
+        short_tk = "kct" if c["track"] == "kicad-tools" else ("cli" if c["track"] == "kicad-tools-cli" else c["track"])
         mini = "".join(
             f'<button type="button" class="mini-cell {heat_class(cell["attempted"], cell["score"], cell["mfr_count"] > 0)}" '
             f'data-jump-board="{esc(cell["board_id"])}" title="{esc(cell["board_id"] + ": " + cell["label"])}">'
             f'{esc(f"{round(cell["score"])}{"✓" if cell["mfr_count"] > 0 else ""}" if cell["attempted"] and cell["score"] is not None else "–")}</button>'
             for cell in c["cells"]
         )
-        extra_cols = (
-            f'<td class="num">{esc(fmt_usd(c["usd_per_mfr"], c["cost_reported"]))}</td>'
-            f'<td class="num">{esc(fmt_min(c["min_per_mfr"], 1))}</td>'
-            f'<td class="num">{"#" + str(c["rank_q"]) if c["rank_q"] else "–"}/'
-            f'{"#" + str(c["rank_t"]) if c["rank_t"] else "–"}/'
-            f'{"#" + str(c["rank_c"]) if c["rank_c"] else "–"}</td>'
-            if is_v3
-            else ""
-        )
         tok_txt = f'{c["tokens_m"]:.1f}M' if c["tokens_m"] is not None else "–"
         rows_html.append(
             f'<tr class="combo-row" data-combo-key="{esc(c["key"])}">'
-            f"<td>{front_cell}</td>"
-            f'<td><strong>{esc(c["model"])}</strong></td>'
-            f'<td>{esc(c["harness"])}</td>'
-            f'<td><span class="{tk_badge_class(c["track"])}">{esc(c["track"])}</span></td>'
+            f"{front_cell}"
+            f'<td class="model-cell"><strong>{esc(c["model"])}</strong><span class="model-sub">{esc(c["harness"])}</span></td>'
+            f'<td><span class="{tk_badge_class(c["track"])}">{esc(short_tk)}</span></td>'
             f'<td class="num score-strong">{c["suite"]:.1f}</td>'
             f'<td class="num {mfr_cls}">{c["mfr"]}/10</td>'
             f'<td><div class="mini-heat">{mini}</div></td>'
@@ -972,15 +959,15 @@ def render_leaderboard_table_html(combos: list[dict], is_v3: bool) -> str:
             f'<td class="num">{esc(fmt_min(c["tool_min"]))}m</td>'
             f'<td class="num">{esc(tok_txt)}</td>'
             f'<td class="num">{esc(fmt_usd(c["cost_usd"], c["cost_reported"]))}</td>'
-            f"{extra_cols}</tr>"
+            "</tr>"
         )
-    first_head = "<th>Front</th>" if is_v3 else "<th>Limit</th>"
+    front_head = "<th>Front</th>" if is_v3 else ""
     return (
         '<table class="data-table"><thead><tr>'
-        f"{first_head}<th>Model</th><th>Harness</th><th>Toolkit</th>"
-        '<th class="num">Suite</th><th class="num">Mfr</th><th>Per-Board Heatmap (00..09)</th>'
-        '<th class="num">Time</th><th class="num">In Tools</th><th class="num">Tokens</th><th class="num">Cost</th>'
-        f"{extra_heads}</tr></thead><tbody>{''.join(rows_html)}</tbody></table>"
+        f"{front_head}<th>Model / Harness</th><th>Tk</th>"
+        '<th class="num">Suite</th><th class="num">Mfr</th><th>10-Board Heatmap (00..09)</th>'
+        '<th class="num">Time</th><th class="num">Tools</th><th class="num">Tok</th><th class="num">Cost</th>'
+        f"</tr></thead><tbody>{''.join(rows_html)}</tbody></table>"
     )
 
 
@@ -1020,7 +1007,7 @@ def render_matrix_html(boards: list[dict], runs: list[dict], label: str) -> str:
         mfr_cls = "mfr-good" if mfr_total > 0 else "mfr-zero"
         body_rows.append(
             f'<tr class="matrix-board-row {sel_cls}" data-board-id="{esc(b["id"])}">'
-            f'<td class="matrix-board-name" title="{esc(b["id"] + " · " + b["title"])}"><strong style="color:var(--neon-cyan)">{esc(b["short_id"])}</strong> · {esc(b["title"])}</td>'
+            f'<td class="matrix-board-name" title="{esc(b["id"] + " · " + b["title"])}"><strong class="matrix-board-id">{esc(b["short_id"])}</strong> · {esc(b["title"])}</td>'
             f'<td class="num">{b["max_layers"]}L</td>'
             f"<td>{esc(size_txt)}</td>"
             f'<td class="num">{b["requirement_count"]}</td>'
@@ -1101,15 +1088,18 @@ def render_inspector_html(board: dict | None, runs: list[dict], label: str) -> s
         f'<h3 class="inspector-title">{esc(board["title"])}</h3></div>'
         f'<p class="inspector-purpose">{esc(board["purpose"])}</p></div>'
         f'<div class="inspector-meta">'
-        f'<span class="chip chip-cyan">max {board["max_layers"]} copper layers</span>'
+        f'<span class="chip chip-cyan">max {board["max_layers"]}L</span>'
         f'<span class="chip">{esc(size_txt)}</span>'
         f'<span class="chip">{esc(board["fab"])} · {esc(board["assembly"])}</span>'
         f'<span class="chip chip-orange">{board["requirement_count"]} reqs ({board["must_count"]} must · {board["optional_count"]} opt)</span>'
         f'<span class="chip">hint: {esc(board["difficulty_hint"])}</span></div></div>'
         '<div class="inspector-grid"><div class="inspector-col">'
-        '<div class="sub-tabs"><h4 class="sub-heading">Customer Specification</h4></div>'
-        f'<div class="brief-prose" style="max-height:300px;margin-bottom:0.9rem;border-bottom:1px solid var(--night-700);padding-bottom:0.8rem;">{board["brief_html"]}</div>'
-        f'<div class="req-list" style="max-height:300px;">{reqs_html}</div></div>'
+        '<div class="sub-tabs"><h4 class="sub-heading">Board Specification</h4>'
+        '<div class="seg-group" role="tablist" aria-label="Board specification tabs">'
+        '<button type="button" class="seg-btn active" data-insp-tab="brief" role="tab" aria-selected="true">BRIEF.md</button>'
+        f'<button type="button" class="seg-btn" data-insp-tab="reqs" role="tab" aria-selected="false">requirements.toml ({board["requirement_count"]})</button>'
+        '</div></div>'
+        f'<div class="brief-prose">{board["brief_html"]}</div></div>'
         '<div class="inspector-col">'
         f'<div class="sub-tabs"><h4 class="sub-heading">Scored Runs on Board {esc(board["short_id"])} ({len(sorted_runs)} runs · {esc(label)})</h4></div>'
         f'<div class="board-runs-list">{"".join(cards)}</div></div></div>'
@@ -1258,227 +1248,81 @@ def build_site(repo_root: Path, out_dir: Path, templates_dir: Path | None = None
         },
     }
 
-    # Build HTML fragments
-    protocol_badge = f"v3 · {len(boards)} boards · {vendor_count}-vendor blind judge"
+    # Build HTML fragments for the 2-mode bench instrument
     best_v2 = v2_combos[0] if v2_combos else None
     best_v3 = v3_combos[0] if v3_combos else None
-    top_kpi_val = (
-        f'<span class="accent-cyan">{best_v3["suite"]:.1f}</span> / 100'
-        if best_v3
-        else (f'<span class="accent-orange">{best_v2["suite"]:.1f}</span> / 100' if best_v2 else "0 runs")
-    )
-    top_kpi_sub = (
-        f'{best_v3["model"]} ({best_v3["track"]}, {best_v3["mfr"]}/10 Mfr)'
-        if best_v3
-        else (
-            f'v2 60m top: {best_v2["model"]} ({best_v2["track"]}, {best_v2["mfr"]}/10 Mfr)'
-            if best_v2
-            else "No scored runs yet"
-        )
-    )
-
-    min_layers = min((b["max_layers"] for b in boards), default=2)
-    max_layers = max((b["max_layers"] for b in boards), default=6)
-    hero_kpis_html = (
-        '<div class="kpi-card">'
-        '<div class="kpi-label">Benchmark Suite</div>'
-        f'<div class="kpi-value"><span class="accent-cyan">{len(boards)}</span> boards</div>'
-        f'<div class="kpi-sub">{total_reqs} requirements ({must_reqs} must) · {min_layers}L-{max_layers}L</div>'
-        "</div>"
-        '<div class="kpi-card kpi-orange">'
-        '<div class="kpi-label">Scored Runs</div>'
-        f'<div class="kpi-value"><span class="accent-cyan">{len(v3_runs)}</span> v3 · <span class="accent-orange">{len(v2_runs)}</span> v2</div>'
-        f'<div class="kpi-sub">+ {unjudged["total"]} unjudged v3 trials archived</div>'
-        "</div>"
-        '<div class="kpi-card kpi-orange">'
-        '<div class="kpi-label">Highest Suite Score</div>'
-        f'<div class="kpi-value">{top_kpi_val}</div>'
-        f'<div class="kpi-sub">{esc(top_kpi_sub)}</div>'
-        "</div>"
-        '<div class="kpi-card">'
-        '<div class="kpi-label">Blind Panel &amp; Referee</div>'
-        f'<div class="kpi-value"><span class="accent-cyan">{vendor_count}</span> vendors · <span class="accent-orange">{selftest_count}/{selftest_count}</span></div>'
-        f'<div class="kpi-sub">KiCad {esc(kicad_version)} · judging/selftest</div>'
-        "</div>"
-    )
-
     active_combos = v3_combos if default_view == "v3" else v2_combos
-    if default_view == "v2":
-        initial_banner_html = (
-            '<div class="protocol-banner banner-v2">'
-            '<div class="protocol-banner-text">'
-            f"<strong>ARCHIVED PROTOCOL v2 BASELINE (60-MINUTE LIMIT)</strong> · "
-            f"Primary <strong>Protocol v3 (open-ended)</strong> currently has <strong>0</strong> scored full-suite runs "
-            f'({unjudged["total"]} abbreviated trial runs are archived unjudged), so this view defaults to the '
-            f"<strong>{len(v2_combos)} scored Protocol v2 runs</strong>. "
-            "Under v2 every agent worked against a fixed 60-minute clock and scored 0 on boards it had not reached when time expired."
-            "</div>"
-            '<button type="button" class="seg-btn" id="banner-switch-v3">Inspect Protocol v3 spec</button>'
-            "</div>"
+    active_runs = v3_runs if default_view == "v3" else v2_runs
+    scored_total = len(v3_runs) + len(v2_runs)
+    best_combo = best_v3 if (default_view == "v3" and best_v3) else best_v2
+    top_score_txt = f'{best_combo["suite"]:.1f}/100' if best_combo else "0.0/100"
+
+    dataset_pill = (
+        f"PROTOCOL V3 · {len(v3_runs)} RUNS"
+        if default_view == "v3"
+        else f"ARCHIVED V2 · {len(v2_runs)} RUNS"
+    )
+
+    readout_strip_html = (
+        f'<span><strong>{len(boards)}</strong> BOARDS</span>'
+        '<span class="sep">·</span>'
+        f'<span><strong>{total_reqs}</strong> REQS</span>'
+        '<span class="sep">·</span>'
+        f'<span><strong class="accent-cyan">{scored_total}</strong> SCORED RUNS</span>'
+        '<span class="sep">·</span>'
+        f'<span>TOP <strong class="accent-orange">{esc(top_score_txt)}</strong></span>'
+        '<span class="sep">·</span>'
+        f'<span><strong>{vendor_count}-VENDOR</strong> BLIND PANEL</span>'
+    )
+
+    if len(v3_combos) > 0:
+        dataset_control_html = (
+            '<div class="control-group">'
+            '<span class="control-label">Dataset</span>'
+            '<div class="seg-group" role="tablist" aria-label="Protocol dataset selector">'
+            f'<button type="button" id="btn-view-v3" class="seg-btn {"active" if default_view == "v3" else ""}" data-view="v3" role="tab" aria-selected="{"true" if default_view == "v3" else "false"}">Protocol v3 ({len(v3_combos)})</button>'
+            f'<button type="button" id="btn-view-v2" class="seg-btn {"active" if default_view == "v2" else ""}" data-view="v2" role="tab" aria-selected="{"true" if default_view == "v2" else "false"}">Archived v2 ({len(v2_combos)})</button>'
+            "</div></div>"
         )
     else:
-        initial_banner_html = (
-            '<div class="protocol-banner banner-v3">'
-            '<div class="protocol-banner-text">'
-            f"<strong>PROTOCOL v3 PRIMARY LEADERBOARD (OPEN-ENDED · NO DEADLINE)</strong> · "
-            f"Showing <strong>{len(v3_combos)}</strong> scored model + harness + toolkit combos across all {len(boards)} boards."
-            "</div>"
-            '<button type="button" class="seg-btn" id="banner-switch-v2">Compare archived v2 (60m)</button>'
-            "</div>"
+        dataset_control_html = (
+            f'<span class="dataset-note">DATASET: <strong>ARCHIVED V2 (60M · {len(v2_runs)} SCORED RUNS)</strong> · V3 OPEN-ENDED: 0 SCORED</span>'
         )
 
-    v3_empty_html = (
-        '<div class="empty-state">'
-        "<h3>No full-suite open-ended (Protocol v3) runs scored yet</h3>"
-        "<p>"
-        "Protocol v3 removes the 60-minute clock so agents decide which boards to attempt, how far to take each design, and when to write <code>.done</code>. "
-        "Scored v3 runs enter <code>results/rows/</code> via a run branch, three blind vendor judges, and an audited result PR."
-        "</p>"
-        '<pre class="cmd-block"><code>bench/start --harness &lt;harness&gt; --model &lt;model&gt; --track &lt;bare|kicad-tools-cli|kicad-tools&gt; --tools prompts/tools/&lt;track&gt;.md</code></pre>'
-        '<div class="action-row" style="margin-top:0.85rem;">'
-        f'<button type="button" class="btn-primary" id="empty-switch-v2" style="border:0;cursor:pointer;font-family:var(--font-mono);">Explore {len(v2_combos)} scored v2 baseline runs</button>'
-        "</div>"
-        "</div>"
-    )
-
-    initial_plot_svg = render_initial_svg(active_combos, "Protocol v3" if default_view == "v3" else "Archived v2 (60m)")
+    view_title_suffix = "Protocol v3" if default_view == "v3" else "Archived v2 (60m)"
+    initial_plot_title = f"Suite Score (0-100) vs Cost ($ USD) · {view_title_suffix}"
+    initial_plot_svg = render_initial_svg(active_combos, view_title_suffix)
     top_c = active_combos[0] if active_combos else None
     initial_plot_readout = (
-        f'<span><strong style="color:var(--neon-cyan)">{esc(top_c["model"])}</strong> · '
+        f'<span><strong style="color:var(--neon-orange)">{esc(top_c["model"])}</strong> · '
         f'<span>{esc(top_c["harness"])}</span> · '
         f'<span class="{tk_badge_class(top_c["track"])}">{esc(top_c["track"])}</span></span>'
-        f'<span>Suite <strong>{top_c["suite"]:.1f}</strong> · Mfr <strong>{top_c["mfr"]}/10</strong> · '
-        f'Time <strong>{esc(fmt_min(top_c["time_min"]))}m</strong> · '
-        f'Cost <strong>{esc(fmt_usd(top_c["cost_usd"], top_c["cost_reported"]))}</strong></span>'
+        f'<span>Suite <strong>{top_c["suite"]:.1f}</strong> · Mfr <strong style="color:var(--neon-cyan)">{top_c["mfr"]}/10</strong> · '
+        f'<strong>{esc(fmt_min(top_c["time_min"]))}m</strong> · '
+        f'<strong>{esc(fmt_usd(top_c["cost_usd"], top_c["cost_reported"]))}</strong></span>'
         if top_c
         else "Hover or click any point to inspect combo metrics."
     )
 
-    pair_rows = "".join(
-        f'<tr><td>{esc(p["model"])}</td>'
-        f'<td class="num"><span style="color:var(--neon-cyan)">{p["bare_suite"]:.1f}</span> ({p["bare_mfr"]}/10)</td>'
-        f'<td class="num"><span style="color:var(--neon-orange)">{p["kct_suite"]:.1f}</span> ({p["kct_mfr"]}/10)</td>'
-        f'<td class="num">{p["kct_att_mean"]:.1f} ({p["kct_att"]}/10)</td></tr>'
-        for p in v2_pairs
-    )
-    initial_findings_html = (
-        '<div><div class="eyebrow eyebrow-orange">WHY PROTOCOL v3 REMOVED THE 60-MINUTE CLOCK</div>'
-        "<h3>Why <code>bare</code> outscored <code>kicad-tools</code> under v2</h3></div>"
-        '<table class="pair-delta-table"><thead><tr><th>Model</th><th class="num">bare (60m)</th>'
-        '<th class="num">kicad-tools (60m)</th><th class="num">kct Att Avg</th></tr></thead>'
-        f"<tbody>{pair_rows}</tbody></table>"
-        '<ul class="finding-notes">'
-        "<li><strong>1. Clock truncation:</strong> <code>kicad-tools</code> sessions spent 19-37 min inside tool calls "
-        "(vs 6-29 min on <code>bare</code>) and ran out of the 60m budget at 5-9 boards. Unreached boards scored 0 "
-        "(<code>gpt-6-astra + kicad-tools</code> averaged 98.0 across its 7 completed boards).</li>"
-        "<li><strong>2. Parity gate:</strong> Every attempted v2 <code>kicad-tools</code> board tripped "
-        "<code>schematic_parity_errors</code> under the Dec 2026 grader, yielding 0/10 Manufacturable even on 0-DRC, LVS-clean layouts.</li>"
-        "<li><strong>3. Open-ended v3 + v3.1:</strong> Protocol v3 drops the deadline for a 3-axis Pareto frontier, and v3.1 adds "
-        "<code>kicad-tools-cli</code> + MCP call counts to separate CLI value from MCP server overhead.</li></ul>"
-    )
-
     initial_leaderboard_html = render_leaderboard_table_html(active_combos, is_v3=(default_view == "v3"))
 
-    board_tabs_html = "".join(
-        f'<button type="button" class="board-tab {"active" if idx == 0 else ""}" data-board-id="{esc(b["id"])}" '
-        f'role="tab" aria-selected="{"true" if idx == 0 else "false"}">'
-        f'<span class="board-tab-id"><span>{esc(b["short_id"])}</span>'
-        f'<span class="board-tab-layers">{b["max_layers"]}L · {b["requirement_count"]}R</span></span>'
-        f'<span class="board-tab-title">{esc(b["title"])}</span></button>'
-        for idx, b in enumerate(boards)
-    )
-
-    matrix_runs = v3_runs if (default_view == "v3" and v3_runs) else v2_runs
+    matrix_runs = active_runs if active_runs else v2_runs
     matrix_label = "Protocol v3 (open-ended)" if (default_view == "v3" and v3_runs) else "Archived v2 · 60m"
     initial_matrix_html = render_matrix_html(boards, matrix_runs, matrix_label)
     initial_inspector_html = render_inspector_html(boards[0] if boards else None, matrix_runs, matrix_label)
 
-    rubric_rows_html = "".join(
-        f'<tr><td class="mono"><strong style="color:var(--neon-orange)">{esc(c["id"])}</strong></td>'
-        f'<td><strong>{esc(c["name"])}</strong>: {format_inline_md(c["description"])}</td>'
-        f'<td class="mono num"><strong>{c["weight"]}</strong></td>'
-        f'<td>{format_inline_md(c["anchors"])}</td></tr>'
-        for c in rubric
-    )
-    caps_list_html = "".join(f"<li>{format_inline_md(cap)}</li>" for cap in caps)
-
-    panel_cal_rows = "".join(
-        f'<tr><td><strong style="color:var(--neon-cyan)">{esc(c["vendor"])}</strong></td>'
-        f'<td>{esc(c["model"])}</td>'
-        f'<td>{esc(c["harness"])}</td>'
-        f'<td class="num">{c["boards"]}</td>'
-        f'<td class="num">{esc(fmt_delta(c["overall_delta"]))}</td>'
-        f'<td class="num">{esc(fmt_delta(c["own_delta"]))}</td>'
-        f'<td class="num">{esc(fmt_delta(c["other_delta"]))}</td>'
-        f'<td class="num">{esc(fmt_min(c["mean_minutes"], 1))}</td></tr>'
-        for c in calibration_list
-    )
-
-    selftest_rows_html = "".join(
-        f'<tr><td class="num">{idx}</td>'
-        f'<td><code>{esc(m["id"])}</code></td>'
-        f'<td>{format_inline_md(m["description"])}</td>'
-        f'<td><code>{esc(m["gate"])}</code></td>'
-        '<td><span class="gate-ok">CAUGHT ✓</span></td></tr>'
-        for idx, m in enumerate(selftest, 1)
-    )
-
-    unjudged_groups_html = []
-    for g in unjudged["groups"]:
-        urows = "".join(
-            f'<tr><td>{esc(r["model"])}</td>'
-            f'<td>{esc(r["harness"])}</td>'
-            f'<td><span class="{tk_badge_class(r["track"])}">{esc(r["track"])}</span></td>'
-            f'<td class="num">{r["attempted_count"]}/{r["suite_count"]}</td>'
-            f'<td class="num">{esc(fmt_min(r["time_min"]))}m</td>'
-            f'<td class="num">{esc(fmt_min(r["tool_min"]))}m</td>'
-            f'<td class="num">{f"{r["tokens_m"]:.1f}M" if r["tokens_m"] is not None else "–"}</td>'
-            f'<td class="num">{esc(fmt_usd(r["cost_usd"], r["cost_reported"]))}</td>'
-            f'<td>{esc(r["end_reason"])}</td>'
-            f'<td class="num">{esc(r["mcp_calls"])}</td>'
-            f'<td><code>{esc(r["run_id"])}</code></td></tr>'
-            for r in g["runs"]
-        )
-        unjudged_groups_html.append(
-            f'<h4 class="sub-heading" style="margin:0.75rem 0 0.45rem;">{esc(g["label"])}</h4>'
-            '<div class="table-scroll"><table class="data-table"><thead><tr>'
-            "<th>Model</th><th>Harness</th><th>Toolkit</th>"
-            '<th class="num">Attempted</th><th class="num">Time</th><th class="num">In Tools</th>'
-            '<th class="num">Tokens</th><th class="num">Cost</th><th>Ended</th><th class="num">MCP Calls</th><th>Run</th>'
-            f"</tr></thead><tbody>{urows}</tbody></table></div>"
-        )
-
     json_payload = json.dumps(site_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     replacements = {
-        "{{PROTOCOL_BADGE}}": esc(protocol_badge),
-        "{{KICAD_VERSION}}": esc(kicad_version),
-        "{{KCT_JUDGE_VERSION}}": esc(kct_judge_version),
-        "{{HERO_KPIS_HTML}}": hero_kpis_html,
-        "{{V3_COMBO_COUNT}}": str(len(v3_combos)),
-        "{{V2_COMBO_COUNT}}": str(len(v2_combos)),
-        "{{BTN_V3_CLASS}}": "active" if default_view == "v3" else "",
-        "{{BTN_V2_CLASS}}": "active" if default_view == "v2" else "",
-        "{{BTN_V3_SELECTED}}": "true" if default_view == "v3" else "false",
-        "{{BTN_V2_SELECTED}}": "true" if default_view == "v2" else "false",
-        "{{V3_EMPTY_CLASS}}": "hidden" if not (default_view == "v3" and len(v3_combos) == 0) else "",
-        "{{SCORED_EXPLORER_CLASS}}": "hidden" if (default_view == "v3" and len(v3_combos) == 0) else "",
-        "{{INITIAL_BANNER_HTML}}": initial_banner_html,
-        "{{V3_EMPTY_HTML}}": v3_empty_html,
+        "{{DATASET_PILL}}": esc(dataset_pill),
+        "{{READOUT_STRIP_HTML}}": readout_strip_html,
+        "{{DATASET_CONTROL_HTML}}": dataset_control_html,
+        "{{INITIAL_PLOT_TITLE}}": esc(initial_plot_title),
         "{{INITIAL_PLOT_SVG}}": initial_plot_svg,
         "{{INITIAL_PLOT_READOUT}}": initial_plot_readout,
-        "{{INITIAL_FINDINGS_HTML}}": initial_findings_html,
         "{{INITIAL_LEADERBOARD_TABLE_HTML}}": initial_leaderboard_html,
-        "{{BOARD_TABS_HTML}}": board_tabs_html,
         "{{INITIAL_MATRIX_TABLE_HTML}}": initial_matrix_html,
         "{{INITIAL_INSPECTOR_HTML}}": initial_inspector_html,
-        "{{SELFTEST_COUNT}}": str(selftest_count),
-        "{{RUBRIC_ROWS_HTML}}": rubric_rows_html,
-        "{{CAPS_LIST_HTML}}": caps_list_html,
-        "{{PANEL_CALIBRATION_ROWS_HTML}}": panel_cal_rows,
-        "{{SELFTEST_ROWS_HTML}}": selftest_rows_html,
-        "{{UNJUDGED_COUNT}}": str(unjudged["total"]),
-        "{{UNJUDGED_GROUPS_HTML}}": "".join(unjudged_groups_html),
         "{{LATEST_DATE}}": esc(latest_date),
         "{{SITE_DATA_JSON}}": json_payload,
     }
@@ -1495,8 +1339,16 @@ def build_site(repo_root: Path, out_dir: Path, templates_dir: Path | None = None
         not_found_tpl = not_found_tpl.replace(token, val)
     (out_dir / "404.html").write_text(not_found_tpl, encoding="utf-8")
 
-    shutil.copy2(tpl_dir / "styles.css", out_dir / "styles.css")
-    shutil.copy2(tpl_dir / "app.js", out_dir / "app.js")
+    shutil.copyfile(tpl_dir / "styles.css", out_dir / "styles.css")
+    shutil.copyfile(tpl_dir / "app.js", out_dir / "app.js")
+
+    brand_src = tpl_dir / "assets" / "brand"
+    if brand_src.is_dir():
+        brand_dst = out_dir / "assets" / "brand"
+        brand_dst.mkdir(parents=True, exist_ok=True)
+        for asset in sorted(brand_src.iterdir()):
+            if asset.is_file():
+                shutil.copyfile(asset, brand_dst / asset.name)
 
     verify_output_hygiene(out_dir)
     return site_data
