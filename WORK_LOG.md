@@ -12,6 +12,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-23
 
+- **PR #47**: docs: name bench/curve as a user of the grader image override
+- **PR #45**: fix: bench/curve uses the grader image selected by flow.py
+- **Issue #46** (closed): JUDGING.md names only prepare and finalize as readers of PCBA_BENCH_GRADER_IMAGE; bench/curve reads it too
+- **Issue #38** (closed): bench/curve: use judging/flow.py's grader image selection instead of its own copy
 - **PR #43**: fix: flag local home paths in bench/finish and scrub runs in place
 - **Issue #41** (closed): Local home paths remain in archived runs under submissions/ (CLAUDE.md rule 1)
 - **PR #40**: feat: add kicad-tools-cli track, MCP call counts, unjudged trial runs
