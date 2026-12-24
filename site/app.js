@@ -117,14 +117,72 @@
   }
 
   function compute2DFrontier(combos, xKey, yKey) {
-    const pts = combos
+    let pts = combos
       .filter((c) => c[xKey] != null && c[yKey] != null && (state.view === "v2" || c.complete_suite))
       .map((c) => ({ key: c.key, x: c[xKey], y: c[yKey], combo: c }));
+    if (pts.some((p) => p.y > 0)) {
+      pts = pts.filter((p) => p.y > 0);
+    }
     const front = pts.filter(
       (p) => !pts.some((o) => o.key !== p.key && o.x <= p.x && o.y >= p.y && (o.x < p.x || o.y > p.y))
     );
     front.sort((a, b) => a.x - b.x || b.y - a.y);
     return front;
+  }
+
+  const LABEL_CANDIDATES = [
+    [10, -8, "start"],
+    [10, 15, "start"],
+    [10, 4, "start"],
+    [-10, -8, "end"],
+    [-10, 15, "end"],
+    [-10, 4, "end"],
+    [10, 20, "start"],
+    [-10, 20, "end"],
+    [0, -12, "middle"],
+    [0, 18, "middle"],
+    [12, -23, "start"],
+    [12, 29, "start"],
+    [-12, -23, "end"],
+    [-12, 29, "end"],
+    [28, -8, "start"],
+    [28, 15, "start"],
+    [-28, -8, "end"],
+    [-14, -38, "end"],
+    [-14, -53, "end"],
+    [-14, -68, "end"],
+    [14, -38, "start"],
+    [14, 44, "start"],
+    [-14, 44, "end"]
+  ];
+
+  function segsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+    const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) =>
+      (p3y - p1y) * (p2x - p1x) - (p2y - p1y) * (p3x - p1x);
+    const d1 = ccw(cx, cy, dx, dy, ax, ay);
+    const d2 = ccw(cx, cy, dx, dy, bx, by);
+    const d3 = ccw(ax, ay, bx, by, cx, cy);
+    const d4 = ccw(ax, ay, bx, by, dx, dy);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+  }
+
+  function segIntersectsBox(x1, y1, x2, y2, bx0, by0, bx1, by1) {
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      if (px >= bx0 && px <= bx1 && py >= by0 && py <= by1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function boxOverlapArea(a, b) {
+    const ix = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]));
+    const iy = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    return ix * iy;
   }
 
   function renderScatterPlot() {
@@ -148,11 +206,11 @@
     }
 
     const W = 640;
-    const H = 370;
-    const padL = 50;
-    const padR = 28;
-    const padT = 20;
-    const padB = 42;
+    const H = 384;
+    const padL = 52;
+    const padR = 26;
+    const padT = 28;
+    const padB = 44;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
@@ -178,7 +236,7 @@
     const sy = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
     const parts = [];
-    parts.push(`<svg class="pareto-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yMeta.label)} versus ${esc(xMeta.label)} scatter plot">`);
+    parts.push(`<svg id="pareto-svg" class="pareto-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(yMeta.label)} versus ${esc(xMeta.label)} scatter plot">`);
 
     const yTicks = state.yAxis === "mfr" ? [0, 2, 4, 6, 8, 10] : [0, 20, 40, 60, 80, 100];
     for (const yv of yTicks) {
@@ -198,29 +256,39 @@
 
     parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#232a36" stroke-width="1"/>`);
     parts.push(`<text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" fill="#8d97a5" font-family="ui-monospace, monospace" font-size="11">${esc(xMeta.label)} (lower is cheaper / faster -&gt;)</text>`);
-    parts.push(`<text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="#8d97a5" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 14 ${padT + plotH / 2})">${esc(yMeta.label)}</text>`);
+    parts.push(`<text x="15" y="${padT + plotH / 2}" text-anchor="middle" fill="#8d97a5" font-family="ui-monospace, monospace" font-size="11" transform="rotate(-90 15 ${padT + plotH / 2})">${esc(yMeta.label)}</text>`);
 
+    const frontSegs = [];
     if (state.showFrontier) {
       const front = compute2DFrontier(combos, state.xAxis, state.yAxis);
       if (front.length >= 1) {
         const d = [];
         for (let i = 0; i < front.length; i++) {
-          const fx = sx(front[i].x).toFixed(1);
-          const fy = sy(front[i].y).toFixed(1);
+          const fxNum = sx(front[i].x);
+          const fyNum = sy(front[i].y);
+          const fx = fxNum.toFixed(1);
+          const fy = fyNum.toFixed(1);
           if (i === 0) {
             d.push(`M ${fx} ${(H - padB).toFixed(1)} L ${fx} ${fy}`);
+            frontSegs.push([fxNum, H - padB, fxNum, fyNum]);
           } else {
-            const prevY = sy(front[i - 1].y).toFixed(1);
+            const prevXNum = sx(front[i - 1].x);
+            const prevYNum = sy(front[i - 1].y);
+            const prevY = prevYNum.toFixed(1);
             d.push(`L ${fx} ${prevY} L ${fx} ${fy}`);
+            frontSegs.push([prevXNum, prevYNum, fxNum, prevYNum]);
+            frontSegs.push([fxNum, prevYNum, fxNum, fyNum]);
           }
           if (i === front.length - 1) {
             d.push(`L ${(W - padR).toFixed(1)} ${fy}`);
+            frontSegs.push([fxNum, fyNum, W - padR, fyNum]);
           }
         }
         parts.push(`<path d="${d.join(" ")}" fill="none" stroke="#ffa028" stroke-width="1.75" stroke-opacity="0.72"/>`);
       }
     }
 
+    const pairSegs = [];
     if (state.pairLines) {
       const byModel = new Map();
       for (const c of combos) {
@@ -231,61 +299,144 @@
       }
       for (const pair of byModel.values()) {
         if (pair.bare && pair["kicad-tools"]) {
-          const x1 = sx(pair.bare[state.xAxis]).toFixed(1);
-          const y1 = sy(pair.bare[state.yAxis]).toFixed(1);
-          const x2 = sx(pair["kicad-tools"][state.xAxis]).toFixed(1);
-          const y2 = sy(pair["kicad-tools"][state.yAxis]).toFixed(1);
-          parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8d97a5" stroke-width="1.3" stroke-dasharray="4 3"/>`);
+          const x1 = sx(pair.bare[state.xAxis]);
+          const y1 = sy(pair.bare[state.yAxis]);
+          const x2 = sx(pair["kicad-tools"][state.xAxis]);
+          const y2 = sy(pair["kicad-tools"][state.yAxis]);
+          pairSegs.push([x1, y1, x2, y2]);
+          parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8d97a5" stroke-width="1.3" stroke-dasharray="4 3"/>`);
         }
       }
     }
 
-    const placedLabels = [];
+    const plotted = [];
     for (const c of combos) {
       const xv = c[state.xAxis];
       const yv = c[state.yAxis];
       if (xv == null || yv == null) continue;
-      const cx = sx(xv);
-      const cy = sy(yv);
+      plotted.push({ c, xv, yv, cx: sx(xv), cy: sy(yv) });
+    }
+
+    const placedBoxes = [];
+    const leaderParts = [];
+    const markerParts = [];
+    const labelParts = [];
+
+    for (const pt of plotted) {
+      const { c, xv, yv, cx, cy } = pt;
       const isHi = state.highlightedKey === c.key;
 
-      parts.push(`<g class="plot-node" data-combo-key="${esc(c.key)}" tabindex="0" role="button" aria-label="${esc(c.model + " " + c.track + ": " + yMeta.fmt(yv) + " at " + xMeta.fmt(xv))}">`);
+      markerParts.push(`<g class="plot-node" data-combo-key="${esc(c.key)}" tabindex="0" role="button" aria-label="${esc(c.model + " " + c.track + ": " + yMeta.fmt(yv) + " at " + xMeta.fmt(xv))}">`);
       if (isHi) {
-        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="none" stroke="#ffa028" stroke-width="1.6"/>`);
+        markerParts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" fill="none" stroke="#ffa028" stroke-width="1.6"/>`);
       }
       if (c.track === "bare") {
-        parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.8" fill="#3ee0e8" stroke="#0b0e13" stroke-width="1.4"/>`);
+        markerParts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.8" fill="#3ee0e8" stroke="#0b0e13" stroke-width="1.4"/>`);
       } else if (c.track === "kicad-tools") {
         const s = 6.0;
         const pts = `${cx.toFixed(1)},${(cy - s).toFixed(1)} ${(cx + s).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + s).toFixed(1)} ${(cx - s).toFixed(1)},${cy.toFixed(1)}`;
-        parts.push(`<polygon points="${pts}" fill="#ffa028" stroke="#0b0e13" stroke-width="1.4"/>`);
+        markerParts.push(`<polygon points="${pts}" fill="#ffa028" stroke="#0b0e13" stroke-width="1.4"/>`);
       } else {
         const s = 6.2;
         const pts = `${cx.toFixed(1)},${(cy - s).toFixed(1)} ${(cx + s).toFixed(1)},${(cy + s * 0.8).toFixed(1)} ${(cx - s).toFixed(1)},${(cy + s * 0.8).toFixed(1)}`;
-        parts.push(`<polygon points="${pts}" fill="#c6cdd6" stroke="#0b0e13" stroke-width="1.4"/>`);
+        markerParts.push(`<polygon points="${pts}" fill="#c6cdd6" stroke="#0b0e13" stroke-width="1.4"/>`);
       }
+      markerParts.push(`</g>`);
 
       const shortModel = c.model.replace(/^claude-/, "").replace(/^gpt-/, "gpt-");
       const lbl = `${shortModel} (${shortTk(c.track)})`;
-      const nearRight = cx > W - padR - 125;
-      let lx = nearRight ? cx - 9 : cx + 9;
-      let ly = nearRight && cy < padT + 46 ? cy + 14 : cy + 3;
-      const anchor = nearRight ? "end" : "start";
-      for (const prev of placedLabels) {
-        if (Math.abs(prev.x - lx) < 86 && Math.abs(prev.y - ly) < 13) {
-          ly = ly <= cy ? ly - 13 : ly + 13;
+      const tw = lbl.length * 6.45 + 4;
+      let best = null;
+
+      for (let pi = 0; pi < LABEL_CANDIDATES.length; pi++) {
+        const [dx, dy, anc] = LABEL_CANDIDATES[pi];
+        const lx = cx + dx;
+        const ly = cy + dy;
+        let bx0, bx1;
+        if (anc === "start") {
+          bx0 = lx - 2;
+          bx1 = lx + tw;
+        } else if (anc === "end") {
+          bx0 = lx - tw;
+          bx1 = lx + 2;
+        } else {
+          bx0 = lx - tw / 2 - 1;
+          bx1 = lx + tw / 2 + 1;
+        }
+        const by0 = ly - 9.5;
+        const by1 = ly + 2.5;
+
+        let cost = pi * 1.5;
+        if (bx0 < padL + 3 || bx1 > W - padR - 3 || by0 < 4 || by1 > H - padB - 3) {
+          cost += 50000;
+        } else if (by0 < padT + 2) {
+          cost += 120;
+        }
+        for (const ob of placedBoxes) {
+          const ov = boxOverlapArea([bx0 - 3, by0 - 1.5, bx1 + 3, by1 + 1.5], ob);
+          if (ov > 0) cost += 20000 + ov * 50;
+        }
+        for (const op of plotted) {
+          if (op.cx >= bx0 - 5 && op.cx <= bx1 + 5 && op.cy >= by0 - 5 && op.cy <= by1 + 5) {
+            cost += 8000;
+          }
+        }
+        for (const seg of frontSegs) {
+          if (segIntersectsBox(seg[0], seg[1], seg[2], seg[3], bx0 - 1.5, by0 - 1.5, bx1 + 1.5, by1 + 1.5)) {
+            cost += 2500;
+          }
+        }
+        for (const seg of pairSegs) {
+          if (segIntersectsBox(seg[0], seg[1], seg[2], seg[3], bx0, by0, bx1, by1)) {
+            cost += 400;
+          }
+        }
+        const candNearX = Math.max(bx0, Math.min(cx, bx1));
+        const candNearY = Math.max(by0, Math.min(cy, by1));
+        const candDist = Math.hypot(candNearX - cx, candNearY - cy);
+        if (candDist > 15) {
+          cost += 180 + candDist * 3;
+          for (const seg of frontSegs) {
+            if (segsIntersect(cx, cy, candNearX, candNearY, seg[0], seg[1], seg[2], seg[3])) {
+              cost += 3500;
+            }
+          }
+          for (const seg of pairSegs) {
+            if (segsIntersect(cx, cy, candNearX, candNearY, seg[0], seg[1], seg[2], seg[3])) {
+              cost += 500;
+            }
+          }
+        }
+        if (!best || cost < best.cost) {
+          best = { cost, lx, ly, anc, box: [bx0, by0, bx1, by1] };
         }
       }
-      placedLabels.push({ x: lx, y: ly });
+
+      placedBoxes.push(best.box);
+      const nearX = Math.max(best.box[0], Math.min(cx, best.box[2]));
+      const nearY = Math.max(best.box[1], Math.min(cy, best.box[3]));
+      const dist = Math.hypot(nearX - cx, nearY - cy);
+      if (dist > 15) {
+        const ux = (nearX - cx) / dist;
+        const uy = (nearY - cy) / dist;
+        leaderParts.push(
+          `<line x1="${(cx + ux * 7).toFixed(1)}" y1="${(cy + uy * 7).toFixed(1)}" x2="${nearX.toFixed(1)}" y2="${nearY.toFixed(1)}" stroke="#8d97a5" stroke-width="1" stroke-opacity="0.65"/>`
+        );
+      }
+
       const fill = isHi ? "#ffa028" : "#c6cdd6";
-      parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="${fill}" stroke="#0b0e13" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-family="ui-monospace, monospace" font-size="10.5">${esc(lbl)}</text>`);
-      parts.push(`</g>`);
+      labelParts.push(
+        `<text class="plot-node-label" data-combo-key="${esc(c.key)}" x="${best.lx.toFixed(1)}" y="${best.ly.toFixed(1)}" text-anchor="${best.anc}" fill="${fill}" stroke="#0b0e13" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" font-family="ui-monospace, monospace" font-size="10.5">${esc(lbl)}</text>`
+      );
     }
 
+    parts.push(...leaderParts);
+    parts.push(...markerParts);
+    parts.push(`<g class="plot-labels">${labelParts.join("")}</g>`);
     parts.push(`</svg>`);
     svgSlot.innerHTML = parts.join("");
 
-    svgSlot.querySelectorAll(".plot-node").forEach((node) => {
+    svgSlot.querySelectorAll(".plot-node, .plot-node-label").forEach((node) => {
       const key = node.getAttribute("data-combo-key");
       node.addEventListener("mouseenter", () => setHighlight(key));
       node.addEventListener("click", () => setHighlight(key));

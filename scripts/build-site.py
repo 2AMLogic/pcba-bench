@@ -801,11 +801,74 @@ def heat_class(attempted: bool, score: float | None, mfr: bool) -> str:
     return "heat-low"
 
 
+LABEL_CANDIDATES: tuple[tuple[float, float, str], ...] = (
+    (10.0, -8.0, "start"),
+    (10.0, 15.0, "start"),
+    (10.0, 4.0, "start"),
+    (-10.0, -8.0, "end"),
+    (-10.0, 15.0, "end"),
+    (-10.0, 4.0, "end"),
+    (10.0, 20.0, "start"),
+    (-10.0, 20.0, "end"),
+    (0.0, -12.0, "middle"),
+    (0.0, 18.0, "middle"),
+    (12.0, -23.0, "start"),
+    (12.0, 29.0, "start"),
+    (-12.0, -23.0, "end"),
+    (-12.0, 29.0, "end"),
+    (28.0, -8.0, "start"),
+    (28.0, 15.0, "start"),
+    (-28.0, -8.0, "end"),
+    (-14.0, -38.0, "end"),
+    (-14.0, -53.0, "end"),
+    (-14.0, -68.0, "end"),
+    (14.0, -38.0, "start"),
+    (14.0, 44.0, "start"),
+    (-14.0, 44.0, "end"),
+)
+
+
+def _segs_intersect(
+    ax: float, ay: float, bx: float, by: float, cx: float, cy: float, dx: float, dy: float
+) -> bool:
+    def ccw(p1x: float, p1y: float, p2x: float, p2y: float, p3x: float, p3y: float) -> float:
+        return (p3y - p1y) * (p2x - p1x) - (p2y - p1y) * (p3x - p1x)
+
+    d1 = ccw(cx, cy, dx, dy, ax, ay)
+    d2 = ccw(cx, cy, dx, dy, bx, by)
+    d3 = ccw(ax, ay, bx, by, cx, cy)
+    d4 = ccw(ax, ay, bx, by, dx, dy)
+    return ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and (
+        (d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0)
+    )
+
+
+def _seg_intersects_box(
+    x1: float, y1: float, x2: float, y2: float, bx0: float, by0: float, bx1: float, by1: float
+) -> bool:
+    steps = 20
+    for i in range(steps + 1):
+        t = i / steps
+        px = x1 + (x2 - x1) * t
+        py = y1 + (y2 - y1) * t
+        if bx0 <= px <= bx1 and by0 <= py <= by1:
+            return True
+    return False
+
+
+def _box_overlap_area(
+    a: tuple[float, float, float, float], b: tuple[float, float, float, float]
+) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    return ix * iy
+
+
 def render_initial_svg(combos: list[dict], view_label: str) -> str:
     if not combos:
         return ""
-    w, h = 640, 370
-    pad_l, pad_r, pad_t, pad_b = 50, 28, 20, 42
+    w, h = 640, 384
+    pad_l, pad_r, pad_t, pad_b = 52, 26, 28, 44
     plot_w = w - pad_l - pad_r
     plot_h = h - pad_t - pad_b
 
@@ -823,7 +886,7 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
         return pad_t + plot_h - ((v - y_min) / (y_max - y_min)) * plot_h
 
     parts = [
-        f'<svg class="pareto-svg" viewBox="0 0 {w} {h}" role="img" '
+        f'<svg id="pareto-svg" class="pareto-svg" viewBox="0 0 {w} {h}" role="img" '
         f'aria-label="Suite Score (0-100) versus Cost ($ USD) scatter plot ({esc(view_label)})">'
     ]
     for yv in (0, 20, 40, 60, 80, 100):
@@ -838,13 +901,13 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
         px = sx(xv)
         parts.append(f'<line x1="{px:.1f}" y1="{pad_t}" x2="{px:.1f}" y2="{h - pad_b}" stroke="#232a36" stroke-width="1"/>')
         parts.append(
-            f'<text x="{px:.1f}" y="{h - pad_b + 18}" text-anchor="middle" fill="#8d97a5" '
+            f'<text x="{px:.1f}" y="{h - pad_b + 17}" text-anchor="middle" fill="#8d97a5" '
             f'font-family="ui-monospace, monospace" font-size="11">${xv:.0f}</text>'
         )
     parts.append(f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="none" stroke="#232a36" stroke-width="1"/>')
     parts.append(
         f'<text x="{pad_l + plot_w / 2:.1f}" y="{h - 8}" text-anchor="middle" fill="#8d97a5" '
-        f'font-family="ui-monospace, monospace" font-size="11">Cost ($ USD) (lower is cheaper -&gt;)</text>'
+        f'font-family="ui-monospace, monospace" font-size="11">Cost ($ USD) (lower is cheaper / faster -&gt;)</text>'
     )
     parts.append(
         f'<text x="15" y="{pad_t + plot_h / 2:.1f}" text-anchor="middle" fill="#8d97a5" '
@@ -865,65 +928,135 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
         )
     ]
     front.sort(key=lambda c: (c["cost_usd"], -c["suite"]))
+    front_segs: list[tuple[float, float, float, float]] = []
     if front:
         d = []
         for idx, f in enumerate(front):
             fx, fy = sx(f["cost_usd"]), sy(f["suite"])
             if idx == 0:
                 d.append(f"M {fx:.1f} {h - pad_b:.1f} L {fx:.1f} {fy:.1f}")
+                front_segs.append((fx, float(h - pad_b), fx, fy))
             else:
+                prev_x = sx(front[idx - 1]["cost_usd"])
                 prev_y = sy(front[idx - 1]["suite"])
                 d.append(f"L {fx:.1f} {prev_y:.1f} L {fx:.1f} {fy:.1f}")
+                front_segs.append((prev_x, prev_y, fx, prev_y))
+                front_segs.append((fx, prev_y, fx, fy))
             if idx == len(front) - 1:
                 d.append(f"L {w - pad_r:.1f} {fy:.1f}")
-        parts.append(f'<path d="{" ".join(d)}" fill="none" stroke="#ffa028" stroke-width="1.75" stroke-opacity="0.7"/>')
+                front_segs.append((fx, fy, float(w - pad_r), fy))
+        parts.append(f'<path d="{" ".join(d)}" fill="none" stroke="#ffa028" stroke-width="1.75" stroke-opacity="0.72"/>')
 
     # Pairing lines
+    pair_segs: list[tuple[float, float, float, float]] = []
     by_m: dict[tuple[str, str], dict[str, dict]] = defaultdict(dict)
     for c in pts:
         by_m[(c["model"], c["harness"])][c["track"]] = c
     for tracks in by_m.values():
         if "bare" in tracks and "kicad-tools" in tracks:
             b, k = tracks["bare"], tracks["kicad-tools"]
+            x1, y1 = sx(b["cost_usd"]), sy(b["suite"])
+            x2, y2 = sx(k["cost_usd"]), sy(k["suite"])
+            pair_segs.append((x1, y1, x2, y2))
             parts.append(
-                f'<line x1="{sx(b["cost_usd"]):.1f}" y1="{sy(b["suite"]):.1f}" '
-                f'x2="{sx(k["cost_usd"]):.1f}" y2="{sy(k["suite"]):.1f}" '
-                f'stroke="#8d97a5" stroke-width="1.35" stroke-dasharray="4 3"/>'
+                f'<line x1="{x1:.1f}" y1="{y1:.1f}" '
+                f'x2="{x2:.1f}" y2="{y2:.1f}" '
+                f'stroke="#8d97a5" stroke-width="1.3" stroke-dasharray="4 3"/>'
             )
 
-    placed: list[tuple[float, float]] = []
-    for c in pts:
-        cx, cy = sx(c["cost_usd"]), sy(c["suite"])
-        parts.append(f'<g class="plot-node" data-combo-key="{esc(c["key"])}">')
+    plotted = [(c, sx(c["cost_usd"]), sy(c["suite"])) for c in pts]
+    placed_boxes: list[tuple[float, float, float, float]] = []
+    leader_parts: list[str] = []
+    marker_parts: list[str] = []
+    label_parts: list[str] = []
+
+    for c, cx, cy in plotted:
+        marker_parts.append(f'<g class="plot-node" data-combo-key="{esc(c["key"])}">')
         if c["track"] == "bare":
-            parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="#3ee0e8" stroke="#0b0e13" stroke-width="1.5"/>')
+            marker_parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.8" fill="#3ee0e8" stroke="#0b0e13" stroke-width="1.4"/>')
         elif c["track"] == "kicad-tools":
-            s = 6.2
+            s = 6.0
             poly = f"{cx:.1f},{cy - s:.1f} {cx + s:.1f},{cy:.1f} {cx:.1f},{cy + s:.1f} {cx - s:.1f},{cy:.1f}"
-            parts.append(f'<polygon points="{poly}" fill="#ffa028" stroke="#0b0e13" stroke-width="1.5"/>')
+            marker_parts.append(f'<polygon points="{poly}" fill="#ffa028" stroke="#0b0e13" stroke-width="1.4"/>')
         else:
-            s = 6.5
+            s = 6.2
             poly = f"{cx:.1f},{cy - s:.1f} {cx + s:.1f},{cy + s * 0.8:.1f} {cx - s:.1f},{cy + s * 0.8:.1f}"
-            parts.append(f'<polygon points="{poly}" fill="#c6cdd6" stroke="#0b0e13" stroke-width="1.5"/>')
+            marker_parts.append(f'<polygon points="{poly}" fill="#c6cdd6" stroke="#0b0e13" stroke-width="1.4"/>')
+        marker_parts.append("</g>")
 
         short_m = re.sub(r"^claude-", "", c["model"])
         short_tk = "kct" if c["track"] == "kicad-tools" else ("cli" if c["track"] == "kicad-tools-cli" else "bare")
         lbl = f"{short_m} ({short_tk})"
-        near_right = cx > w - pad_r - 130
-        lx = cx - 9 if near_right else cx + 9
-        ly = (cy + 14) if (near_right and cy < pad_t + 50) else (cy + 3)
-        anchor = "end" if near_right else "start"
-        for px, py in placed:
-            if abs(px - lx) < 88 and abs(py - ly) < 13:
-                ly = ly - 13 if ly <= cy else ly + 13
-        placed.append((lx, ly))
-        parts.append(
-            f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}" fill="#c6cdd6" '
-            'stroke="#0b0e13" stroke-width="3" stroke-linejoin="round" paint-order="stroke" '
+        tw = len(lbl) * 6.45 + 4.0
+
+        best_cost = math.inf
+        best_lx, best_ly, best_anc = cx + 10.0, cy - 8.0, "start"
+        best_box = (best_lx - 2.0, best_ly - 9.5, best_lx + tw, best_ly + 2.5)
+
+        for pi, (dx, dy, anc) in enumerate(LABEL_CANDIDATES):
+            lx, ly = cx + dx, cy + dy
+            if anc == "start":
+                bx0, bx1 = lx - 2.0, lx + tw
+            elif anc == "end":
+                bx0, bx1 = lx - tw, lx + 2.0
+            else:
+                bx0, bx1 = lx - tw / 2.0 - 1.0, lx + tw / 2.0 + 1.0
+            by0, by1 = ly - 9.5, ly + 2.5
+
+            cost = pi * 1.5
+            if bx0 < pad_l + 3 or bx1 > w - pad_r - 3 or by0 < 4 or by1 > h - pad_b - 3:
+                cost += 50000.0
+            elif by0 < pad_t + 2:
+                cost += 120.0
+            for ob in placed_boxes:
+                ov = _box_overlap_area((bx0 - 3.0, by0 - 1.5, bx1 + 3.0, by1 + 1.5), ob)
+                if ov > 0:
+                    cost += 20000.0 + ov * 50.0
+            for _, mcx, mcy in plotted:
+                if (bx0 - 5.0) <= mcx <= (bx1 + 5.0) and (by0 - 5.0) <= mcy <= (by1 + 5.0):
+                    cost += 8000.0
+            for seg in front_segs:
+                if _seg_intersects_box(seg[0], seg[1], seg[2], seg[3], bx0 - 1.5, by0 - 1.5, bx1 + 1.5, by1 + 1.5):
+                    cost += 2500.0
+            for seg in pair_segs:
+                if _seg_intersects_box(seg[0], seg[1], seg[2], seg[3], bx0, by0, bx1, by1):
+                    cost += 400.0
+            cand_nx = max(bx0, min(cx, bx1))
+            cand_ny = max(by0, min(cy, by1))
+            cand_dist = math.hypot(cand_nx - cx, cand_ny - cy)
+            if cand_dist > 15.0:
+                cost += 180.0 + cand_dist * 3.0
+                for seg in front_segs:
+                    if _segs_intersect(cx, cy, cand_nx, cand_ny, seg[0], seg[1], seg[2], seg[3]):
+                        cost += 3500.0
+                for seg in pair_segs:
+                    if _segs_intersect(cx, cy, cand_nx, cand_ny, seg[0], seg[1], seg[2], seg[3]):
+                        cost += 500.0
+            if cost < best_cost:
+                best_cost = cost
+                best_lx, best_ly, best_anc = lx, ly, anc
+                best_box = (bx0, by0, bx1, by1)
+
+        placed_boxes.append(best_box)
+        near_x = max(best_box[0], min(cx, best_box[2]))
+        near_y = max(best_box[1], min(cy, best_box[3]))
+        dist = math.hypot(near_x - cx, near_y - cy)
+        if dist > 15.0:
+            ux, uy = (near_x - cx) / dist, (near_y - cy) / dist
+            leader_parts.append(
+                f'<line x1="{cx + ux * 7.0:.1f}" y1="{cy + uy * 7.0:.1f}" '
+                f'x2="{near_x:.1f}" y2="{near_y:.1f}" stroke="#8d97a5" stroke-width="1" stroke-opacity="0.65"/>'
+            )
+        label_parts.append(
+            f'<text class="plot-node-label" data-combo-key="{esc(c["key"])}" '
+            f'x="{best_lx:.1f}" y="{best_ly:.1f}" text-anchor="{best_anc}" fill="#c6cdd6" '
+            'stroke="#0b0e13" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" '
             f'font-family="ui-monospace, monospace" font-size="10.5">{esc(lbl)}</text>'
         )
-        parts.append("</g>")
 
+    parts.extend(leader_parts)
+    parts.extend(marker_parts)
+    parts.append(f'<g class="plot-labels">{"".join(label_parts)}</g>')
     parts.append("</svg>")
     return "".join(parts)
 
