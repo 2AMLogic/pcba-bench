@@ -1,0 +1,40 @@
+name: tests
+
+# The two host suites (CLAUDE.md rule 5) and a leaderboard drift check. KiCad
+# tests skip here; they need the grader image (container/).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install zsh
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends zsh
+      # -v names every test, and every skipped test with its reason.
+      - name: Test (tests)
+        run: python3 -m unittest discover -v -s tests -p 'test_*.py'
+      - name: Test (judging)
+        if: ${{ !cancelled() }}
+        run: python3 -m unittest discover -v -s judging -p 'test_*.py'
+      - name: Check that results/RESULTS.md is current
+        if: ${{ !cancelled() }}
+        run: |
+          python3 results/render
+          if ! git diff --exit-code -- results/RESULTS.md; then
+            echo "::error file=results/RESULTS.md::results/RESULTS.md does not match the rows. Run 'python3 results/render' and commit the result; do not edit it by hand."
+            exit 1
+          fi

@@ -52,9 +52,11 @@ Not done:
   hint; "measured difficulty will replace them" ([README.md §Boards](README.md#boards)).
 - **Blinding is by instruction, not access control**
   ([JUDGING.md §Panel](JUDGING.md#panel)).
-- **The two benchmark test suites run by hand.** No PR workflow runs the
-  suites in CLAUDE.md rule 5. The KiCad-dependent tests skip outside the
-  grader image.
+- **The KiCad-dependent tests and `judging/selftest` run by hand** in the
+  grader image. CI ([`tests.yml`](.github/workflows/tests.yml)) runs the two
+  suites in CLAUDE.md rule 5 on pull requests and pushes to `main`, and fails
+  if `results/RESULTS.md` differs from what `results/render` produces. There
+  the KiCad-dependent tests skip, as does the OpenCode 1.19.6 integration test.
 
 The tracker is empty of work: no open issue is a work item (#30 is an
 automated digest), and the four issues filed so far (#20 to #23) are closed.
@@ -128,8 +130,7 @@ Only what the repository already rules out:
 2. Which model, harness and toolkit combos should the first v3 full-suite runs
    cover, and how many repeats of a condition are enough before its leaderboard
    position is read?
-3. Should CI run the two test suites in CLAUDE.md rule 5 on every pull
-   request, including the KiCad-dependent tests inside the grader image?
+3. Should CI also run the KiCad-dependent tests inside the grader image?
 4. Are headless drivers and track containers wanted for Codex CLI and opencode,
    to match the two that exist for Claude Code, or do those harnesses stay
    hand-driven?
