@@ -775,12 +775,6 @@ def fmt_min(val: float | None, dec: int = 0) -> str:
     return f"{val:.{dec}f}"
 
 
-def fmt_delta(val: float | None) -> str:
-    if val is None:
-        return "–"
-    return f"{val:+.2f}"
-
-
 def tk_badge_class(track: str) -> str:
     if track == "bare":
         return "tk-badge tk-bare"
@@ -1170,15 +1164,6 @@ def render_inspector_html(board: dict | None, runs: list[dict], label: str) -> s
         ),
     )
     size_txt = f'{board["max_board_mm"][0]} x {board["max_board_mm"][1]} mm max' if board["max_board_mm"] else "unconstrained outline"
-    reqs_html = "".join(
-        '<div class="req-item">'
-        f'<div class="req-top"><span class="req-id">{esc(req["id"])}</span>'
-        f'<span class="{"req-must" if req["must"] else "req-opt"}">{"MUST" if req["must"] else "OPTIONAL"}</span>'
-        f'<span class="req-cat">{esc(req["category"])}</span></div>'
-        f'<p class="req-text">{esc(req["text"])}</p>'
-        f'<p class="req-evidence">Evidence: {esc(req["evidence"])}</p></div>'
-        for req in board["requirements"]
-    )
 
     cards = []
     for r in sorted_runs:

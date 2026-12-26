@@ -75,14 +75,6 @@ def item_net(block: str, table: dict[str, str]) -> tuple[str | None, re.Match | 
     return m.group(3), m
 
 
-def net_ref(name: str, table: dict[str, str], like: re.Match) -> str:
-    """Spell a reference to `name` the way the matched form did."""
-    if like.group(1) is not None:
-        num = next(k for k, v in table.items() if v == name)
-        return f'(net {num} "{name}")' if like.group(2) is not None else f"(net {num})"
-    return f'(net "{name}")'
-
-
 def pcb_path(d: Path) -> Path:
     return d / "deliverable" / "board.kicad_pcb"
 
