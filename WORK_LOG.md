@@ -10,6 +10,12 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #52**: Run the two host test suites and a leaderboard drift check in CI
+- **Issue #34** (closed): Add a command-line-only kicad-tools track, and publish the v3 trial runs
+- **Issue #51** (closed): Run the two host test suites and a leaderboard drift check in CI
+
 ### 2026-12-23
 
 - **PR #47**: docs: name bench/curve as a user of the grader image override
