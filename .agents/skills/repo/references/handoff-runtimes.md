@@ -9,10 +9,14 @@ enabled, and that the command reaches the handoff hook from `.agents/`.
 Copy installs use the bridge and its sibling handoff script. Linked
 installs use the recorded channel's dispatcher to verify the bridge,
 handoff script, and minimum version. Check that `.claude/handoff.md` is
-gitignored.
+gitignored and that the reader's `python3` dependency is on `PATH`.
 
 ```bash
 (
+  command -v python3 >/dev/null 2>&1 || {
+    printf '%s\n' 'Handoff preflight needs python3 on PATH for the SessionStart reader.' >&2
+    exit 1
+  }
   git check-ignore -q .claude/handoff.md || exit 1
   # Select enabled entries explicitly because jq's // treats false as absent.
   AGY_CMDS="$(jq -sre '
@@ -55,6 +59,8 @@ gitignored.
 )
 ```
 
+If `python3` is missing, install Python 3 or add it to the runtime's
+`PATH`, then rerun the preflight.
 If the entry or its command is missing, disabled, or stale, re-run the
 installer in the consumer's copy or linked mode with `--no-codex` omitted.
 If the installer skipped local hooks because the workspace shares its hook

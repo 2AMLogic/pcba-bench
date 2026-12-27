@@ -258,23 +258,34 @@ age_label() {  # <hours>
     fi
 }
 
-# read_local_note <repo-root> <note-path> -> one JSON snapshot of the note:
+# read_local_note <repo-root> <note-path> <git-root> -> one JSON snapshot:
 # {age_hours, bytes, body, headers}, or status 1. The note is opened ONCE, by
 # walking from the checkout root without following symlinks, and everything is
 # read from that handle: a path that changes after it is resolved cannot redirect
 # the read. In-checkout symlinks are resolved first; anything that resolves
-# outside, or is not a regular file, yields nothing. `body` is null when the note
-# is over the inline cap; header scanning is bounded at 1 MiB.
+# outside, is tracked by Git, or is not a regular file yields nothing.
+# `body` is null over the inline cap; header scanning is bounded at 1 MiB.
 read_local_note() {
     python3 -I -S -c '
-import json, os, stat, sys, time
+import json, os, stat, subprocess, sys, time
 
-root, note, cap, max_headers = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+root, note, git_root = sys.argv[1:4]
+cap, max_headers = map(int, sys.argv[4:])
 root = os.path.realpath(root)
-target = os.path.realpath(note)
+entry = os.path.join(os.path.realpath(os.path.dirname(note)), os.path.basename(note))
+target = os.path.realpath(entry)
 prefix = os.path.join(root, "")
-if not target.startswith(prefix):
+if not entry.startswith(prefix) or not target.startswith(prefix):
     sys.exit(1)
+if git_root:
+    # Cleanup removes the directory entry, even when a symlinked parent
+    # puts that entry at a different path in the Git index.
+    paths = [os.path.relpath(path, root) for path in (note, entry)]
+    tracked = subprocess.check_output(
+        ["git", "--literal-pathspecs", "-C", root, "ls-files", "-z", "--", *paths]
+    )
+    if tracked:
+        sys.exit(1)
 *parents, name = target[len(prefix):].split("/")
 fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
 for part in parents:
@@ -296,7 +307,7 @@ print(json.dumps({
     "body": data.replace(b"\0", b"").decode("utf-8", "replace") if small else None,
     "headers": "\n".join(headers),
 }))
-' "$1" "$2" "$MAX_BODY_BYTES" "$MAX_HEADERS" 2>/dev/null
+' "$1" "$2" "$3" "$MAX_BODY_BYTES" "$MAX_HEADERS" 2>/dev/null
 }
 
 # emit_context <text> -> the ONE JSON object this hook is allowed to print.
@@ -439,9 +450,9 @@ fi
 [[ -n "$CWD" && -d "$CWD" ]] || exit 0
 # Keep final newlines in the root name so the containment check uses the
 # actual path. Git adds a single delimiter newline of its own.
-REPO_ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null && printf '.') || REPO_ROOT=""
-REPO_ROOT=${REPO_ROOT%$'\n.'}
-REPO_ROOT=$(CDPATH='' cd -P -- "${REPO_ROOT:-$CWD}" 2>/dev/null && printf '%s.' "$PWD") || exit 0
+GIT_ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null && printf '.') || GIT_ROOT=""
+GIT_ROOT=${GIT_ROOT%$'\n.'}
+REPO_ROOT=$(CDPATH='' cd -P -- "${GIT_ROOT:-$CWD}" 2>/dev/null && printf '%s.' "$PWD") || exit 0
 REPO_ROOT=${REPO_ROOT%.}
 
 # python3 does the contained read; without it the note cannot be opened safely.
@@ -451,7 +462,7 @@ if ! command -v python3 &>/dev/null; then
 fi
 
 NOTE="${REPO_ROOT%/}/.claude/handoff.md"
-if ! SNAPSHOT=$(read_local_note "$REPO_ROOT" "$NOTE"); then
+if ! SNAPSHOT=$(read_local_note "$REPO_ROOT" "$NOTE" "$GIT_ROOT"); then
     # No note HERE. Before going silent, the opt-in sibling scan (issue #257)
     # gets a chance to say whether there is one somewhere else - path and age
     # only. Unset root => sibling_context prints nothing => unchanged silence.

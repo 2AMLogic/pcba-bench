@@ -74,6 +74,19 @@ the detected runtime:
   `hooks/dispatch.sh`, wired per event; check 1b tells the two wirings apart,
   because they share no repair.
 
+Before checking Claude Code wiring, confirm that `python3` is on `PATH`.
+A missing interpreter blocks the preflight. Install Python 3 or add it to
+the runtime's `PATH`, then rerun the check.
+
+```bash
+(
+  command -v python3 >/dev/null 2>&1 || {
+    printf '%s\n' 'Handoff preflight needs python3 on PATH for the SessionStart reader.' >&2
+    exit 1
+  }
+)
+```
+
 Why each rule is shaped the way it is lives in the header of
 `commands/repo/tests/test-handoff-preflight.sh` — **read it before changing
 anything here.** That file pins much of this section by mutation-verified

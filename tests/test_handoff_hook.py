@@ -21,6 +21,7 @@ class HandoffHookTests(unittest.TestCase):
         self.repo = self.temp / "checkout"
         self.repo.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
+        (self.repo / ".gitignore").write_text("/.claude/handoff.md\n")
         self.cwd = self.repo / "subdir"
         self.cwd.mkdir()
         self.note = self.repo / ".claude" / "handoff.md"
@@ -54,6 +55,26 @@ class HandoffHookTests(unittest.TestCase):
     def notice(self):
         step, = self.start_antigravity()["injectSteps"]
         return step["systemMessage"]["systemMessage"]
+
+    def test_tracked_note_is_silent(self):
+        self.note.parent.mkdir()
+        self.note.write_text(FIXTURE_BODY)
+        subprocess.run(["git", "add", "-f", "--", ".claude/handoff.md"],
+                       cwd=self.repo, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Handoff Test", "-c", "user.email=handoff@example.invalid",
+             "-c", "commit.gpgsign=false", "commit", "-qm", "Track the note"],
+            cwd=self.repo, check=True,
+        )
+        self.assertEqual(self.start_antigravity(), {})
+
+    def test_tracked_note_behind_local_directory_symlink_is_silent(self):
+        local = self.repo / "local"
+        local.mkdir()
+        (local / "handoff.md").write_text(FIXTURE_BODY)
+        subprocess.run(["git", "add", "--", "local/handoff.md"], cwd=self.repo, check=True)
+        self.note.parent.symlink_to(local, target_is_directory=True)
+        self.assertEqual(self.start_antigravity(), {})
 
     def test_antigravity_notice_never_carries_note_text(self):
         self.note.parent.mkdir()
