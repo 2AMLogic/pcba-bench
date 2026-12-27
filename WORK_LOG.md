@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #56**: Remove dead code in site builder, grader self-test and site test
+- **Issue #55** (closed): Remove dead code in site builder, grader self-test and site test
+
 ### 2026-12-25
 
 - **PR #52**: Run the two host test suites and a leaderboard drift check in CI
