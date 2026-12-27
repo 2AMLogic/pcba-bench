@@ -104,7 +104,7 @@ MAX_SIBLING_DIRS=64
 MAX_BODY_BYTES=10240
 MAX_HEADERS=9
 
-SCRIPT_DIR="$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")" && pwd 2>/dev/null || echo ".")"
+SCRIPT_DIR="$(CDPATH='' cd "$(dirname "${BASH_SOURCE[0]}")" && pwd 2>/dev/null || echo ".")"
 
 # =============================================================================
 # LINKED-MODE RUNTIME OUTPUT (INSTALLER-CONTRACT.md L4, repo#880) — the same
@@ -258,6 +258,31 @@ age_label() {  # <hours>
     fi
 }
 
+# Resolve parent directories physically and follow a bounded chain of note
+# symlinks. Print only a readable regular file inside this checkout. The dot
+# suffix keeps command substitution from stripping a filename's final newline.
+resolve_local_note() (
+    local path="$1" target links=0
+    while :; do
+        CDPATH='' cd -P -- "${path%/*}/" 2>/dev/null || return 1
+        path="${PWD%/}/${path##*/}"
+        if [[ ! -L "$path" ]]; then
+            [[ "$path" == "${REPO_ROOT%/}/"* && -f "$path" && -r "$path" ]] || return 1
+            printf '%s.' "$path"
+            return 0
+        fi
+
+        (( links < 40 )) || return 1
+        links=$(( links + 1 ))
+        target=$(readlink "$path" 2>/dev/null && printf '.') || return 1
+        target=${target%$'\n.'}
+        case "$target" in
+            /*) path="$target" ;;
+            *) path="${PWD%/}/$target" ;;
+        esac
+    done
+)
+
 # emit_context <text> -> the ONE JSON object this hook is allowed to print.
 # Every emitting path funnels through here so the output contract (exactly one
 # well-formed object, or silence) has a single implementation. Never emits
@@ -396,11 +421,15 @@ fi
 # when it is not a git repo, mirroring the original proposal's
 # `root=$(git rev-parse --show-toplevel) || root=$PWD`.
 [[ -n "$CWD" && -d "$CWD" ]] || exit 0
-REPO_ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null) || REPO_ROOT=""
-[[ -n "$REPO_ROOT" ]] || REPO_ROOT="$CWD"
+# Keep final newlines in the root name so the containment check uses the
+# actual path. Git adds a single delimiter newline of its own.
+REPO_ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null && printf '.') || REPO_ROOT=""
+REPO_ROOT=${REPO_ROOT%$'\n.'}
+REPO_ROOT=$(CDPATH='' cd -P -- "${REPO_ROOT:-$CWD}" 2>/dev/null && printf '%s.' "$PWD") || exit 0
+REPO_ROOT=${REPO_ROOT%.}
 
-NOTE="$REPO_ROOT/.claude/handoff.md"
-if [[ ! -f "$NOTE" || ! -r "$NOTE" ]]; then
+NOTE="${REPO_ROOT%/}/.claude/handoff.md"
+if ! NOTE_PATH=$(resolve_local_note "$NOTE"); then
     # No note HERE. Before going silent, the opt-in sibling scan (issue #257)
     # gets a chance to say whether there is one somewhere else - path and age
     # only. Unset root => sibling_context prints nothing => unchanged silence.
@@ -409,8 +438,9 @@ if [[ ! -f "$NOTE" || ! -r "$NOTE" ]]; then
     emit_context "$SIB_CONTEXT"
     exit 0
 fi
+NOTE_PATH=${NOTE_PATH%.}
 
-AGE_H=$(note_age_hours "$NOTE") || AGE_H=""
+AGE_H=$(note_age_hours "$NOTE_PATH") || AGE_H=""
 [[ "$AGE_H" =~ ^[0-9]+$ ]] || { log_hook_error "could not stat mtime of $NOTE - emitting no context"; exit 0; }
 AGE_LABEL=$(age_label "$AGE_H")
 
@@ -431,12 +461,12 @@ fi
 # Above the cap, fall back to that outline plus an explicit oversize warning so a
 # pathological note cannot bloat every launch. The read-in-full / one-shot
 # directive below is appended in BOTH branches.
-NOTE_BYTES=$(wc -c < "$NOTE" 2>/dev/null | tr -d '[:space:]') || NOTE_BYTES=""
+NOTE_BYTES=$(wc -c < "$NOTE_PATH" 2>/dev/null | tr -d '[:space:]') || NOTE_BYTES=""
 [[ "$NOTE_BYTES" =~ ^[0-9]+$ ]] || NOTE_BYTES=0
 
 if (( NOTE_BYTES <= MAX_BODY_BYTES )); then
     # Full body inline. `|| BODY=""` keeps a read failure on the fail-open path.
-    BODY=$(cat "$NOTE" 2>/dev/null) || BODY=""
+    BODY=$(cat "$NOTE_PATH" 2>/dev/null) || BODY=""
     CONTEXT="$CONTEXT
 
 The full note follows between the markers - read it now:
@@ -448,7 +478,7 @@ else
     # Oversize fallback: headers only. `|| true` because grep exits 1 when the
     # note has no headers at all (a valid, non-error state) and head closing the
     # pipe early can surface as a non-zero status.
-    HEADERS=$(grep -E '^#{1,2} ' "$NOTE" 2>/dev/null | head -n "$MAX_HEADERS" | sed 's/^#* *//' || true)
+    HEADERS=$(grep -E '^#{1,2} ' "$NOTE_PATH" 2>/dev/null | head -n "$MAX_HEADERS" | sed 's/^#* *//' || true)
     CONTEXT="$CONTEXT
   OVERSIZE: this note is ${NOTE_BYTES} bytes, above the ${MAX_BODY_BYTES}-byte
             inline cap, so only its section headers are shown below. Open the
