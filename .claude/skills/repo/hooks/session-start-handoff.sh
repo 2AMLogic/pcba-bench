@@ -258,30 +258,46 @@ age_label() {  # <hours>
     fi
 }
 
-# Resolve parent directories physically and follow a bounded chain of note
-# symlinks. Print only a readable regular file inside this checkout. The dot
-# suffix keeps command substitution from stripping a filename's final newline.
-resolve_local_note() (
-    local path="$1" target links=0
-    while :; do
-        CDPATH='' cd -P -- "${path%/*}/" 2>/dev/null || return 1
-        path="${PWD%/}/${path##*/}"
-        if [[ ! -L "$path" ]]; then
-            [[ "$path" == "${REPO_ROOT%/}/"* && -f "$path" && -r "$path" ]] || return 1
-            printf '%s.' "$path"
-            return 0
-        fi
+# read_local_note <repo-root> <note-path> -> one JSON snapshot of the note:
+# {age_hours, bytes, body, headers}, or status 1. The note is opened ONCE, by
+# walking from the checkout root without following symlinks, and everything is
+# read from that handle: a path that changes after it is resolved cannot redirect
+# the read. In-checkout symlinks are resolved first; anything that resolves
+# outside, or is not a regular file, yields nothing. `body` is null when the note
+# is over the inline cap; header scanning is bounded at 1 MiB.
+read_local_note() {
+    python3 -I -S -c '
+import json, os, stat, sys, time
 
-        (( links < 40 )) || return 1
-        links=$(( links + 1 ))
-        target=$(readlink "$path" 2>/dev/null && printf '.') || return 1
-        target=${target%$'\n.'}
-        case "$target" in
-            /*) path="$target" ;;
-            *) path="${PWD%/}/$target" ;;
-        esac
-    done
-)
+root, note, cap, max_headers = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+root = os.path.realpath(root)
+target = os.path.realpath(note)
+prefix = os.path.join(root, "")
+if not target.startswith(prefix):
+    sys.exit(1)
+*parents, name = target[len(prefix):].split("/")
+fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+for part in parents:
+    fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+info = os.fstat(fd)
+if not stat.S_ISREG(info.st_mode):
+    sys.exit(1)
+with os.fdopen(fd, "rb") as handle:
+    data = handle.read(1048576)
+small = len(data) <= cap
+headers = [] if small else [
+    line.lstrip(b"#").lstrip(b" ").decode("utf-8", "replace")
+    for line in data.split(b"\n") if line.startswith((b"# ", b"## "))
+][:max_headers]
+print(json.dumps({
+    "age_hours": max(0, int((time.time() - info.st_mtime) // 3600)),
+    "bytes": max(info.st_size, len(data)),
+    "body": data.replace(b"\0", b"").decode("utf-8", "replace") if small else None,
+    "headers": "\n".join(headers),
+}))
+' "$1" "$2" "$MAX_BODY_BYTES" "$MAX_HEADERS" 2>/dev/null
+}
 
 # emit_context <text> -> the ONE JSON object this hook is allowed to print.
 # Every emitting path funnels through here so the output contract (exactly one
@@ -428,8 +444,14 @@ REPO_ROOT=${REPO_ROOT%$'\n.'}
 REPO_ROOT=$(CDPATH='' cd -P -- "${REPO_ROOT:-$CWD}" 2>/dev/null && printf '%s.' "$PWD") || exit 0
 REPO_ROOT=${REPO_ROOT%.}
 
+# python3 does the contained read; without it the note cannot be opened safely.
+if ! command -v python3 &>/dev/null; then
+    log_hook_error "python3 not found in PATH - emitting no context"
+    exit 0
+fi
+
 NOTE="${REPO_ROOT%/}/.claude/handoff.md"
-if ! NOTE_PATH=$(resolve_local_note "$NOTE"); then
+if ! SNAPSHOT=$(read_local_note "$REPO_ROOT" "$NOTE"); then
     # No note HERE. Before going silent, the opt-in sibling scan (issue #257)
     # gets a chance to say whether there is one somewhere else - path and age
     # only. Unset root => sibling_context prints nothing => unchanged silence.
@@ -438,10 +460,8 @@ if ! NOTE_PATH=$(resolve_local_note "$NOTE"); then
     emit_context "$SIB_CONTEXT"
     exit 0
 fi
-NOTE_PATH=${NOTE_PATH%.}
-
-AGE_H=$(note_age_hours "$NOTE_PATH") || AGE_H=""
-[[ "$AGE_H" =~ ^[0-9]+$ ]] || { log_hook_error "could not stat mtime of $NOTE - emitting no context"; exit 0; }
+AGE_H=$(printf '%s' "$SNAPSHOT" | jq -r '.age_hours') || AGE_H=""
+[[ "$AGE_H" =~ ^[0-9]+$ ]] || { log_hook_error "could not read the age of $NOTE - emitting no context"; exit 0; }
 AGE_LABEL=$(age_label "$AGE_H")
 
 CONTEXT="A /repo:handoff note is pending in this repository.
@@ -461,12 +481,12 @@ fi
 # Above the cap, fall back to that outline plus an explicit oversize warning so a
 # pathological note cannot bloat every launch. The read-in-full / one-shot
 # directive below is appended in BOTH branches.
-NOTE_BYTES=$(wc -c < "$NOTE_PATH" 2>/dev/null | tr -d '[:space:]') || NOTE_BYTES=""
+NOTE_BYTES=$(printf '%s' "$SNAPSHOT" | jq -r '.bytes') || NOTE_BYTES=""
 [[ "$NOTE_BYTES" =~ ^[0-9]+$ ]] || NOTE_BYTES=0
 
 if (( NOTE_BYTES <= MAX_BODY_BYTES )); then
     # Full body inline. `|| BODY=""` keeps a read failure on the fail-open path.
-    BODY=$(cat "$NOTE_PATH" 2>/dev/null) || BODY=""
+    BODY=$(printf '%s' "$SNAPSHOT" | jq -r '.body // empty') || BODY=""
     CONTEXT="$CONTEXT
 
 The full note follows between the markers - read it now:
@@ -475,10 +495,8 @@ The full note follows between the markers - read it now:
 $BODY
 ----- END HANDOFF NOTE -----"
 else
-    # Oversize fallback: headers only. `|| true` because grep exits 1 when the
-    # note has no headers at all (a valid, non-error state) and head closing the
-    # pipe early can surface as a non-zero status.
-    HEADERS=$(grep -E '^#{1,2} ' "$NOTE_PATH" 2>/dev/null | head -n "$MAX_HEADERS" | sed 's/^#* *//' || true)
+    # Oversize fallback: headers only, taken from the same snapshot.
+    HEADERS=$(printf '%s' "$SNAPSHOT" | jq -r '.headers') || HEADERS=""
     CONTEXT="$CONTEXT
   OVERSIZE: this note is ${NOTE_BYTES} bytes, above the ${MAX_BODY_BYTES}-byte
             inline cap, so only its section headers are shown below. Open the

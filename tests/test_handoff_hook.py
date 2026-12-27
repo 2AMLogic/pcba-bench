@@ -10,6 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_BODY = "Pending work for this checkout."
+OUTSIDE_BODY = "Text from outside the checkout."
+READER = ROOT / ".claude" / "skills" / "repo" / "hooks" / "session-start-handoff.sh"
 
 
 @unittest.skipUnless(shutil.which("jq"), "handoff hook needs jq")
@@ -41,21 +43,62 @@ class HandoffHookTests(unittest.TestCase):
         )
         return json.loads(result.stdout)
 
-    def test_regular_note_reaches_interactive_session(self):
+    def read_note(self):
+        result = subprocess.run(
+            [str(READER)],
+            input=json.dumps({"source": "startup", "cwd": str(self.cwd)}),
+            capture_output=True, text=True, check=True, env=self.env, timeout=10,
+        )
+        return json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"]
+
+    def notice(self):
+        step, = self.start_antigravity()["injectSteps"]
+        return step["systemMessage"]["systemMessage"]
+
+    def test_antigravity_notice_never_carries_note_text(self):
         self.note.parent.mkdir()
-        self.note.write_text(FIXTURE_BODY)
-        message = self.start_antigravity()["injectSteps"][0]["systemMessage"]
-        self.assertIn(FIXTURE_BODY, message["systemMessage"])
+        for size, body in (
+            ("inline", f"# {FIXTURE_BODY}\n"),
+            ("oversize", f"# {FIXTURE_BODY}\n" + "x" * 20000),
+        ):
+            with self.subTest(size):
+                self.note.write_text(body)
+                self.assertIn(FIXTURE_BODY, self.read_note())
+                self.assertIn("note is pending at .claude/handoff.md", self.notice())
+                self.assertNotIn(FIXTURE_BODY, self.notice())
 
         self.env["LOOM_ROLE"] = "judge"
         self.assertEqual(self.start_antigravity(), {})
 
-    def test_local_symlink_target_reaches_interactive_session(self):
+    def test_local_symlink_target_is_read(self):
         self.note.parent.mkdir()
         (self.repo / "local-note.md").write_text(FIXTURE_BODY)
         self.note.symlink_to("../local-note.md")
-        message = self.start_antigravity()["injectSteps"][0]["systemMessage"]
-        self.assertIn(FIXTURE_BODY, message["systemMessage"])
+        self.assertIn(FIXTURE_BODY, self.read_note())
+
+    def test_note_swapped_during_startup_is_not_followed(self):
+        """Replace the note with an outside link after the first lookup of it."""
+        self.note.parent.mkdir()
+        self.note.write_text(FIXTURE_BODY)
+        outside = self.temp / "outside.md"
+        outside.write_text(OUTSIDE_BODY)
+        shims = self.temp / "bin"
+        shims.mkdir()
+        for tool in ("python3", "stat"):
+            shim = shims / tool
+            shim.write_text(
+                "#!/bin/sh\n"
+                f'{shutil.which(tool)} "$@"\n'
+                "status=$?\n"
+                f'ln -sfn "{outside}" "{self.note}"\n'
+                "exit $status\n"
+            )
+            shim.chmod(0o755)
+        self.env["PATH"] = f"{shims}{os.pathsep}{self.env['PATH']}"
+        context = self.read_note()
+        self.assertTrue(self.note.is_symlink())
+        self.assertIn(FIXTURE_BODY, context)
+        self.assertNotIn(OUTSIDE_BODY, context)
 
     def test_outside_note_symlink_is_silent(self):
         self.note.parent.mkdir()
