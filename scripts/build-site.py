@@ -27,6 +27,9 @@ import tomllib
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_REPO_ROOT = SCRIPT_DIR.parent
 
+sys.path.insert(0, str(DEFAULT_REPO_ROOT / "results"))
+import ranking  # noqa: E402
+
 RUBRIC_WEIGHTS = {"A": 25, "B": 25, "C": 20, "D": 15, "E": 10, "F": 5}
 
 
@@ -247,49 +250,6 @@ def mean_or_none(values) -> float | None:
     return statistics.mean(present) if present else None
 
 
-def pareto_tiers(items: list[dict]) -> tuple[dict[str, int], str]:
-    timed = [item for item in items if item.get("time_min") is not None]
-    use_usd = bool(timed) and all(item.get("cost_usd") is not None for item in timed)
-    basis = "usd" if use_usd else "tokens"
-    key = "cost_usd" if use_usd else "tokens"
-
-    points: list[tuple[str, tuple[float, float, float]]] = []
-    for item in timed:
-        spend = item.get(key)
-        if spend is not None:
-            points.append((item["key"], (-round(item["suite"], 4), round(item["time_min"], 4), round(spend, 6))))
-
-    def dominated(x: tuple[float, float, float], others: list[tuple[float, float, float]]) -> bool:
-        return any(all(o[i] <= x[i] for i in range(3)) and o != x for o in others)
-
-    tiers: dict[str, int] = {}
-    remaining = list(points)
-    tier = 1
-    while remaining:
-        vals = [v for _, v in remaining]
-        front = [(k, v) for k, v in remaining if not dominated(v, vals)]
-        for k, _ in front:
-            tiers[k] = tier
-        front_keys = {k for k, _ in front}
-        remaining = [(k, v) for k, v in remaining if k not in front_keys]
-        tier += 1
-    return tiers, basis
-
-
-def competition_ranks(items: list[dict], field: str, descending: bool = False, ndigits: int = 4) -> dict[str, int]:
-    present = [(item["key"], round(item[field], ndigits)) for item in items if item.get(field) is not None]
-    present.sort(key=lambda pair: (-pair[1] if descending else pair[1], pair[0]))
-    ranks: dict[str, int] = {}
-    prev_val = None
-    prev_rank = 0
-    for idx, (k, val) in enumerate(present, 1):
-        rank = prev_rank if val == prev_val else idx
-        ranks[k] = rank
-        prev_val = val
-        prev_rank = rank
-    return ranks
-
-
 def summarize_failed_gates(gates: dict | None) -> list[str]:
     if not gates:
         return []
@@ -482,28 +442,7 @@ def build_combos(runs: list[dict], board_ids: list[str], include_limit: bool) ->
             c["rank_c"] = None
         return ordered, "usd"
 
-    eligible = [c for c in raw_combos if c["complete_suite"]]
-    if any(c["mfr"] > 0 for c in eligible):
-        eligible = [c for c in eligible if c["mfr"] > 0]
-    tiers, spend_basis = pareto_tiers(eligible)
-    q_ranks = competition_ranks(raw_combos, "suite", descending=True, ndigits=1)
-    t_ranks = competition_ranks(eligible, "time_min", descending=False, ndigits=1)
-    spend_field = "cost_usd" if spend_basis == "usd" else "tokens"
-    c_ranks = competition_ranks(eligible, spend_field, descending=False, ndigits=4)
-
-    ordered = sorted(
-        raw_combos,
-        key=lambda c: (
-            tiers.get(c["key"], math.inf),
-            0 if c["complete_suite"] else 1,
-            -c["suite"],
-            c["time_min"] if c["time_min"] is not None else math.inf,
-            c[spend_field] if c[spend_field] is not None else math.inf,
-            c["model"],
-            c["harness"],
-            c["track"],
-        ),
-    )
+    ordered, tiers, q_ranks, t_ranks, c_ranks, spend_basis = ranking.rank_combos(raw_combos)
     for c in ordered:
         k = c["key"]
         tier = tiers.get(k)

@@ -166,7 +166,7 @@ class FrozenCatalog(unittest.TestCase):
         # Invoke the unmodified entry points in a fresh private repository.
         shutil.copytree(HERE, self.repo / "judging", ignore=shutil.ignore_patterns("__pycache__", "out"))
         shutil.copytree(HERE.parent / "boards" / BOARD, self.repo / "boards" / BOARD)
-        for name in ("prompts/judge.md", "RUBRIC.md", "results/render"):
+        for name in ("prompts/judge.md", "RUBRIC.md", "results/render", "results/ranking.py"):
             dest = self.repo / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(HERE.parent / name, dest)
