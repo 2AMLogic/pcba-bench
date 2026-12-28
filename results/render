@@ -15,11 +15,15 @@ import json
 import math
 import re
 import statistics
+import sys
 import tomllib
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import ranking  # noqa: E402
+
 BOARDS = sorted(p.name for p in (HERE.parent / "boards").iterdir() if (p / "board.toml").is_file())
 
 
@@ -116,55 +120,6 @@ def at_minutes(row: dict, minutes: float) -> str:
     """Manufacturable boards at a given time, read off the run's snapshot curve."""
     reached = [p for p in row.get("curve") or [] if p[0] <= minutes]
     return str(reached[-1][2]) if reached else "–"
-
-
-def pareto_tiers(items: list[dict]) -> tuple[dict[str, int], str]:
-    """Assign 1-based Pareto front tiers (`1` = frontier) over `(Suite ↑, Time ↓, Spend ↓)`.
-
-    Returns `(id -> tier, spend_basis)` where `spend_basis` is `"usd"` when every time-measured
-    item has a USD cost, else `"tokens"`.
-    """
-    timed = [item for item in items if item.get("time_min") is not None]
-    use_usd = bool(timed) and all(item.get("cost_usd") is not None for item in timed)
-    basis = "usd" if use_usd else "tokens"
-    key = "cost_usd" if use_usd else "tokens"
-
-    points: list[tuple[str, tuple[float, float, float]]] = []
-    for item in timed:
-        spend = item.get(key)
-        if spend is not None:
-            points.append((item["key"], (-round(item["suite"], 4), round(item["time_min"], 4), round(spend, 6))))
-
-    def dominated(x: tuple[float, float, float], others: list[tuple[float, float, float]]) -> bool:
-        return any(all(o[i] <= x[i] for i in range(3)) and o != x for o in others)
-
-    tiers: dict[str, int] = {}
-    remaining = list(points)
-    tier = 1
-    while remaining:
-        vals = [v for _, v in remaining]
-        front = [(k, v) for k, v in remaining if not dominated(v, vals)]
-        for k, _ in front:
-            tiers[k] = tier
-        front_keys = {k for k, _ in front}
-        remaining = [(k, v) for k, v in remaining if k not in front_keys]
-        tier += 1
-    return tiers, basis
-
-
-def competition_ranks(items: list[dict], field: str, descending: bool = False, ndigits: int = 4) -> dict[str, int]:
-    """1-based standard competition ranking (ties share rank); items missing `field` are omitted."""
-    present = [(item["key"], round(item[field], ndigits)) for item in items if item.get(field) is not None]
-    present.sort(key=lambda pair: (-pair[1] if descending else pair[1], pair[0]))
-    ranks: dict[str, int] = {}
-    prev_val = None
-    prev_rank = 0
-    for idx, (k, val) in enumerate(present, 1):
-        rank = prev_rank if val == prev_val else idx
-        ranks[k] = rank
-        prev_val = val
-        prev_rank = rank
-    return ranks
 
 
 def aggregate_combos(rows: list[dict], boards: list[str], prices: dict, include_limit: bool = False) -> list[dict]:
@@ -279,16 +234,7 @@ def render_judge_calibration(rows: list[dict]) -> list[str]:
 def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_heading: str) -> list[str]:
     """Render combo Pareto table + individual runs table for one board set."""
     combos = aggregate_combos(runs, boards, prices, include_limit=False)
-    # Only combos that attempted the full target board set compete on the Pareto frontier
-    # (prevents early-bailing partial runs from claiming F1 via low time/cost).
-    eligible = [c for c in combos if c["complete_suite"]]
-    if any(c["mfr"] > 0 for c in eligible):
-        eligible = [c for c in eligible if c["mfr"] > 0]
-    tiers, spend_basis = pareto_tiers(eligible)
-    q_ranks = competition_ranks(combos, "suite", descending=True, ndigits=1)
-    t_ranks = competition_ranks(eligible, "time_min", descending=False, ndigits=1)
-    spend_field = "cost_usd" if spend_basis == "usd" else "tokens"
-    c_ranks = competition_ranks(eligible, spend_field, descending=False, ndigits=4)
+    ordered, tiers, q_ranks, t_ranks, c_ranks, spend_basis = ranking.rank_combos(combos)
 
     basis_note = ("Pareto fronts (`Front`) and cost rank (`#$`) compare **USD cost** among complete runs."
                   if spend_basis == "usd" else
@@ -299,19 +245,6 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
         "| Front | Model | Harness | Toolkit | Runs | Suite | Mfr | Time (m) | Cost | Tokens | $/Mfr | min/Mfr | #Q | #T | #$ |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
-    ordered = sorted(
-        combos,
-        key=lambda c: (
-            tiers.get(c["key"], math.inf),
-            0 if c["complete_suite"] else 1,
-            -c["suite"],
-            c["time_min"] if c["time_min"] is not None else math.inf,
-            c[spend_field] if c[spend_field] is not None else math.inf,
-            c["model"],
-            c["harness"],
-            c["track"],
-        ),
-    )
     for c in ordered:
         k = c["key"]
         if k in tiers:
@@ -345,7 +278,7 @@ def render_open_suite(runs: list[dict], boards: list[str], prices: dict, runs_he
         })
     if any(x["mfr"] > 0 for x in run_items):
         run_items = [x for x in run_items if x["mfr"] > 0]
-    run_tiers, _ = pareto_tiers(run_items)
+    run_tiers, _ = ranking.pareto_tiers(run_items)
     head = " | ".join(b[:2] for b in boards)
     sep = "---|" * len(boards)
     out += [
