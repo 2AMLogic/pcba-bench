@@ -15,7 +15,7 @@ pcba-bench has ten boards, ranging from a single LED to a BLDC motor controller,
 - Unattempted boards score 0. The **suite score** is the mean over all ten boards.
 - A separate **Manufacturable** count records how many boards would pass fab with no further work.
 
-Each run is a **model + harness + toolkit** combo, and any combos can be compared. For example, a bare harness with only `kicad-cli` (say, `claude-opus-5-5` in `claude-code`) can go up against another model and harness with a declared toolkit (say, `gpt-6.1-sol` in `codex-cli` + `kicad-tools`). The open-ended leaderboard keys every combo by model, harness and toolkit, and ranks combos across **output quality**, **wall-clock time**, and **total cost** using Pareto front tiers (`F1`, `F2`, …), per-axis ranks (`#Q`, `#T`, `#$`), and efficiency metrics (`$/Mfr`, `min/Mfr`).
+Each run is a **model + harness + toolkit** combo, and any combos can be compared. For example, a bare harness with only `kicad-cli` (say, `claude-opus-5-5` in `claude-code`) can go up against another model and harness with a declared toolkit (say, `gpt-6.1-sol` in `codex-cli` + `kicad-tools-cli`). The open-ended leaderboard keys every combo by model, harness and toolkit, and ranks combos across **output quality**, **wall-clock time**, and **total cost** using Pareto front tiers (`F1`, `F2`, …), per-axis ranks (`#Q`, `#T`, `#$`), and efficiency metrics (`$/Mfr`, `min/Mfr`).
 
 ## Boards
 
@@ -55,8 +55,8 @@ The initial eight runs (four models × two toolkits) were executed under protoco
 | `claude-fable-5-1` | `claude-code` | 43.6 (3/10 Mfr) | 36.9 (0/10 Mfr) |
 
 - **bare:** the agent with `kicad-cli`, Python and the web ([prompts/tools/bare.md](prompts/tools/bare.md)).
-- **kicad-tools:** bare plus the `kct` CLI and MCP server for every harness. Harness skills stay outside the scored workspace. [Tools supplement](prompts/tools/kicad-tools.md)
-- **kicad-tools-cli** (protocol v3.1): bare plus the `kct` command line, without the MCP server. It exists to show what the MCP server adds ([PROTOCOL.md](PROTOCOL.md) §9). [Tools supplement](prompts/tools/kicad-tools-cli.md)
+- **kicad-tools** (retired in protocol v3.2): bare plus the `kct` 0.30.0 CLI and MCP server. kicad-tools has since removed the server, so no new run uses this track; its results keep this name.
+- **kicad-tools-cli** (the current kicad-tools track): bare plus the `kct` 0.39.0 command line. Harness skills stay outside the scored workspace. [Tools supplement](prompts/tools/kicad-tools-cli.md)
 
 Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (opencode). Each has `kicad-cli` and kicad-tools for inspection.
 
@@ -71,7 +71,7 @@ Judges: Claude Opus 5.5 (Claude Code), GPT-6 Astra (Codex CLI) and GLM-5.3 (open
 - the multi-axis Pareto combo leaderboard (`results/render`, `results/RESULTS.md`);
 - the reference containers (`container/`, KiCad 10.0.6 pinned);
 - optional headless drivers for Claude Code (`bench/drive-claude-code`, `bench/drive-claude-code-native`);
-- the command-line-only `kicad-tools-cli` track and a per-run MCP call count in `run.json`, to measure what the `kct` MCP server adds ([PROTOCOL.md](PROTOCOL.md) §9).
+- the command-line `kicad-tools-cli` track and a per-run MCP call count in `run.json` ([PROTOCOL.md](PROTOCOL.md) §9).
 
 Eight fixed-time (v2) baseline runs are scored and archived in [results/RESULTS.md](results/RESULTS.md); open-ended (v3) runs appear in the primary leaderboard as they are scored.
 

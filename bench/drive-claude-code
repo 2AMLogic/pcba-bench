@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive one suite run with Claude Code headless inside a track container (optional; PROTOCOL.md §3–§5).
 
-    bench/drive-claude-code <run-id> --image pcba-bench/claude-code-kicad-tools [--model claude-opus-5-5]
+    bench/drive-claude-code <run-id> --image pcba-bench/claude-code-kicad-tools-cli [--model claude-opus-5-5]
 
 Prerequisites:
   - `bench/start` has created ~/pcba-bench-runs/<run-id>/ (the workspace and PROMPT.md);

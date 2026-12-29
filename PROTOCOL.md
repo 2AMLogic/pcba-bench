@@ -1,4 +1,4 @@
-# Run protocol (v3.1: suite runs without a deadline)
+# Run protocol (v3.2: suite runs without a deadline)
 
 This document is normative. A submission that doesn't follow it is not scored.
 
@@ -50,9 +50,8 @@ Your supplement describes the tools available to the agent, following `prompts/t
 
 - `prompts/tools/bare.md`: KiCad 10 CLI, Python and the web.
 - `prompts/tools/kicad-tools-cli.md`: bare plus the `kct` command line.
-- `prompts/tools/kicad-tools.md`: bare plus the `kct` command line and its MCP server.
 
-The two kicad-tools supplements differ only in the MCP server. Their setups install the same pinned `kct`; `bench/instructions` leaves the server unregistered for `kicad-tools-cli` (an empty MCP config, no `kct mcp setup`), and the driver refuses a session whose MCP config doesn't match the track.
+`kicad-tools-cli` installs `kct` 0.39.0, which has no MCP server. `bench/instructions` writes an empty MCP config, and `bench/drive-claude-code-native` refuses a session whose MCP config registers a server. The earlier `kicad-tools` track (`kct` 0.30.0, command line and MCP server) is retired: `bench/start` refuses it (§10).
 
 A supplement must not contain design advice, board-specific content or pointers to existing designs.
 
@@ -85,8 +84,8 @@ A supplement must not contain design advice, board-specific content or pointers 
 
 # 1. Start: creates branch run/<run-id> and the workspace ~/pcba-bench-runs/<run-id>/
 #    Add `--first N` for an abbreviated run over just the first N boards.
-bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools \
-            --tools prompts/tools/kicad-tools.md
+bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools-cli \
+            --tools prompts/tools/kicad-tools-cli.md
 
 # 2. Run: open the agent's native harness with that workspace as cwd, send PROMPT.md,
 #    and at the same moment start the clock and the snapshot timer:
@@ -151,7 +150,7 @@ A run is disqualified if any of these is true:
 - the transcript shows it accessed an existing design of the benchmark boards, including the `boards/` tree of `rjwalters/kicad-tools`, upstream or in a local checkout (`bench/finish` scans the transcript for this);
 - a deliverable was modified after the run ended;
 - the supplement breaks §3;
-- the agent used a tool its supplement doesn't declare. A bare-track run that calls `kct` or its MCP tools is the usual case, and `bench/finish` flags it, as it does a `kicad-tools-cli` run that calls the `kct` MCP server.
+- the agent used a tool its supplement doesn't declare. A bare-track run that calls `kct` or its MCP tools is the usual case, and `bench/finish` flags it, as it does a `kicad-tools-cli` run that calls a `kct` MCP server.
 
 Maintainers audit transcripts before merging a result PR.
 
@@ -168,18 +167,19 @@ See `RUBRIC.md` and `JUDGING.md`. In short:
 
 ## 9. Comparing toolkits
 
-Three reference tracks differ only in the kicad-tools tooling they declare (§3): **bare**, **kicad-tools-cli** (bare plus the `kct` command line) and **kicad-tools** (the same, plus the `kct` MCP server registered with the harness). To tell what the command line adds and what the server adds on top of it, compare all three:
+The two current reference tracks differ only in the kicad-tools tooling they declare (§3): **bare** and **kicad-tools-cli** (bare plus the `kct` command line). To tell what the command line adds, compare both:
 
-- **Same models and boards in every arm.** Each model runs each of the three tracks on the same board set, under the same protocol version, harness version and pinned `kct` version, one condition at a time on an otherwise idle host (§4).
+- **Same models and boards in both arms.** Each model runs both tracks on the same board set, under the same protocol version, harness version and pinned `kct` version, one condition at a time on an otherwise idle host (§4).
 - **Three repeats of every condition.** A position is read only across the repeats ([RUBRIC.md](RUBRIC.md) §Aggregates); a single run is one noisy point (§8).
 - **Judged like any other run.** Each run goes through the judge flow (§5) and lands as its own result PR. Short-suite runs are ranked within their board set's own leaderboard (§1), and a run that hasn't been judged is listed as unjudged, without a score (§8).
-- **What is compared.** Per condition: suite score and Manufacturable count (judged), wall-clock time, tokens and cost (measured), and MCP calls per run (§4). A run on `bare` or `kicad-tools-cli` that calls the `kct` MCP server used an undeclared tool and is disqualified (§7).
+- **What is compared.** Per condition: suite score and Manufacturable count (judged), wall-clock time, tokens and cost (measured), and MCP calls per run (§4). A run on either track that calls a `kct` MCP server used an undeclared tool and is disqualified (§7).
 - **Quota first.** A comparison that uses model quota starts only after its expected use is posted on the issue that asks for it, and the operator has agreed.
 
 ## 10. Versions
 
 A change to this document is recorded here (CLAUDE.md rule 4), so results are not compared as if they were scored under the same rules when they were not.
 
+- **v3.2 (2026-12-29)**: retires the `kicad-tools` reference track, because kicad-tools removed its MCP server in 0.38.0, and moves the `kicad-tools-cli` pin from `kct` 0.30.0 to 0.39.0. §9 now compares two tracks; the three-way comparison specified in v3.1 was not run and can't be run on a current release. The task, the rubric and the judges (still on `kct` 0.30.0, `judging/panel.toml`) are unchanged. Every `kicad-tools` result was run with `kct` 0.30.0 and the MCP server available; it is not the same condition as a `kicad-tools-cli` result on 0.39.0. Each archived run names its version in `submissions/<run-id>/tools.md`. To repeat one, use a checkout from before v3.2.
 - **v3.1 (2026-12-23)**: adds the `kicad-tools-cli` reference supplement (§3), records MCP calls per run (§4, §6) and specifies the three-way toolkit comparison (§9). The task, the rubric and the judges are unchanged, so a v3.1 run scores as a v3 run; only a v3.1 run can be on the `kicad-tools-cli` track.
 - **v3**: suite runs without a deadline, the rules in this document.
 - **v2**: a fixed 60-minute allotment. Its results stay archived as their own group (§4).
