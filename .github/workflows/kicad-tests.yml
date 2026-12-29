@@ -1,0 +1,50 @@
+name: kicad-tests
+
+# The judging suite inside the grader image (container/Dockerfile), where the
+# KiCad-dependent tests can run. The image digest lives only in that file's
+# FROM line. judging/selftest needs a clean board and stays hand-run.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/kicad-tests.yml
+      - bench/**
+      - boards/**
+      - container/**
+      - judging/**
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kicad-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the grader image
+        run: docker build -t pcba-bench/base -f container/Dockerfile .
+      # A skip here means a tool is missing from the image, so it fails the job.
+      - name: Test (judging, no skips allowed)
+        run: |
+          docker run --rm -i -v "$PWD:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
+            pcba-bench/base python3 - <<'EOF'
+          import subprocess
+          import sys
+          import unittest
+
+          import pcbnew
+
+          cli = subprocess.run(["kicad-cli", "--version"], check=True, capture_output=True, text=True)
+          print(f"kicad-cli {cli.stdout.strip()}, pcbnew {pcbnew.Version()}", flush=True)
+
+          suite = unittest.defaultTestLoader.discover("judging", pattern="test_*.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          for test, reason in result.skipped:
+              print(f"::error::skipped: {test.id()}: {reason}")
+          sys.exit(0 if result.testsRun and result.wasSuccessful() and not result.skipped else 1)
+          EOF
