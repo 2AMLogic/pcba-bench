@@ -76,6 +76,40 @@ class HandoffHookTests(unittest.TestCase):
         self.note.parent.symlink_to(local, target_is_directory=True)
         self.assertEqual(self.start_antigravity(), {})
 
+    def commit(self, repo, *paths):
+        subprocess.run(["git", "add", "-f", "--", *paths], cwd=repo, check=True)
+        subprocess.run(
+            ["git", "-c", "user.name=Handoff Test", "-c", "user.email=handoff@example.invalid",
+             "-c", "commit.gpgsign=false", "commit", "-qm", "Track the note"],
+            cwd=repo, check=True,
+        )
+
+    def nested_checkout(self):
+        self.note.parent.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=self.note.parent, check=True)
+        self.note.write_text(FIXTURE_BODY)
+
+    def test_note_tracked_by_nested_checkout_is_silent(self):
+        self.nested_checkout()
+        self.commit(self.note.parent, "handoff.md")
+        self.commit(self.repo, ".claude")  # recorded as a gitlink
+        self.assertEqual(self.start_antigravity(), {})
+
+    def test_untracked_note_in_nested_checkout_is_announced(self):
+        self.nested_checkout()
+        self.assertIn("note is pending at .claude/handoff.md", self.notice())
+
+    def test_note_with_unreadable_nested_checkout_is_silent(self):
+        self.note.parent.mkdir()
+        (self.note.parent / ".git").mkdir()  # not a repository Git accepts
+        self.note.write_text(FIXTURE_BODY)
+        self.assertEqual(self.start_antigravity(), {})
+
+    def test_long_heading_still_delivers_the_notice(self):
+        self.note.parent.mkdir()
+        self.note.write_text("# " + "x" * 176000 + "\n")
+        self.assertIn("note is pending at .claude/handoff.md", self.notice())
+
     def test_antigravity_notice_never_carries_note_text(self):
         self.note.parent.mkdir()
         for size, body in (

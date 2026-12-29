@@ -164,6 +164,20 @@ test -x .claude/skills/repo/hooks/session-start-handoff.sh
 test -x "$D" && test -x "$(dirname "$(dirname "$D")")/skills/repo/hooks/session-start-handoff.sh"
 
 # 4. Is the note safe from being committed?
+#    First, the destination itself: an ignore rule does not protect a tracked
+#    file, and writing through a symlink changes its target. A nested checkout
+#    at .claude has its own index, so ask that one too. A failure here blocks.
+(
+  stop() { printf 'Do not write .claude/handoff.md: %s.\n' "$1" >&2; exit 1; }
+  test ! -L .claude/handoff.md || stop 'it is a symlink'
+  outer="$(git ls-files -- .claude/handoff.md)" || stop 'Git could not check it'
+  owner=''
+  if test -d .claude; then
+    owner="$(git -C .claude ls-files -- handoff.md)" || stop 'Git could not check it'
+  fi
+  test -z "$outer$owner" || stop 'it is tracked by Git'
+) &&
+# Then the ignore rule.
 git check-ignore -q .claude/handoff.md
 ```
 
@@ -205,9 +219,13 @@ sentence here even when compressing:
   `./install.sh` is the wrong repair: it only ever copies to
   `.claude/skills/repo/hooks/`, and 2b makes it defer on the wiring, so the
   dangling entry survives. Fix or delete the foreign entry by hand first.
-- **Check 4 auto-fixes** rather than blocks — adding the entry is the
+- **A missing ignore rule in check 4 auto-fixes** rather than blocks — adding the entry is the
   archetypal safe fix and step 4 would have done it anyway. Say that it was
   added. Under `--dry-run`, report it and add nothing.
+- **A tracked or symlinked destination blocks, on every runtime.** When check 4
+  prints `Do not write .claude/handoff.md`, an ignore rule cannot repair it.
+  Stop before follow-ups, reset or writing, report the reason, and leave the
+  repair to the operator. `--force` does not override this.
 - **Check 1b picks the checks by mode.** `"mode": "linked"` in
   `.repo/install-metadata.json` is a linked consumer: run 2L and 3L and skip
   2a, 2b and the first line of 3. A linked consumer has no
@@ -348,6 +366,9 @@ reset actually did — any earlier and it is speculative.
 1. `.claude/handoff.md` in this repo — repo-scoped and discoverable. Ensure
    it is gitignored (step 0 already checked this; add a `.claude/handoff.md`
    entry if not already covered) — the note is session state, never a commit.
+   Run check 4 again just before writing, since reset can change what is
+   tracked. If it reports `Do not write`, print the note to the conversation
+   instead.
 2. **Claude Code only:** a pointer in the agent's auto-memory index
    (`MEMORY.md` in the memory directory, when one exists): a single line —
    `- Handoff note at .claude/handoff.md — READ FIRST, then delete note + this line.`

@@ -286,6 +286,20 @@ if git_root:
     )
     if tracked:
         sys.exit(1)
+# A nested checkout keeps its own index, so ask the worktree that owns the
+# entry too. Stay silent when Git does not agree which worktree that is.
+owner = os.path.dirname(entry)
+while owner != root and not os.path.lexists(os.path.join(owner, ".git")):
+    owner = os.path.dirname(owner)
+if os.path.lexists(os.path.join(owner, ".git")):
+    overrides = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR")
+    env = {k: v for k, v in os.environ.items() if k not in overrides}
+    git = ["git", "--literal-pathspecs", "-C", os.path.dirname(entry)]
+    top = subprocess.check_output(git + ["rev-parse", "--show-toplevel"], env=env)
+    if os.path.realpath(os.fsdecode(top[:-1])) != owner:
+        sys.exit(1)
+    if subprocess.check_output(git + ["ls-files", "-z", "--", os.path.basename(entry)], env=env):
+        sys.exit(1)
 *parents, name = target[len(prefix):].split("/")
 fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
 for part in parents:
@@ -298,7 +312,8 @@ with os.fdopen(fd, "rb") as handle:
     data = handle.read(1048576)
 small = len(data) <= cap
 headers = [] if small else [
-    line.lstrip(b"#").lstrip(b" ").decode("utf-8", "replace")
+    # Heading length is capped so the outline stays small enough to deliver.
+    line.lstrip(b"#").lstrip(b" ")[:200].decode("utf-8", "replace")
     for line in data.split(b"\n") if line.startswith((b"# ", b"## "))
 ][:max_headers]
 print(json.dumps({

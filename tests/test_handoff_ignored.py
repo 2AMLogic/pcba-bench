@@ -60,5 +60,45 @@ class HandoffPreflight(unittest.TestCase):
                         self.assertIn("python3", result.stderr)
 
 
+@unittest.skipUnless(shutil.which("git") and shutil.which("bash"), "needs git and bash")
+class HandoffDestinationCheck(unittest.TestCase):
+    """Check 4, as published in both command copies, run in a scratch checkout."""
+
+    COPIES = (".agents/skills/repo-handoff/SKILL.md", ".claude/commands/repo/handoff.md")
+
+    def run_check(self, filename, repo):
+        section = (ROOT / filename).read_text().split("\n# 4. Is the note safe", 1)[1]
+        check = "# 4" + section.split("\n```", 1)[0]
+        return subprocess.run(
+            [shutil.which("bash"), "-c", check], cwd=repo, check=False,
+            env={**os.environ, "BASH_ENV": ""},
+            capture_output=True, text=True, timeout=10,
+        )
+
+    def test_tracked_destination_blocks_and_missing_rule_does_not(self):
+        for filename in self.COPIES:
+            for case in ("ignored", "unignored", "tracked", "nested", "symlink"):
+                with self.subTest(filename=filename, case=case):
+                    repo = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+                    note = repo / ".claude" / "handoff.md"
+                    note.parent.mkdir()
+                    note.write_text("note")
+                    if case != "unignored":
+                        (repo / ".gitignore").write_text("/.claude/handoff.md\n")
+                    if case == "tracked":
+                        subprocess.run(["git", "add", "-f", str(note)], cwd=repo, check=True)
+                    if case == "nested":
+                        subprocess.run(["git", "init", "-q"], cwd=note.parent, check=True)
+                        subprocess.run(["git", "add", "handoff.md"], cwd=note.parent, check=True)
+                    if case == "symlink":
+                        note.unlink()
+                        note.symlink_to("../other.md")
+                    result = self.run_check(filename, repo)
+                    blocked = case in ("tracked", "nested", "symlink")
+                    self.assertEqual("Do not write" in result.stderr, blocked, result.stderr)
+                    self.assertEqual(result.returncode == 0, case == "ignored", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
