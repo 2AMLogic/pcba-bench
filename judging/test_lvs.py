@@ -152,7 +152,7 @@ class PinnedLvsAssignments(unittest.TestCase):
                     evidence = out / "00-simple-led" / "evidence"
                     report = json.loads((evidence / "lvs.json").read_bytes())
                     summary = json.loads((evidence / "summary.json").read_bytes())
-                    self.assertEqual(summary["package_version"], 5)
+                    self.assertEqual(summary["package_version"], grader["PACKAGE_VERSION"])
                     self.assertEqual(report["matches"], assigned)
                     self.assertEqual(summary["gates"]["lvs_matches"], assigned)
                     self.assertEqual([n["net"] for n in report["unassigned_nets"]],
