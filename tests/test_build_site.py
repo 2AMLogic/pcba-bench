@@ -10,6 +10,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+import xml.etree.ElementTree as ET
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -186,6 +187,66 @@ class BuildSiteTest(unittest.TestCase):
             self.assertNotIn("no latency", content.lower(), f"Forbidden tagline in {name}")
             self.assertNotIn("\u2014", content, f"Forbidden em-dash in {name}")
             self.assertNotIn("/Users/", content, f"Leaked local macOS path in {name}")
+
+    def test_plot_pairs_bare_with_each_toolkit_in_the_same_harness_and_dataset(self) -> None:
+        for tracks, expected_pairs in (
+            (("bare", "kicad-tools"), 1),
+            (("bare", "kicad-tools-cli"), 1),
+            (("bare", "kicad-tools", "kicad-tools-cli"), 2),
+            (("kicad-tools", "kicad-tools-cli"), 0),
+        ):
+            with self.subTest(tracks=tracks):
+                synth = self.tmp_root / "+".join(tracks)
+                board = synth / "boards" / "00-test"
+                board.mkdir(parents=True)
+                (board / "board.toml").write_text('id = "00-test"\n', encoding="utf-8")
+                rows_dir = synth / "results" / "rows"
+                rows_dir.mkdir(parents=True)
+
+                conditions = [(track, "a", None) for track in tracks]
+                # Neither bare run is a match for the toolkit runs above.
+                conditions.extend([("bare", "b", None), ("bare", "a", 60)])
+                for i, (track, harness, minutes) in enumerate(conditions, start=1):
+                    row = {
+                        "run_id": f"run-{i}",
+                        "model": "test-model",
+                        "harness": harness,
+                        "track": track,
+                        "minutes": minutes,
+                        "cost_usd": i,
+                        "suite_score": 10 * i,
+                        "manufacturable_count": 0,
+                        "boards": {"00-test": {"attempted": True, "score": 10 * i}},
+                    }
+                    (rows_dir / f"run-{i}.json").write_text(json.dumps(row), encoding="utf-8")
+
+                out = synth / "dist"
+                subprocess.run(
+                    [
+                        sys.executable, str(REPO / "scripts" / "build-site.py"),
+                        "--repo-root", str(synth), "--templates-dir", str(REPO / "site"),
+                        "--out-dir", str(out),
+                    ],
+                    capture_output=True, text=True, check=True,
+                )
+                html = (out / "index.html").read_text(encoding="utf-8")
+                match = re.search(r'<svg id="pareto-svg".*?</svg>', html, re.S)
+                self.assertIsNotNone(match, "Missing initial plot")
+                svg = ET.fromstring(match[0])
+                lines = svg.findall('line[@stroke-dasharray="4 3"]')
+                self.assertEqual(len(lines), expected_pairs)
+                if expected_pairs:
+                    bare = svg.find('g[@data-combo-key="test-model|a|bare|None"]/circle')
+                    self.assertIsNotNone(bare)
+                    starts = {(line.get("x1"), line.get("y1")) for line in lines}
+                    self.assertEqual(starts, {(bare.get("cx"), bare.get("cy"))})
+                    # Each run has a distinct cost. The top vertex of each toolkit
+                    # marker gives its x coordinate on the cost axis.
+                    toolkits = svg.findall('g[@class="plot-node"]/polygon')
+                    self.assertCountEqual(
+                        [line.get("x2") for line in lines],
+                        [marker.attrib["points"].split(",")[0] for marker in toolkits],
+                    )
 
     def test_defaults_to_v3_and_computes_pareto_tiers_when_v3_runs_exist(self) -> None:
         synth = self.tmp_root / "synth-repo"

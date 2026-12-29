@@ -886,10 +886,15 @@ def render_initial_svg(combos: list[dict], view_label: str) -> str:
     for c in pts:
         by_m[(c["model"], c["harness"])][c["track"]] = c
     for tracks in by_m.values():
-        if "bare" in tracks and "kicad-tools" in tracks:
-            b, k = tracks["bare"], tracks["kicad-tools"]
-            x1, y1 = sx(b["cost_usd"]), sy(b["suite"])
-            x2, y2 = sx(k["cost_usd"]), sy(k["suite"])
+        if "bare" not in tracks:
+            continue
+        bare = tracks["bare"]
+        x1, y1 = sx(bare["cost_usd"]), sy(bare["suite"])
+        for track in ("kicad-tools", "kicad-tools-cli"):
+            if track not in tracks:
+                continue
+            toolkit = tracks[track]
+            x2, y2 = sx(toolkit["cost_usd"]), sy(toolkit["suite"])
             pair_segs.append((x1, y1, x2, y2))
             parts.append(
                 f'<line x1="{x1:.1f}" y1="{y1:.1f}" '

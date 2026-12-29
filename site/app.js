@@ -293,16 +293,19 @@
       const byModel = new Map();
       for (const c of combos) {
         if (c[state.xAxis] == null || c[state.yAxis] == null) continue;
-        const gk = `${c.model}|${c.harness}`;
+        const gk = JSON.stringify([c.model, c.harness]);
         if (!byModel.has(gk)) byModel.set(gk, {});
         byModel.get(gk)[c.track] = c;
       }
-      for (const pair of byModel.values()) {
-        if (pair.bare && pair["kicad-tools"]) {
-          const x1 = sx(pair.bare[state.xAxis]);
-          const y1 = sy(pair.bare[state.yAxis]);
-          const x2 = sx(pair["kicad-tools"][state.xAxis]);
-          const y2 = sy(pair["kicad-tools"][state.yAxis]);
+      for (const tracks of byModel.values()) {
+        if (!tracks.bare) continue;
+        const x1 = sx(tracks.bare[state.xAxis]);
+        const y1 = sy(tracks.bare[state.yAxis]);
+        for (const track of ["kicad-tools", "kicad-tools-cli"]) {
+          const toolkit = tracks[track];
+          if (!toolkit) continue;
+          const x2 = sx(toolkit[state.xAxis]);
+          const y2 = sy(toolkit[state.yAxis]);
           pairSegs.push([x1, y1, x2, y2]);
           parts.push(`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#8d97a5" stroke-width="1.3" stroke-dasharray="4 3"/>`);
         }
