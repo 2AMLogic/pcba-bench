@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #60**: refactor: share Pareto ranking between Markdown leaderboard and site
+- **Issue #59** (closed): Share Pareto ranking between the Markdown leaderboard and static site
+
 ### 2026-12-26
 
 - **PR #56**: Remove dead code in site builder, grader self-test and site test
