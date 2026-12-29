@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Create the submission branch and an isolated suite workspace for one run (PROTOCOL.md §2, §5).
 
-    bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools \\
-                --tools prompts/tools/kicad-tools.md [--first N] [--ceiling-minutes 480]
+    bench/start --harness claude-code --model claude-opus-5-5 --track kicad-tools-cli \\
+                --tools prompts/tools/kicad-tools-cli.md [--first N] [--ceiling-minutes 480]
 
 Legacy shorthand `--agent "claude-code 2.x / claude-opus-5-5"` is also accepted.
 Use `--first N` for an abbreviated run covering only the first N boards in suite order.
@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from workspace import REPO, checked_runs_dir, resolve_combo, write_workspace
+from workspace import REPO, checked_runs_dir, resolve_combo, retired_message, write_workspace
 
 PROMPT_VERSION = 4
 DEFAULT_CEILING_MINUTES = 480  # safety cut-off, not an allotment (PROTOCOL.md §4)
@@ -33,7 +33,7 @@ def all_boards() -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--track", required=True, help="toolkit label, e.g. bare, kicad-tools")
+    ap.add_argument("--track", required=True, help="toolkit label, e.g. bare, kicad-tools-cli")
     ap.add_argument("--harness", help="agent harness name (and optional version), e.g. claude-code, codex-cli, opencode")
     ap.add_argument("--model", help="model identifier, e.g. claude-opus-5-5, gpt-6.1-sol, glm-5.3")
     ap.add_argument("--agent", help='legacy shorthand for "harness / model", e.g. "claude-code 2.x / claude-opus-5-5"')
@@ -52,6 +52,8 @@ def main() -> int:
 
     if args.ceiling_minutes < 1:
         ap.error("--ceiling-minutes must be positive")
+    if retired_message(args.track):
+        ap.error(retired_message(args.track))
     try:
         harness, model, agent = resolve_combo(args.agent, args.harness, args.model)
     except ValueError as exc:

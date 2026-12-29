@@ -16,11 +16,23 @@ TRACKS = {
     "kicad-tools-cli": {"kct": True, "mcp": False},
     "kicad-tools": {"kct": True, "mcp": True},
 }
+# Tracks no new run may use, mapped to their replacement (PROTOCOL.md §10). Their TRACKS
+# entry stays, so that what their archived runs declared can still be read.
+RETIRED_TRACKS = {"kicad-tools": "kicad-tools-cli"}
 
 
 def track_tools(track: str | None) -> dict:
     """Declared tools of a reference track; empty for a custom toolkit."""
     return TRACKS.get((track or "").strip(), {})
+
+
+def retired_message(track: str | None) -> str | None:
+    """Why no new run or setup may use this track, or None if it is current."""
+    name = (track or "").strip()
+    if name not in RETIRED_TRACKS:
+        return None
+    return (f"the {name} track is retired (PROTOCOL.md §10): use {RETIRED_TRACKS[name]}. To repeat an "
+            "archived run, use a checkout from before protocol v3.2")
 
 
 def parse_agent(agent: str | None) -> tuple[str | None, str | None]:

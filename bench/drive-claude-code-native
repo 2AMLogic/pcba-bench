@@ -8,7 +8,7 @@ Prerequisites (Phase A of submissions/<run-id>/TEST_INSTRUCTIONS.md):
   - the operator side directory ~/pcba-bench-runs/.<run-id>/ holds `mcp.json`, and either
     `bin/kct` (the bare-track shim) or `kct/bin/kct` (the kicad-tools venv). A reference
     track's `mcp.json` must register exactly the MCP servers its supplement declares: none
-    for bare and kicad-tools-cli, `kct` for kicad-tools;
+    for bare and kicad-tools-cli;
   - this checkout is on the run's operator branch (`bench/finish` commits here).
 
 The driver launches a fresh isolated session with the same flags as the interactive launch

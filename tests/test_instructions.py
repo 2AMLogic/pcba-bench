@@ -15,8 +15,7 @@ INSTRUCTIONS = runpy.run_path(str(REPO / "bench" / "instructions"))
 RENDER, KCT_VERSION = INSTRUCTIONS["render"], INSTRUCTIONS["KCT_VERSION"]
 RID = "run--abc123"
 SIDE = f"~/pcba-bench-runs/.{RID}"
-TRACKS = {"kicad-tools": ("kct/bin", f"kicad-tools {KCT_VERSION}", 0),
-          "kicad-tools-cli": ("kct/bin", f"kicad-tools {KCT_VERSION}", 0),
+TRACKS = {"kicad-tools-cli": ("kct/bin", f"kicad-tools {KCT_VERSION}", 0),
           "bare": ("bin", "kct is not available in this run", 127)}
 A3_CHECKS = [f"ls ~/pcba-bench-runs/{RID}                       # boards/  deliverables/  PROMPT.md   (nothing else visible)",
              f"ls ~/pcba-bench-runs/{RID}/boards | wc -l        # 1",
@@ -82,28 +81,37 @@ class OtherHarnessesTest(unittest.TestCase):
                 self.assert_untouched(render("bare", harness), "bin")
 
 
-class McpServerByTrackTest(unittest.TestCase):
-    """`kicad-tools-cli` is `kicad-tools` without the MCP server or its registration."""
+class NoMcpServerTest(unittest.TestCase):
+    """No new run's prompt or setup refers to the `kct` MCP server (PROTOCOL.md §3, §10)."""
 
-    def test_command_line_only_track_installs_kct_and_registers_no_server(self):
+    def test_command_line_track_installs_kct_and_registers_no_server(self):
         for harness, setup in (("claude-code", '{"mcpServers": {}}'), ("codex-cli", "codex mcp list   # nothing listed")):
             with self.subTest(harness=harness):
                 text = render("kicad-tools-cli", harness)
-                self.assertIn(f"### A1. Toolkit: kicad-tools {KCT_VERSION}", text)
+                self.assertIn(f"'kicad-tools[native,parts]=={KCT_VERSION}'", text)
                 self.assertIn(f"PATH={SIDE}/kct/bin:$PATH", text)
                 self.assertIn(setup, text)
                 self.assertIn("type `/mcp`: no servers may be listed.", text)
-                self.assertNotIn("kct mcp setup", text)
-                self.assertNotIn("only `kct` may be listed", text)
-                self.assertNotIn("bare (hide kicad-tools)", text)
+                self.assertNotIn("kct mcp", text)
 
-    def test_kicad_tools_track_still_registers_the_server(self):
-        for harness, setup in (("claude-code", '"kct": {"command": "kct", "args": ["mcp", "serve"]}'),
-                               ("codex-cli", "kct mcp setup --client codex")):
-            with self.subTest(harness=harness):
-                text = render("kicad-tools", harness)
-                self.assertIn(setup, text)
-                self.assertIn("type `/mcp`: only `kct` may be listed.", text)
+    def test_current_supplements_and_containers_name_no_server_and_one_version(self):
+        files = [*(REPO / "prompts").rglob("*.md"), *(REPO / "container" / "tracks").glob("*.Dockerfile")]
+        for path in files:
+            with self.subTest(path=path.name):
+                self.assertNotIn("kct mcp", path.read_text())
+        self.assertIn(f"(`kct`) {KCT_VERSION}**", (REPO / "prompts/tools/kicad-tools-cli.md").read_text())
+        self.assertIn(f"ARG KCT_VERSION={KCT_VERSION}\n",
+                      (REPO / "container/tracks/claude-code-kicad-tools-cli.Dockerfile").read_text())
+
+    def test_retired_track_cannot_be_started_or_set_up(self):
+        with self.assertRaisesRegex(SystemExit, "kicad-tools track is retired.*use kicad-tools-cli"):
+            INSTRUCTIONS["refuse_retired"]("kicad-tools")
+        started = subprocess.run(
+            [sys.executable, str(REPO / "bench" / "start"), "--harness", "claude-code", "--model", "m",
+             "--track", "kicad-tools", "--tools", str(REPO / "prompts/tools/bare.md"), "--no-branch"],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(started.returncode, 2)
+        self.assertIn("kicad-tools track is retired", started.stderr)
 
 
 @unittest.skipUnless(shutil.which("zsh"), "needs zsh")
