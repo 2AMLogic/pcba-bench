@@ -35,6 +35,10 @@ Done and on `main` ([README.md §Status](README.md#status)):
 - The reference containers (`container/`, KiCad 10.0.6 pinned) and headless
   drivers for Claude Code only (`bench/drive-claude-code`,
   `bench/drive-claude-code-native`).
+- A CI job that builds the grader image and runs the `judging` suite in it,
+  failing on any skipped test
+  ([`kicad-tests.yml`](.github/workflows/kicad-tests.yml)). It runs on pushes to
+  `main` and on pull requests that touch what it tests.
 - Eight fixed-time protocol v2 runs (four models, two toolkits, 60 minutes),
   scored and archived in [results/RESULTS.md](results/RESULTS.md). They are not
   comparable with v3 scores ([PROTOCOL.md §4](PROTOCOL.md)).
@@ -52,11 +56,14 @@ Not done:
   hint; "measured difficulty will replace them" ([README.md §Boards](README.md#boards)).
 - **Blinding is by instruction, not access control**
   ([JUDGING.md §Panel](JUDGING.md#panel)).
-- **The KiCad-dependent tests and `judging/selftest` run by hand** in the
-  grader image. CI ([`tests.yml`](.github/workflows/tests.yml)) runs the two
-  suites in CLAUDE.md rule 5 on pull requests and pushes to `main`, and fails
-  if `results/RESULTS.md` differs from what `results/render` produces. There
-  the KiCad-dependent tests skip, as does the OpenCode 1.19.6 integration test.
+- **`judging/selftest` runs by hand** in the grader image; it needs a clean
+  board submission, which CLAUDE.md rule 3 keeps out of the repository. CI
+  ([`tests.yml`](.github/workflows/tests.yml)) runs the two suites in CLAUDE.md
+  rule 5 on pull requests and pushes to `main`, and fails if
+  `results/RESULTS.md` differs from what `results/render` produces. There the
+  KiCad-dependent tests skip, as does the OpenCode 1.19.6 integration test.
+  [`kicad-tests.yml`](.github/workflows/kicad-tests.yml) runs the KiCad-dependent
+  `judging` tests in the grader image instead.
 
 The tracker is empty of work: no open issue is a work item (#30 is an
 automated digest), and the four issues filed so far (#20 to #23) are closed.
@@ -130,16 +137,15 @@ Only what the repository already rules out:
 2. Which model, harness and toolkit combos should the first v3 full-suite runs
    cover, and how many repeats of a condition are enough before its leaderboard
    position is read?
-3. Should CI also run the KiCad-dependent tests inside the grader image?
-4. Are headless drivers and track containers wanted for Codex CLI and opencode,
+3. Are headless drivers and track containers wanted for Codex CLI and opencode,
    to match the two that exist for Claude Code, or do those harnesses stay
    hand-driven?
-5. PROTOCOL.md §5, the Finalize step of JUDGING.md and [`judging/finalize`](judging/finalize)
+4. PROTOCOL.md §5, the Finalize step of JUDGING.md and [`judging/finalize`](judging/finalize)
    all name `rjwalters/pcba-bench` as the destination for result PRs from forks.
    Which upstream should the instructions and the command use? For the board
    sources, should PROTOCOL.md §7 use the `2AMLogic/kicad-tools` path linked
    in README.md (a protocol text change under CLAUDE.md rule 4)?
-6. Are runs eligible when the benchmark agent uses an API key? [JUDGING.md](JUDGING.md)
+5. Are runs eligible when the benchmark agent uses an API key? [JUDGING.md](JUDGING.md)
    describes logged-in harnesses for both agents and judges. [PROTOCOL.md §2](PROTOCOL.md)
    also documents the track container, whose [Claude Code driver](bench/drive-claude-code)
    accepts `ANTHROPIC_API_KEY` alone.
