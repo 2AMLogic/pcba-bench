@@ -10,6 +10,15 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #66**: Run the KiCad-dependent grader tests in CI, inside the pinned KiCad image
+- **PR #65**: Pair bare results with both kicad-tools tracks
+- **PR #62**: Drop the kct MCP server: retire the kicad-tools track, pin kct 0.39.0
+- **Issue #63** (closed): Run the KiCad-dependent grader tests in CI, inside the pinned KiCad image
+- **Issue #64** (closed): Draw the bare-to-toolkit pairing line for kicad-tools-cli runs on the results site
+- **Issue #49** (closed): Drop the kct MCP server from the kicad-tools track
+
 ### 2026-12-28
 
 - **PR #60**: refactor: share Pareto ranking between Markdown leaderboard and site
